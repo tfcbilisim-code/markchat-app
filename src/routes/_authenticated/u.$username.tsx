@@ -80,7 +80,7 @@ function ProfilePage() {
   const progress = xp.data === undefined ? null : levelProgress(xp.data);
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
+    <div className="mx-auto w-full max-w-5xl space-y-4">
       <section className="panel overflow-hidden">
         <div className="relative h-36 bg-ember-gradient sm:h-48">
           {coverUrl ? <img src={coverUrl} alt="" className="absolute inset-0 size-full object-cover" /> : null}

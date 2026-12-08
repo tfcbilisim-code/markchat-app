@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Profile routes render in a full-page AppShell without sidebars; SidebarProfile shares signed media and computed XP across desktop and mobile navigation. Why: profile entry stays consistent and opens an unobstructed page.
 - Signed-in pages live under `src/routes/_authenticated/` (client-only gate in `route.tsx`); `/` and `/auth` are public. Why: the session is in browser storage, so the server cannot check it.
 - All database reads/writes go through `src/lib/data.ts` (browser client + RLS) as `queryOptions` and plain async functions; components never call the client directly. Why: one place for query keys and invalidation.
 - Uploaded images are stored as paths in the private `media` bucket and shown through `useMediaUrl` (signed links); never store or build public URLs. Why: public buckets are blocked in this workspace.

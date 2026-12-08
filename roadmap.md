@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Add sidebar profile preview (cover, avatar, level) and full-page profile navigation on desktop and mobile
 - [x] Accounts (Google + Lovable sign-in), profiles
 - [x] Feed: posts with image, likes, comments
 - [x] Teammate finder listings

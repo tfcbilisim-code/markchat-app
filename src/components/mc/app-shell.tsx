@@ -1,17 +1,10 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { Compass, Home, LogOut, MessageCircle, Settings, Swords, User } from "lucide-react";
-import type { ReactNode } from "react";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, Compass, Home, LogOut, Menu, MessageCircle, Settings, Swords, User } from "lucide-react";
+import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
 import { unreadCountQuery } from "@/lib/data";
 
@@ -19,6 +12,7 @@ import { Logo } from "./logo";
 import { TrendingGames } from "./trending";
 import { useMe } from "./use-me";
 import { UserAvatar } from "./user-avatar";
+import { SidebarProfile } from "./sidebar-profile";
 
 const NAV = [
   { to: "/akis", label: "Akış", icon: Home },
@@ -41,6 +35,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const me = useMe();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const pathname = useLocation({ select: (location) => location.pathname });
+  const [panelOpen, setPanelOpen] = useState(false);
   const { data: unread = 0 } = useQuery(unreadCountQuery(me.id));
 
   async function handleSignOut() {
@@ -50,49 +46,65 @@ export function AppShell({ children }: { children: ReactNode }) {
     await navigate({ to: "/auth", replace: true });
   }
 
+  if (pathname.startsWith("/u/")) {
+    return (
+      <div className="min-h-screen ambient-bg">
+        <header className="sticky top-0 z-40 border-b border-border bg-background">
+          <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4">
+            <Button asChild variant="ghost" size="icon">
+              <Link to="/akis" aria-label="Akışa dön"><ArrowLeft /></Link>
+            </Button>
+            <span className="font-bold">Profil</span>
+            <Link to="/akis" aria-label="MarkChat akış" className="ml-auto"><Logo /></Link>
+          </div>
+        </header>
+        <main className="px-4 py-5 sm:px-6">{children}</main>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen ambient-bg">
       {/* Mobile top bar */}
       <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-xl lg:hidden">
         <div className="grid h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4">
-          <Link to="/akis" aria-label="MarkChat akış">
-            <Logo />
+          <div className="flex min-w-0 items-center gap-2">
+            <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
+              <SheetTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="Yan paneli aç"><Menu /></Button>
+              </SheetTrigger>
+              <SheetContent side="left" aria-describedby={undefined} className="flex w-[min(20rem,88vw)] flex-col gap-5 overflow-y-auto p-4 pt-6">
+                <SheetTitle className="pr-8"><Logo /></SheetTitle>
+                <SidebarProfile onOpen={() => setPanelOpen(false)} />
+                <nav aria-label="Yan panel menüsü" className="space-y-1">
+                  {NAV.map(({ to, label, icon: Icon }) => (
+                    <Button key={to} asChild variant="ghost" className="w-full justify-start">
+                      <Link to={to} onClick={() => setPanelOpen(false)}><Icon />{label}</Link>
+                    </Button>
+                  ))}
+                  <Button asChild variant="ghost" className="w-full justify-start">
+                    <Link to="/ayarlar" onClick={() => setPanelOpen(false)}><Settings />Profili düzenle</Link>
+                  </Button>
+                </nav>
+                <Button variant="ghost" className="mt-auto justify-start" onClick={() => { setPanelOpen(false); void handleSignOut(); }}><LogOut />Çıkış yap</Button>
+              </SheetContent>
+            </Sheet>
+            <Link to="/akis" aria-label="MarkChat akış"><Logo /></Link>
+          </div>
+          <Link to="/u/$username" params={{ username: me.username }} aria-label="Profilim">
+            <UserAvatar person={me} className="size-9 text-xs" />
           </Link>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button type="button" aria-label="Hesap menüsü" className="rounded-full">
-                <UserAvatar person={me} className="size-9 text-xs" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuLabel className="truncate">@{me.username}</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem asChild>
-                <Link to="/u/$username" params={{ username: me.username }}>
-                  <User /> Profilim
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link to="/ayarlar">
-                  <Settings /> Profili düzenle
-                </Link>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onSelect={() => void handleSignOut()}>
-                <LogOut /> Çıkış yap
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
         </div>
       </header>
 
       <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-6 lg:px-6 xl:grid-cols-[16rem_minmax(0,1fr)_19rem]">
         {/* Desktop sidebar */}
-        <aside className="sticky top-0 hidden h-screen flex-col py-6 lg:flex">
+        <aside className="sticky top-0 hidden h-screen flex-col gap-5 overflow-y-auto py-6 lg:flex">
           <Link to="/akis" aria-label="MarkChat akış" className="px-3">
             <Logo />
           </Link>
-          <nav aria-label="Ana menü" className="mt-8 space-y-1">
+          <SidebarProfile />
+          <nav aria-label="Ana menü" className="space-y-1">
             {NAV.map(({ to, label, icon: Icon }) => (
               <Link
                 key={to}
@@ -116,19 +128,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               <User className="size-5" /> Profilim
             </Link>
           </nav>
-          <div className="mt-auto panel p-3">
-            <Link
-              to="/u/$username"
-              params={{ username: me.username }}
-              className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3"
-            >
-              <UserAvatar person={me} />
-              <span className="min-w-0">
-                <span className="block truncate text-sm font-semibold">{me.display_name || me.username}</span>
-                <span className="block truncate text-xs text-muted-foreground">@{me.username}</span>
-              </span>
-            </Link>
-            <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="mt-auto border-t border-border pt-3">
+            <div className="grid grid-cols-2 gap-2">
               <Button asChild variant="secondary" size="sm" className="rounded-full">
                 <Link to="/ayarlar">
                   <Settings /> Düzenle
