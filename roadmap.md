@@ -7,4 +7,4 @@
 - [x] Remove keyboard/headset hero photo from landing + sign-in
 - [x] Profile backgrounds (upload), level system (XP from activity), avatar frames
 - [x] Frames bought with jetons (jeton balance, frame shop) instead of level unlock
-- [ ] Sell jeton packs for real money (waits on: user confirming the payment provider, then pack prices)
+- [ ] Sell jeton packs for real money (postponed by the user; waits on: user asking to add it)
