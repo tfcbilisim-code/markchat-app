@@ -179,7 +179,7 @@ function ProfilePage() {
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                 <span>Toplam {xp.data} XP</span>
                 {isMe && wallet.data ? (
-                  <Link to="/ayarlar" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
+                  <Link to="/magaza" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
                     <Coins className="size-3.5" /> {Math.max(0, wallet.data.balance)} jeton · Çerçeve mağazası
                   </Link>
                 ) : null}

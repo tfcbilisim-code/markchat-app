@@ -77,9 +77,11 @@ export const walletQuery = (meId: string) =>
   });
 
 /** Buys a frame with jetons; the database checks the balance and charges the price. */
-export async function buyFrame(frame: number): Promise<void> {
-  const { error } = await supabase.rpc("buy_frame", { _frame: frame });
+export async function buyFrame(frame: number): Promise<number> {
+  const { data, error } = await supabase.rpc("buy_frame", { _frame: frame });
   fail(error);
+  if (typeof data !== "number") throw new Error("Satın alma sonucu alınamadı; bakiyeni yenileyip kontrol et.");
+  return data;
 }
 
 /* ---------- Media ---------- */

@@ -1,3 +1,4 @@
+import { invalidateActivityRewards } from "@/lib/activity-rewards";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ImagePlus, Loader2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -43,6 +44,7 @@ export function Composer() {
       setFile(null);
       toast.success("Gönderin paylaşıldı");
       return Promise.all([
+        invalidateActivityRewards(queryClient),
         queryClient.invalidateQueries({ queryKey: ["posts"] }),
         queryClient.invalidateQueries({ queryKey: ["trending-games"] }),
         queryClient.invalidateQueries({ queryKey: ["profile"] }),

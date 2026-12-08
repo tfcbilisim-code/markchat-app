@@ -1,3 +1,4 @@
+import { invalidateActivityRewards } from "@/lib/activity-rewards";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Flame, Gamepad2, MessageCircle, MoreHorizontal, Send, Trash2 } from "lucide-react";
@@ -29,7 +30,7 @@ export function PostCard({ post }: { post: PostView }) {
   const me = useMe();
   const queryClient = useQueryClient();
   const [showComments, setShowComments] = useState(false);
-  const refreshPosts = () => queryClient.invalidateQueries({ queryKey: ["posts"] });
+  const refreshPosts = () => Promise.all([queryClient.invalidateQueries({ queryKey: ["posts"] }), invalidateActivityRewards(queryClient)]);
 
   const like = useMutation({
     mutationFn: (next: boolean) => setLike(post.id, me.id, next),
@@ -157,6 +158,7 @@ function Comments({ postId }: { postId: string }) {
   const { data: comments, isPending, isError } = useQuery(commentsQuery(postId));
   const refresh = () =>
     Promise.all([
+      invalidateActivityRewards(queryClient),
       queryClient.invalidateQueries({ queryKey: ["comments", postId] }),
       queryClient.invalidateQueries({ queryKey: ["posts"] }),
     ]);

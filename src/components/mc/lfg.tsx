@@ -1,3 +1,4 @@
+import { invalidateActivityRewards } from "@/lib/activity-rewards";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Clock, Gamepad2, Loader2, MessageCircle, Mic, MicOff, Monitor, Plus, Trash2, Trophy, Users } from "lucide-react";
@@ -39,7 +40,7 @@ function Fact({ icon: Icon, children }: { icon: typeof Clock; children: React.Re
 export function LfgCard({ listing }: { listing: LfgView }) {
   const me = useMe();
   const queryClient = useQueryClient();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["lfg"] });
+  const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: ["lfg"] }), invalidateActivityRewards(queryClient)]);
   const toggle = useMutation({
     mutationFn: (open: boolean) => setLfgOpen(listing.id, open),
     onSuccess: refresh,
@@ -201,7 +202,7 @@ export function LfgCreateDialog() {
       setOpen(false);
       setTitle("");
       setDescription("");
-      return queryClient.invalidateQueries({ queryKey: ["lfg"] });
+      return Promise.all([queryClient.invalidateQueries({ queryKey: ["lfg"] }), invalidateActivityRewards(queryClient)]);
     },
     onError: () => toast.error("İlan yayınlanamadı"),
   });

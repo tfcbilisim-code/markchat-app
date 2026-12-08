@@ -1,3 +1,4 @@
+import { invalidateActivityRewards } from "@/lib/activity-rewards";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { UserCheck, UserPlus } from "lucide-react";
 import { toast } from "sonner";
@@ -23,6 +24,7 @@ export function FollowButton({
     onError: () => toast.error("İşlem tamamlanamadı"),
     onSettled: () =>
       Promise.all([
+        invalidateActivityRewards(queryClient),
         queryClient.invalidateQueries({ queryKey: ["profile"] }),
         queryClient.invalidateQueries({ queryKey: ["players"] }),
         queryClient.invalidateQueries({ queryKey: ["posts"] }),

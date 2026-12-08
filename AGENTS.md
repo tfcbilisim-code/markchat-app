@@ -31,7 +31,8 @@ use the editor.
 
 ## Project rules
 - Profile routes render in a full-page AppShell without sidebars; SidebarProfile shares signed media and computed XP across desktop and mobile navigation. Why: profile entry stays consistent and opens an unobstructed page.
-- SidebarMenu shares grouped navigation on desktop and mobile and links customization shortcuts to section anchors on existing pages. Why: both panels stay consistent without offering unimplemented features.
+- SidebarMenu shares grouped navigation and screenshot-derived icon assets on desktop and mobile; frame and wallet links open the dedicated shop, while background editing links to settings. Why: purchases stay separate from profile editing and both panels stay consistent.
+- Activity mutations invalidate both XP and wallet queries through invalidateActivityRewards. Why: earned and spent jetons must be current without reloading.
 - Signed-in pages live under `src/routes/_authenticated/` (client-only gate in `route.tsx`); `/` and `/auth` are public. Why: the session is in browser storage, so the server cannot check it.
 - All database reads/writes go through `src/lib/data.ts` (browser client + RLS) as `queryOptions` and plain async functions; components never call the client directly. Why: one place for query keys and invalidation.
 - Uploaded images are stored as paths in the private `media` bucket and shown through `useMediaUrl` (signed links); never store or build public URLs. Why: public buckets are blocked in this workspace.

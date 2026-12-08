@@ -78,7 +78,7 @@ export function SidebarProfile({ onOpen }: { onOpen?: () => void }) {
             <span className="sr-only">jeton</span>
           </span>
           <Button asChild size="sm" className="shrink-0 rounded-full font-bold">
-            <Link to="/ayarlar" hash="cerceveler" onClick={onOpen}><Coins /> Mağaza</Link>
+            <Link to="/magaza" onClick={onOpen}><Coins /> Mağaza</Link>
           </Button>
         </div>
       </div>

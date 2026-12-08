@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Move frame purchases to a separate shop, use uploaded reference icons, and verify jeton spending and activity balance updates
 - [x] Restyle sidebar from uploaded references with expanded real profile stats, XP, wallet and grouped colorful navigation
 - [x] Verify uploaded frame sheet matches existing shop (all 15 already available) and make sidebar icons colorful
 - [x] Add sidebar profile preview (cover, avatar, level) and full-page profile navigation on desktop and mobile

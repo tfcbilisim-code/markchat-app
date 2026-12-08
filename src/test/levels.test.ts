@@ -20,7 +20,8 @@ describe("levels", () => {
 
 describe("frame shop", () => {
   it("lets a player buy a frame only with enough jetons", () => {
-    const titan = FRAMES[14]!;
+    const titan = FRAMES[14];
+    if (!titan) throw new Error("Titan frame is missing");
     expect(titan.price).toBe(1000);
     expect(canAfford(titan, 999)).toBe(false);
     expect(canAfford(titan, 1000)).toBe(true);

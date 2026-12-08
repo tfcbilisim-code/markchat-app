@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAkisRouteImport } from './routes/_authenticated/akis'
 import { Route as AuthenticatedAyarlarRouteImport } from './routes/_authenticated/ayarlar'
 import { Route as AuthenticatedKesfetRouteImport } from './routes/_authenticated/kesfet'
+import { Route as AuthenticatedMagazaRouteImport } from './routes/_authenticated/magaza'
 import { Route as AuthenticatedTakimRouteImport } from './routes/_authenticated/takim'
 import { Route as AuthenticatedMesajlarIndexRouteImport } from './routes/_authenticated/mesajlar.index'
 import { Route as AuthenticatedMesajlarUserIdRouteImport } from './routes/_authenticated/mesajlar.$userId'
@@ -49,6 +50,11 @@ const AuthenticatedKesfetRoute = AuthenticatedKesfetRouteImport.update({
   path: '/kesfet',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMagazaRoute = AuthenticatedMagazaRouteImport.update({
+  id: '/magaza',
+  path: '/magaza',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedTakimRoute = AuthenticatedTakimRouteImport.update({
   id: '/takim',
   path: '/takim',
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/akis': typeof AuthenticatedAkisRoute
   '/ayarlar': typeof AuthenticatedAyarlarRoute
   '/kesfet': typeof AuthenticatedKesfetRoute
+  '/magaza': typeof AuthenticatedMagazaRoute
   '/takim': typeof AuthenticatedTakimRoute
   '/mesajlar/$userId': typeof AuthenticatedMesajlarUserIdRoute
   '/u/$username': typeof AuthenticatedUUsernameRoute
@@ -89,6 +96,7 @@ export interface FileRoutesByTo {
   '/akis': typeof AuthenticatedAkisRoute
   '/ayarlar': typeof AuthenticatedAyarlarRoute
   '/kesfet': typeof AuthenticatedKesfetRoute
+  '/magaza': typeof AuthenticatedMagazaRoute
   '/takim': typeof AuthenticatedTakimRoute
   '/mesajlar/$userId': typeof AuthenticatedMesajlarUserIdRoute
   '/u/$username': typeof AuthenticatedUUsernameRoute
@@ -102,6 +110,7 @@ export interface FileRoutesById {
   '/_authenticated/akis': typeof AuthenticatedAkisRoute
   '/_authenticated/ayarlar': typeof AuthenticatedAyarlarRoute
   '/_authenticated/kesfet': typeof AuthenticatedKesfetRoute
+  '/_authenticated/magaza': typeof AuthenticatedMagazaRoute
   '/_authenticated/takim': typeof AuthenticatedTakimRoute
   '/_authenticated/mesajlar/$userId': typeof AuthenticatedMesajlarUserIdRoute
   '/_authenticated/u/$username': typeof AuthenticatedUUsernameRoute
@@ -115,6 +124,7 @@ export interface FileRouteTypes {
     | '/akis'
     | '/ayarlar'
     | '/kesfet'
+    | '/magaza'
     | '/takim'
     | '/mesajlar/$userId'
     | '/u/$username'
@@ -126,6 +136,7 @@ export interface FileRouteTypes {
     | '/akis'
     | '/ayarlar'
     | '/kesfet'
+    | '/magaza'
     | '/takim'
     | '/mesajlar/$userId'
     | '/u/$username'
@@ -138,6 +149,7 @@ export interface FileRouteTypes {
     | '/_authenticated/akis'
     | '/_authenticated/ayarlar'
     | '/_authenticated/kesfet'
+    | '/_authenticated/magaza'
     | '/_authenticated/takim'
     | '/_authenticated/mesajlar/$userId'
     | '/_authenticated/u/$username'
@@ -194,6 +206,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedKesfetRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/magaza': {
+      id: '/_authenticated/magaza'
+      path: '/magaza'
+      fullPath: '/magaza'
+      preLoaderRoute: typeof AuthenticatedMagazaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/takim': {
       id: '/_authenticated/takim'
       path: '/takim'
@@ -229,6 +248,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAkisRoute: typeof AuthenticatedAkisRoute
   AuthenticatedAyarlarRoute: typeof AuthenticatedAyarlarRoute
   AuthenticatedKesfetRoute: typeof AuthenticatedKesfetRoute
+  AuthenticatedMagazaRoute: typeof AuthenticatedMagazaRoute
   AuthenticatedTakimRoute: typeof AuthenticatedTakimRoute
   AuthenticatedMesajlarUserIdRoute: typeof AuthenticatedMesajlarUserIdRoute
   AuthenticatedUUsernameRoute: typeof AuthenticatedUUsernameRoute
@@ -239,6 +259,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAkisRoute: AuthenticatedAkisRoute,
   AuthenticatedAyarlarRoute: AuthenticatedAyarlarRoute,
   AuthenticatedKesfetRoute: AuthenticatedKesfetRoute,
+  AuthenticatedMagazaRoute: AuthenticatedMagazaRoute,
   AuthenticatedTakimRoute: AuthenticatedTakimRoute,
   AuthenticatedMesajlarUserIdRoute: AuthenticatedMesajlarUserIdRoute,
   AuthenticatedUUsernameRoute: AuthenticatedUUsernameRoute,
