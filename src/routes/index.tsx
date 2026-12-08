@@ -69,12 +69,6 @@ function Index() {
 
       <main>
         <section className="relative isolate overflow-hidden">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-            <div className="absolute -right-24 -top-32 size-[34rem] rounded-full bg-primary/30 blur-[110px] animate-ember" />
-            <div className="absolute -left-32 top-40 size-[26rem] rounded-full bg-ember/25 blur-[120px]" />
-            <div className="absolute bottom-0 left-1/3 size-[22rem] rounded-full bg-primary-glow/15 blur-[110px]" />
-            <div className="absolute inset-x-0 bottom-0 ember-line" />
-          </div>
           <div className="mx-auto max-w-6xl px-4 pb-20 pt-32 sm:px-6 sm:pb-28 sm:pt-44">
             <p className="inline-flex items-center gap-2 rounded-full border border-primary/50 bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-widest text-primary">
               <span className="size-1.5 rounded-full bg-primary animate-ember" /> Oyuncuların sosyal ağı
@@ -109,7 +103,6 @@ function Index() {
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             {FEATURES.map(({ icon: Icon, title, text }) => (
               <article key={title} className="panel group relative overflow-hidden p-6">
-                <div className="pointer-events-none absolute -right-16 -top-16 size-40 rounded-full bg-primary/15 blur-3xl transition-opacity group-hover:opacity-100 sm:opacity-60" />
                 <div className="relative flex size-12 items-center justify-center rounded-xl bg-ember-gradient text-primary-foreground shadow-glow">
                   <Icon className="size-6" />
                 </div>

@@ -63,10 +63,6 @@ function AuthPage() {
 
   return (
     <div className="relative isolate flex min-h-screen ambient-bg items-center justify-center overflow-hidden px-4 py-10">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -right-24 -top-24 size-[30rem] rounded-full bg-primary/30 blur-[110px] animate-ember" />
-        <div className="absolute -bottom-24 -left-24 size-[26rem] rounded-full bg-ember/25 blur-[120px]" />
-      </div>
       <main className="panel relative w-full max-w-md overflow-hidden p-7 sm:p-9">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-ember-gradient" />
         <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary">

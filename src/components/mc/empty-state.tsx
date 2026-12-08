@@ -14,7 +14,6 @@ export function EmptyState({
 }) {
   return (
     <div className="panel relative overflow-hidden px-6 py-12 text-center">
-      <div className="pointer-events-none absolute inset-x-0 -top-24 mx-auto size-56 rounded-full bg-primary/20 blur-3xl" />
       <div className="relative mx-auto flex size-14 items-center justify-center rounded-2xl bg-ember-gradient text-primary-foreground shadow-glow">
         <Icon className="size-7" />
       </div>
