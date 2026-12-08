@@ -1,20 +1,24 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Check, Coins, Loader2, RefreshCw } from "lucide-react";
-import { useState } from "react";
+import { Check, Coins, Gift, Loader2, RefreshCw } from "lucide-react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { useMe } from "@/components/mc/use-me";
 import { UserAvatar } from "@/components/mc/user-avatar";
 import { Button } from "@/components/ui/button";
-import { buyFrame, meQuery, updateProfile, walletQuery, type Wallet } from "@/lib/data";
+import { buyFrame, claimDailyJetons, dailyJetonQuery, meQuery, updateProfile, walletQuery, type Wallet } from "@/lib/data";
+import { dailyRewardState } from "@/lib/daily-jetons";
 import { canAfford, frameById, FRAMES } from "@/lib/frames";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/magaza")({
   loader: async ({ context }) => {
     const me = await context.queryClient.ensureQueryData(meQuery);
-    await context.queryClient.ensureQueryData(walletQuery(me.id));
+    await Promise.all([
+      context.queryClient.ensureQueryData(walletQuery(me.id)),
+      context.queryClient.ensureQueryData(dailyJetonQuery(me.id)),
+    ]);
   },
   head: () => ({ meta: [
     { title: "Çerçeve mağazası — MarkChat" },
@@ -31,6 +35,8 @@ function FrameShop() {
   const me = useMe();
   const queryClient = useQueryClient();
   const { data: wallet, isFetching, refetch } = useSuspenseQuery(walletQuery(me.id));
+  const { data: daily } = useSuspenseQuery(dailyJetonQuery(me.id));
+  const [now, setNow] = useState<number | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
   const [collection, setCollection] = useState(false);
   const selected = frameById(picked);
@@ -64,7 +70,27 @@ function FrameShop() {
     onError: (e) => toast.error(e instanceof Error ? e.message : "Satın alma tamamlanamadı"),
     onSettled: () => queryClient.invalidateQueries({ queryKey: ["wallet"] }),
   });
-  const busy = buy.isPending || equip.isPending;
+  const claim = useMutation({
+    mutationFn: claimDailyJetons,
+    onSuccess: async (result) => {
+      queryClient.setQueryData<Wallet>(walletQuery(me.id).queryKey, (current) => ({
+        balance: result.balance,
+        ownedFrames: current?.ownedFrames ?? [],
+      }));
+      await queryClient.invalidateQueries({ queryKey: ["daily-jeton"] });
+      if (result.claimed) toast.success(`${result.reward} jeton kazandın`);
+      else toast.info("Günlük ödülünü zaten aldın");
+    },
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Günlük ödül alınamadı"),
+  });
+  useEffect(() => {
+    const update = () => setNow(Date.now());
+    update();
+    const timer = window.setInterval(update, 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const dailyState = now === null ? null : dailyRewardState(daily.nextClaimAt, now);
+  const busy = buy.isPending || equip.isPending || claim.isPending;
   const frames = collection ? FRAMES.filter((f) => wallet.ownedFrames.includes(f.id)) : FRAMES;
 
   return (
@@ -78,6 +104,18 @@ function FrameShop() {
           </Button>
         </div>
       </header>
+
+      <section aria-label="Günlük jeton ödülü" className="flex flex-wrap items-center gap-4 rounded-lg border border-primary/40 bg-card p-4">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary"><Gift className="size-6" /></span>
+        <div className="min-w-40 flex-1">
+          <h2 className="font-bold">Günlük ödül · {daily.reward} jeton</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Her 24 saatte bir ödülünü buradan alabilirsin.</p>
+        </div>
+        <Button disabled={busy || !dailyState?.ready} onClick={() => claim.mutate()} className="font-bold">
+          {claim.isPending ? <Loader2 className="animate-spin" /> : <Gift />}
+          {dailyState?.ready ? `${daily.reward} jetonu al` : dailyState ? `${dailyState.hours} sa ${dailyState.minutes} dk sonra` : "Ödül kontrol ediliyor"}
+        </Button>
+      </section>
 
       <div className="flex items-center gap-1 border-b border-border pb-3" role="group" aria-label="Mağaza görünümü">
         <Button variant={collection ? "ghost" : "secondary"} aria-pressed={!collection} onClick={() => setCollection(false)}>Tüm çerçeveler</Button>

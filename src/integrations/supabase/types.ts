@@ -54,6 +54,33 @@ export type Database = {
           },
         ]
       }
+      daily_jeton_claims: {
+        Row: {
+          last_claim_at: string
+          total_claimed: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          last_claim_at: string
+          total_claimed?: number
+          user_id: string
+        }
+        Update: {
+          last_claim_at?: string
+          total_claimed?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "daily_jeton_claims_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       follows: {
         Row: {
           created_at: string
@@ -334,6 +361,23 @@ export type Database = {
     }
     Functions: {
       buy_frame: { Args: { _frame: number }; Returns: number }
+      claim_daily_jetons: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          balance: number
+          claimed: boolean
+          next_claim_at: string
+          reward: number
+        }[]
+      }
+      daily_jeton_status: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          last_claim_at: string
+          next_claim_at: string
+          reward: number
+        }[]
+      }
       frame_price: { Args: { _frame: number }; Returns: number }
       jeton_balance: { Args: Record<PropertyKey, never>; Returns: number }
       profile_xp: { Args: { _id: string }; Returns: number }

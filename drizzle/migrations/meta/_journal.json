@@ -29,6 +29,13 @@
       "when": 1796707278480,
       "tag": "0003_frame_shop_jetons",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796747425764,
+      "tag": "0004_daily_jeton_rewards",
+      "breakpoints": true
     }
   ]
 }

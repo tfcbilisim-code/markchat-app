@@ -84,6 +84,40 @@ export async function buyFrame(frame: number): Promise<number> {
   return data;
 }
 
+export type DailyJetonStatus = {
+  lastClaimAt: string | null;
+  nextClaimAt: string;
+  reward: number;
+};
+
+export const dailyJetonQuery = (meId: string) =>
+  queryOptions({
+    queryKey: ["daily-jeton", meId],
+    queryFn: async (): Promise<DailyJetonStatus> => {
+      const { data, error } = await supabase.rpc("daily_jeton_status");
+      fail(error);
+      const row = data?.[0];
+      if (!row) throw new Error("Günlük ödül bilgisi alınamadı");
+      return { lastClaimAt: row.last_claim_at || null, nextClaimAt: row.next_claim_at, reward: row.reward };
+    },
+  });
+
+export type DailyJetonClaim = {
+  claimed: boolean;
+  balance: number;
+  nextClaimAt: string;
+  reward: number;
+};
+
+/** Claims the server-controlled reward; the database rejects claims made before 24 hours have passed. */
+export async function claimDailyJetons(): Promise<DailyJetonClaim> {
+  const { data, error } = await supabase.rpc("claim_daily_jetons");
+  fail(error);
+  const row = data?.[0];
+  if (!row) throw new Error("Günlük ödül sonucu alınamadı; bakiyeni yenileyip kontrol et.");
+  return { claimed: row.claimed, balance: row.balance, nextClaimAt: row.next_claim_at, reward: row.reward };
+}
+
 /* ---------- Media ---------- */
 
 export async function uploadImage(userId: string, file: File): Promise<string> {
