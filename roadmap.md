@@ -10,4 +10,4 @@
 - [ ] Sell jeton packs for real money (postponed by the user; waits on: user asking to add it)
 
 - [x] Explain management panel options and usage-based Cloud costs
-- [ ] Diagnose unresponsive buttons (landing buttons passed mobile checks; waits on: user identifying the page and button)
+- [ ] Diagnose all unresponsive buttons reported by the user (mobile signed-in navigation, profile edit and account menu passed; hosted build current; waits on: user opening latest preview and providing a screenshot if still unresponsive)
