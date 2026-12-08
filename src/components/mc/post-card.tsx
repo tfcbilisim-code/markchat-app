@@ -1,0 +1,240 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { Flame, Gamepad2, MessageCircle, MoreHorizontal, Send, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  addComment,
+  commentsQuery,
+  deleteComment,
+  deletePost,
+  setLike,
+  type PostView,
+} from "@/lib/data";
+import { timeAgo } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+import { useMe } from "./use-me";
+import { MediaImage, UserAvatar } from "./user-avatar";
+
+export function PostCard({ post }: { post: PostView }) {
+  const me = useMe();
+  const queryClient = useQueryClient();
+  const [showComments, setShowComments] = useState(false);
+  const refreshPosts = () => queryClient.invalidateQueries({ queryKey: ["posts"] });
+
+  const like = useMutation({
+    mutationFn: (next: boolean) => setLike(post.id, me.id, next),
+    onError: () => toast.error("Beğeni kaydedilemedi"),
+    onSettled: refreshPosts,
+  });
+  const remove = useMutation({
+    mutationFn: () => deletePost(post.id),
+    onSuccess: () => {
+      toast.success("Gönderi silindi");
+      return Promise.all([refreshPosts(), queryClient.invalidateQueries({ queryKey: ["profile"] })]);
+    },
+    onError: () => toast.error("Gönderi silinemedi"),
+  });
+
+  const liked = like.isPending ? (like.variables ?? post.likedByMe) : post.likedByMe;
+  const likeCount = post.likeCount + (liked === post.likedByMe ? 0 : liked ? 1 : -1);
+  const isMine = post.author.id === me.id;
+
+  return (
+    <article className="panel overflow-hidden">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 pt-4 sm:px-5">
+        <Link to="/u/$username" params={{ username: post.author.username }} aria-label={`${post.author.display_name || post.author.username} profili`}>
+          <UserAvatar person={post.author} className="size-11" />
+        </Link>
+        <div className="min-w-0">
+          <Link
+            to="/u/$username"
+            params={{ username: post.author.username }}
+            className="block truncate font-semibold hover:text-primary"
+          >
+            {post.author.display_name || post.author.username}
+          </Link>
+          <p className="truncate text-xs text-muted-foreground">
+            @{post.author.username} · <time dateTime={post.createdAt}>{timeAgo(post.createdAt)}</time>
+          </p>
+        </div>
+        {isMine ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button type="button" variant="ghost" size="icon" className="rounded-full" aria-label="Gönderi seçenekleri">
+                <MoreHorizontal />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem
+                className="text-destructive focus:text-destructive"
+                disabled={remove.isPending}
+                onSelect={() => remove.mutate()}
+              >
+                <Trash2 /> Gönderiyi sil
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : null}
+      </div>
+
+      {post.game ? (
+        <div className="px-4 pt-3 sm:px-5">
+          <Link
+            to="/akis"
+            search={{ game: post.game }}
+            className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/20"
+          >
+            <Gamepad2 className="size-3.5" /> {post.game}
+          </Link>
+        </div>
+      ) : null}
+
+      {post.content ? (
+        <p className="whitespace-pre-wrap break-words px-4 pt-3 text-[15px] leading-relaxed sm:px-5">
+          {post.content}
+        </p>
+      ) : null}
+
+      {post.imagePath ? (
+        <div className="mt-3 border-y border-border bg-muted">
+          <MediaImage
+            path={post.imagePath}
+            alt={`${post.author.display_name || post.author.username} tarafından paylaşılan görsel`}
+            className="aspect-video max-h-[32rem] w-full object-cover"
+          />
+        </div>
+      ) : null}
+
+      <div className="flex items-center gap-1 px-2 py-2 sm:px-3">
+        <button
+          type="button"
+          aria-pressed={liked}
+          aria-label={liked ? "Beğeniyi geri al" : "Beğen"}
+          disabled={like.isPending}
+          onClick={() => like.mutate(!liked)}
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold transition-colors hover:bg-primary/10",
+            liked ? "text-primary" : "text-muted-foreground",
+          )}
+        >
+          <Flame className={cn("size-5 transition-transform", liked && "scale-110 fill-primary")} />
+          <span>{likeCount}</span>
+        </button>
+        <button
+          type="button"
+          aria-expanded={showComments}
+          aria-label="Yorumlar"
+          onClick={() => setShowComments((v) => !v)}
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold transition-colors hover:bg-primary/10",
+            showComments ? "text-primary" : "text-muted-foreground",
+          )}
+        >
+          <MessageCircle className="size-5" />
+          <span>{post.commentCount}</span>
+        </button>
+      </div>
+
+      {showComments ? <Comments postId={post.id} /> : null}
+    </article>
+  );
+}
+
+function Comments({ postId }: { postId: string }) {
+  const me = useMe();
+  const queryClient = useQueryClient();
+  const [text, setText] = useState("");
+  const { data: comments, isPending, isError } = useQuery(commentsQuery(postId));
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["comments", postId] }),
+      queryClient.invalidateQueries({ queryKey: ["posts"] }),
+    ]);
+  const add = useMutation({
+    mutationFn: (content: string) => addComment(postId, me.id, content),
+    onSuccess: () => {
+      setText("");
+      return refresh();
+    },
+    onError: () => toast.error("Yorum gönderilemedi"),
+  });
+  const remove = useMutation({
+    mutationFn: deleteComment,
+    onSuccess: refresh,
+    onError: () => toast.error("Yorum silinemedi"),
+  });
+  const trimmed = text.trim();
+
+  return (
+    <div className="border-t border-border bg-background/40 px-4 py-4 sm:px-5">
+      {isPending ? (
+        <p className="text-sm text-muted-foreground">Yorumlar yükleniyor…</p>
+      ) : isError ? (
+        <p className="text-sm text-destructive">Yorumlar yüklenemedi.</p>
+      ) : comments.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Henüz yorum yok. İlk yorumu sen yaz.</p>
+      ) : (
+        <ul className="space-y-3">
+          {comments.map((c) => (
+            <li key={c.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5">
+              <UserAvatar person={c.author} className="size-8 text-xs" />
+              <div className="min-w-0 rounded-2xl rounded-tl-sm bg-secondary px-3 py-2">
+                <div className="flex items-center gap-2">
+                  <Link
+                    to="/u/$username"
+                    params={{ username: c.author.username }}
+                    className="truncate text-sm font-semibold hover:text-primary"
+                  >
+                    {c.author.display_name || c.author.username}
+                  </Link>
+                  <span className="shrink-0 text-xs text-muted-foreground">{timeAgo(c.createdAt)}</span>
+                  {c.author.id === me.id ? (
+                    <button
+                      type="button"
+                      aria-label="Yorumu sil"
+                      onClick={() => remove.mutate(c.id)}
+                      className="ml-auto shrink-0 text-muted-foreground hover:text-destructive"
+                    >
+                      <Trash2 className="size-3.5" />
+                    </button>
+                  ) : null}
+                </div>
+                <p className="whitespace-pre-wrap break-words text-sm">{c.content}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <form
+        className="mt-4 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (trimmed) add.mutate(trimmed);
+        }}
+      >
+        <UserAvatar person={me} className="size-8 text-xs" />
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          maxLength={500}
+          placeholder="Yorum yaz…"
+          aria-label="Yorum yaz"
+          className="h-10 w-full rounded-full border border-input bg-secondary px-4 text-sm outline-hidden placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+        />
+        <Button type="submit" size="icon" className="rounded-full" disabled={!trimmed || add.isPending} aria-label="Yorumu gönder">
+          <Send />
+        </Button>
+      </form>
+    </div>
+  );
+}

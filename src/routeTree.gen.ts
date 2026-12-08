@@ -10,33 +10,144 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedAkisRouteImport } from './routes/_authenticated/akis'
+import { Route as AuthenticatedAyarlarRouteImport } from './routes/_authenticated/ayarlar'
+import { Route as AuthenticatedKesfetRouteImport } from './routes/_authenticated/kesfet'
+import { Route as AuthenticatedTakimRouteImport } from './routes/_authenticated/takim'
+import { Route as AuthenticatedMesajlarIndexRouteImport } from './routes/_authenticated/mesajlar.index'
+import { Route as AuthenticatedMesajlarUserIdRouteImport } from './routes/_authenticated/mesajlar.$userId'
+import { Route as AuthenticatedUUsernameRouteImport } from './routes/_authenticated/u.$username'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAkisRoute = AuthenticatedAkisRouteImport.update({
+  id: '/akis',
+  path: '/akis',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAyarlarRoute = AuthenticatedAyarlarRouteImport.update({
+  id: '/ayarlar',
+  path: '/ayarlar',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedKesfetRoute = AuthenticatedKesfetRouteImport.update({
+  id: '/kesfet',
+  path: '/kesfet',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTakimRoute = AuthenticatedTakimRouteImport.update({
+  id: '/takim',
+  path: '/takim',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMesajlarIndexRoute =
+  AuthenticatedMesajlarIndexRouteImport.update({
+    id: '/mesajlar/',
+    path: '/mesajlar/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedMesajlarUserIdRoute =
+  AuthenticatedMesajlarUserIdRouteImport.update({
+    id: '/mesajlar/$userId',
+    path: '/mesajlar/$userId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedUUsernameRoute = AuthenticatedUUsernameRouteImport.update({
+  id: '/u/$username',
+  path: '/u/$username',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/akis': typeof AuthenticatedAkisRoute
+  '/ayarlar': typeof AuthenticatedAyarlarRoute
+  '/kesfet': typeof AuthenticatedKesfetRoute
+  '/takim': typeof AuthenticatedTakimRoute
+  '/mesajlar/$userId': typeof AuthenticatedMesajlarUserIdRoute
+  '/u/$username': typeof AuthenticatedUUsernameRoute
+  '/mesajlar/': typeof AuthenticatedMesajlarIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/akis': typeof AuthenticatedAkisRoute
+  '/ayarlar': typeof AuthenticatedAyarlarRoute
+  '/kesfet': typeof AuthenticatedKesfetRoute
+  '/takim': typeof AuthenticatedTakimRoute
+  '/mesajlar/$userId': typeof AuthenticatedMesajlarUserIdRoute
+  '/u/$username': typeof AuthenticatedUUsernameRoute
+  '/mesajlar': typeof AuthenticatedMesajlarIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/_authenticated/akis': typeof AuthenticatedAkisRoute
+  '/_authenticated/ayarlar': typeof AuthenticatedAyarlarRoute
+  '/_authenticated/kesfet': typeof AuthenticatedKesfetRoute
+  '/_authenticated/takim': typeof AuthenticatedTakimRoute
+  '/_authenticated/mesajlar/$userId': typeof AuthenticatedMesajlarUserIdRoute
+  '/_authenticated/u/$username': typeof AuthenticatedUUsernameRoute
+  '/_authenticated/mesajlar/': typeof AuthenticatedMesajlarIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/akis'
+    | '/ayarlar'
+    | '/kesfet'
+    | '/takim'
+    | '/mesajlar/$userId'
+    | '/u/$username'
+    | '/mesajlar/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/akis'
+    | '/ayarlar'
+    | '/kesfet'
+    | '/takim'
+    | '/mesajlar/$userId'
+    | '/u/$username'
+    | '/mesajlar'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/akis'
+    | '/_authenticated/ayarlar'
+    | '/_authenticated/kesfet'
+    | '/_authenticated/takim'
+    | '/_authenticated/mesajlar/$userId'
+    | '/_authenticated/u/$username'
+    | '/_authenticated/mesajlar/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +159,99 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/akis': {
+      id: '/_authenticated/akis'
+      path: '/akis'
+      fullPath: '/akis'
+      preLoaderRoute: typeof AuthenticatedAkisRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ayarlar': {
+      id: '/_authenticated/ayarlar'
+      path: '/ayarlar'
+      fullPath: '/ayarlar'
+      preLoaderRoute: typeof AuthenticatedAyarlarRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/kesfet': {
+      id: '/_authenticated/kesfet'
+      path: '/kesfet'
+      fullPath: '/kesfet'
+      preLoaderRoute: typeof AuthenticatedKesfetRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/takim': {
+      id: '/_authenticated/takim'
+      path: '/takim'
+      fullPath: '/takim'
+      preLoaderRoute: typeof AuthenticatedTakimRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/mesajlar/': {
+      id: '/_authenticated/mesajlar/'
+      path: '/mesajlar'
+      fullPath: '/mesajlar/'
+      preLoaderRoute: typeof AuthenticatedMesajlarIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/mesajlar/$userId': {
+      id: '/_authenticated/mesajlar/$userId'
+      path: '/mesajlar/$userId'
+      fullPath: '/mesajlar/$userId'
+      preLoaderRoute: typeof AuthenticatedMesajlarUserIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/u/$username': {
+      id: '/_authenticated/u/$username'
+      path: '/u/$username'
+      fullPath: '/u/$username'
+      preLoaderRoute: typeof AuthenticatedUUsernameRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAkisRoute: typeof AuthenticatedAkisRoute
+  AuthenticatedAyarlarRoute: typeof AuthenticatedAyarlarRoute
+  AuthenticatedKesfetRoute: typeof AuthenticatedKesfetRoute
+  AuthenticatedTakimRoute: typeof AuthenticatedTakimRoute
+  AuthenticatedMesajlarUserIdRoute: typeof AuthenticatedMesajlarUserIdRoute
+  AuthenticatedUUsernameRoute: typeof AuthenticatedUUsernameRoute
+  AuthenticatedMesajlarIndexRoute: typeof AuthenticatedMesajlarIndexRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAkisRoute: AuthenticatedAkisRoute,
+  AuthenticatedAyarlarRoute: AuthenticatedAyarlarRoute,
+  AuthenticatedKesfetRoute: AuthenticatedKesfetRoute,
+  AuthenticatedTakimRoute: AuthenticatedTakimRoute,
+  AuthenticatedMesajlarUserIdRoute: AuthenticatedMesajlarUserIdRoute,
+  AuthenticatedUUsernameRoute: AuthenticatedUUsernameRoute,
+  AuthenticatedMesajlarIndexRoute: AuthenticatedMesajlarIndexRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

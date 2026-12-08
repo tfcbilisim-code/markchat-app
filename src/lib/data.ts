@@ -1,0 +1,419 @@
+import { queryOptions } from "@tanstack/react-query";
+
+import { supabase } from "@/integrations/supabase/client";
+import type { Tables } from "@/integrations/supabase/types";
+
+export type Profile = Tables<"profiles">;
+export type Author = Pick<Profile, "id" | "username" | "display_name" | "avatar_url">;
+
+const AUTHOR = "id, username, display_name, avatar_url";
+
+function fail(error: { message: string } | null): void {
+  if (error) throw new Error(error.message);
+}
+
+/* ---------- Current user ---------- */
+
+async function fetchMe(): Promise<Profile> {
+  const { data: auth } = await supabase.auth.getUser();
+  const user = auth.user;
+  if (!user) throw new Error("Oturum bulunamadı");
+  const { data, error } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  fail(error);
+  if (data) return data;
+  const { data: created, error: insertError } = await supabase
+    .from("profiles")
+    .insert({ id: user.id, username: `oyuncu_${user.id.replace(/-/g, "").slice(0, 10)}` })
+    .select("*")
+    .single();
+  fail(insertError);
+  if (!created) throw new Error("Profil oluşturulamadı");
+  return created;
+}
+
+export const meQuery = queryOptions({ queryKey: ["me"], queryFn: fetchMe, staleTime: 5 * 60_000 });
+
+export async function updateProfile(
+  id: string,
+  patch: Partial<Pick<Profile, "username" | "display_name" | "bio" | "avatar_url" | "platform" | "favorite_games">>,
+): Promise<void> {
+  const { error } = await supabase.from("profiles").update({ ...patch, onboarded: true }).eq("id", id);
+  if (error?.code === "23505") throw new Error("Bu kullanıcı adı alınmış");
+  fail(error);
+}
+
+/* ---------- Media ---------- */
+
+export async function uploadImage(userId: string, file: File): Promise<string> {
+  if (!file.type.startsWith("image/")) throw new Error("Yalnızca görsel yükleyebilirsin");
+  if (file.size > 5 * 1024 * 1024) throw new Error("Görsel en fazla 5 MB olabilir");
+  const ext = (file.name.split(".").pop() ?? "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+  const path = `${userId}/${crypto.randomUUID()}.${ext}`;
+  const { error } = await supabase.storage.from("media").upload(path, file, { contentType: file.type });
+  fail(error);
+  return path;
+}
+
+export const mediaUrlQuery = (path: string) =>
+  queryOptions({
+    queryKey: ["media", path],
+    queryFn: async () => {
+      const { data, error } = await supabase.storage.from("media").createSignedUrl(path, 60 * 60);
+      fail(error);
+      return data?.signedUrl ?? null;
+    },
+    staleTime: 50 * 60_000,
+    gcTime: 55 * 60_000,
+  });
+
+/* ---------- Posts ---------- */
+
+export type PostView = {
+  id: string;
+  content: string;
+  imagePath: string | null;
+  game: string | null;
+  createdAt: string;
+  author: Author;
+  likeCount: number;
+  likedByMe: boolean;
+  commentCount: number;
+};
+
+export type PostFilter = { scope: "all" | "following"; game: string; authorId?: string };
+
+async function fetchFollowingIds(meId: string): Promise<string[]> {
+  const { data, error } = await supabase.from("follows").select("following_id").eq("follower_id", meId);
+  fail(error);
+  return (data ?? []).map((r) => r.following_id);
+}
+
+async function fetchPosts(meId: string, filter: PostFilter): Promise<PostView[]> {
+  let query = supabase
+    .from("posts")
+    .select(
+      `id, content, image_url, game, created_at, author:profiles!posts_author_id_fkey(${AUTHOR}), post_likes(user_id), comments(count)`,
+    )
+    .order("created_at", { ascending: false })
+    .limit(60);
+  if (filter.game) query = query.eq("game", filter.game);
+  if (filter.authorId) query = query.eq("author_id", filter.authorId);
+  if (filter.scope === "following") {
+    const ids = await fetchFollowingIds(meId);
+    query = query.in("author_id", [...ids, meId]);
+  }
+  const { data, error } = await query;
+  fail(error);
+  return (data ?? []).map((row) => ({
+    id: row.id,
+    content: row.content,
+    imagePath: row.image_url,
+    game: row.game,
+    createdAt: row.created_at,
+    author: row.author,
+    likeCount: row.post_likes.length,
+    likedByMe: row.post_likes.some((l) => l.user_id === meId),
+    commentCount: row.comments[0]?.count ?? 0,
+  }));
+}
+
+export const postsQuery = (meId: string, filter: PostFilter) =>
+  queryOptions({
+    queryKey: ["posts", meId, filter.scope, filter.game, filter.authorId ?? ""],
+    queryFn: () => fetchPosts(meId, filter),
+  });
+
+export async function createPost(input: {
+  authorId: string;
+  content: string;
+  imagePath: string | null;
+  game: string | null;
+}): Promise<void> {
+  const { error } = await supabase.from("posts").insert({
+    author_id: input.authorId,
+    content: input.content,
+    image_url: input.imagePath,
+    game: input.game,
+  });
+  fail(error);
+}
+
+export async function deletePost(id: string): Promise<void> {
+  const { error } = await supabase.from("posts").delete().eq("id", id);
+  fail(error);
+}
+
+export async function setLike(postId: string, userId: string, liked: boolean): Promise<void> {
+  const { error } = liked
+    ? await supabase.from("post_likes").upsert({ post_id: postId, user_id: userId })
+    : await supabase.from("post_likes").delete().eq("post_id", postId).eq("user_id", userId);
+  fail(error);
+}
+
+export type CommentView = { id: string; content: string; createdAt: string; author: Author };
+
+export const commentsQuery = (postId: string) =>
+  queryOptions({
+    queryKey: ["comments", postId],
+    queryFn: async (): Promise<CommentView[]> => {
+      const { data, error } = await supabase
+        .from("comments")
+        .select(`id, content, created_at, author:profiles!comments_author_id_fkey(${AUTHOR})`)
+        .eq("post_id", postId)
+        .order("created_at", { ascending: true })
+        .limit(200);
+      fail(error);
+      return (data ?? []).map((c) => ({ id: c.id, content: c.content, createdAt: c.created_at, author: c.author }));
+    },
+  });
+
+export async function addComment(postId: string, authorId: string, content: string): Promise<void> {
+  const { error } = await supabase.from("comments").insert({ post_id: postId, author_id: authorId, content });
+  fail(error);
+}
+
+export async function deleteComment(id: string): Promise<void> {
+  const { error } = await supabase.from("comments").delete().eq("id", id);
+  fail(error);
+}
+
+export const trendingGamesQuery = queryOptions({
+  queryKey: ["trending-games"],
+  queryFn: async (): Promise<{ game: string; count: number }[]> => {
+    const { data, error } = await supabase
+      .from("posts")
+      .select("game")
+      .not("game", "is", null)
+      .order("created_at", { ascending: false })
+      .limit(300);
+    fail(error);
+    const counts = new Map<string, number>();
+    for (const row of data ?? []) {
+      if (row.game) counts.set(row.game, (counts.get(row.game) ?? 0) + 1);
+    }
+    return [...counts.entries()]
+      .map(([game, count]) => ({ game, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 6);
+  },
+  staleTime: 60_000,
+});
+
+/* ---------- Teammate listings ---------- */
+
+export type LfgView = Omit<Tables<"lfg_posts">, "author_id"> & { author: Author };
+
+export const lfgQuery = (game: string) =>
+  queryOptions({
+    queryKey: ["lfg", game],
+    queryFn: async (): Promise<LfgView[]> => {
+      let query = supabase
+        .from("lfg_posts")
+        .select(
+          `id, game, title, description, skill_level, platform, play_time, slots, mic_required, is_open, created_at, author:profiles!lfg_posts_author_id_fkey(${AUTHOR})`,
+        )
+        .order("is_open", { ascending: false })
+        .order("created_at", { ascending: false })
+        .limit(80);
+      if (game) query = query.eq("game", game);
+      const { data, error } = await query;
+      fail(error);
+      return data ?? [];
+    },
+  });
+
+export type LfgInput = {
+  game: string;
+  title: string;
+  description: string;
+  skill_level: string | null;
+  platform: string | null;
+  play_time: string | null;
+  slots: number;
+  mic_required: boolean;
+};
+
+export async function createLfg(authorId: string, input: LfgInput): Promise<void> {
+  const { error } = await supabase.from("lfg_posts").insert({ author_id: authorId, ...input });
+  fail(error);
+}
+
+export async function setLfgOpen(id: string, isOpen: boolean): Promise<void> {
+  const { error } = await supabase.from("lfg_posts").update({ is_open: isOpen }).eq("id", id);
+  fail(error);
+}
+
+export async function deleteLfg(id: string): Promise<void> {
+  const { error } = await supabase.from("lfg_posts").delete().eq("id", id);
+  fail(error);
+}
+
+/* ---------- Profiles and follows ---------- */
+
+export type ProfilePage = {
+  profile: Profile;
+  followers: number;
+  following: number;
+  posts: number;
+  followedByMe: boolean;
+};
+
+export const profilePageQuery = (meId: string, username: string) =>
+  queryOptions({
+    queryKey: ["profile", meId, username],
+    queryFn: async (): Promise<ProfilePage | null> => {
+      const { data: profile, error } = await supabase
+        .from("profiles")
+        .select("*")
+        .eq("username", username)
+        .maybeSingle();
+      fail(error);
+      if (!profile) return null;
+      const [followers, following, posts, mine] = await Promise.all([
+        supabase.from("follows").select("*", { count: "exact", head: true }).eq("following_id", profile.id),
+        supabase.from("follows").select("*", { count: "exact", head: true }).eq("follower_id", profile.id),
+        supabase.from("posts").select("*", { count: "exact", head: true }).eq("author_id", profile.id),
+        supabase
+          .from("follows")
+          .select("follower_id")
+          .eq("follower_id", meId)
+          .eq("following_id", profile.id)
+          .maybeSingle(),
+      ]);
+      fail(followers.error ?? following.error ?? posts.error ?? mine.error);
+      return {
+        profile,
+        followers: followers.count ?? 0,
+        following: following.count ?? 0,
+        posts: posts.count ?? 0,
+        followedByMe: Boolean(mine.data),
+      };
+    },
+  });
+
+export const profileByIdQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["profile-by-id", id],
+    queryFn: async (): Promise<Profile | null> => {
+      const { data, error } = await supabase.from("profiles").select("*").eq("id", id).maybeSingle();
+      fail(error);
+      return data;
+    },
+  });
+
+export async function setFollow(meId: string, targetId: string, follow: boolean): Promise<void> {
+  const { error } = follow
+    ? await supabase.from("follows").upsert({ follower_id: meId, following_id: targetId })
+    : await supabase.from("follows").delete().eq("follower_id", meId).eq("following_id", targetId);
+  fail(error);
+}
+
+export type PlayerView = Profile & { followedByMe: boolean };
+
+export const playersQuery = (meId: string, search: string) =>
+  queryOptions({
+    queryKey: ["players", meId, search],
+    queryFn: async (): Promise<PlayerView[]> => {
+      let query = supabase
+        .from("profiles")
+        .select("*")
+        .neq("id", meId)
+        .order("created_at", { ascending: false })
+        .limit(40);
+      const term = search.replace(/[,()%*\\"]/g, " ").trim();
+      if (term) query = query.or(`username.ilike.%${term}%,display_name.ilike.%${term}%`);
+      const [{ data, error }, followingIds] = await Promise.all([query, fetchFollowingIds(meId)]);
+      fail(error);
+      const following = new Set(followingIds);
+      return (data ?? []).map((p) => ({ ...p, followedByMe: following.has(p.id) }));
+    },
+  });
+
+/* ---------- Direct messages ---------- */
+
+export type Message = Tables<"messages">;
+export type Conversation = { other: Author; last: Message; unread: number };
+
+export const conversationsQuery = (meId: string) =>
+  queryOptions({
+    queryKey: ["conversations", meId],
+    queryFn: async (): Promise<Conversation[]> => {
+      const { data, error } = await supabase
+        .from("messages")
+        .select("*")
+        .or(`sender_id.eq.${meId},recipient_id.eq.${meId}`)
+        .order("created_at", { ascending: false })
+        .limit(400);
+      fail(error);
+      const byOther = new Map<string, { last: Message; unread: number }>();
+      for (const m of data ?? []) {
+        const otherId = m.sender_id === meId ? m.recipient_id : m.sender_id;
+        const entry = byOther.get(otherId) ?? { last: m, unread: 0 };
+        if (m.recipient_id === meId && !m.read_at) entry.unread += 1;
+        byOther.set(otherId, entry);
+      }
+      if (byOther.size === 0) return [];
+      const { data: people, error: peopleError } = await supabase
+        .from("profiles")
+        .select(AUTHOR)
+        .in("id", [...byOther.keys()]);
+      fail(peopleError);
+      const result: Conversation[] = [];
+      for (const other of people ?? []) {
+        const entry = byOther.get(other.id);
+        if (entry) result.push({ other, ...entry });
+      }
+      return result.sort((a, b) => b.last.created_at.localeCompare(a.last.created_at));
+    },
+    refetchInterval: 15_000,
+  });
+
+export const threadQuery = (meId: string, otherId: string) =>
+  queryOptions({
+    queryKey: ["thread", meId, otherId],
+    queryFn: async (): Promise<Message[]> => {
+      const { data, error } = await supabase
+        .from("messages")
+        .select("*")
+        .or(
+          `and(sender_id.eq.${meId},recipient_id.eq.${otherId}),and(sender_id.eq.${otherId},recipient_id.eq.${meId})`,
+        )
+        .order("created_at", { ascending: false })
+        .limit(200);
+      fail(error);
+      return (data ?? []).reverse();
+    },
+    refetchInterval: 4_000,
+  });
+
+export async function sendMessage(meId: string, otherId: string, content: string): Promise<void> {
+  const { error } = await supabase
+    .from("messages")
+    .insert({ sender_id: meId, recipient_id: otherId, content });
+  fail(error);
+}
+
+export async function markThreadRead(meId: string, otherId: string): Promise<void> {
+  const { error } = await supabase
+    .from("messages")
+    .update({ read_at: new Date().toISOString() })
+    .eq("recipient_id", meId)
+    .eq("sender_id", otherId)
+    .is("read_at", null);
+  fail(error);
+}
+
+export const unreadCountQuery = (meId: string) =>
+  queryOptions({
+    queryKey: ["unread", meId],
+    queryFn: async (): Promise<number> => {
+      const { count, error } = await supabase
+        .from("messages")
+        .select("*", { count: "exact", head: true })
+        .eq("recipient_id", meId)
+        .is("read_at", null);
+      fail(error);
+      return count ?? 0;
+    },
+    refetchInterval: 20_000,
+  });
