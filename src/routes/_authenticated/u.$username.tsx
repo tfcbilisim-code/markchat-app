@@ -159,7 +159,7 @@ function ProfilePage() {
           ) : null}
 
           {progress ? (
-            <div className="mt-5 rounded-xl border border-border bg-background/40 p-3.5">
+            <div id="seviye" className="mt-5 scroll-mt-20 rounded-xl border border-border bg-background/40 p-3.5">
               <div className="flex items-baseline justify-between gap-3 text-xs">
                 <span className="font-bold">Seviye {progress.level}</span>
                 <span className="tabular-nums text-muted-foreground">

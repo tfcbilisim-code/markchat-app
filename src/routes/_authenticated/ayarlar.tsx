@@ -190,7 +190,7 @@ function SettingsPage() {
           </div>
         </div>
 
-        <div className="space-y-2">
+        <div id="arka-plan" className="scroll-mt-20 space-y-2">
           <p className="text-sm font-medium">Profil arka planı</p>
           <div className="relative h-28 overflow-hidden rounded-xl border border-border bg-ember-gradient sm:h-36">
             {coverUrl ? <img src={coverUrl} alt="" className="absolute inset-0 size-full object-cover" /> : null}
@@ -342,7 +342,7 @@ function SettingsPage() {
           </div>
         </fieldset>
 
-        <fieldset className="space-y-2">
+        <fieldset id="cerceveler" className="scroll-mt-20 space-y-2">
           <legend className="flex w-full items-center justify-between text-sm font-medium">
             Çerçeve mağazası
             <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 text-xs font-bold tabular-nums text-primary">

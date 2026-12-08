@@ -79,6 +79,7 @@
   --color-nav-messages: var(--nav-messages);
   --color-nav-profile: var(--nav-profile);
   --color-nav-settings: var(--nav-settings);
+  --color-sidebar-cover: var(--sidebar-cover);
 }
 
 @theme {
@@ -123,6 +124,7 @@
   --chart-4: oklch(0.76 0.16 150);
   --chart-5: oklch(0.7 0.12 250);
   --sidebar: oklch(0.29 0 0);
+  --sidebar-cover: oklch(0.2 0 0);
   --sidebar-foreground: oklch(0.965 0.012 75);
   --sidebar-primary: oklch(0.72 0.19 48);
   --sidebar-primary-foreground: oklch(0.17 0.03 50);

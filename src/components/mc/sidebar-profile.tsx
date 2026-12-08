@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, Trophy } from "lucide-react";
+import { ChevronRight, Coins } from "lucide-react";
 
+import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { xpQuery } from "@/lib/data";
+import { profilePageQuery, walletQuery, xpQuery } from "@/lib/data";
 import { levelProgress } from "@/lib/levels";
 
 import { useMe } from "./use-me";
@@ -13,44 +14,74 @@ export function SidebarProfile({ onOpen }: { onOpen?: () => void }) {
   const me = useMe();
   const cover = useMediaUrl(me.cover_url);
   const xp = useQuery(xpQuery(me.id));
+  const page = useQuery(profilePageQuery(me.id, me.username));
+  const wallet = useQuery(walletQuery(me.id));
   const progress = xp.data === undefined ? null : levelProgress(xp.data);
 
   return (
-    <Link
-      to="/u/$username"
-      params={{ username: me.username }}
-      onClick={onOpen}
-      aria-label="Profilimi aç"
-      className="block rounded-lg border border-border bg-card transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      <div className="relative h-24 overflow-hidden rounded-t-lg bg-muted">
+    <section aria-label="Profil özeti" className="relative isolate rounded-lg border border-border bg-card text-foreground">
+      <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden rounded-lg">
         {cover ? <img src={cover} alt="Profil arka planı" className="size-full object-cover" /> : null}
+        {cover ? <div className="absolute inset-0 bg-sidebar-cover/80" /> : null}
       </div>
-      <div className="relative px-4 pb-4">
-        <div className="-mt-7 flex items-end justify-between gap-3">
-          <UserAvatar person={me} className="ml-2 size-14 text-xl ring-4 ring-card" />
-          <ChevronRight className="mb-1 size-4 shrink-0 text-muted-foreground" />
+      <Button asChild variant="ghost" className="h-auto w-full justify-start rounded-lg px-5 pb-4 pt-7 hover:bg-accent/20">
+        <Link to="/u/$username" params={{ username: me.username }} onClick={onOpen} aria-label="Profilimi aç">
+          <span className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4">
+            <UserAvatar person={me} className="ml-1 size-16 text-2xl ring-2 ring-card" />
+            <span className="min-w-0 text-left">
+              <span className="block truncate text-lg font-bold">{me.display_name || me.username}</span>
+              <span className="mt-0.5 block truncate text-xs font-normal text-muted-foreground">@{me.username}</span>
+            </span>
+            <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+          </span>
+        </Link>
+      </Button>
+      <div className="px-4 pb-4">
+        <div className="mb-5 mt-2 grid grid-cols-3 divide-x divide-border/60 text-center">
+          {[
+            { label: "Takipçi", value: page.data?.followers },
+            { label: "Takip", value: page.data?.following },
+            { label: "Gönderi", value: page.data?.posts },
+          ].map(({ label, value }) => (
+            <div key={label} className="min-w-0">
+              <p className="text-xl font-bold tabular-nums">{value ?? "—"}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{label}</p>
+            </div>
+          ))}
         </div>
-        <p className="mt-3 truncate text-base font-bold">{me.display_name || me.username}</p>
-        <p className="truncate text-xs text-muted-foreground">@{me.username}</p>
-        <div className="mt-3 min-h-10">
+        <Button asChild variant="ghost" className="grid h-auto w-full grid-cols-[minmax(0,1fr)_auto] gap-2 rounded-full bg-background/60 px-3 py-2.5 hover:bg-background/80">
+          <Link to="/u/$username" params={{ username: me.username }} hash="seviye" onClick={onOpen} className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+            <span className="min-w-0">
           {progress ? (
             <>
-              <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 font-bold text-primary">
-                  <Trophy className="size-3.5" /> Seviye {progress.level}
+              <span className="flex items-center gap-2 text-xs">
+                <span className="shrink-0 rounded-full border border-border px-2 py-1 font-bold">
+                  Sv. {progress.level}
                 </span>
-                <span className="text-muted-foreground tabular-nums">{progress.into} / {progress.span} XP</span>
-              </div>
+                <span className="min-w-0 font-semibold tabular-nums">{progress.into} / {progress.span} XP</span>
+              </span>
               <Progress value={progress.percent} aria-label="Seviye ilerlemesi" className="mt-2 h-1.5" />
             </>
           ) : xp.isError ? (
-            <p className="text-xs text-muted-foreground">Seviye bilgisi yüklenemedi</p>
+            <span className="text-xs text-muted-foreground">Seviye bilgisi yüklenemedi</span>
           ) : (
-            <div className="h-8 animate-pulse rounded bg-muted" aria-label="Seviye yükleniyor" />
+            <span className="block h-8 animate-pulse rounded bg-muted" aria-label="Seviye yükleniyor" />
           )}
+            </span>
+            <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
+          </Link>
+        </Button>
+        <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+          <span className="flex min-w-0 items-center gap-2 text-lg font-bold tabular-nums">
+            <span aria-hidden="true" className="text-2xl">🪙</span>
+            {wallet.data ? Math.max(0, wallet.data.balance).toLocaleString("tr-TR") : "—"}
+            <span className="sr-only">jeton</span>
+          </span>
+          <Button asChild size="sm" className="shrink-0 rounded-full font-bold">
+            <Link to="/ayarlar" hash="cerceveler" onClick={onOpen}><Coins /> Mağaza</Link>
+          </Button>
         </div>
       </div>
-    </Link>
+    </section>
   );
 }
