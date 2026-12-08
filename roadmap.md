@@ -16,4 +16,4 @@
 - [x] Explain management panel options and usage-based Cloud costs
 - [ ] Diagnose all unresponsive buttons reported by the user (mobile signed-in navigation, profile edit and account menu passed; hosted build current; waits on: user opening latest preview and providing a screenshot if still unresponsive)
 - [x] Add a secure daily 25-jeton reward in the frame shop and verify 24-hour claim limits, balance updates and frame spending
-- [ ] Minecraft Bedrock LAN multiplayer needs a companion bridge outside the web app; waits on: user's Bedrock devices
+- [ ] Minecraft Bedrock LAN multiplayer on iOS and Android; native companion/tunnel may be required, waits on: same Wi-Fi or remote play
