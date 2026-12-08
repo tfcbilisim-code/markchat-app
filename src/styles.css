@@ -73,6 +73,12 @@
   --color-primary-glow: var(--primary-glow);
   --color-ember: var(--ember);
   --color-success: var(--success);
+  --color-nav-feed: var(--nav-feed);
+  --color-nav-discover: var(--nav-discover);
+  --color-nav-team: var(--nav-team);
+  --color-nav-messages: var(--nav-messages);
+  --color-nav-profile: var(--nav-profile);
+  --color-nav-settings: var(--nav-settings);
 }
 
 @theme {
@@ -102,6 +108,12 @@
   --destructive: oklch(0.64 0.22 25);
   --destructive-foreground: oklch(0.98 0.005 75);
   --success: oklch(0.76 0.16 150);
+  --nav-feed: oklch(0.79 0.17 55);
+  --nav-discover: oklch(0.79 0.13 220);
+  --nav-team: oklch(0.81 0.18 145);
+  --nav-messages: oklch(0.78 0.15 355);
+  --nav-profile: oklch(0.87 0.16 90);
+  --nav-settings: oklch(0.78 0.12 275);
   --border: oklch(0.44 0 0);
   --input: oklch(0.46 0 0);
   --ring: oklch(0.72 0.19 48);

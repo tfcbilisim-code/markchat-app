@@ -15,11 +15,13 @@ import { UserAvatar } from "./user-avatar";
 import { SidebarProfile } from "./sidebar-profile";
 
 const NAV = [
-  { to: "/akis", label: "Akış", icon: Home },
-  { to: "/kesfet", label: "Keşfet", icon: Compass },
-  { to: "/takim", label: "Takım bul", icon: Swords },
-  { to: "/mesajlar", label: "Mesajlar", icon: MessageCircle },
+  { to: "/akis", label: "Akış", icon: Home, tone: "bg-nav-feed/15 text-nav-feed ring-nav-feed/25" },
+  { to: "/kesfet", label: "Keşfet", icon: Compass, tone: "bg-nav-discover/15 text-nav-discover ring-nav-discover/25" },
+  { to: "/takim", label: "Takım bul", icon: Swords, tone: "bg-nav-team/15 text-nav-team ring-nav-team/25" },
+  { to: "/mesajlar", label: "Mesajlar", icon: MessageCircle, tone: "bg-nav-messages/15 text-nav-messages ring-nav-messages/25" },
 ] as const;
+
+const ICON_BADGE = "relative flex size-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset transition-transform motion-safe:group-hover:scale-110 motion-safe:group-focus-visible:scale-110 [&>svg]:size-5";
 
 function UnreadBadge({ count }: { count: number }) {
   if (count === 0) return null;
@@ -77,16 +79,25 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <SheetTitle className="pr-8"><Logo /></SheetTitle>
                 <SidebarProfile onOpen={() => setPanelOpen(false)} />
                 <nav aria-label="Yan panel menüsü" className="space-y-1">
-                  {NAV.map(({ to, label, icon: Icon }) => (
-                    <Button key={to} asChild variant="ghost" className="w-full justify-start">
-                      <Link to={to} onClick={() => setPanelOpen(false)}><Icon />{label}</Link>
+                  {NAV.map(({ to, label, icon: Icon, tone }) => (
+                    <Button key={to} asChild variant="ghost" className="group h-12 w-full justify-start gap-3 px-3">
+                      <Link to={to} onClick={() => setPanelOpen(false)} activeProps={{ className: "bg-accent text-foreground" }}>
+                        <span className={`${ICON_BADGE} ${tone}`}><Icon />{to === "/mesajlar" ? <UnreadBadge count={unread} /> : null}</span>
+                        {label}
+                      </Link>
                     </Button>
                   ))}
-                  <Button asChild variant="ghost" className="w-full justify-start">
-                    <Link to="/ayarlar" onClick={() => setPanelOpen(false)}><Settings />Profili düzenle</Link>
+                  <Button asChild variant="ghost" className="group h-12 w-full justify-start gap-3 px-3">
+                    <Link to="/ayarlar" onClick={() => setPanelOpen(false)}>
+                      <span className={`${ICON_BADGE} bg-nav-settings/15 text-nav-settings ring-nav-settings/25`}><Settings /></span>
+                      Profili düzenle
+                    </Link>
                   </Button>
                 </nav>
-                <Button variant="ghost" className="mt-auto justify-start" onClick={() => { setPanelOpen(false); void handleSignOut(); }}><LogOut />Çıkış yap</Button>
+                <Button variant="ghost" className="group mt-auto h-12 shrink-0 justify-start gap-3 px-3" onClick={() => { setPanelOpen(false); void handleSignOut(); }}>
+                  <span className={`${ICON_BADGE} bg-destructive/15 text-destructive ring-destructive/25`}><LogOut /></span>
+                  Çıkış yap
+                </Button>
               </SheetContent>
             </Sheet>
             <Link to="/akis" aria-label="MarkChat akış"><Logo /></Link>
@@ -105,15 +116,15 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
           <SidebarProfile />
           <nav aria-label="Ana menü" className="space-y-1">
-            {NAV.map(({ to, label, icon: Icon }) => (
+            {NAV.map(({ to, label, icon: Icon, tone }) => (
               <Link
                 key={to}
                 to={to}
-                className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                className="group flex items-center gap-3 rounded-lg px-3 py-2 font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 activeProps={{ className: "bg-primary/15 text-primary shadow-glow" }}
               >
-                <span className="relative">
-                  <Icon className="size-5" />
+                <span className={`${ICON_BADGE} ${tone}`}>
+                  <Icon />
                   {to === "/mesajlar" ? <UnreadBadge count={unread} /> : null}
                 </span>
                 {label}
@@ -122,21 +133,21 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link
               to="/u/$username"
               params={{ username: me.username }}
-              className="flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="group flex items-center gap-3 rounded-lg px-3 py-2 font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
               activeProps={{ className: "bg-primary/15 text-primary shadow-glow" }}
             >
-              <User className="size-5" /> Profilim
+              <span className={`${ICON_BADGE} bg-nav-profile/15 text-nav-profile ring-nav-profile/25`}><User /></span> Profilim
             </Link>
           </nav>
           <div className="mt-auto border-t border-border pt-3">
             <div className="grid grid-cols-2 gap-2">
               <Button asChild variant="secondary" size="sm" className="rounded-full">
                 <Link to="/ayarlar">
-                  <Settings /> Düzenle
+                  <Settings className="text-nav-settings" /> Düzenle
                 </Link>
               </Button>
               <Button type="button" variant="ghost" size="sm" className="rounded-full" onClick={() => void handleSignOut()}>
-                <LogOut /> Çıkış
+                <LogOut className="text-destructive" /> Çıkış
               </Button>
             </div>
           </div>
