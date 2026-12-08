@@ -15,6 +15,20 @@
       "when": 1796688051131,
       "tag": "0001_media_read_policy",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796707123858,
+      "tag": "0002_profile_cover_levels_frames",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796707278480,
+      "tag": "0003_frame_shop_jetons",
+      "breakpoints": true
     }
   ]
 }

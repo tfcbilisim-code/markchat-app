@@ -88,6 +88,36 @@ export type Database = {
           },
         ]
       }
+      frame_purchases: {
+        Row: {
+          created_at: string
+          frame: number
+          price: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          frame: number
+          price: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          frame?: number
+          price?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "frame_purchases_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lfg_posts: {
         Row: {
           author_id: string
@@ -257,8 +287,10 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_frame: number | null
           avatar_url: string | null
           bio: string
+          cover_url: string | null
           created_at: string
           display_name: string
           favorite_games: string[]
@@ -269,8 +301,10 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          avatar_frame?: number | null
           avatar_url?: string | null
           bio?: string
+          cover_url?: string | null
           created_at?: string
           display_name?: string
           favorite_games?: string[]
@@ -280,8 +314,10 @@ export type Database = {
           username: string
         }
         Update: {
+          avatar_frame?: number | null
           avatar_url?: string | null
           bio?: string
+          cover_url?: string | null
           created_at?: string
           display_name?: string
           favorite_games?: string[]
@@ -297,7 +333,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      buy_frame: { Args: { _frame: number }; Returns: number }
+      frame_price: { Args: { _frame: number }; Returns: number }
+      jeton_balance: { Args: Record<PropertyKey, never>; Returns: number }
+      profile_xp: { Args: { _id: string }; Returns: number }
     }
     Enums: {
       [_ in never]: never

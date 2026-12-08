@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { mediaUrlQuery } from "@/lib/data";
+import { frameById } from "@/lib/frames";
 import { initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -13,29 +14,40 @@ export function useMediaUrl(ref: string | null | undefined): string | null {
   return isExternal ? ref : (data ?? null);
 }
 
-type AvatarPerson = { display_name: string; username: string; avatar_url: string | null };
+type AvatarPerson = {
+  display_name: string;
+  username: string;
+  avatar_url: string | null;
+  avatar_frame?: number | null;
+};
 
 export function UserAvatar({ person, className }: { person: AvatarPerson; className?: string }) {
   const url = useMediaUrl(person.avatar_url);
   const label = person.display_name || person.username;
+  const frame = frameById(person.avatar_frame);
   return (
     <span
       className={cn(
-        "relative inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-ember-gradient font-display text-sm font-bold text-primary-foreground ring-2 ring-background",
+        "relative inline-flex size-10 shrink-0 rounded-full font-display text-sm font-bold text-primary-foreground ring-2 ring-background",
         className,
       )}
     >
-      {url ? (
+      <span className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-full bg-ember-gradient">
+        {url ? (
+          <img src={url} alt="" loading="lazy" referrerPolicy="no-referrer" className="size-full object-cover" />
+        ) : (
+          <span aria-hidden="true">{initials(label)}</span>
+        )}
+      </span>
+      {frame ? (
         <img
-          src={url}
+          src={frame.url}
           alt=""
-          loading="lazy"
-          referrerPolicy="no-referrer"
-          className="size-full object-cover"
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-1/2 max-w-none -translate-x-1/2 -translate-y-1/2 select-none"
+          style={{ width: `${frame.scale * 96}%`, height: `${frame.scale * 96}%` }}
         />
-      ) : (
-        <span aria-hidden="true">{initials(label)}</span>
-      )}
+      ) : null}
     </span>
   );
 }

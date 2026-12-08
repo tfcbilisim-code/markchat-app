@@ -4,9 +4,9 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 
 export type Profile = Tables<"profiles">;
-export type Author = Pick<Profile, "id" | "username" | "display_name" | "avatar_url">;
+export type Author = Pick<Profile, "id" | "username" | "display_name" | "avatar_url" | "avatar_frame">;
 
-const AUTHOR = "id, username, display_name, avatar_url";
+const AUTHOR = "id, username, display_name, avatar_url, avatar_frame";
 
 function fail(error: { message: string } | null): void {
   if (error) throw new Error(error.message);
@@ -35,10 +35,50 @@ export const meQuery = queryOptions({ queryKey: ["me"], queryFn: fetchMe, staleT
 
 export async function updateProfile(
   id: string,
-  patch: Partial<Pick<Profile, "username" | "display_name" | "bio" | "avatar_url" | "platform" | "favorite_games">>,
+  patch: Partial<
+    Pick<
+      Profile,
+      "username" | "display_name" | "bio" | "avatar_url" | "platform" | "favorite_games" | "cover_url" | "avatar_frame"
+    >
+  >,
 ): Promise<void> {
   const { error } = await supabase.from("profiles").update({ ...patch, onboarded: true }).eq("id", id);
   if (error?.code === "23505") throw new Error("Bu kullanıcı adı alınmış");
+  fail(error);
+}
+
+/** XP is computed in the database from real activity; see src/lib/levels.ts for the level rules. */
+export const xpQuery = (profileId: string) =>
+  queryOptions({
+    queryKey: ["xp", profileId],
+    queryFn: async (): Promise<number> => {
+      const { data, error } = await supabase.rpc("profile_xp", { _id: profileId });
+      fail(error);
+      return data ?? 0;
+    },
+    staleTime: 30_000,
+  });
+
+/* ---------- Jetons and frames ---------- */
+
+export type Wallet = { balance: number; ownedFrames: number[] };
+
+export const walletQuery = (meId: string) =>
+  queryOptions({
+    queryKey: ["wallet", meId],
+    queryFn: async (): Promise<Wallet> => {
+      const [balance, owned] = await Promise.all([
+        supabase.rpc("jeton_balance"),
+        supabase.from("frame_purchases").select("frame").eq("user_id", meId),
+      ]);
+      fail(balance.error ?? owned.error);
+      return { balance: balance.data ?? 0, ownedFrames: (owned.data ?? []).map((r) => r.frame) };
+    },
+  });
+
+/** Buys a frame with jetons; the database checks the balance and charges the price. */
+export async function buyFrame(frame: number): Promise<void> {
+  const { error } = await supabase.rpc("buy_frame", { _frame: frame });
   fail(error);
 }
 

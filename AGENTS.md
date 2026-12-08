@@ -35,3 +35,5 @@ use the editor.
 - Uploaded images are stored as paths in the private `media` bucket and shown through `useMediaUrl` (signed links); never store or build public URLs. Why: public buckets are blocked in this workspace.
 - App-specific UI lives in `src/components/mc/`; the theme is a single flat-gray theme with tokens in `src/styles.css`. Why: keeps the orange look consistent.
 - All user-facing copy is Turkish.
+- XP is never stored: the `profile_xp` database function computes it from real activity, and `src/lib/levels.ts` turns it into a level. Why: profile rows are user-editable, so a stored XP could be faked.
+- Avatar frames live in `src/lib/frames.ts` (CDN pointers in `src/assets/frames/`) and are bought with jetons through the `buy_frame` database function; the price list is duplicated in `frame_price` and must change in both. Jeton balance is computed (`jeton_balance`: welcome bonus + XP − spent), never stored. Why: the database is the only place that can charge and check ownership safely.

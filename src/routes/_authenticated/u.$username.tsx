@@ -1,14 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarDays, Flame, Gamepad2, MessageCircle, Monitor, Settings, UserX } from "lucide-react";
+import { CalendarDays, Coins, Flame, Gamepad2, MessageCircle, Monitor, Settings, Trophy, UserX } from "lucide-react";
 
 import { EmptyState, ListSkeleton, LoadError } from "@/components/mc/empty-state";
 import { FollowButton } from "@/components/mc/follow-button";
 import { PostCard } from "@/components/mc/post-card";
 import { useMe } from "@/components/mc/use-me";
-import { UserAvatar } from "@/components/mc/user-avatar";
+import { useMediaUrl, UserAvatar } from "@/components/mc/user-avatar";
 import { Button } from "@/components/ui/button";
-import { postsQuery, profilePageQuery } from "@/lib/data";
+import { postsQuery, profilePageQuery, walletQuery, xpQuery } from "@/lib/data";
+import { levelProgress, XP_RULES } from "@/lib/levels";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/u/$username")({
   head: ({ params }) => ({
@@ -42,6 +44,9 @@ function ProfilePage() {
     ...postsQuery(me.id, { scope: "all", game: "", authorId: profileId ?? "" }),
     enabled: Boolean(profileId),
   });
+  const xp = useQuery({ ...xpQuery(profileId ?? ""), enabled: Boolean(profileId) });
+  const coverUrl = useMediaUrl(page.data?.profile.cover_url);
+  const wallet = useQuery({ ...walletQuery(me.id), enabled: profileId === me.id });
 
   if (page.isPending) {
     return (
@@ -72,16 +77,21 @@ function ProfilePage() {
   const { profile, followers, following, posts: postCount, followedByMe } = page.data;
   const isMe = profile.id === me.id;
   const joined = new Date(profile.created_at).toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
+  const progress = xp.data === undefined ? null : levelProgress(xp.data);
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <section className="panel overflow-hidden">
-        <div className="relative h-28 bg-ember-gradient sm:h-36">
+        <div className="relative h-36 bg-ember-gradient sm:h-48">
+          {coverUrl ? <img src={coverUrl} alt="" className="absolute inset-0 size-full object-cover" /> : null}
           <div className="absolute inset-0 bg-linear-to-t from-card/80 to-transparent" />
         </div>
         <div className="px-4 pb-5 sm:px-6">
           <div className="-mt-12 grid grid-cols-[auto_minmax(0,1fr)] items-end gap-3">
-            <UserAvatar person={profile} className="size-24 text-3xl ring-4 ring-card" />
+            <UserAvatar
+              person={profile}
+              className={cn("size-24 text-3xl ring-4 ring-card", profile.avatar_frame ? "ml-5" : "")}
+            />
             <div className="flex flex-wrap justify-end gap-2 pb-1">
               {isMe ? (
                 <Button asChild variant="secondary" size="sm" className="rounded-full font-semibold">
@@ -102,7 +112,14 @@ function ProfilePage() {
             </div>
           </div>
 
-          <h1 className="mt-3 break-words text-2xl font-bold">{profile.display_name || profile.username}</h1>
+          <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+            <h1 className="min-w-0 break-words text-2xl font-bold">{profile.display_name || profile.username}</h1>
+            {progress ? (
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-ember-gradient px-2.5 py-1 text-xs font-bold text-primary-foreground">
+                <Trophy className="size-3.5" /> Seviye {progress.level}
+              </span>
+            ) : null}
+          </div>
           <p className="text-sm text-muted-foreground">@{profile.username}</p>
           {profile.bio ? (
             <p className="mt-3 whitespace-pre-wrap break-words text-[15px] leading-relaxed">{profile.bio}</p>
@@ -141,7 +158,50 @@ function ProfilePage() {
             </div>
           ) : null}
 
-          <div className="mt-5 grid grid-cols-3 divide-x divide-border rounded-xl border border-border bg-background/40 py-3">
+          {progress ? (
+            <div className="mt-5 rounded-xl border border-border bg-background/40 p-3.5">
+              <div className="flex items-baseline justify-between gap-3 text-xs">
+                <span className="font-bold">Seviye {progress.level}</span>
+                <span className="tabular-nums text-muted-foreground">
+                  {progress.into} / {progress.span} XP
+                </span>
+              </div>
+              <div
+                className="mt-2 h-2.5 overflow-hidden rounded-full bg-muted"
+                role="progressbar"
+                aria-label="Sonraki seviyeye ilerleme"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={progress.percent}
+              >
+                <div className="h-full rounded-full bg-ember-gradient" style={{ width: `${progress.percent}%` }} />
+              </div>
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                <span>Toplam {xp.data} XP</span>
+                {isMe && wallet.data ? (
+                  <Link to="/ayarlar" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
+                    <Coins className="size-3.5" /> {Math.max(0, wallet.data.balance)} jeton · Çerçeve mağazası
+                  </Link>
+                ) : null}
+              </div>
+              {isMe ? (
+                <details className="mt-2 text-xs">
+                  <summary className="cursor-pointer font-semibold text-primary">Nasıl XP ve jeton kazanılır?</summary>
+                  <p className="mt-2 text-muted-foreground">Kazandığın her XP sana 1 jeton da verir.</p>
+                  <ul className="mt-2 space-y-1 text-muted-foreground">
+                    {XP_RULES.map((rule) => (
+                      <li key={rule.label} className="flex justify-between gap-3">
+                        <span>{rule.label}</span>
+                        <span className="font-semibold tabular-nums text-foreground">+{rule.xp} XP</span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ) : null}
+            </div>
+          ) : null}
+
+          <div className="mt-4 grid grid-cols-3 divide-x divide-border rounded-xl border border-border bg-background/40 py-3">
             <Stat value={postCount} label="Gönderi" />
             <Stat value={followers} label="Takipçi" />
             <Stat value={following} label="Takip" />
