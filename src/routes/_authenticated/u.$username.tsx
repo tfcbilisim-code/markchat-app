@@ -7,6 +7,7 @@ import { FollowButton } from "@/components/mc/follow-button";
 import { PostCard } from "@/components/mc/post-card";
 import { useMe } from "@/components/mc/use-me";
 import { useMediaUrl, UserAvatar } from "@/components/mc/user-avatar";
+import { ProfilePet } from "@/components/mc/profile-pet";
 import { Button } from "@/components/ui/button";
 import { postsQuery, profilePageQuery, walletQuery, xpQuery } from "@/lib/data";
 import { levelProgress, XP_RULES } from "@/lib/levels";
@@ -121,6 +122,7 @@ function ProfilePage() {
             ) : null}
           </div>
           <p className="text-sm text-muted-foreground">@{profile.username}</p>
+          {profile.profile_pet ? <div aria-label="Profil peti" className="mt-4 flex items-center gap-3 border-b border-border pb-4"><ProfilePet id={profile.profile_pet} className="size-20" /><span className="text-sm font-semibold">Profil arkadaşım</span></div> : null}
           {profile.bio ? (
             <p className="mt-3 whitespace-pre-wrap break-words text-[15px] leading-relaxed">{profile.bio}</p>
           ) : isMe ? (

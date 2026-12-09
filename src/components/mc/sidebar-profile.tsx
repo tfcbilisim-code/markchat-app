@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, Coins } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -8,6 +8,8 @@ import { profilePageQuery, walletQuery, xpQuery } from "@/lib/data";
 import { levelProgress } from "@/lib/levels";
 
 import { useMe } from "./use-me";
+import { SidebarIcon } from "./sidebar-icon";
+import { ProfilePet } from "./profile-pet";
 import { useMediaUrl, UserAvatar } from "./user-avatar";
 
 export function SidebarProfile({ onOpen }: { onOpen?: () => void }) {
@@ -27,7 +29,7 @@ export function SidebarProfile({ onOpen }: { onOpen?: () => void }) {
       <Button asChild variant="ghost" className="h-auto w-full justify-start rounded-lg px-5 pb-4 pt-7 hover:bg-accent/20">
         <Link to="/u/$username" params={{ username: me.username }} onClick={onOpen} aria-label="Profilimi aç">
           <span className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4">
-            <UserAvatar person={me} className="ml-1 size-16 text-2xl ring-2 ring-card" />
+            <span className="relative"><UserAvatar person={me} className="ml-1 size-16 text-2xl ring-2 ring-card" /><ProfilePet id={me.profile_pet} className="pointer-events-none absolute -bottom-3 -right-3 size-8" /></span>
             <span className="min-w-0 text-left">
               <span className="block truncate text-lg font-bold">{me.display_name || me.username}</span>
               <span className="mt-0.5 block truncate text-xs font-normal text-muted-foreground">@{me.username}</span>
@@ -73,12 +75,12 @@ export function SidebarProfile({ onOpen }: { onOpen?: () => void }) {
         </Button>
         <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
           <span className="flex min-w-0 items-center gap-2 text-lg font-bold tabular-nums">
-            <span aria-hidden="true" className="text-2xl">🪙</span>
+            <SidebarIcon name="coin" className="size-7" />
             {wallet.data ? Math.max(0, wallet.data.balance).toLocaleString("tr-TR") : "—"}
             <span className="sr-only">jeton</span>
           </span>
           <Button asChild size="sm" className="shrink-0 rounded-full font-bold">
-            <Link to="/magaza" onClick={onOpen}><Coins /> Mağaza</Link>
+            <Link to="/magaza" onClick={onOpen}><SidebarIcon name="shop" className="size-6" /> Mağaza</Link>
           </Button>
         </div>
       </div>

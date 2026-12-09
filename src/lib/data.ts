@@ -38,7 +38,7 @@ export async function updateProfile(
   patch: Partial<
     Pick<
       Profile,
-      "username" | "display_name" | "bio" | "avatar_url" | "platform" | "favorite_games" | "cover_url" | "avatar_frame"
+      "username" | "display_name" | "bio" | "avatar_url" | "platform" | "favorite_games" | "cover_url" | "avatar_frame" | "profile_pet"
     >
   >,
 ): Promise<void> {

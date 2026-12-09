@@ -17,3 +17,7 @@
 - [ ] Diagnose all unresponsive buttons reported by the user (mobile signed-in navigation, profile edit and account menu passed; hosted build current; waits on: user opening latest preview and providing a screenshot if still unresponsive)
 - [x] Add a secure daily 25-jeton reward in the frame shop and verify 24-hour claim limits, balance updates and frame spending
 - [ ] Remote Minecraft Bedrock LAN bridge for iOS and Android; blocked by: separately developed native phone networking clients, compatible tunnel/relay hosting and real-device gameplay testing, unsupported by this web-only project
+- [ ] Remove pre-app landing screen and go directly to authenticated feed or sign-in
+- [ ] Replace side, top and bottom panel icons from the uploaded sheets
+- [ ] Replace frame artwork with the 20 uploaded frames while preserving purchases
+- [ ] Add selectable profile pets from the 25 uploaded sprites and verify persisted selection

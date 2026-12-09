@@ -36,6 +36,13 @@
       "when": 1796747425764,
       "tag": "0004_daily_jeton_rewards",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796793724164,
+      "tag": "0005_profile_pets_and_new_frames",
+      "breakpoints": true
     }
   ]
 }

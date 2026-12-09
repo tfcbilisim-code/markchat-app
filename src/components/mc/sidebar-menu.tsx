@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronRight, LogOut } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -57,6 +57,9 @@ export function SidebarMenu({ unread, onOpen, onSignOut }: { unread: number; onO
           </Button>
         </div>
       </Group>
+      <Button asChild variant="ghost" className={ROW}>
+        <Link to="/ayarlar" hash="petler" onClick={onOpen}><SidebarIcon name="pet" />Profil peti</Link>
+      </Button>
       <Group title="Cüzdan">
         <Button asChild variant="ghost" className={ROW}>
           <Link to="/magaza" onClick={onOpen}>
@@ -79,7 +82,7 @@ export function SidebarMenu({ unread, onOpen, onSignOut }: { unread: number; onO
           <Link to="/ayarlar" onClick={onOpen}><SidebarIcon name="settings" />Profili düzenle</Link>
         </Button>
         <Button variant="ghost" className={`${ROW} text-destructive hover:text-destructive`} onClick={onSignOut}>
-          <span className="flex size-9 shrink-0 items-center justify-center"><LogOut className="size-6" /></span>Çıkış yap
+          <SidebarIcon name="logout" />Çıkış yap
         </Button>
       </Group>
       <p className="px-2 pb-2 pt-5 text-sm font-bold">Mark<span className="text-primary">Chat</span></p>

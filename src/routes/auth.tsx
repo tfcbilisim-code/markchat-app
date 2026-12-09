@@ -1,6 +1,6 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -65,10 +65,7 @@ function AuthPage() {
     <div className="relative isolate flex min-h-screen ambient-bg items-center justify-center overflow-hidden px-4 py-10">
       <main className="panel relative w-full max-w-md overflow-hidden p-7 sm:p-9">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-ember-gradient" />
-        <Link to="/" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-primary">
-          <ArrowLeft className="size-4" /> Ana sayfa
-        </Link>
-        <div className="mt-6">
+        <div>
           <Logo />
         </div>
         <h1 className="mt-6 text-3xl font-bold">Lobiye hoş geldin</h1>

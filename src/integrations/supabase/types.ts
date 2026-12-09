@@ -324,6 +324,7 @@ export type Database = {
           id: string
           onboarded: boolean
           platform: string | null
+          profile_pet: number | null
           username: string
         }
         ComputedFields: never
@@ -338,6 +339,7 @@ export type Database = {
           id: string
           onboarded?: boolean
           platform?: string | null
+          profile_pet?: number | null
           username: string
         }
         Update: {
@@ -351,6 +353,7 @@ export type Database = {
           id?: string
           onboarded?: boolean
           platform?: string | null
+          profile_pet?: number | null
           username?: string
         }
         Relationships: []

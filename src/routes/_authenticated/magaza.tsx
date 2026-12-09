@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { useMe } from "@/components/mc/use-me";
 import { UserAvatar } from "@/components/mc/user-avatar";
+import { SidebarIcon } from "@/components/mc/sidebar-icon";
 import { Button } from "@/components/ui/button";
 import { buyFrame, claimDailyJetons, dailyJetonQuery, meQuery, updateProfile, walletQuery, type Wallet } from "@/lib/data";
 import { dailyRewardState } from "@/lib/daily-jetons";
@@ -98,7 +99,7 @@ function FrameShop() {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">Çerçeve mağazası</h1>
         <div aria-label="Jeton bakiyesi" aria-live="polite" className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
-          <Coins className="size-5 text-primary" /><span className="font-bold tabular-nums">{balance.toLocaleString("tr-TR")} jeton</span>
+          <SidebarIcon name="coin" className="size-7" /><span className="font-bold tabular-nums">{balance.toLocaleString("tr-TR")} jeton</span>
           <Button variant="ghost" size="icon" aria-label="Bakiyeyi yenile" title="Bakiyeyi yenile" disabled={isFetching || busy} onClick={() => void refetch()} className="size-7">
             <RefreshCw className={cn("size-4", isFetching && "animate-spin")} />
           </Button>
@@ -106,7 +107,7 @@ function FrameShop() {
       </header>
 
       <section aria-label="Günlük jeton ödülü" className="flex flex-wrap items-center gap-4 rounded-lg border border-primary/40 bg-card p-4">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary"><Gift className="size-6" /></span>
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary"><SidebarIcon name="gift" className="size-9" /></span>
         <div className="min-w-40 flex-1">
           <h2 className="font-bold">Günlük ödül · {daily.reward} jeton</h2>
           <p className="mt-1 text-sm text-muted-foreground">Her 24 saatte bir ödülünü buradan alabilirsin.</p>
@@ -124,7 +125,7 @@ function FrameShop() {
 
       {selected ? (
         <section aria-label="Seçilen çerçeve" className="flex flex-wrap items-center gap-5 border-b border-border px-3 pb-6 pt-4">
-          <UserAvatar person={{ ...me, avatar_frame: selected.id }} className="mx-6 size-20 ring-0" />
+          <UserAvatar person={{ ...me, avatar_frame: selected.id }} className="mx-6 my-5 size-16 ring-0" />
           <div className="min-w-0 flex-1 space-y-2">
             <h2 className="text-lg font-bold">{selected.name}</h2>
             <p className="text-sm text-muted-foreground">{owned ? (me.avatar_frame === selected.id ? "Takılı" : "Koleksiyonunda") : `${selected.price} jeton`}</p>
@@ -142,9 +143,9 @@ function FrameShop() {
           const mine = wallet.ownedFrames.includes(f.id);
           const active = me.avatar_frame === f.id;
           return (
-            <Button key={f.id} variant="ghost" aria-label={f.name} aria-pressed={picked === f.id} disabled={busy} onClick={() => setPicked(f.id)} className={cn("h-auto min-h-48 min-w-0 flex-col gap-3 overflow-visible rounded-lg border bg-card px-3 pb-4 pt-9", picked === f.id ? "border-primary bg-primary/10" : "border-border")}>
-              <UserAvatar person={{ ...me, avatar_frame: f.id }} className="size-14 ring-0" />
-              <span className="mt-5 max-w-full whitespace-normal text-center text-sm font-semibold">{f.name}</span>
+            <Button key={f.id} variant="ghost" aria-label={f.name} aria-pressed={picked === f.id} disabled={busy} onClick={() => setPicked(f.id)} className={cn("h-auto min-h-56 min-w-0 flex-col gap-3 overflow-visible rounded-lg border bg-card px-3 pb-4 pt-12", picked === f.id ? "border-primary bg-primary/10" : "border-border")}>
+              <UserAvatar person={{ ...me, avatar_frame: f.id }} className="size-12 ring-0" />
+              <span className="mt-9 max-w-full whitespace-normal text-center text-sm font-semibold">{f.name}</span>
               <span className={cn("inline-flex items-center gap-1 text-xs tabular-nums", mine ? "text-primary" : "text-muted-foreground")}>
                 {mine ? <Check className="size-3.5" /> : <Coins className="size-3.5" />}{active ? "Takılı" : mine ? "Sende" : `${f.price} jeton`}
               </span>
