@@ -14,6 +14,89 @@ export type Database = {
   }
   public: {
     Tables: {
+      audio_calls: {
+        Row: {
+          answer: string | null
+          caller_id: string
+          created_at: string
+          id: string
+          offer: string
+          recipient_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          answer?: string | null
+          caller_id: string
+          created_at?: string
+          id?: string
+          offer: string
+          recipient_id: string
+          status?: string
+        }
+        Update: {
+          answer?: string | null
+          caller_id?: string
+          created_at?: string
+          id?: string
+          offer?: string
+          recipient_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audio_calls_caller_id_fkey"
+            columns: ["caller_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "audio_calls_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      chat_preferences: {
+        Row: {
+          background: string
+          image_path: string | null
+          other_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          background?: string
+          image_path?: string | null
+          other_id: string
+          user_id: string
+        }
+        Update: {
+          background?: string
+          image_path?: string | null
+          other_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_preferences_other_id_fkey"
+            columns: ["other_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_preferences_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       comments: {
         Row: {
           author_id: string
@@ -50,6 +133,119 @@ export type Database = {
             columns: ["post_id"]
             isOneToOne: false
             referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      communities: {
+        Row: {
+          created_at: string
+          description: string
+          game: string | null
+          id: string
+          kind: string
+          name: string
+          owner_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string
+          game?: string | null
+          id?: string
+          kind?: string
+          name: string
+          owner_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          game?: string | null
+          id?: string
+          kind?: string
+          name?: string
+          owner_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "communities_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_members: {
+        Row: {
+          community_id: string
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          community_id: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          community_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_members_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_messages: {
+        Row: {
+          community_id: string
+          content: string
+          created_at: string
+          id: string
+          sender_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          community_id: string
+          content: string
+          created_at?: string
+          id?: string
+          sender_id: string
+        }
+        Update: {
+          community_id?: string
+          content?: string
+          created_at?: string
+          id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_messages_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -207,6 +403,7 @@ export type Database = {
           read_at: string | null
           recipient_id: string
           sender_id: string
+          sticker_id: number | null
         }
         ComputedFields: never
         Insert: {
@@ -216,6 +413,7 @@ export type Database = {
           read_at?: string | null
           recipient_id: string
           sender_id: string
+          sticker_id?: number | null
         }
         Update: {
           content?: string
@@ -224,6 +422,7 @@ export type Database = {
           read_at?: string | null
           recipient_id?: string
           sender_id?: string
+          sticker_id?: number | null
         }
         Relationships: [
           {
@@ -236,6 +435,36 @@ export type Database = {
           {
             foreignKeyName: "messages_sender_id_fkey"
             columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pet_purchases: {
+        Row: {
+          created_at: string
+          pet: number
+          price: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          pet: number
+          price: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          pet?: number
+          price?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pet_purchases_user_id_fkey"
+            columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -364,6 +593,7 @@ export type Database = {
     }
     Functions: {
       buy_frame: { Args: { _frame: number }; Returns: number }
+      buy_pet: { Args: { _pet: number }; Returns: number }
       claim_daily_jetons: {
         Args: Record<PropertyKey, never>
         Returns: {

@@ -1,0 +1,19 @@
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { Send, ArrowLeft, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useMe } from "@/components/mc/use-me";
+import { UserAvatar } from "@/components/mc/user-avatar";
+import { communityQuery, communityMessagesQuery, communitiesQuery, sendCommunityMessage, joinCommunity, deleteCommunity } from "@/lib/data";
+export const Route=createFileRoute("/_authenticated/topluluklar/$communityId")({head:()=>({meta:[{title:"Topluluk sohbeti — MarkChat"},{name:"description",content:"Topluluk üyeleriyle sohbet et."},{property:"og:title",content:"Topluluk sohbeti — MarkChat"},{property:"og:description",content:"Oyuncu topluluğunun üyelere özel sohbeti."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary"}]}),component:Room});
+function Room(){const me=useMe();const {communityId:id}=Route.useParams();const client=useQueryClient();const navigate=useNavigate();const {data:room,isPending,isError}=useQuery(communityQuery(id));const memberships=useQuery(communitiesQuery(me.id,""));const joined=memberships.data?.some(r=>r.id===id&&r.joined);const messages=useQuery({...communityMessagesQuery(id),enabled:Boolean(joined)});const [text,setText]=useState("");
+const send=useMutation({mutationFn:()=>sendCommunityMessage(id,me.id,text.trim()),onSuccess:async()=>{setText("");await client.invalidateQueries({queryKey:["community-messages",id]});},onError:(e)=>toast.error(e.message)});
+const membership=useMutation({mutationFn:()=>joinCommunity(me.id,id,!joined),onSuccess:()=>client.invalidateQueries({queryKey:["communities"]}),onError:(e)=>toast.error(e.message)});
+const remove=useMutation({mutationFn:()=>deleteCommunity(id),onSuccess:async()=>{await client.invalidateQueries({queryKey:["communities"]});await navigate({to:"/topluluk"});},onError:(e)=>toast.error(e.message)});
+if(isPending)return <p>Yükleniyor…</p>;if(isError||!room)return <p>Topluluk bulunamadı.</p>;
+return <div className="mx-auto max-w-3xl space-y-4"><Button asChild variant="ghost"><Link to="/topluluk"><ArrowLeft/>Topluluklar</Link></Button><header className="flex flex-wrap items-center gap-3 border-b border-border pb-4"><div className="min-w-0 flex-1"><h1 className="break-words text-2xl font-bold">{room.name}</h1><p className="break-words text-sm text-muted-foreground">{room.description}</p></div><Button variant="secondary" disabled={membership.isPending} onClick={()=>membership.mutate()}>{joined?"Ayrıl":"Katıl"}</Button>{room.owner_id===me.id?<Button variant="ghost" size="icon" aria-label="Topluluğu sil" onClick={()=>{if(window.confirm("Topluluk ve mesajları silinsin mi?"))remove.mutate();}}><Trash2/></Button>:null}</header>
+{joined?<><div aria-label="Topluluk mesajları" className="min-h-64 space-y-4">{messages.isError?<p>Mesajlar yüklenemedi.</p>:messages.data?.length===0?<p className="text-muted-foreground">Henüz mesaj yok.</p>:messages.data?.map(m=><div key={m.id} className="flex gap-3"><UserAvatar person={m.author}/><div className="min-w-0"><p className="text-xs font-bold text-primary">{m.author.display_name||m.author.username}</p><p className="whitespace-pre-wrap break-words text-sm">{m.content}</p></div></div>)}</div><form className="flex gap-2 border-t border-border pt-4" onSubmit={e=>{e.preventDefault();if(text.trim())send.mutate();}}><Input aria-label="Topluluğa mesaj yaz" placeholder="Mesaj yaz…" maxLength={2000} value={text} onChange={e=>setText(e.target.value)}/><Button size="icon" type="submit" aria-label="Topluluğa gönder" disabled={send.isPending||!text.trim()}><Send/></Button></form></>:<p className="py-10 text-muted-foreground">Sohbeti görmek için topluluğa katıl.</p>}</div>;
+}

@@ -10,6 +10,8 @@ import { SidebarIcon } from "@/components/mc/sidebar-icon";
 import { Button } from "@/components/ui/button";
 import { buyFrame, claimDailyJetons, dailyJetonQuery, meQuery, updateProfile, walletQuery, type Wallet } from "@/lib/data";
 import { dailyRewardState } from "@/lib/daily-jetons";
+import { PETS } from "@/lib/pets";
+import { PetShop } from "@/components/mc/pet-shop";
 import { canAfford, frameById, FRAMES } from "@/lib/frames";
 import { cn } from "@/lib/utils";
 
@@ -22,9 +24,9 @@ export const Route = createFileRoute("/_authenticated/magaza")({
     ]);
   },
   head: () => ({ meta: [
-    { title: "Çerçeve mağazası — MarkChat" },
+    { title: "Market — MarkChat" },
     { name: "description", content: "Jeton bakiyeni görüntüle, profil çerçevelerini satın al ve koleksiyonunu düzenle." },
-    { property: "og:title", content: "Çerçeve mağazası — MarkChat" },
+    { property: "og:title", content: "Market — MarkChat" },
     { property: "og:description", content: "MarkChat jetonlarınla profil çerçevelerini keşfet." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
@@ -39,6 +41,7 @@ function FrameShop() {
   const { data: daily } = useSuspenseQuery(dailyJetonQuery(me.id));
   const [now, setNow] = useState<number | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
+  const [section, setSection] = useState<"frames" | "pets">("frames");
   const [collection, setCollection] = useState(false);
   const selected = frameById(picked);
   const owned = selected ? wallet.ownedFrames.includes(selected.id) : false;
@@ -59,6 +62,7 @@ function FrameShop() {
       queryClient.setQueryData<Wallet>(walletQuery(me.id).queryKey, (current) => ({
         balance: remaining,
         ownedFrames: [...new Set([...(current?.ownedFrames ?? []), id])],
+        ownedPets: current?.ownedPets ?? [],
       }));
       toast.success("Çerçeve satın alındı");
       try {
@@ -77,6 +81,7 @@ function FrameShop() {
       queryClient.setQueryData<Wallet>(walletQuery(me.id).queryKey, (current) => ({
         balance: result.balance,
         ownedFrames: current?.ownedFrames ?? [],
+        ownedPets: current?.ownedPets ?? [],
       }));
       await queryClient.invalidateQueries({ queryKey: ["daily-jeton"] });
       if (result.claimed) toast.success(`${result.reward} jeton kazandın`);
@@ -97,7 +102,7 @@ function FrameShop() {
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Çerçeve mağazası</h1>
+        <h1 className="text-2xl font-bold">Market</h1>
         <div aria-label="Jeton bakiyesi" aria-live="polite" className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
           <SidebarIcon name="coin" className="size-7" /><span className="font-bold tabular-nums">{balance.toLocaleString("tr-TR")} jeton</span>
           <Button variant="ghost" size="icon" aria-label="Bakiyeyi yenile" title="Bakiyeyi yenile" disabled={isFetching || busy} onClick={() => void refetch()} className="size-7">
@@ -118,6 +123,11 @@ function FrameShop() {
         </Button>
       </section>
 
+      <div className="flex gap-2" role="group" aria-label="Market bölümü">
+        <Button variant={section === "frames" ? "secondary" : "ghost"} onClick={() => setSection("frames")}><SidebarIcon name="frame" className="size-6" />Çerçeveler</Button>
+        <Button variant={section === "pets" ? "secondary" : "ghost"} onClick={() => setSection("pets")}><SidebarIcon name="pet" className="size-6" />Profil petleri</Button>
+      </div>
+      {section === "pets" ? <PetShop /> : <>
       <div className="flex items-center gap-1 border-b border-border pb-3" role="group" aria-label="Mağaza görünümü">
         <Button variant={collection ? "ghost" : "secondary"} aria-pressed={!collection} onClick={() => setCollection(false)}>Tüm çerçeveler</Button>
         <Button variant={collection ? "secondary" : "ghost"} aria-pressed={collection} onClick={() => setCollection(true)}>Koleksiyonum · {wallet.ownedFrames.length}</Button>
@@ -155,6 +165,7 @@ function FrameShop() {
       </div>
       {collection && frames.length === 0 ? <p className="py-8 text-center text-muted-foreground">Henüz çerçeven yok.</p> : null}
       {me.avatar_frame !== null ? <Button variant="secondary" disabled={busy} onClick={() => equip.mutate(null)}>Çerçeveyi çıkar</Button> : null}
+      </>}
     </div>
   );
 }

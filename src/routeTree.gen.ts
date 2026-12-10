@@ -17,8 +17,10 @@ import { Route as AuthenticatedAyarlarRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedKesfetRouteImport } from './routes/_authenticated/kesfet'
 import { Route as AuthenticatedMagazaRouteImport } from './routes/_authenticated/magaza'
 import { Route as AuthenticatedTakimRouteImport } from './routes/_authenticated/takim'
+import { Route as AuthenticatedToplulukRouteImport } from './routes/_authenticated/topluluk'
 import { Route as AuthenticatedMesajlarIndexRouteImport } from './routes/_authenticated/mesajlar.index'
 import { Route as AuthenticatedMesajlarUserIdRouteImport } from './routes/_authenticated/mesajlar.$userId'
+import { Route as AuthenticatedTopluluklarCommunityIdRouteImport } from './routes/_authenticated/topluluklar.$communityId'
 import { Route as AuthenticatedUUsernameRouteImport } from './routes/_authenticated/u.$username'
 
 const IndexRoute = IndexRouteImport.update({
@@ -60,6 +62,11 @@ const AuthenticatedTakimRoute = AuthenticatedTakimRouteImport.update({
   path: '/takim',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedToplulukRoute = AuthenticatedToplulukRouteImport.update({
+  id: '/topluluk',
+  path: '/topluluk',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedMesajlarIndexRoute =
   AuthenticatedMesajlarIndexRouteImport.update({
     id: '/mesajlar/',
@@ -70,6 +77,12 @@ const AuthenticatedMesajlarUserIdRoute =
   AuthenticatedMesajlarUserIdRouteImport.update({
     id: '/mesajlar/$userId',
     path: '/mesajlar/$userId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedTopluluklarCommunityIdRoute =
+  AuthenticatedTopluluklarCommunityIdRouteImport.update({
+    id: '/topluluklar/$communityId',
+    path: '/topluluklar/$communityId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedUUsernameRoute = AuthenticatedUUsernameRouteImport.update({
@@ -86,7 +99,9 @@ export interface FileRoutesByFullPath {
   '/kesfet': typeof AuthenticatedKesfetRoute
   '/magaza': typeof AuthenticatedMagazaRoute
   '/takim': typeof AuthenticatedTakimRoute
+  '/topluluk': typeof AuthenticatedToplulukRoute
   '/mesajlar/$userId': typeof AuthenticatedMesajlarUserIdRoute
+  '/topluluklar/$communityId': typeof AuthenticatedTopluluklarCommunityIdRoute
   '/u/$username': typeof AuthenticatedUUsernameRoute
   '/mesajlar/': typeof AuthenticatedMesajlarIndexRoute
 }
@@ -98,7 +113,9 @@ export interface FileRoutesByTo {
   '/kesfet': typeof AuthenticatedKesfetRoute
   '/magaza': typeof AuthenticatedMagazaRoute
   '/takim': typeof AuthenticatedTakimRoute
+  '/topluluk': typeof AuthenticatedToplulukRoute
   '/mesajlar/$userId': typeof AuthenticatedMesajlarUserIdRoute
+  '/topluluklar/$communityId': typeof AuthenticatedTopluluklarCommunityIdRoute
   '/u/$username': typeof AuthenticatedUUsernameRoute
   '/mesajlar': typeof AuthenticatedMesajlarIndexRoute
 }
@@ -112,7 +129,9 @@ export interface FileRoutesById {
   '/_authenticated/kesfet': typeof AuthenticatedKesfetRoute
   '/_authenticated/magaza': typeof AuthenticatedMagazaRoute
   '/_authenticated/takim': typeof AuthenticatedTakimRoute
+  '/_authenticated/topluluk': typeof AuthenticatedToplulukRoute
   '/_authenticated/mesajlar/$userId': typeof AuthenticatedMesajlarUserIdRoute
+  '/_authenticated/topluluklar/$communityId': typeof AuthenticatedTopluluklarCommunityIdRoute
   '/_authenticated/u/$username': typeof AuthenticatedUUsernameRoute
   '/_authenticated/mesajlar/': typeof AuthenticatedMesajlarIndexRoute
 }
@@ -126,7 +145,9 @@ export interface FileRouteTypes {
     | '/kesfet'
     | '/magaza'
     | '/takim'
+    | '/topluluk'
     | '/mesajlar/$userId'
+    | '/topluluklar/$communityId'
     | '/u/$username'
     | '/mesajlar/'
   fileRoutesByTo: FileRoutesByTo
@@ -138,7 +159,9 @@ export interface FileRouteTypes {
     | '/kesfet'
     | '/magaza'
     | '/takim'
+    | '/topluluk'
     | '/mesajlar/$userId'
+    | '/topluluklar/$communityId'
     | '/u/$username'
     | '/mesajlar'
   id:
@@ -151,7 +174,9 @@ export interface FileRouteTypes {
     | '/_authenticated/kesfet'
     | '/_authenticated/magaza'
     | '/_authenticated/takim'
+    | '/_authenticated/topluluk'
     | '/_authenticated/mesajlar/$userId'
+    | '/_authenticated/topluluklar/$communityId'
     | '/_authenticated/u/$username'
     | '/_authenticated/mesajlar/'
   fileRoutesById: FileRoutesById
@@ -220,6 +245,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTakimRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/topluluk': {
+      id: '/_authenticated/topluluk'
+      path: '/topluluk'
+      fullPath: '/topluluk'
+      preLoaderRoute: typeof AuthenticatedToplulukRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/mesajlar/': {
       id: '/_authenticated/mesajlar/'
       path: '/mesajlar'
@@ -232,6 +264,13 @@ declare module '@tanstack/react-router' {
       path: '/mesajlar/$userId'
       fullPath: '/mesajlar/$userId'
       preLoaderRoute: typeof AuthenticatedMesajlarUserIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/topluluklar/$communityId': {
+      id: '/_authenticated/topluluklar/$communityId'
+      path: '/topluluklar/$communityId'
+      fullPath: '/topluluklar/$communityId'
+      preLoaderRoute: typeof AuthenticatedTopluluklarCommunityIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/u/$username': {
@@ -250,7 +289,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedKesfetRoute: typeof AuthenticatedKesfetRoute
   AuthenticatedMagazaRoute: typeof AuthenticatedMagazaRoute
   AuthenticatedTakimRoute: typeof AuthenticatedTakimRoute
+  AuthenticatedToplulukRoute: typeof AuthenticatedToplulukRoute
   AuthenticatedMesajlarUserIdRoute: typeof AuthenticatedMesajlarUserIdRoute
+  AuthenticatedTopluluklarCommunityIdRoute: typeof AuthenticatedTopluluklarCommunityIdRoute
   AuthenticatedUUsernameRoute: typeof AuthenticatedUUsernameRoute
   AuthenticatedMesajlarIndexRoute: typeof AuthenticatedMesajlarIndexRoute
 }
@@ -261,7 +302,10 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedKesfetRoute: AuthenticatedKesfetRoute,
   AuthenticatedMagazaRoute: AuthenticatedMagazaRoute,
   AuthenticatedTakimRoute: AuthenticatedTakimRoute,
+  AuthenticatedToplulukRoute: AuthenticatedToplulukRoute,
   AuthenticatedMesajlarUserIdRoute: AuthenticatedMesajlarUserIdRoute,
+  AuthenticatedTopluluklarCommunityIdRoute:
+    AuthenticatedTopluluklarCommunityIdRoute,
   AuthenticatedUUsernameRoute: AuthenticatedUUsernameRoute,
   AuthenticatedMesajlarIndexRoute: AuthenticatedMesajlarIndexRoute,
 }

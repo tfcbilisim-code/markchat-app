@@ -13,8 +13,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { updateProfile, uploadImage } from "@/lib/data";
 import { isValidUsername, normalizeUsername } from "@/lib/format";
 import { GAMES, PLATFORMS } from "@/lib/games";
-import { PETS } from "@/lib/pets";
-import { ProfilePet } from "@/components/mc/profile-pet";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/ayarlar")({
@@ -47,7 +45,6 @@ function SettingsPage() {
   const [avatar, setAvatar] = useState(me.avatar_url);
   const [cover, setCover] = useState(me.cover_url);
   const frame = me.avatar_frame;
-  const [pet, setPet] = useState(me.profile_pet);
   const coverInput = useRef<HTMLInputElement>(null);
   const coverUrl = useMediaUrl(cover);
   const refresh = () =>
@@ -84,12 +81,6 @@ function SettingsPage() {
       return refresh();
     },
     onError: (error) => toast.error(error instanceof Error ? error.message : "Arka plan yüklenemedi"),
-  });
-
-  const changePet = useMutation({
-    mutationFn: (id: number | null) => updateProfile(me.id, { profile_pet: id }),
-    onSuccess: async (_, id) => { setPet(id); toast.success(id ? "Profil petin güncellendi" : "Profil petin kaldırıldı"); await refresh(); },
-    onError: (error) => toast.error(error instanceof Error ? error.message : "Pet kaydedilemedi"),
   });
 
   const save = useMutation({
@@ -212,19 +203,6 @@ function SettingsPage() {
           </div>
           <p className="text-xs text-muted-foreground">En fazla 5 MB, yatay görseller en iyi sonucu verir.</p>
         </div>
-
-        <fieldset id="petler" className="scroll-mt-20 space-y-3">
-          <legend className="text-base font-bold">Profil peti</legend>
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-            {PETS.map((item) => (
-              <Button key={item.id} type="button" variant="ghost" aria-label={item.name} aria-pressed={pet === item.id} disabled={changePet.isPending} onClick={() => changePet.mutate(item.id)} className={cn("h-32 min-w-0 flex-col gap-2 rounded-lg border px-1", pet === item.id ? "border-primary bg-primary/10" : "border-border bg-secondary/40")}>
-                <ProfilePet id={item.id} className="size-16" />
-                <span className="w-full whitespace-normal text-center text-xs">{item.name}</span>
-              </Button>
-            ))}
-          </div>
-          {pet ? <Button type="button" variant="secondary" disabled={changePet.isPending} onClick={() => changePet.mutate(null)}><Trash2 /> Peti kaldır</Button> : null}
-        </fieldset>
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">

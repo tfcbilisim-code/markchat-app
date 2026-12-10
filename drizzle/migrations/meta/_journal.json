@@ -43,6 +43,20 @@
       "when": 1796793724164,
       "tag": "0005_profile_pets_and_new_frames",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796906909070,
+      "tag": "0006_communities_and_chat_customization",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796906958111,
+      "tag": "0007_pet_shop_and_audio_calls",
+      "breakpoints": true
     }
   ]
 }

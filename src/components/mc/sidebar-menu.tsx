@@ -20,7 +20,7 @@ const SOCIAL = [
   { to: "/akis", label: "Akış", symbol: "feed" },
   { to: "/kesfet", label: "Oyuncuları keşfet", symbol: "globe" },
   { to: "/takim", label: "Takım bul", symbol: "game" },
-  { to: "/mesajlar", label: "Mesajlar", symbol: "chat" },
+  { to: "/mesajlar", label: "Mesajlar", symbol: "bottom-chat" },
 ] as const;
 
 const ROW = "group h-13 w-full justify-start gap-3 rounded-lg px-2 text-[15px] font-medium text-foreground hover:bg-accent/50";
@@ -42,32 +42,15 @@ export function SidebarMenu({ unread, onOpen, onSignOut }: { unread: number; onO
           </Link>
         </Button>
       </Group>
-      <Group title="Görünüm">
-        <div className="grid grid-cols-2 gap-2 pt-1">
-          <Button asChild variant="secondary" className="group h-17 min-w-0 justify-start gap-2 rounded-lg border border-border px-2.5 text-xs font-bold">
-            <Link to="/magaza" onClick={onOpen}>
-              <SidebarIcon name="frame" />
-              <span className="min-w-0">Çerçeveler</span>
-            </Link>
-          </Button>
-          <Button asChild variant="secondary" className="group h-17 min-w-0 justify-start gap-2 rounded-lg border border-border px-2.5 text-xs font-bold">
-            <Link to="/ayarlar" hash="arka-plan" onClick={onOpen}>
-              <SidebarIcon name="theme" /><span className="min-w-0 whitespace-normal text-left">Profil arka planı</span>
-            </Link>
-          </Button>
-        </div>
-      </Group>
-      <Button asChild variant="ghost" className={ROW}>
-        <Link to="/ayarlar" hash="petler" onClick={onOpen}><SidebarIcon name="pet" />Profil peti</Link>
-      </Button>
       <Group title="Cüzdan">
         <Button asChild variant="ghost" className={ROW}>
           <Link to="/magaza" onClick={onOpen}>
-            <SidebarIcon name="wallet" />Jetonlarım
+            <SidebarIcon name="shop" />Market
           </Link>
         </Button>
       </Group>
       <Group title="Sosyal">
+        <Button asChild variant="ghost" className={ROW}><Link to="/topluluk" onClick={onOpen}><SidebarIcon name="people" />Topluluklar</Link></Button>
         {SOCIAL.map(({ to, label, symbol }) => (
           <Button key={to} asChild variant="ghost" className={ROW}>
             <Link to={to} onClick={onOpen} activeProps={{ className: "bg-primary/10 text-primary" }}>

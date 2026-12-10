@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Menu } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -73,7 +73,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="flex min-w-0 items-center gap-2">
             <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Yan paneli aç"><SidebarIcon name="game" className="size-8" /></Button>
+                <Button variant="ghost" size="icon" aria-label="Yan paneli aç"><Menu className="size-6 text-foreground" /></Button>
               </SheetTrigger>
               <SheetContent side="left" aria-describedby={undefined} className="flex w-[min(24rem,86vw)] max-w-none flex-col gap-0 overflow-y-auto bg-sidebar p-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-12 sm:max-w-none">
                 <SheetTitle className="sr-only">MarkChat menüsü</SheetTitle>
@@ -150,14 +150,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               {label}
             </Link>
           ))}
-          <Link
-            to="/u/$username"
-            params={{ username: me.username }}
-            className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold text-muted-foreground"
-            activeProps={{ className: "text-primary" }}
-          >
-            <SidebarIcon name="bottom-profile" className="size-9" />
-            Profil
+          <Link to="/topluluk" className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold text-muted-foreground" activeProps={{ className: "text-primary" }}>
+            <SidebarIcon name="bottom-profile" className="size-9" />Topluluk
           </Link>
         </div>
       </nav>

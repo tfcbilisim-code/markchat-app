@@ -61,18 +61,19 @@ export const xpQuery = (profileId: string) =>
 
 /* ---------- Jetons and frames ---------- */
 
-export type Wallet = { balance: number; ownedFrames: number[] };
+export type Wallet = { balance: number; ownedFrames: number[]; ownedPets?: number[] };
 
 export const walletQuery = (meId: string) =>
   queryOptions({
     queryKey: ["wallet", meId],
     queryFn: async (): Promise<Wallet> => {
-      const [balance, owned] = await Promise.all([
+      const [balance, owned, pets] = await Promise.all([
         supabase.rpc("jeton_balance"),
         supabase.from("frame_purchases").select("frame").eq("user_id", meId),
+        supabase.from("pet_purchases").select("pet").eq("user_id", meId),
       ]);
-      fail(balance.error ?? owned.error);
-      return { balance: balance.data ?? 0, ownedFrames: (owned.data ?? []).map((r) => r.frame) };
+      fail(balance.error ?? owned.error ?? pets.error);
+      return { balance: balance.data ?? 0, ownedFrames: (owned.data ?? []).map((r) => r.frame), ownedPets: (pets.data ?? []).map((r) => r.pet) };
     },
   });
 
@@ -462,10 +463,10 @@ export const threadQuery = (meId: string, otherId: string) =>
     refetchInterval: 4_000,
   });
 
-export async function sendMessage(meId: string, otherId: string, content: string): Promise<void> {
+export async function sendMessage(meId: string, otherId: string, content: string, stickerId?: number): Promise<void> {
   const { error } = await supabase
     .from("messages")
-    .insert({ sender_id: meId, recipient_id: otherId, content });
+    .insert({ sender_id: meId, recipient_id: otherId, content, ...(stickerId ? { sticker_id: stickerId } : {}) });
   fail(error);
 }
 
@@ -493,3 +494,34 @@ export const unreadCountQuery = (meId: string) =>
     },
     refetchInterval: 20_000,
   });
+
+
+export async function buyPet(pet: number): Promise<number> {
+ const {data,error}=await supabase.rpc("buy_pet",{_pet:pet}); fail(error);
+ if(typeof data!=="number") throw new Error("Satın alma sonucu alınamadı"); return data;
+}
+export const communitiesQuery=(meId:string,search:string)=>queryOptions({queryKey:["communities",meId,search],queryFn:async()=>{
+ let q=supabase.from("communities").select("*").order("created_at",{ascending:false}).limit(100);
+ const term=search.replace(/[%_*]/g,"").trim(); if(term) q=q.ilike("name",`%${term}%`);
+ const [rooms,members]=await Promise.all([q,supabase.from("community_members").select("community_id").eq("user_id",meId)]);
+ fail(rooms.error??members.error); const joined=new Set(members.data?.map(r=>r.community_id));
+ return (rooms.data??[]).map(r=>({...r,joined:joined.has(r.id)}));
+}});
+export async function createCommunity(ownerId:string,name:string,description:string,kind:"group"|"community",game:string){
+ const {data,error}=await supabase.from("communities").insert({owner_id:ownerId,name,description,kind,game:game||null}).select().single();fail(error);
+ if(!data)throw new Error("Topluluk oluşturulamadı");
+ try { await joinCommunity(ownerId,data.id,true); } catch(e) { await supabase.from("communities").delete().eq("id",data.id); throw e; } return data.id;
+}
+export async function joinCommunity(userId:string,id:string,join:boolean){
+ const {error}=join?await supabase.from("community_members").upsert({user_id:userId,community_id:id}):await supabase.from("community_members").delete().eq("user_id",userId).eq("community_id",id);fail(error);
+}
+export const communityQuery=(id:string)=>queryOptions({queryKey:["community",id],queryFn:async()=>{const {data,error}=await supabase.from("communities").select("*").eq("id",id).maybeSingle();fail(error);return data;}});
+export const communityMessagesQuery=(id:string)=>queryOptions({queryKey:["community-messages",id],queryFn:async()=>{const {data,error}=await supabase.from("community_messages").select("*, author:profiles!community_messages_sender_id_fkey(id,username,display_name,avatar_url,avatar_frame)").eq("community_id",id).order("created_at",{ascending:false}).limit(200);fail(error);return (data??[]).reverse();},refetchInterval:4000});
+export async function sendCommunityMessage(id:string,meId:string,content:string){const {error}=await supabase.from("community_messages").insert({community_id:id,sender_id:meId,content});fail(error);}
+export async function deleteCommunity(id:string){const {error}=await supabase.from("communities").delete().eq("id",id);fail(error);}
+export const chatPreferenceQuery=(meId:string,otherId:string)=>queryOptions({queryKey:["chat-preference",meId,otherId],queryFn:async()=>{const {data,error}=await supabase.from("chat_preferences").select("*").eq("user_id",meId).eq("other_id",otherId).maybeSingle();fail(error);return data;}});
+export async function saveChatPreference(meId:string,otherId:string,background:string,imagePath:string|null=null){const {error}=await supabase.from("chat_preferences").upsert({user_id:meId,other_id:otherId,background,image_path:imagePath});fail(error);}
+export type AudioCall=Tables<"audio_calls">;
+export const audioCallsQuery=(meId:string,otherId:string)=>queryOptions({queryKey:["audio-calls",meId,otherId],queryFn:async()=>{const {data,error}=await supabase.from("audio_calls").select("*").or(`and(caller_id.eq.${meId},recipient_id.eq.${otherId}),and(caller_id.eq.${otherId},recipient_id.eq.${meId})`).in("status",["ringing","accepted"]).gt("created_at",new Date(Date.now()-60*60*1000).toISOString()).order("created_at",{ascending:false}).limit(1);fail(error);return data?.[0]??null;},refetchInterval:2000});
+export async function createAudioCall(meId:string,otherId:string,offer:string){const {data,error}=await supabase.from("audio_calls").insert({caller_id:meId,recipient_id:otherId,offer}).select().single();fail(error);if(!data)throw new Error("Arama başlatılamadı");return data;}
+export async function updateAudioCall(id:string,status:"accepted"|"ended"|"declined",answer?:string){const {error}=await supabase.from("audio_calls").update({status,...(answer?{answer}:{})}).eq("id",id);fail(error);}

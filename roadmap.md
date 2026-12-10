@@ -21,3 +21,9 @@
 - [ ] Replace side, top and bottom panel icons from the uploaded sheets
 - [ ] Replace frame artwork with the 20 uploaded frames while preserving purchases
 - [ ] Add selectable profile pets from the 25 uploaded sprites and verify persisted selection
+
+- [ ] Remove sidebar decoration shortcuts; put pets and frames in market, restore hamburger button and fix chat icon
+- [ ] Replace bottom profile link with communities: create, find, join and group messaging
+- [ ] Add direct-message backgrounds and stickers
+- [ ] Sell profile pets for jetons (100 jetons assumed pending price answer)
+- [ ] Add live audio calls; verify signaling and peer connection; relay for restrictive networks needs external TURN service
