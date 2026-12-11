@@ -17,16 +17,20 @@
 - [ ] Diagnose all unresponsive buttons reported by the user (mobile signed-in navigation, profile edit and account menu passed; hosted build current; waits on: user opening latest preview and providing a screenshot if still unresponsive)
 - [x] Add a secure daily 25-jeton reward in the frame shop and verify 24-hour claim limits, balance updates and frame spending
 - [ ] Remote Minecraft Bedrock LAN bridge for iOS and Android; blocked by: separately developed native phone networking clients, compatible tunnel/relay hosting and real-device gameplay testing, unsupported by this web-only project
-- [ ] Remove pre-app landing screen and go directly to authenticated feed or sign-in
-- [ ] Replace side, top and bottom panel icons from the uploaded sheets
-- [ ] Replace frame artwork with the 20 uploaded frames while preserving purchases
-- [ ] Add selectable profile pets from the 25 uploaded sprites and verify persisted selection
+- [x] Remove pre-app landing screen and go directly to authenticated feed or sign-in
+- [x] Replace side, top and bottom panel icons from the uploaded sheets
+- [x] Replace frame artwork with the 20 uploaded frames while preserving purchases
+- [x] Add selectable profile pets from the 25 uploaded sprites and verify persisted selection
 
-- [ ] Remove sidebar decoration shortcuts; put pets and frames in market, restore hamburger button and fix chat icon
-- [ ] Replace bottom profile link with communities: create, find, join and group messaging
-- [ ] Add direct-message backgrounds and stickers
-- [ ] Sell profile pets for jetons (100 jetons assumed pending price answer)
-- [ ] Add live audio calls; verify signaling and peer connection; relay for restrictive networks needs external TURN service
+- [x] Remove sidebar decoration shortcuts; put pets and frames in market, restore hamburger button and fix chat icon
+- [x] Replace bottom profile link with communities: create, find, join and group messaging
+- [x] Add direct-message backgrounds and stickers
+- [x] Sell profile pets for jetons (100 jetons confirmed)
+- [x] Add live audio calls; two test accounts connected and ended a call successfully
+- [ ] Ensure live calls on restrictive/mobile networks; waits on: external TURN relay service
 
-- [ ] Redesign full profile: tall cover fading into gray, centered avatar/name, level-colored progress bar
-- [ ] Replace sidebar XP link with gift boxes, one unlock per achieved level; reward 25 jetons pending answer
+- [x] Redesign full profile: tall cover fading into gray, centered avatar/name, level-colored progress bar
+- [x] Replace sidebar XP link with gift boxes and pause opening in UI/database
+- [ ] Enable complete level gifts (25 jetons + frame); waits on: user-provided reward frame
+
+- [x] Match sidebar to latest references: full-width profile header, top gift/wallet controls, flat menu rows and settings footer (existing features only)

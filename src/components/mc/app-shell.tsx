@@ -75,7 +75,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label="Yan paneli aç"><Menu className="size-6 text-foreground" /></Button>
               </SheetTrigger>
-              <SheetContent side="left" aria-describedby={undefined} className="flex w-[min(24rem,86vw)] max-w-none flex-col gap-0 overflow-y-auto bg-sidebar p-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-12 sm:max-w-none">
+              <SheetContent side="left" aria-describedby={undefined} className="flex w-[min(25rem,80vw)] max-w-none flex-col gap-0 overflow-y-auto border-0 bg-sidebar p-0 pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-none">
                 <SheetTitle className="sr-only">MarkChat menüsü</SheetTitle>
                 <SidebarProfile onOpen={() => setPanelOpen(false)} />
                 <SidebarMenu unread={unread} onOpen={() => setPanelOpen(false)} onSignOut={() => { setPanelOpen(false); void handleSignOut(); }} />
@@ -93,8 +93,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-6 lg:px-6 xl:grid-cols-[18rem_minmax(0,1fr)_17rem]">
         {/* Desktop sidebar */}
-        <aside className="sticky top-0 hidden h-screen flex-col gap-5 overflow-y-auto py-6 lg:flex">
-          <Link to="/akis" aria-label="MarkChat akış" className="px-3">
+        <aside className="sticky top-0 hidden h-screen flex-col overflow-y-auto bg-sidebar py-4 lg:flex">
+          <Link to="/akis" aria-label="MarkChat akış" className="px-5 pb-4">
             <Logo />
           </Link>
           <SidebarProfile />

@@ -8,7 +8,7 @@ import { audioCallsQuery, createAudioCall, updateAudioCall } from "@/lib/data";
 async function completeIce(pc: RTCPeerConnection) {
  if(pc.iceGatheringState === "complete") return;
  await new Promise<void>((resolve,reject)=>{
- const timer=window.setTimeout(()=>{pc.removeEventListener("icegatheringstatechange",changed);reject(new Error("Bağlantı adresleri alınamadı"));},12000);
+ const timer=window.setTimeout(()=>{pc.removeEventListener("icegatheringstatechange",changed);if(pc.localDescription?.sdp.includes("a=candidate:"))resolve();else reject(new Error("Bağlantı adresleri alınamadı"));},5000);
  function changed(){if(pc.iceGatheringState==="complete"){window.clearTimeout(timer);pc.removeEventListener("icegatheringstatechange",changed);resolve();}}
  pc.addEventListener("icegatheringstatechange",changed);
  });

@@ -31,7 +31,7 @@ use the editor.
 
 ## Project rules
 - Profile routes render in a full-page AppShell without sidebars; SidebarProfile shares signed media and computed XP across desktop and mobile navigation. Why: profile entry stays consistent and opens an unobstructed page.
-- SidebarMenu shares grouped navigation and uploaded sprite-sheet icon assets on desktop and mobile; frame and wallet links open the dedicated shop, while background editing links to settings. Why: purchases stay separate from profile editing and both panels stay consistent.
+- SidebarMenu shares flat navigation rows and uploaded sprite-sheet icons across desktop and mobile; SidebarProfile owns top gift/wallet controls and the full-bleed profile header. Why: both panels follow one reference layout without duplicated decoration shortcuts.
 - Activity mutations invalidate both XP and wallet queries through invalidateActivityRewards. Why: earned and spent jetons must be current without reloading.
 - Signed-in pages live under `src/routes/_authenticated/` (client-only gate in `route.tsx`); `/` and `/auth` are public. Why: the session is in browser storage, so the server cannot check it.
 - All database reads/writes go through `src/lib/data.ts` (browser client + RLS) as `queryOptions` and plain async functions; components never call the client directly. Why: one place for query keys and invalidation.
@@ -39,7 +39,11 @@ use the editor.
 - App-specific UI lives in `src/components/mc/`; the theme is a single flat-gray theme with tokens in `src/styles.css`. Why: keeps the orange look consistent.
 - All user-facing copy is Turkish.
 - XP is never stored: the `profile_xp` database function computes it from real activity, and `src/lib/levels.ts` turns it into a level. Why: profile rows are user-editable, so a stored XP could be faked.
-- Avatar frames live in `src/lib/frames.ts` (CDN pointers in `src/assets/frames-new/`) and are bought with jetons through the `buy_frame` database function; the price list is duplicated in `frame_price` and must change in both. Jeton balance is computed (`jeton_balance`: welcome bonus + XP + claimed daily rewards − spent), never stored; daily claims are server-timed and serialized with purchases through the profile row lock. Why: the database is the only place that can grant rewards, charge and check ownership safely.
+- Avatar frames live in `src/lib/frames.ts` (CDN pointers in `src/assets/frames-new/`) and are bought with jetons through the `buy_frame` database function; the price list is duplicated in `frame_price` and must change in both. Jeton balance is computed (`jeton_balance`: welcome bonus + XP + claimed rewards − frame and pet spending), never stored; daily claims are server-timed and serialized with purchases through the profile row lock. Why: the database is the only place that can grant rewards, charge and check ownership safely.
 
 - The public index redirects client-side to the feed or sign-in; it never renders a landing page. Why: browser session determines the entry point without exposing protected content.
-- Profile pets use a shared catalog and ProfilePet renderer, with the selected ID stored on the owner-editable profile. Why: selection persists and renders consistently without inventing paid ownership rules.
+- Profile pets use a shared catalog and renderer; purchases use buy_pet and the profile trigger enforces ownership before equipping. Why: jeton charges and ownership cannot be forged in the browser.
+
+- Community membership controls message access through RLS; community owners manage the room and users manage their own memberships. Why: discovery does not expose private group messages.
+- Live audio uses authenticated participant-only call signaling and browser WebRTC, with microphone tracks stopped on hangup/unmount. Why: audio stays peer-to-peer and cannot leave the microphone running after exit.
+- Level gift opening stays blocked in both UI and database until complete reward configuration is available. Why: users must not consume an incomplete reward.

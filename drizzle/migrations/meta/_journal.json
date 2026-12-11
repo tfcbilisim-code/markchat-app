@@ -64,6 +64,13 @@
       "when": 1796969674036,
       "tag": "0008_level_gift_boxes",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797000840155,
+      "tag": "0009_pause_level_gifts_until_frames",
+      "breakpoints": true
     }
   ]
 }
