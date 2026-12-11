@@ -12,6 +12,7 @@ import { unreadCountQuery } from "@/lib/data";
 import { Logo } from "./logo";
 import { TrendingGames } from "./trending";
 import { useMe } from "./use-me";
+import { useMessageAlerts } from "./use-message-alerts";
 import { UserAvatar } from "./user-avatar";
 import { SidebarProfile } from "./sidebar-profile";
 import { SidebarMenu } from "./sidebar-menu";
@@ -38,6 +39,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useLocation({ select: (location) => location.pathname });
   const [panelOpen, setPanelOpen] = useState(false);
   useReferralClaim();
+  useMessageAlerts(me.id);
   const { data: unread = 0 } = useQuery(unreadCountQuery(me.id));
 
   const [search, setSearch] = useState("");
@@ -90,7 +92,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="text-lg font-bold">Profil</span>
             <span className="flex justify-end">
               <Button variant="ghost" size="icon" aria-label="Profili paylaş" className="size-11 [&_svg]:size-6" onClick={() => void handleShare()}><Share2 /></Button>
-              <Button asChild variant="ghost" size="icon" className="size-11 [&_svg]:size-6"><Link to="/ayarlar" aria-label="Profil ayarları"><Settings /></Link></Button>
+              <Button asChild variant="ghost" size="icon" className="size-11 [&_svg]:size-6"><Link to="/ayarlar" aria-label="Ayarlar"><Settings /></Link></Button>
             </span>
           </div>
         </header>

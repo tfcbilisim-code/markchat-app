@@ -761,6 +761,36 @@ export type Database = {
           },
         ]
       }
+      notification_settings: {
+        Row: {
+          message_alerts: boolean
+          message_sound: boolean
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          message_alerts?: boolean
+          message_sound?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          message_alerts?: boolean
+          message_sound?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pet_purchases: {
         Row: {
           created_at: string

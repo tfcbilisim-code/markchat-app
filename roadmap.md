@@ -46,3 +46,5 @@
 - [x] Communities with logo, banner and owner-managed channels
 - [x] Market tabs (pets, frames, decorations) without icons, 20 new frames, 20 decorations at 80 jetons, squared backdrop, names
 - [ ] Voice channels in communities (not requested explicitly; waits on: user asking for them)
+- [ ] Destek hattı e-postası: kullanıcıdan adres bekleniyor (şimdilik resmi MarkChat hesabına yönlendiriyor; `src/lib/support.ts`).
+- [ ] Şifre değiştirme gerçek bir hesapla denenmedi (deneme oturumu şifre değişikliğine izin vermiyor).

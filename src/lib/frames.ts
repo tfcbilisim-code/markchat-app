@@ -19,30 +19,35 @@ import f18 from "@/assets/frames-v3/frame-18.png.asset.json";
 import f19 from "@/assets/frames-v3/frame-19.png.asset.json";
 import f20 from "@/assets/frames-v3/frame-20.png.asset.json";
 
-export type AvatarFrame = { id: number; name: string; url: string; scale: number; price: number };
+/**
+ * scale: frame image width as a multiple of the avatar diameter, measured so the ring's inner edge
+ * sits on the avatar's edge. cx/cy: where the ring's centre is inside the image (0-1), since the
+ * ornaments make most rings off-centre.
+ */
+export type AvatarFrame = { id: number; name: string; url: string; scale: number; cx: number; cy: number; price: number };
 
 /** Prices are duplicated in the frame_price database function; change both together. */
 export const FRAMES: AvatarFrame[] = [
-  { id: 1, name: "Buz Kristali", url: f01.url, scale: 2.102, price: 50 },
-  { id: 2, name: "Neon Oyuncu", url: f02.url, scale: 1.808, price: 50 },
-  { id: 3, name: "Ateş Ejderi", url: f03.url, scale: 1.974, price: 100 },
-  { id: 4, name: "Orman Sarmaşığı", url: f04.url, scale: 2.245, price: 100 },
-  { id: 5, name: "Galaksi", url: f05.url, scale: 2.066, price: 150 },
-  { id: 6, name: "Kral Tacı", url: f06.url, scale: 2.021, price: 150 },
-  { id: 7, name: "Siber Çelik", url: f07.url, scale: 1.56, price: 200 },
-  { id: 8, name: "Sakura Fiyonk", url: f08.url, scale: 2.085, price: 250 },
-  { id: 9, name: "İblis Boynuzu", url: f09.url, scale: 1.944, price: 300 },
-  { id: 10, name: "Gölge Kurdu", url: f10.url, scale: 1.962, price: 350 },
-  { id: 11, name: "Buzul Tacı", url: f11.url, scale: 2.519, price: 400 },
-  { id: 12, name: "Kedi Kulaklık", url: f12.url, scale: 2.141, price: 500 },
-  { id: 13, name: "Karanlık Suikastçı", url: f13.url, scale: 2.484, price: 600 },
-  { id: 14, name: "Altın Yıldız", url: f14.url, scale: 2.079, price: 800 },
-  { id: 15, name: "Çiçek Çelengi", url: f15.url, scale: 2.139, price: 1000 },
-  { id: 16, name: "Gezegenler", url: f16.url, scale: 1.878, price: 1000 },
-  { id: 17, name: "Radyoaktif", url: f17.url, scale: 2.112, price: 1000 },
-  { id: 18, name: "Samuray", url: f18.url, scale: 2.97, price: 1000 },
-  { id: 19, name: "Şimşek", url: f19.url, scale: 1.975, price: 1000 },
-  { id: 20, name: "Ametist", url: f20.url, scale: 2.467, price: 1000 },
+  { id: 1, name: "Buz Kristali", url: f01.url, scale: 1.639, cx: 0.532, cy: 0.506, price: 50 },
+  { id: 2, name: "Neon Oyuncu", url: f02.url, scale: 1.588, cx: 0.495, cy: 0.516, price: 50 },
+  { id: 3, name: "Ateş Ejderi", url: f03.url, scale: 1.642, cx: 0.513, cy: 0.514, price: 100 },
+  { id: 4, name: "Orman Sarmaşığı", url: f04.url, scale: 1.648, cx: 0.452, cy: 0.555, price: 100 },
+  { id: 5, name: "Galaksi", url: f05.url, scale: 1.628, cx: 0.527, cy: 0.498, price: 150 },
+  { id: 6, name: "Kral Tacı", url: f06.url, scale: 1.553, cx: 0.568, cy: 0.52, price: 150 },
+  { id: 7, name: "Siber Çelik", url: f07.url, scale: 1.378, cx: 0.503, cy: 0.528, price: 200 },
+  { id: 8, name: "Sakura Fiyonk", url: f08.url, scale: 1.567, cx: 0.501, cy: 0.521, price: 250 },
+  { id: 9, name: "İblis Boynuzu", url: f09.url, scale: 1.553, cx: 0.501, cy: 0.544, price: 300 },
+  { id: 10, name: "Gölge Kurdu", url: f10.url, scale: 1.567, cx: 0.468, cy: 0.488, price: 350 },
+  { id: 11, name: "Buzul Tacı", url: f11.url, scale: 1.775, cx: 0.551, cy: 0.492, price: 400 },
+  { id: 12, name: "Kedi Kulaklık", url: f12.url, scale: 1.91, cx: 0.501, cy: 0.508, price: 500 },
+  { id: 13, name: "Karanlık Suikastçı", url: f13.url, scale: 1.747, cx: 0.461, cy: 0.504, price: 600 },
+  { id: 14, name: "Altın Yıldız", url: f14.url, scale: 1.74, cx: 0.503, cy: 0.512, price: 800 },
+  { id: 15, name: "Çiçek Çelengi", url: f15.url, scale: 1.589, cx: 0.498, cy: 0.492, price: 1000 },
+  { id: 16, name: "Gezegenler", url: f16.url, scale: 1.453, cx: 0.499, cy: 0.499, price: 1000 },
+  { id: 17, name: "Radyoaktif", url: f17.url, scale: 1.805, cx: 0.491, cy: 0.497, price: 1000 },
+  { id: 18, name: "Samuray", url: f18.url, scale: 1.981, cx: 0.501, cy: 0.458, price: 1000 },
+  { id: 19, name: "Şimşek", url: f19.url, scale: 1.66, cx: 0.501, cy: 0.48, price: 1000 },
+  { id: 20, name: "Ametist", url: f20.url, scale: 1.856, cx: 0.52, cy: 0.523, price: 1000 },
 ];
 
 export function frameById(id: number | null | undefined): AvatarFrame | null {

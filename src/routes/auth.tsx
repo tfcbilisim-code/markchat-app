@@ -1,11 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { Loader2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { Logo } from "@/components/mc/logo";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { lovable } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
 import { rememberInvite } from "@/lib/invites";
@@ -41,7 +43,9 @@ function GoogleLogo() {
 
 function AuthPage() {
   const navigate = useNavigate();
-  const [pending, setPending] = useState<Provider | null>(null);
+  const [pending, setPending] = useState<Provider | "password" | null>(null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const { davet } = Route.useSearch();
 
   // The provider redirect drops the query, so keep the invite code until sign-in finishes.
@@ -67,6 +71,18 @@ function AuthPage() {
       return;
     }
     if (result.redirected) return;
+    await navigate({ to: "/akis", replace: true });
+  }
+
+  async function signInWithPassword(event: FormEvent) {
+    event.preventDefault();
+    setPending("password");
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    setPending(null);
+    if (error) {
+      toast.error("E-posta ya da şifre hatalı");
+      return;
+    }
     await navigate({ to: "/akis", replace: true });
   }
 
@@ -112,6 +128,21 @@ function AuthPage() {
             Lovable ile devam et
           </Button>
         </div>
+        <form className="mt-6 space-y-3 border-t border-border pt-6" onSubmit={(event) => void signInWithPassword(event)}>
+          <h2 className="text-sm font-semibold">E-posta ve şifreyle giriş</h2>
+          <div className="space-y-1.5">
+            <Label htmlFor="email">E-posta</Label>
+            <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="password">Şifre</Label>
+            <Input id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+          </div>
+          <Button type="submit" variant="secondary" disabled={pending !== null} className="h-11 w-full rounded-full">
+            {pending === "password" ? <Loader2 className="animate-spin" /> : null} Giriş yap
+          </Button>
+          <p className="text-xs text-muted-foreground">Şifreni, giriş yaptıktan sonra Ayarlar'dan belirleyebilirsin.</p>
+        </form>
         <p className="mt-7 text-xs leading-relaxed text-muted-foreground">
           MarkChat'te yalnızca gerçek oyuncular var. Paylaşımların ve profilin giriş yapmış üyelere görünür;
           özel mesajlarını yalnızca sen ve yazıştığın kişi görür.

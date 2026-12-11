@@ -44,8 +44,13 @@ export function UserAvatar({ person, className }: { person: AvatarPerson; classN
           src={frame.url}
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute left-1/2 top-1/2 max-w-none -translate-x-1/2 -translate-y-1/2 select-none"
-          style={{ width: `${frame.scale * 96}%`, height: `${frame.scale * 96}%` }}
+          className="pointer-events-none absolute max-w-none select-none"
+          style={{
+            width: `${frame.scale * 100}%`,
+            height: `${frame.scale * 100}%`,
+            left: `${50 - frame.cx * frame.scale * 100}%`,
+            top: `${50 - frame.cy * frame.scale * 100}%`,
+          }}
         />
       ) : null}
     </span>

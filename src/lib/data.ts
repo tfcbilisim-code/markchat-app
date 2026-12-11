@@ -801,3 +801,63 @@ export const badgesQuery = queryOptions({
   },
   staleTime: 10 * 60_000,
 });
+
+/* ---------- Notification settings and account ---------- */
+
+export type NotificationSettings = { message_alerts: boolean; message_sound: boolean };
+
+export const notificationSettingsQuery = (meId: string) =>
+  queryOptions({
+    queryKey: ["notification-settings", meId],
+    queryFn: async (): Promise<NotificationSettings> => {
+      const { data, error } = await supabase
+        .from("notification_settings")
+        .select("message_alerts, message_sound")
+        .eq("user_id", meId)
+        .maybeSingle();
+      fail(error);
+      return data ?? { message_alerts: true, message_sound: true };
+    },
+    staleTime: 5 * 60_000,
+  });
+
+export async function saveNotificationSettings(meId: string, settings: NotificationSettings): Promise<void> {
+  const { error } = await supabase
+    .from("notification_settings")
+    .upsert({ user_id: meId, ...settings, updated_at: new Date().toISOString() });
+  fail(error);
+}
+
+export const accountQuery = queryOptions({
+  queryKey: ["account"],
+  queryFn: async (): Promise<{ email: string | null; pendingEmail: string | null }> => {
+    const { data, error } = await supabase.auth.getUser();
+    fail(error);
+    return { email: data.user?.email ?? null, pendingEmail: data.user?.new_email ?? null };
+  },
+});
+
+function authFail(error: { message: string; code?: string | undefined } | null, fallback: string): void {
+  if (!error) return;
+  const known: Record<string, string> = {
+    weak_password: "Bu şifre çok zayıf ya da bilinen bir şifre; daha güçlü bir şifre seç",
+    same_password: "Yeni şifren eskisiyle aynı olamaz",
+    reauthentication_needed: "Güvenlik için çıkış yapıp tekrar giriş yaptıktan sonra dene",
+    email_exists: "Bu e-posta başka bir hesapta kullanılıyor",
+    email_address_invalid: "Geçerli bir e-posta adresi yaz",
+    validation_failed: "Geçerli bir e-posta adresi yaz",
+    over_email_send_rate_limit: "Çok sık denedin; birkaç dakika sonra tekrar dene",
+  };
+  throw new Error((error.code && known[error.code]) || fallback);
+}
+
+export async function changePassword(password: string): Promise<void> {
+  const { error } = await supabase.auth.updateUser({ password });
+  authFail(error, "Şifre değiştirilemedi");
+}
+
+/** Sends a confirmation link; the address changes only after it is opened. */
+export async function changeEmail(email: string): Promise<void> {
+  const { error } = await supabase.auth.updateUser({ email }, { emailRedirectTo: `${window.location.origin}/auth` });
+  authFail(error, "E-posta değiştirilemedi");
+}

@@ -61,8 +61,8 @@ export function SidebarMenu({ unread, main = false, onOpen, onSignOut }: { unrea
         <Button asChild variant="ghost" className="h-auto w-full justify-start rounded-none px-1 py-3 text-left hover:bg-sidebar-accent">
           <Link to="/ayarlar" onClick={onOpen}>
             <span className="min-w-0 flex-1">
-              <span className="block text-[1.05rem] font-normal">Profil Ayarları</span>
-              <span className="mt-0.5 block whitespace-normal text-xs font-normal text-muted-foreground">Fotoğraf, arka plan ve hesap bilgilerin buradadır.</span>
+              <span className="block text-[1.05rem] font-normal">Ayarlar</span>
+              <span className="mt-0.5 block whitespace-normal text-xs font-normal text-muted-foreground">Profil, bildirimler, şifre, e-posta ve destek buradadır.</span>
             </span>
             <SidebarIcon name="settings" className="size-8" />
           </Link>

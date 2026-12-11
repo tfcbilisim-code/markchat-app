@@ -4,6 +4,7 @@ import { Camera, Check, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { AccountSettings } from "@/components/mc/account-settings";
 import { useMe } from "@/components/mc/use-me";
 import { useMediaUrl, UserAvatar } from "@/components/mc/user-avatar";
 import { Button } from "@/components/ui/button";
@@ -18,10 +19,10 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/ayarlar")({
   head: () => ({
     meta: [
-      { title: "Profili düzenle — MarkChat" },
-      { name: "description", content: "Kullanıcı adını, platformunu ve favori oyunlarını düzenle." },
-      { property: "og:title", content: "Profili düzenle — MarkChat" },
-      { property: "og:description", content: "Kullanıcı adını, platformunu ve favori oyunlarını düzenle." },
+      { title: "Ayarlar — MarkChat" },
+      { name: "description", content: "Profilini, bildirimlerini, şifreni ve e-postanı yönet; destek hattına ulaş." },
+      { property: "og:title", content: "Ayarlar — MarkChat" },
+      { property: "og:description", content: "Profilini, bildirimlerini, şifreni ve e-postanı yönet; destek hattına ulaş." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -116,17 +117,19 @@ function SettingsPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <div>
-        <h1 className="text-3xl font-bold">Profili düzenle</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Diğer oyuncular seni böyle görecek.</p>
+        <h1 className="text-3xl font-bold">Ayarlar</h1>
+        <p className="mt-1 text-sm text-muted-foreground">Profilin, bildirimlerin, hesabın ve destek hattı.</p>
       </div>
 
       <form
+        aria-labelledby="profil-baslik"
         className="panel space-y-6 p-5 sm:p-6"
         onSubmit={(e) => {
           e.preventDefault();
           if (canSave) save.mutate();
         }}
       >
+        <h2 id="profil-baslik" className="text-xl font-bold">Profili düzenle</h2>
         <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
           <UserAvatar
             person={{ display_name: displayName, username, avatar_url: avatar, avatar_frame: frame }}
@@ -316,6 +319,7 @@ function SettingsPage() {
           Kaydet
         </Button>
       </form>
+      <AccountSettings />
     </div>
   );
 }
