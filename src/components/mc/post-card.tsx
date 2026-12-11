@@ -1,7 +1,7 @@
 import { invalidateActivityRewards } from "@/lib/activity-rewards";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Flame, Gamepad2, MessageCircle, MoreHorizontal, Send, Trash2 } from "lucide-react";
+import { Flame, Gamepad2, Maximize2, MessageCircle, MoreHorizontal, Send, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -27,10 +27,11 @@ import { cn } from "@/lib/utils";
 import { useMe } from "./use-me";
 import { MediaImage, UserAvatar } from "./user-avatar";
 
-export function PostCard({ post }: { post: PostView }) {
+/** A post in the feed; `expanded` is the full-screen view with the whole image and open comments. */
+export function PostCard({ post, expanded = false, onDeleted }: { post: PostView; expanded?: boolean; onDeleted?: () => void }) {
   const me = useMe();
   const queryClient = useQueryClient();
-  const [showComments, setShowComments] = useState(false);
+  const [showComments, setShowComments] = useState(expanded);
   const refreshPosts = () => Promise.all([queryClient.invalidateQueries({ queryKey: ["posts"] }), invalidateActivityRewards(queryClient)]);
 
   const like = useMutation({
@@ -42,6 +43,7 @@ export function PostCard({ post }: { post: PostView }) {
     mutationFn: () => deletePost(post.id),
     onSuccess: () => {
       toast.success("Gönderi silindi");
+      onDeleted?.();
       return Promise.all([refreshPosts(), queryClient.invalidateQueries({ queryKey: ["profile"] })]);
     },
     onError: () => toast.error("Gönderi silinemedi"),
@@ -52,7 +54,7 @@ export function PostCard({ post }: { post: PostView }) {
   const isMine = post.author.id === me.id;
 
   return (
-    <article className="panel overflow-hidden">
+    <article className={expanded ? "overflow-hidden" : "panel overflow-hidden"}>
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 pt-4 sm:px-5">
         <Link to="/u/$username" params={{ username: post.author.username }} aria-label={`${post.author.display_name || post.author.username} profili`}>
           <UserAvatar person={post.author} className="size-11" />
@@ -103,19 +105,29 @@ export function PostCard({ post }: { post: PostView }) {
       ) : null}
 
       {post.content ? (
-        <p className="whitespace-pre-wrap break-words px-4 pt-3 text-[15px] leading-relaxed sm:px-5">
-          {post.content}
-        </p>
+        expanded ? (
+          <p className="whitespace-pre-wrap break-words px-4 pt-3 text-base leading-relaxed sm:px-5">{post.content}</p>
+        ) : (
+          <Link to="/gonderi/$postId" params={{ postId: post.id }} className="block whitespace-pre-wrap break-words px-4 pt-3 text-[15px] leading-relaxed sm:px-5">
+            {post.content}
+          </Link>
+        )
       ) : null}
 
       {post.imagePath ? (
-        <div className="mt-3 border-y border-border bg-muted">
-          <MediaImage
-            path={post.imagePath}
-            alt={`${post.author.display_name || post.author.username} tarafından paylaşılan görsel`}
-            className="aspect-video max-h-[32rem] w-full object-cover"
-          />
-        </div>
+        expanded ? (
+          <div className="mt-3 bg-muted">
+            <MediaImage path={post.imagePath} alt={`${post.author.display_name || post.author.username} tarafından paylaşılan görsel`} className="min-h-40 w-full object-contain" />
+          </div>
+        ) : (
+          <Link to="/gonderi/$postId" params={{ postId: post.id }} aria-label="Gönderiyi tam ekran aç" className="mt-3 block border-y border-border bg-muted">
+            <MediaImage
+              path={post.imagePath}
+              alt={`${post.author.display_name || post.author.username} tarafından paylaşılan görsel`}
+              className="aspect-video max-h-[32rem] w-full object-cover"
+            />
+          </Link>
+        )
       ) : null}
 
       <div className="flex items-center gap-1 px-2 py-2 sm:px-3">
@@ -146,6 +158,16 @@ export function PostCard({ post }: { post: PostView }) {
           <MessageCircle className="size-5" />
           <span>{post.commentCount}</span>
         </button>
+        {expanded ? null : (
+          <Link
+            to="/gonderi/$postId"
+            params={{ postId: post.id }}
+            aria-label="Tam ekran aç"
+            className="ml-auto inline-flex items-center rounded-full px-3 py-2 text-muted-foreground transition-colors hover:bg-primary/10"
+          >
+            <Maximize2 className="size-5" />
+          </Link>
+        )}
       </div>
 
       {showComments ? <Comments postId={post.id} /> : null}

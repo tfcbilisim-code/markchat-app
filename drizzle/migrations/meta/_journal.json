@@ -113,6 +113,20 @@
       "when": 1797010145221,
       "tag": "0015_community_roles_stickers_locks_display",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797012154713,
+      "tag": "0016_nfts_and_notifications_seen",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797012193740,
+      "tag": "0017_nft_creation_fee_1000",
+      "breakpoints": true
     }
   ]
 }

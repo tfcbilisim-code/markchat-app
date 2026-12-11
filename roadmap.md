@@ -39,7 +39,7 @@
 - [ ] Add real coupon codes; waits on: codes and jeton amounts from the user
 - [ ] Facebook/Instagram follow rows in sidebar; waits on: the user's page links
 - [x] Mobile top/bottom bars per reference (menu, search, line icons; label-less tabs with centre +) and blue-gray theme rgb(35,37,49)
-- [ ] Notification bell in top bar; waits on: user confirming they want a notifications page
+- [x] Notification bell in top bar + notifications page
 - [x] Sharper sidebar icons, no placeholder profile icon, full-screen chat with white bubbles, reference profile layout
 - [x] Single search bar on phones; blue tick + MarkChat Admin badge and 10,000 jetons for the markchat account
 - [x] Smaller profile avatar, jeton gifts between mutual followers, best friend on profiles
@@ -52,4 +52,8 @@
 - [x] Settings without profile editing; theme (main, white, black) and screen size; official logo on sign-in and admin badge
 - [x] Best friend card on profiles, in-game names and IDs, posting from the + button
 - [x] Minecraft frames (300), pets and decorations in the market and a home preview of one of each
-- [ ] Home screen gradient background image; waits on: the user uploading the image (a built-in orange fade is used meanwhile)
+- [x] Home screen Minecraft backdrop image with fade; frame preview without the user's avatar
+- [x] Full-screen post view
+- [x] NFT creation (1000 jetons) and jeton marketplace
+- [x] New sidebar icons, labelled bottom bar
+- [x] MarkChat Admin badge: orange person icon instead of the logo

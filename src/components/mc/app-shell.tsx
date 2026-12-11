@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Gamepad2, Home, Menu, MessageCircle, Plus, Radio, Search, Settings, Share2, Store, Users } from "lucide-react";
+import { ArrowLeft, Bell, Gamepad2, Home, Menu, MessageCircle, Plus, Radio, Search, Settings, Share2, Store, Users } from "lucide-react";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
-import { displaySettingsQuery, unreadCountQuery } from "@/lib/data";
+import { displaySettingsQuery, notificationsQuery, notificationsSeenQuery, unreadCountQuery } from "@/lib/data";
+import { unseenCount } from "@/lib/notifications";
 import { applyDisplay } from "@/lib/display";
 
 import { Composer } from "./composer";
@@ -22,14 +23,15 @@ import { SidebarMenu } from "./sidebar-menu";
 import { SidebarIcon } from "./sidebar-icon";
 import { useReferralClaim } from "./use-referral-claim";
 
-const TAB = "relative flex h-16 items-center justify-center text-muted-foreground";
+const TAB = "relative flex h-[4.25rem] flex-col items-center justify-center gap-1 text-muted-foreground";
+const TAB_LABEL = "text-[11px] font-semibold leading-none";
 const TAB_ACTIVE = { className: "text-primary" };
 
-function UnreadBadge({ count }: { count: number }) {
+function UnreadBadge({ count, label = "Okunmamış mesaj: " }: { count: number; label?: string }) {
   if (count === 0) return null;
   return (
     <span className="absolute -right-1.5 -top-1.5 flex min-w-4.5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-bold leading-4.5 text-primary-foreground shadow-glow">
-      <span className="sr-only">Okunmamış mesaj: </span>
+      <span className="sr-only">{label}</span>
       {count > 99 ? "99+" : count}
     </span>
   );
@@ -44,6 +46,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   useReferralClaim();
   useMessageAlerts(me.id);
   const { data: unread = 0 } = useQuery(unreadCountQuery(me.id));
+
+  const { data: notifications } = useQuery(notificationsQuery(me.id));
+  const { data: seenAt } = useQuery(notificationsSeenQuery(me.id));
+  const alerts = notifications && seenAt !== undefined ? unseenCount(notifications, seenAt) : 0;
 
   const [composing, setComposing] = useState(false);
   const { data: display } = useQuery(displaySettingsQuery(me.id));
@@ -82,6 +88,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   // A one-to-one chat fills the whole screen: no bars, no side panels.
   if (/^\/mesajlar\/[^/]+/.test(pathname)) {
     return <div className="h-dvh bg-background">{children}</div>;
+  }
+
+  // A single post opens full screen with its own header.
+  if (pathname.startsWith("/gonderi/")) {
+    return <div className="min-h-dvh bg-background">{children}</div>;
   }
 
   if (pathname.startsWith("/u/")) {
@@ -135,8 +146,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             />
           </form>
           <div className="flex items-center">
-            <Button asChild variant="ghost" size="icon" className="size-11 [&_svg]:size-6"><Link to="/magaza" aria-label="Market"><Store className="size-6 text-foreground" /></Link></Button>
-            <Button asChild variant="ghost" size="icon" className="size-11 [&_svg]:size-6"><Link to="/kesfet" search={{ q: "" }} aria-label="Oyuncular"><Users className="size-6 text-foreground" /></Link></Button>
+            <Button asChild variant="ghost" size="icon" className="size-10 [&_svg]:size-6"><Link to="/magaza" aria-label="Market"><Store className="size-6 text-foreground" /></Link></Button>
+            <Button asChild variant="ghost" size="icon" className="size-10 [&_svg]:size-6">
+              <Link to="/bildirimler" aria-label="Bildirimler"><span className="relative"><Bell className="size-6 text-foreground" /><UnreadBadge count={alerts} label="Yeni bildirim: " /></span></Link>
+            </Button>
+            <Button asChild variant="ghost" size="icon" className="size-10 [&_svg]:size-6"><Link to="/kesfet" search={{ q: "" }} aria-label="Oyuncular"><Users className="size-6 text-foreground" /></Link></Button>
           </div>
         </div>
       </header>
@@ -151,7 +165,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="px-5 pt-4">
             <Button className="w-full rounded-full font-bold" onClick={() => setComposing(true)}><Plus />Gönderi paylaş</Button>
           </div>
-          <SidebarMenu main unread={unread} onSignOut={() => void handleSignOut()} />
+          <SidebarMenu main unread={unread} alerts={alerts} onSignOut={() => void handleSignOut()} />
         </aside>
 
         <main className="min-w-0 px-4 pb-28 pt-5 lg:px-0 lg:pb-10 lg:pt-6">
@@ -197,14 +211,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         className="fixed inset-x-0 bottom-0 z-40 bg-background pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <div className="grid grid-cols-5 items-center">
-          <Link to="/akis" search={{ tab: "all", game: "" }} aria-label="Akış" className={TAB} activeProps={TAB_ACTIVE}><Home className="size-7" /></Link>
-          <Link to="/topluluk" aria-label="Topluluk" className={TAB} activeProps={TAB_ACTIVE}><Radio className="size-7" /></Link>
-          <span className="flex justify-center">
-            <Button size="icon" aria-label="Gönderi paylaş" className="size-12 rounded-full [&_svg]:size-7" onClick={() => setComposing(true)}><Plus className="size-7" strokeWidth={3} /></Button>
-          </span>
-          <Link to="/takim" search={{ game: "" }} aria-label="Takım bul" className={TAB} activeProps={TAB_ACTIVE}><Gamepad2 className="size-7" /></Link>
-          <Link to="/mesajlar" aria-label="Mesajlar" className={TAB} activeProps={TAB_ACTIVE}>
-            <span className="relative"><MessageCircle className="size-7" /><UnreadBadge count={unread} /></span>
+          <Link to="/akis" search={{ tab: "all", game: "" }} className={TAB} activeProps={TAB_ACTIVE}><Home className="size-6" aria-hidden="true" /><span className={TAB_LABEL}>Akış</span></Link>
+          <Link to="/topluluk" className={TAB} activeProps={TAB_ACTIVE}><Radio className="size-6" aria-hidden="true" /><span className={TAB_LABEL}>Topluluk</span></Link>
+          <button type="button" aria-label="Gönderi paylaş" className={TAB} onClick={() => setComposing(true)}>
+            <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground"><Plus className="size-6" strokeWidth={3} aria-hidden="true" /></span>
+            <span className={TAB_LABEL} aria-hidden="true">Paylaş</span>
+          </button>
+          <Link to="/takim" search={{ game: "" }} className={TAB} activeProps={TAB_ACTIVE}><Gamepad2 className="size-6" aria-hidden="true" /><span className={TAB_LABEL}>Takım</span></Link>
+          <Link to="/mesajlar" className={TAB} activeProps={TAB_ACTIVE}>
+            <span className="relative"><MessageCircle className="size-6" aria-hidden="true" /><UnreadBadge count={unread} /></span><span className={TAB_LABEL}>Mesajlar</span>
           </Link>
         </div>
       </nav>

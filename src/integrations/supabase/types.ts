@@ -948,10 +948,143 @@ export type Database = {
           },
         ]
       }
+      nft_mints: {
+        Row: {
+          created_at: string
+          id: string
+          price: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          price: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          price?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nft_mints_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      nft_sales: {
+        Row: {
+          buyer_id: string
+          created_at: string
+          id: string
+          nft_id: string | null
+          nft_name: string
+          price: number
+          seller_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          buyer_id: string
+          created_at?: string
+          id?: string
+          nft_id?: string | null
+          nft_name: string
+          price: number
+          seller_id: string
+        }
+        Update: {
+          buyer_id?: string
+          created_at?: string
+          id?: string
+          nft_id?: string | null
+          nft_name?: string
+          price?: number
+          seller_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nft_sales_buyer_id_fkey"
+            columns: ["buyer_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nft_sales_nft_id_fkey"
+            columns: ["nft_id"]
+            isOneToOne: false
+            referencedRelation: "nfts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nft_sales_seller_id_fkey"
+            columns: ["seller_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      nfts: {
+        Row: {
+          created_at: string
+          creator_id: string | null
+          description: string
+          id: string
+          image_path: string
+          name: string
+          owner_id: string
+          price: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          creator_id?: string | null
+          description?: string
+          id?: string
+          image_path: string
+          name: string
+          owner_id: string
+          price?: number | null
+        }
+        Update: {
+          created_at?: string
+          creator_id?: string | null
+          description?: string
+          id?: string
+          image_path?: string
+          name?: string
+          owner_id?: string
+          price?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nfts_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "nfts_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_settings: {
         Row: {
           message_alerts: boolean
           message_sound: boolean
+          notifications_seen_at: string | null
           theme: string
           ui_scale: number
           updated_at: string
@@ -961,6 +1094,7 @@ export type Database = {
         Insert: {
           message_alerts?: boolean
           message_sound?: boolean
+          notifications_seen_at?: string | null
           theme?: string
           ui_scale?: number
           updated_at?: string
@@ -969,6 +1103,7 @@ export type Database = {
         Update: {
           message_alerts?: boolean
           message_sound?: boolean
+          notifications_seen_at?: string | null
           theme?: string
           ui_scale?: number
           updated_at?: string
@@ -1210,6 +1345,7 @@ export type Database = {
     Functions: {
       buy_decoration: { Args: { _decoration: number }; Returns: number }
       buy_frame: { Args: { _frame: number }; Returns: number }
+      buy_nft: { Args: { _nft: string }; Returns: number }
       buy_pet: { Args: { _pet: number }; Returns: number }
       claim_daily_jetons: {
         Args: Record<PropertyKey, never>
@@ -1224,6 +1360,10 @@ export type Database = {
       community_can: {
         Args: { _community: string; _perm: string }
         Returns: boolean
+      }
+      create_nft: {
+        Args: { _description: string; _image_path: string; _name: string }
+        Returns: string
       }
       daily_jeton_status: {
         Args: Record<PropertyKey, never>
@@ -1260,6 +1400,10 @@ export type Database = {
       open_level_gift: { Args: { _level: number }; Returns: number }
       profile_xp: { Args: { _id: string }; Returns: number }
       redeem_coupon: { Args: { _code: string }; Returns: number }
+      set_nft_price: {
+        Args: { _nft: string; _price: number }
+        Returns: undefined
+      }
       user_community_ids: {
         Args: Record<PropertyKey, never>
         Returns: string[]

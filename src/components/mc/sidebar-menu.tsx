@@ -11,7 +11,7 @@ import { SidebarIcon } from "./sidebar-icon";
 const ITEMS = [
   { to: "/istatistikler", label: "İstatistiklerim", icon: "menu-stats" },
   { to: "/turnuvalar", label: "Turnuvalar", icon: "menu-tournament" },
-  { to: "/koleksiyon", label: "Koleksiyonum", icon: "menu-nft" },
+  { to: "/nft", label: "NFT Pazarı", icon: "menu-nft" },
   { to: "/etkinlikler", label: "Etkinlikler", icon: "menu-trophy" },
   { to: "/skor", label: "Skor Tahtası", icon: "menu-scoreboard" },
   { to: "/oyunlarim", label: "Oyunlarım", icon: "menu-gamepad" },
@@ -26,11 +26,12 @@ const MAIN = [
   { to: "/kesfet", label: "Keşfet", icon: "bottom-discover" },
   { to: "/takim", label: "Takım bul", icon: "bottom-team" },
   { to: "/mesajlar", label: "Mesajlar", icon: "bottom-chat" },
+  { to: "/bildirimler", label: "Bildirimler", icon: "notifications" },
 ] as const;
 
 const ROW = "group h-14 w-full justify-start gap-4 rounded-none px-1 text-[1.05rem] font-normal hover:bg-sidebar-accent";
 
-export function SidebarMenu({ unread, main = false, onOpen, onSignOut }: { unread: number; main?: boolean; onOpen?: () => void; onSignOut: () => void }) {
+export function SidebarMenu({ unread, alerts = 0, main = false, onOpen, onSignOut }: { unread: number; alerts?: number; main?: boolean; onOpen?: () => void; onSignOut: () => void }) {
   const [help, setHelp] = useState(false);
   return (
     <nav aria-label="Yan panel menüsü" className="bg-sidebar px-5 pb-8 pt-2">
@@ -42,6 +43,7 @@ export function SidebarMenu({ unread, main = false, onOpen, onSignOut }: { unrea
                 <SidebarIcon name={icon} className="size-10" />
                 <span className="min-w-0 flex-1 text-left">{label}</span>
                 {to === "/mesajlar" && unread > 0 ? <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">{unread > 99 ? "99+" : unread}</span> : null}
+                {to === "/bildirimler" && alerts > 0 ? <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">{alerts > 99 ? "99+" : alerts}</span> : null}
               </Link>
             </Button>
           ))}
@@ -85,6 +87,7 @@ export function SidebarMenu({ unread, main = false, onOpen, onSignOut }: { unrea
           <ul className="space-y-2 px-1 pb-3 text-sm text-muted-foreground">
             <li><strong className="text-foreground">Jeton:</strong> gönderi, yorum, beğeni, takipçi, günlük ödül, davet ve kuponla kazanılır.</li>
             <li><strong className="text-foreground">Market:</strong> üstteki jeton düğmesinden çerçeve ve pet alabilirsin.</li>
+            <li><strong className="text-foreground">NFT:</strong> 1000 jetona kendi NFT'ni oluşturur, istediğin fiyata satışa koyarsın.</li>
             <li><strong className="text-foreground">Seviye:</strong> XP kazandıkça yükselir; profilinde ve skor tahtasında görünür.</li>
           </ul>
         ) : null}

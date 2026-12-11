@@ -141,7 +141,7 @@
   --gradient-ember: linear-gradient(135deg, var(--ember), var(--primary) 55%, var(--primary-glow));
   --shadow-glow: 0 0 44px -10px color-mix(in oklab, var(--primary) 70%, transparent);
   --shadow-card: 0 18px 40px -24px oklch(0 0 0 / 0.8);
-  --gradient-showcase: linear-gradient(180deg, color-mix(in oklab, var(--primary) 70%, var(--background)), color-mix(in oklab, var(--ember) 35%, var(--background)) 55%, var(--background));
+  --gradient-showcase: linear-gradient(180deg, color-mix(in oklab, var(--background) 30%, transparent), color-mix(in oklab, var(--background) 55%, transparent) 50%, var(--background) 96%);
 }
 
 /* Themes picked in settings; "main" is the blue-gray above. */

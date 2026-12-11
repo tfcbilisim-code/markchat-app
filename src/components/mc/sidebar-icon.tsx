@@ -27,15 +27,15 @@ import i24 from "@/assets/navigation/bottom-team.png.asset.json";
 import i25 from "@/assets/navigation/bottom-feed.png.asset.json";
 import i26 from "@/assets/navigation/bottom-discover.png.asset.json";
 import i27 from "@/assets/navigation/bottom-profile.png.asset.json";
-import m0 from "@/assets/navigation/menu-stats.png.asset.json";
-import m1 from "@/assets/navigation/menu-tournament.png.asset.json";
-import m2 from "@/assets/navigation/menu-nft.png.asset.json";
-import m3 from "@/assets/navigation/menu-trophy.png.asset.json";
-import m4 from "@/assets/navigation/menu-scoreboard.png.asset.json";
-import m5 from "@/assets/navigation/menu-gamepad.png.asset.json";
-import m6 from "@/assets/navigation/menu-community.png.asset.json";
-import m7 from "@/assets/navigation/menu-invite.png.asset.json";
-import m8 from "@/assets/navigation/menu-coupon.png.asset.json";
+import m0 from "@/assets/navigation/v4/menu-stats.png.asset.json";
+import m1 from "@/assets/navigation/v4/menu-tournament.png.asset.json";
+import m2 from "@/assets/navigation/v4/menu-nft.png.asset.json";
+import m3 from "@/assets/navigation/v4/menu-trophy.png.asset.json";
+import m4 from "@/assets/navigation/v4/menu-scoreboard.png.asset.json";
+import m5 from "@/assets/navigation/v4/menu-gamepad.png.asset.json";
+import m6 from "@/assets/navigation/v4/menu-community.png.asset.json";
+import m7 from "@/assets/navigation/v4/menu-invite.png.asset.json";
+import m8 from "@/assets/navigation/v4/menu-coupon.png.asset.json";
 
 const icons = {
   "menu-stats": m0,
