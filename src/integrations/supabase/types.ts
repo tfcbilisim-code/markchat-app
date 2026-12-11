@@ -250,6 +250,68 @@ export type Database = {
           },
         ]
       }
+      coupon_redemptions: {
+        Row: {
+          code: string
+          created_at: string
+          jetons: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          jetons: number
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          jetons?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "coupon_redemptions_code_fkey"
+            columns: ["code"]
+            isOneToOne: false
+            referencedRelation: "coupons"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "coupon_redemptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      coupons: {
+        Row: {
+          code: string
+          created_at: string
+          expires_at: string | null
+          jetons: number
+          max_uses: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          expires_at?: string | null
+          jetons: number
+          max_uses?: number | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          expires_at?: string | null
+          jetons?: number
+          max_uses?: number | null
+        }
+        Relationships: []
+      }
       daily_jeton_claims: {
         Row: {
           last_claim_at: string
@@ -272,6 +334,85 @@ export type Database = {
             foreignKeyName: "daily_jeton_claims_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_participants: {
+        Row: {
+          created_at: string
+          event_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_participants_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_participants_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      events: {
+        Row: {
+          created_at: string
+          description: string
+          game: string | null
+          id: string
+          kind: string
+          max_players: number | null
+          owner_id: string
+          starts_at: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description?: string
+          game?: string | null
+          id?: string
+          kind: string
+          max_players?: number | null
+          owner_id: string
+          starts_at: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          game?: string | null
+          id?: string
+          kind?: string
+          max_players?: number | null
+          owner_id?: string
+          starts_at?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "events_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -617,6 +758,46 @@ export type Database = {
         }
         Relationships: []
       }
+      referrals: {
+        Row: {
+          created_at: string
+          invitee_id: string
+          invitee_reward: number
+          inviter_id: string
+          inviter_reward: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          invitee_id: string
+          invitee_reward?: number
+          inviter_id: string
+          inviter_reward?: number
+        }
+        Update: {
+          created_at?: string
+          invitee_id?: string
+          invitee_reward?: number
+          inviter_id?: string
+          inviter_reward?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referrals_invitee_id_fkey"
+            columns: ["invitee_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "referrals_inviter_id_fkey"
+            columns: ["inviter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -633,6 +814,7 @@ export type Database = {
           reward: number
         }[]
       }
+      claim_referral: { Args: { _username: string }; Returns: number }
       daily_jeton_status: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -643,8 +825,20 @@ export type Database = {
       }
       frame_price: { Args: { _frame: number }; Returns: number }
       jeton_balance: { Args: Record<PropertyKey, never>; Returns: number }
+      leaderboard: {
+        Args: { _limit?: number }
+        Returns: {
+          avatar_frame: number
+          avatar_url: string
+          display_name: string
+          id: string
+          username: string
+          xp: number
+        }[]
+      }
       open_level_gift: { Args: { _level: number }; Returns: number }
       profile_xp: { Args: { _id: string }; Returns: number }
+      redeem_coupon: { Args: { _code: string }; Returns: number }
     }
     Enums: {
       [_ in never]: never

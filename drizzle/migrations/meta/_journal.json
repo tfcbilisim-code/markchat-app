@@ -71,6 +71,20 @@
       "when": 1797000840155,
       "tag": "0009_pause_level_gifts_until_frames",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797001459336,
+      "tag": "0010_sidebar_sections",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797001648732,
+      "tag": "0011_referral_reward_100",
+      "breakpoints": true
     }
   ]
 }

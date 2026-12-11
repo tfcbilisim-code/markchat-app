@@ -528,3 +528,143 @@ export async function updateAudioCall(id:string,status:"accepted"|"ended"|"decli
 
 export const levelGiftsQuery=(meId:string)=>queryOptions({queryKey:["level-gifts",meId],queryFn:async()=>{const {data,error}=await supabase.from("level_gift_claims").select("level").eq("user_id",meId);fail(error);return (data??[]).map(r=>r.level);}});
 export async function openLevelGift(level:number){const {data,error}=await supabase.rpc("open_level_gift",{_level:level});fail(error);if(typeof data!=="number")throw new Error("Hediye sonucu alınamadı");return data;}
+
+/* ---------- Tournaments and events ---------- */
+
+export type EventKind = "tournament" | "event";
+export type EventView = Omit<Tables<"events">, "owner_id"> & { owner: Author; count: number; joined: boolean };
+export type EventInput = { title: string; description: string; game: string | null; starts_at: string; max_players: number | null };
+
+export const eventsQuery = (meId: string, kind: EventKind) =>
+  queryOptions({
+    queryKey: ["events", kind, meId],
+    queryFn: async (): Promise<EventView[]> => {
+      const { data, error } = await supabase
+        .from("events")
+        .select(`id, kind, title, description, game, starts_at, max_players, created_at, owner:profiles!events_owner_id_fkey(${AUTHOR}), event_participants(user_id)`)
+        .eq("kind", kind)
+        .gte("starts_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
+        .order("starts_at", { ascending: true })
+        .limit(100);
+      fail(error);
+      return (data ?? []).map(({ event_participants, ...row }) => ({
+        ...row,
+        count: event_participants.length,
+        joined: event_participants.some((p) => p.user_id === meId),
+      }));
+    },
+  });
+
+export async function createEvent(ownerId: string, kind: EventKind, input: EventInput): Promise<void> {
+  const { error } = await supabase.from("events").insert({ owner_id: ownerId, kind, ...input });
+  fail(error);
+}
+
+export async function setEventJoined(meId: string, eventId: string, join: boolean): Promise<void> {
+  const { error } = join
+    ? await supabase.from("event_participants").insert({ event_id: eventId, user_id: meId })
+    : await supabase.from("event_participants").delete().eq("event_id", eventId).eq("user_id", meId);
+  fail(error);
+}
+
+export async function deleteEvent(id: string): Promise<void> {
+  const { error } = await supabase.from("events").delete().eq("id", id);
+  fail(error);
+}
+
+/* ---------- Leaderboard and own statistics ---------- */
+
+export type LeaderboardRow = Author & { xp: number };
+
+export const leaderboardQuery = queryOptions({
+  queryKey: ["leaderboard"],
+  queryFn: async (): Promise<LeaderboardRow[]> => {
+    const { data, error } = await supabase.rpc("leaderboard", { _limit: 50 });
+    fail(error);
+    return data ?? [];
+  },
+  staleTime: 30_000,
+});
+
+export type MyStats = { posts: number; likes: number; comments: number; followers: number; following: number; listings: number; communities: number };
+
+export const myStatsQuery = (meId: string) =>
+  queryOptions({
+    queryKey: ["my-stats", meId],
+    queryFn: async (): Promise<MyStats> => {
+      const count = { count: "exact", head: true } as const;
+      const [posts, followers, following, listings, communities] = await Promise.all([
+        supabase.from("posts").select("id, post_likes(count), comments(count)").eq("author_id", meId).limit(1000),
+        supabase.from("follows").select("*", count).eq("following_id", meId),
+        supabase.from("follows").select("*", count).eq("follower_id", meId),
+        supabase.from("lfg_posts").select("*", count).eq("author_id", meId),
+        supabase.from("community_members").select("*", count).eq("user_id", meId),
+      ]);
+      fail(posts.error ?? followers.error ?? following.error ?? listings.error ?? communities.error);
+      const rows = posts.data ?? [];
+      return {
+        posts: rows.length,
+        likes: rows.reduce((sum, r) => sum + (r.post_likes[0]?.count ?? 0), 0),
+        comments: rows.reduce((sum, r) => sum + (r.comments[0]?.count ?? 0), 0),
+        followers: followers.count ?? 0,
+        following: following.count ?? 0,
+        listings: listings.count ?? 0,
+        communities: communities.count ?? 0,
+      };
+    },
+  });
+
+/* ---------- Invites and coupons ---------- */
+
+export type Referrals = { usedCode: boolean; reward: number; invited: { person: Author; createdAt: string; reward: number }[] };
+
+export const referralsQuery = (meId: string) =>
+  queryOptions({
+    queryKey: ["referrals", meId],
+    queryFn: async (): Promise<Referrals> => {
+      const { data, error } = await supabase
+        .from("referrals")
+        .select(`invitee_id, inviter_reward, invitee_reward, created_at, invitee:profiles!referrals_invitee_id_fkey(${AUTHOR})`)
+        .order("created_at", { ascending: false });
+      fail(error);
+      const rows = data ?? [];
+      const invited = rows.filter((r) => r.invitee_id !== meId);
+      return {
+        usedCode: rows.some((r) => r.invitee_id === meId),
+        reward: invited.reduce((sum, r) => sum + r.inviter_reward, 0),
+        invited: invited.map((r) => ({ person: r.invitee, createdAt: r.created_at, reward: r.inviter_reward })),
+      };
+    },
+  });
+
+/** Uses a friend's invite code; the database allows it once, only for accounts younger than 7 days. */
+export async function claimReferral(username: string): Promise<number> {
+  const { data, error } = await supabase.rpc("claim_referral", { _username: username });
+  fail(error);
+  if (typeof data !== "number") throw new Error("Davet sonucu alınamadı");
+  return data;
+}
+
+export type CouponRedemption = { code: string; jetons: number; created_at: string };
+
+export const couponRedemptionsQuery = (meId: string) =>
+  queryOptions({
+    queryKey: ["coupon-redemptions", meId],
+    queryFn: async (): Promise<CouponRedemption[]> => {
+      const { data, error } = await supabase
+        .from("coupon_redemptions")
+        .select("code, jetons, created_at")
+        .eq("user_id", meId)
+        .order("created_at", { ascending: false });
+      fail(error);
+      return data ?? [];
+    },
+  });
+
+/** Redeems a coupon code; the database checks validity, expiry, usage limit and one use per user. */
+export async function redeemCoupon(code: string): Promise<number> {
+  const { data, error } = await supabase.rpc("redeem_coupon", { _code: code });
+  fail(error);
+  if (typeof data !== "number") throw new Error("Kupon sonucu alınamadı");
+  return data;
+}

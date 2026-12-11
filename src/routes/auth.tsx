@@ -8,8 +8,11 @@ import { Logo } from "@/components/mc/logo";
 import { Button } from "@/components/ui/button";
 import { lovable } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
+import { rememberInvite } from "@/lib/invites";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (search: Record<string, unknown>): { davet?: string } =>
+    typeof search["davet"] === "string" ? { davet: search["davet"] } : {},
   head: () => ({
     meta: [
       { title: "Giriş yap — MarkChat" },
@@ -39,6 +42,12 @@ function GoogleLogo() {
 function AuthPage() {
   const navigate = useNavigate();
   const [pending, setPending] = useState<Provider | null>(null);
+  const { davet } = Route.useSearch();
+
+  // The provider redirect drops the query, so keep the invite code until sign-in finishes.
+  useEffect(() => {
+    if (davet) rememberInvite(davet.toLowerCase());
+  }, [davet]);
 
   // Already signed in (or just returned from the provider): go straight to the feed.
   useEffect(() => {

@@ -31,7 +31,7 @@ use the editor.
 
 ## Project rules
 - Profile routes render in a full-page AppShell without sidebars; SidebarProfile shares signed media and computed XP across desktop and mobile navigation. Why: profile entry stays consistent and opens an unobstructed page.
-- SidebarMenu shares flat navigation rows and uploaded sprite-sheet icons across desktop and mobile; SidebarProfile owns top gift/wallet controls and the full-bleed profile header. Why: both panels follow one reference layout without duplicated decoration shortcuts.
+- SidebarMenu renders the reference-screenshot rows (icons under `src/assets/navigation/menu-*`) on every screen and adds the main sections only on desktop (`main` prop); SidebarProfile owns top gift/wallet controls and the full-bleed profile header. Why: mobile has the bottom bar, desktop does not.
 - Activity mutations invalidate both XP and wallet queries through invalidateActivityRewards. Why: earned and spent jetons must be current without reloading.
 - Signed-in pages live under `src/routes/_authenticated/` (client-only gate in `route.tsx`); `/` and `/auth` are public. Why: the session is in browser storage, so the server cannot check it.
 - All database reads/writes go through `src/lib/data.ts` (browser client + RLS) as `queryOptions` and plain async functions; components never call the client directly. Why: one place for query keys and invalidation.
@@ -47,3 +47,6 @@ use the editor.
 - Community membership controls message access through RLS; community owners manage the room and users manage their own memberships. Why: discovery does not expose private group messages.
 - Live audio uses authenticated participant-only call signaling and browser WebRTC, with microphone tracks stopped on hangup/unmount. Why: audio stays peer-to-peer and cannot leave the microphone running after exit.
 - Level gift opening stays blocked in both UI and database until complete reward configuration is available. Why: users must not consume an incomplete reward.
+- Tournaments and events share the `events` table (`kind`) and the EventBoard component; capacity is enforced by a database trigger. Why: one implementation, no overbooking from the browser.
+- Invite and coupon jetons are granted only by `claim_referral` / `redeem_coupon` and counted in `jeton_balance`; reward amounts live in the database rows/defaults, the invite code is carried across sign-in by `src/lib/invites.ts`. Why: rewards cannot be forged client-side.
+- Signed-in pages build head() with `pageHead` from `src/lib/head.ts`. Why: consistent titles and share metadata.

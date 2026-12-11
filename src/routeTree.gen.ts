@@ -14,11 +14,19 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAkisRouteImport } from './routes/_authenticated/akis'
 import { Route as AuthenticatedAyarlarRouteImport } from './routes/_authenticated/ayarlar'
+import { Route as AuthenticatedDavetRouteImport } from './routes/_authenticated/davet'
+import { Route as AuthenticatedEtkinliklerRouteImport } from './routes/_authenticated/etkinlikler'
 import { Route as AuthenticatedHediyelerRouteImport } from './routes/_authenticated/hediyeler'
+import { Route as AuthenticatedIstatistiklerRouteImport } from './routes/_authenticated/istatistikler'
 import { Route as AuthenticatedKesfetRouteImport } from './routes/_authenticated/kesfet'
+import { Route as AuthenticatedKoleksiyonRouteImport } from './routes/_authenticated/koleksiyon'
+import { Route as AuthenticatedKuponlarRouteImport } from './routes/_authenticated/kuponlar'
 import { Route as AuthenticatedMagazaRouteImport } from './routes/_authenticated/magaza'
+import { Route as AuthenticatedOyunlarimRouteImport } from './routes/_authenticated/oyunlarim'
+import { Route as AuthenticatedSkorRouteImport } from './routes/_authenticated/skor'
 import { Route as AuthenticatedTakimRouteImport } from './routes/_authenticated/takim'
 import { Route as AuthenticatedToplulukRouteImport } from './routes/_authenticated/topluluk'
+import { Route as AuthenticatedTurnuvalarRouteImport } from './routes/_authenticated/turnuvalar'
 import { Route as AuthenticatedMesajlarIndexRouteImport } from './routes/_authenticated/mesajlar.index'
 import { Route as AuthenticatedMesajlarUserIdRouteImport } from './routes/_authenticated/mesajlar.$userId'
 import { Route as AuthenticatedTopluluklarCommunityIdRouteImport } from './routes/_authenticated/topluluklar.$communityId'
@@ -48,19 +56,56 @@ const AuthenticatedAyarlarRoute = AuthenticatedAyarlarRouteImport.update({
   path: '/ayarlar',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedDavetRoute = AuthenticatedDavetRouteImport.update({
+  id: '/davet',
+  path: '/davet',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedEtkinliklerRoute =
+  AuthenticatedEtkinliklerRouteImport.update({
+    id: '/etkinlikler',
+    path: '/etkinlikler',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedHediyelerRoute = AuthenticatedHediyelerRouteImport.update({
   id: '/hediyeler',
   path: '/hediyeler',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedIstatistiklerRoute =
+  AuthenticatedIstatistiklerRouteImport.update({
+    id: '/istatistikler',
+    path: '/istatistikler',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedKesfetRoute = AuthenticatedKesfetRouteImport.update({
   id: '/kesfet',
   path: '/kesfet',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedKoleksiyonRoute = AuthenticatedKoleksiyonRouteImport.update({
+  id: '/koleksiyon',
+  path: '/koleksiyon',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedKuponlarRoute = AuthenticatedKuponlarRouteImport.update({
+  id: '/kuponlar',
+  path: '/kuponlar',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedMagazaRoute = AuthenticatedMagazaRouteImport.update({
   id: '/magaza',
   path: '/magaza',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedOyunlarimRoute = AuthenticatedOyunlarimRouteImport.update({
+  id: '/oyunlarim',
+  path: '/oyunlarim',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSkorRoute = AuthenticatedSkorRouteImport.update({
+  id: '/skor',
+  path: '/skor',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedTakimRoute = AuthenticatedTakimRouteImport.update({
@@ -71,6 +116,11 @@ const AuthenticatedTakimRoute = AuthenticatedTakimRouteImport.update({
 const AuthenticatedToplulukRoute = AuthenticatedToplulukRouteImport.update({
   id: '/topluluk',
   path: '/topluluk',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedTurnuvalarRoute = AuthenticatedTurnuvalarRouteImport.update({
+  id: '/turnuvalar',
+  path: '/turnuvalar',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedMesajlarIndexRoute =
@@ -102,11 +152,19 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/akis': typeof AuthenticatedAkisRoute
   '/ayarlar': typeof AuthenticatedAyarlarRoute
+  '/davet': typeof AuthenticatedDavetRoute
+  '/etkinlikler': typeof AuthenticatedEtkinliklerRoute
   '/hediyeler': typeof AuthenticatedHediyelerRoute
+  '/istatistikler': typeof AuthenticatedIstatistiklerRoute
   '/kesfet': typeof AuthenticatedKesfetRoute
+  '/koleksiyon': typeof AuthenticatedKoleksiyonRoute
+  '/kuponlar': typeof AuthenticatedKuponlarRoute
   '/magaza': typeof AuthenticatedMagazaRoute
+  '/oyunlarim': typeof AuthenticatedOyunlarimRoute
+  '/skor': typeof AuthenticatedSkorRoute
   '/takim': typeof AuthenticatedTakimRoute
   '/topluluk': typeof AuthenticatedToplulukRoute
+  '/turnuvalar': typeof AuthenticatedTurnuvalarRoute
   '/mesajlar/$userId': typeof AuthenticatedMesajlarUserIdRoute
   '/topluluklar/$communityId': typeof AuthenticatedTopluluklarCommunityIdRoute
   '/u/$username': typeof AuthenticatedUUsernameRoute
@@ -117,11 +175,19 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/akis': typeof AuthenticatedAkisRoute
   '/ayarlar': typeof AuthenticatedAyarlarRoute
+  '/davet': typeof AuthenticatedDavetRoute
+  '/etkinlikler': typeof AuthenticatedEtkinliklerRoute
   '/hediyeler': typeof AuthenticatedHediyelerRoute
+  '/istatistikler': typeof AuthenticatedIstatistiklerRoute
   '/kesfet': typeof AuthenticatedKesfetRoute
+  '/koleksiyon': typeof AuthenticatedKoleksiyonRoute
+  '/kuponlar': typeof AuthenticatedKuponlarRoute
   '/magaza': typeof AuthenticatedMagazaRoute
+  '/oyunlarim': typeof AuthenticatedOyunlarimRoute
+  '/skor': typeof AuthenticatedSkorRoute
   '/takim': typeof AuthenticatedTakimRoute
   '/topluluk': typeof AuthenticatedToplulukRoute
+  '/turnuvalar': typeof AuthenticatedTurnuvalarRoute
   '/mesajlar/$userId': typeof AuthenticatedMesajlarUserIdRoute
   '/topluluklar/$communityId': typeof AuthenticatedTopluluklarCommunityIdRoute
   '/u/$username': typeof AuthenticatedUUsernameRoute
@@ -134,11 +200,19 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/akis': typeof AuthenticatedAkisRoute
   '/_authenticated/ayarlar': typeof AuthenticatedAyarlarRoute
+  '/_authenticated/davet': typeof AuthenticatedDavetRoute
+  '/_authenticated/etkinlikler': typeof AuthenticatedEtkinliklerRoute
   '/_authenticated/hediyeler': typeof AuthenticatedHediyelerRoute
+  '/_authenticated/istatistikler': typeof AuthenticatedIstatistiklerRoute
   '/_authenticated/kesfet': typeof AuthenticatedKesfetRoute
+  '/_authenticated/koleksiyon': typeof AuthenticatedKoleksiyonRoute
+  '/_authenticated/kuponlar': typeof AuthenticatedKuponlarRoute
   '/_authenticated/magaza': typeof AuthenticatedMagazaRoute
+  '/_authenticated/oyunlarim': typeof AuthenticatedOyunlarimRoute
+  '/_authenticated/skor': typeof AuthenticatedSkorRoute
   '/_authenticated/takim': typeof AuthenticatedTakimRoute
   '/_authenticated/topluluk': typeof AuthenticatedToplulukRoute
+  '/_authenticated/turnuvalar': typeof AuthenticatedTurnuvalarRoute
   '/_authenticated/mesajlar/$userId': typeof AuthenticatedMesajlarUserIdRoute
   '/_authenticated/topluluklar/$communityId': typeof AuthenticatedTopluluklarCommunityIdRoute
   '/_authenticated/u/$username': typeof AuthenticatedUUsernameRoute
@@ -151,11 +225,19 @@ export interface FileRouteTypes {
     | '/auth'
     | '/akis'
     | '/ayarlar'
+    | '/davet'
+    | '/etkinlikler'
     | '/hediyeler'
+    | '/istatistikler'
     | '/kesfet'
+    | '/koleksiyon'
+    | '/kuponlar'
     | '/magaza'
+    | '/oyunlarim'
+    | '/skor'
     | '/takim'
     | '/topluluk'
+    | '/turnuvalar'
     | '/mesajlar/$userId'
     | '/topluluklar/$communityId'
     | '/u/$username'
@@ -166,11 +248,19 @@ export interface FileRouteTypes {
     | '/auth'
     | '/akis'
     | '/ayarlar'
+    | '/davet'
+    | '/etkinlikler'
     | '/hediyeler'
+    | '/istatistikler'
     | '/kesfet'
+    | '/koleksiyon'
+    | '/kuponlar'
     | '/magaza'
+    | '/oyunlarim'
+    | '/skor'
     | '/takim'
     | '/topluluk'
+    | '/turnuvalar'
     | '/mesajlar/$userId'
     | '/topluluklar/$communityId'
     | '/u/$username'
@@ -182,11 +272,19 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/akis'
     | '/_authenticated/ayarlar'
+    | '/_authenticated/davet'
+    | '/_authenticated/etkinlikler'
     | '/_authenticated/hediyeler'
+    | '/_authenticated/istatistikler'
     | '/_authenticated/kesfet'
+    | '/_authenticated/koleksiyon'
+    | '/_authenticated/kuponlar'
     | '/_authenticated/magaza'
+    | '/_authenticated/oyunlarim'
+    | '/_authenticated/skor'
     | '/_authenticated/takim'
     | '/_authenticated/topluluk'
+    | '/_authenticated/turnuvalar'
     | '/_authenticated/mesajlar/$userId'
     | '/_authenticated/topluluklar/$communityId'
     | '/_authenticated/u/$username'
@@ -236,11 +334,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAyarlarRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/davet': {
+      id: '/_authenticated/davet'
+      path: '/davet'
+      fullPath: '/davet'
+      preLoaderRoute: typeof AuthenticatedDavetRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/etkinlikler': {
+      id: '/_authenticated/etkinlikler'
+      path: '/etkinlikler'
+      fullPath: '/etkinlikler'
+      preLoaderRoute: typeof AuthenticatedEtkinliklerRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/hediyeler': {
       id: '/_authenticated/hediyeler'
       path: '/hediyeler'
       fullPath: '/hediyeler'
       preLoaderRoute: typeof AuthenticatedHediyelerRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/istatistikler': {
+      id: '/_authenticated/istatistikler'
+      path: '/istatistikler'
+      fullPath: '/istatistikler'
+      preLoaderRoute: typeof AuthenticatedIstatistiklerRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/kesfet': {
@@ -250,11 +369,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedKesfetRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/koleksiyon': {
+      id: '/_authenticated/koleksiyon'
+      path: '/koleksiyon'
+      fullPath: '/koleksiyon'
+      preLoaderRoute: typeof AuthenticatedKoleksiyonRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/kuponlar': {
+      id: '/_authenticated/kuponlar'
+      path: '/kuponlar'
+      fullPath: '/kuponlar'
+      preLoaderRoute: typeof AuthenticatedKuponlarRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/magaza': {
       id: '/_authenticated/magaza'
       path: '/magaza'
       fullPath: '/magaza'
       preLoaderRoute: typeof AuthenticatedMagazaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/oyunlarim': {
+      id: '/_authenticated/oyunlarim'
+      path: '/oyunlarim'
+      fullPath: '/oyunlarim'
+      preLoaderRoute: typeof AuthenticatedOyunlarimRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/skor': {
+      id: '/_authenticated/skor'
+      path: '/skor'
+      fullPath: '/skor'
+      preLoaderRoute: typeof AuthenticatedSkorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/takim': {
@@ -269,6 +416,13 @@ declare module '@tanstack/react-router' {
       path: '/topluluk'
       fullPath: '/topluluk'
       preLoaderRoute: typeof AuthenticatedToplulukRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/turnuvalar': {
+      id: '/_authenticated/turnuvalar'
+      path: '/turnuvalar'
+      fullPath: '/turnuvalar'
+      preLoaderRoute: typeof AuthenticatedTurnuvalarRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/mesajlar/': {
@@ -305,11 +459,19 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAkisRoute: typeof AuthenticatedAkisRoute
   AuthenticatedAyarlarRoute: typeof AuthenticatedAyarlarRoute
+  AuthenticatedDavetRoute: typeof AuthenticatedDavetRoute
+  AuthenticatedEtkinliklerRoute: typeof AuthenticatedEtkinliklerRoute
   AuthenticatedHediyelerRoute: typeof AuthenticatedHediyelerRoute
+  AuthenticatedIstatistiklerRoute: typeof AuthenticatedIstatistiklerRoute
   AuthenticatedKesfetRoute: typeof AuthenticatedKesfetRoute
+  AuthenticatedKoleksiyonRoute: typeof AuthenticatedKoleksiyonRoute
+  AuthenticatedKuponlarRoute: typeof AuthenticatedKuponlarRoute
   AuthenticatedMagazaRoute: typeof AuthenticatedMagazaRoute
+  AuthenticatedOyunlarimRoute: typeof AuthenticatedOyunlarimRoute
+  AuthenticatedSkorRoute: typeof AuthenticatedSkorRoute
   AuthenticatedTakimRoute: typeof AuthenticatedTakimRoute
   AuthenticatedToplulukRoute: typeof AuthenticatedToplulukRoute
+  AuthenticatedTurnuvalarRoute: typeof AuthenticatedTurnuvalarRoute
   AuthenticatedMesajlarUserIdRoute: typeof AuthenticatedMesajlarUserIdRoute
   AuthenticatedTopluluklarCommunityIdRoute: typeof AuthenticatedTopluluklarCommunityIdRoute
   AuthenticatedUUsernameRoute: typeof AuthenticatedUUsernameRoute
@@ -319,11 +481,19 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAkisRoute: AuthenticatedAkisRoute,
   AuthenticatedAyarlarRoute: AuthenticatedAyarlarRoute,
+  AuthenticatedDavetRoute: AuthenticatedDavetRoute,
+  AuthenticatedEtkinliklerRoute: AuthenticatedEtkinliklerRoute,
   AuthenticatedHediyelerRoute: AuthenticatedHediyelerRoute,
+  AuthenticatedIstatistiklerRoute: AuthenticatedIstatistiklerRoute,
   AuthenticatedKesfetRoute: AuthenticatedKesfetRoute,
+  AuthenticatedKoleksiyonRoute: AuthenticatedKoleksiyonRoute,
+  AuthenticatedKuponlarRoute: AuthenticatedKuponlarRoute,
   AuthenticatedMagazaRoute: AuthenticatedMagazaRoute,
+  AuthenticatedOyunlarimRoute: AuthenticatedOyunlarimRoute,
+  AuthenticatedSkorRoute: AuthenticatedSkorRoute,
   AuthenticatedTakimRoute: AuthenticatedTakimRoute,
   AuthenticatedToplulukRoute: AuthenticatedToplulukRoute,
+  AuthenticatedTurnuvalarRoute: AuthenticatedTurnuvalarRoute,
   AuthenticatedMesajlarUserIdRoute: AuthenticatedMesajlarUserIdRoute,
   AuthenticatedTopluluklarCommunityIdRoute:
     AuthenticatedTopluluklarCommunityIdRoute,

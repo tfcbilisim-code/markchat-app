@@ -15,6 +15,7 @@ import { UserAvatar } from "./user-avatar";
 import { SidebarProfile } from "./sidebar-profile";
 import { SidebarMenu } from "./sidebar-menu";
 import { SidebarIcon } from "./sidebar-icon";
+import { useReferralClaim } from "./use-referral-claim";
 
 const NAV = [
   { to: "/akis", label: "Akış", icon: "bottom-feed" },
@@ -39,6 +40,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const pathname = useLocation({ select: (location) => location.pathname });
   const [panelOpen, setPanelOpen] = useState(false);
+  useReferralClaim();
   const { data: unread = 0 } = useQuery(unreadCountQuery(me.id));
 
   async function handleSignOut() {
@@ -98,7 +100,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Logo />
           </Link>
           <SidebarProfile />
-          <SidebarMenu unread={unread} onSignOut={() => void handleSignOut()} />
+          <SidebarMenu main unread={unread} onSignOut={() => void handleSignOut()} />
         </aside>
 
         <main className="min-w-0 px-4 pb-28 pt-5 lg:px-0 lg:pb-10 lg:pt-6">

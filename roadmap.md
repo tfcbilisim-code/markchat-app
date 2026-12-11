@@ -34,3 +34,7 @@
 - [ ] Enable complete level gifts (25 jetons + frame); waits on: user-provided reward frame
 
 - [x] Match sidebar to latest references: full-width profile header, top gift/wallet controls, flat menu rows and settings footer (existing features only)
+
+- [x] Sidebar rows with exact reference icons and working pages (stats, tournaments, collection, events, leaderboard, games, invite 100+100 jetons, coupons); verify in browser
+- [ ] Add real coupon codes; waits on: codes and jeton amounts from the user
+- [ ] Facebook/Instagram follow rows in sidebar; waits on: the user's page links

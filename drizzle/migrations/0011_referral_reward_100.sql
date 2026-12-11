@@ -1,0 +1,1 @@
+ALTER TABLE public.referrals ALTER COLUMN inviter_reward SET DEFAULT 100, ALTER COLUMN invitee_reward SET DEFAULT 100;
