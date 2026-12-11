@@ -38,3 +38,5 @@
 - [x] Sidebar rows with exact reference icons and working pages (stats, tournaments, collection, events, leaderboard, games, invite 100+100 jetons, coupons); verify in browser
 - [ ] Add real coupon codes; waits on: codes and jeton amounts from the user
 - [ ] Facebook/Instagram follow rows in sidebar; waits on: the user's page links
+- [x] Mobile top/bottom bars per reference (menu, search, line icons; label-less tabs with centre +) and blue-gray theme rgb(35,37,49)
+- [ ] Notification bell in top bar; waits on: user confirming they want a notifications page

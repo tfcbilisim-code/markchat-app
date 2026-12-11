@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Menu } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { ArrowLeft, Gamepad2, Home, Menu, MessageCircle, Plus, Radio, Search, Store, Users } from "lucide-react";
+import { useState, type FormEvent, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -17,12 +17,8 @@ import { SidebarMenu } from "./sidebar-menu";
 import { SidebarIcon } from "./sidebar-icon";
 import { useReferralClaim } from "./use-referral-claim";
 
-const NAV = [
-  { to: "/akis", label: "Akış", icon: "bottom-feed" },
-  { to: "/kesfet", label: "Keşfet", icon: "bottom-discover" },
-  { to: "/takim", label: "Takım bul", icon: "bottom-team" },
-  { to: "/mesajlar", label: "Mesajlar", icon: "bottom-chat" },
-] as const;
+const TAB = "relative flex h-16 items-center justify-center text-muted-foreground";
+const TAB_ACTIVE = { className: "text-primary" };
 
 function UnreadBadge({ count }: { count: number }) {
   if (count === 0) return null;
@@ -42,6 +38,19 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [panelOpen, setPanelOpen] = useState(false);
   useReferralClaim();
   const { data: unread = 0 } = useQuery(unreadCountQuery(me.id));
+
+  const [search, setSearch] = useState("");
+
+  function handleSearch(event: FormEvent) {
+    event.preventDefault();
+    void navigate({ to: "/kesfet", search: { q: search.trim() } });
+  }
+
+  /** The centre button opens the feed and puts the cursor in the post box. */
+  async function handleCompose() {
+    await navigate({ to: "/akis", search: { tab: "all", game: "" } });
+    requestAnimationFrame(() => document.getElementById("paylas")?.focus());
+  }
 
   async function handleSignOut() {
     await queryClient.cancelQueries();
@@ -70,12 +79,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen ambient-bg">
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-xl lg:hidden">
-        <div className="grid h-16 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4">
-          <div className="flex min-w-0 items-center gap-2">
+      <header className="sticky top-0 z-40 bg-background lg:hidden">
+        <div className="grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-2">
+          <div className="flex items-center">
             <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Yan paneli aç"><Menu className="size-6 text-foreground" /></Button>
+                <Button variant="ghost" size="icon" aria-label="Yan paneli aç" className="size-11 [&_svg]:size-7"><Menu className="size-7 text-foreground" strokeWidth={2.5} /></Button>
               </SheetTrigger>
               <SheetContent side="left" aria-describedby={undefined} className="flex w-[min(25rem,80vw)] max-w-none flex-col gap-0 overflow-y-auto border-0 bg-sidebar p-0 pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-none">
                 <SheetTitle className="sr-only">MarkChat menüsü</SheetTitle>
@@ -83,12 +92,23 @@ export function AppShell({ children }: { children: ReactNode }) {
                 <SidebarMenu unread={unread} onOpen={() => setPanelOpen(false)} onSignOut={() => { setPanelOpen(false); void handleSignOut(); }} />
               </SheetContent>
             </Sheet>
-            <Link to="/akis" aria-label="MarkChat akış"><Logo /></Link>
           </div>
-          <div className="flex items-center gap-1">
-            <Button asChild variant="ghost" size="icon" title="Jetonlarım"><Link to="/magaza" aria-label="Jetonlarım"><SidebarIcon name="coin" className="size-8" /></Link></Button>
-            <Button asChild variant="ghost" size="icon" title="Mağaza"><Link to="/magaza" aria-label="Mağaza"><SidebarIcon name="shop" className="size-8" /></Link></Button>
-            <Button asChild variant="ghost" size="icon" title="Profilim"><Link to="/u/$username" params={{ username: me.username }} aria-label="Profilim"><SidebarIcon name="profile" className="size-8" /></Link></Button>
+          <form role="search" onSubmit={handleSearch} className="flex min-w-0 items-center gap-2 border-b border-border py-1.5 focus-within:border-primary">
+            <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+            <input
+              type="search"
+              name="q"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Arama"
+              aria-label="Oyuncu ara"
+              enterKeyHint="search"
+              className="min-w-0 flex-1 bg-transparent text-base text-foreground outline-hidden placeholder:text-muted-foreground"
+            />
+          </form>
+          <div className="flex items-center">
+            <Button asChild variant="ghost" size="icon" className="size-11 [&_svg]:size-6"><Link to="/magaza" aria-label="Market"><Store className="size-6 text-foreground" /></Link></Button>
+            <Button asChild variant="ghost" size="icon" className="size-11 [&_svg]:size-6"><Link to="/kesfet" search={{ q: "" }} aria-label="Oyuncular"><Users className="size-6 text-foreground" /></Link></Button>
           </div>
         </div>
       </header>
@@ -135,25 +155,17 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Mobile bottom navigation */}
       <nav
         aria-label="Alt menü"
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 bg-background pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        <div className="grid grid-cols-5">
-          {NAV.map(({ to, label, icon }) => (
-            <Link
-              key={to}
-              to={to}
-              className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold text-muted-foreground"
-              activeProps={{ className: "text-primary" }}
-            >
-              <span className="relative">
-                <SidebarIcon name={icon} className="size-9" />
-                {to === "/mesajlar" ? <UnreadBadge count={unread} /> : null}
-              </span>
-              {label}
-            </Link>
-          ))}
-          <Link to="/topluluk" className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-semibold text-muted-foreground" activeProps={{ className: "text-primary" }}>
-            <SidebarIcon name="bottom-profile" className="size-9" />Topluluk
+        <div className="grid grid-cols-5 items-center">
+          <Link to="/akis" search={{ tab: "all", game: "" }} aria-label="Akış" className={TAB} activeProps={TAB_ACTIVE}><Home className="size-7" /></Link>
+          <Link to="/topluluk" aria-label="Topluluk" className={TAB} activeProps={TAB_ACTIVE}><Radio className="size-7" /></Link>
+          <span className="flex justify-center">
+            <Button size="icon" aria-label="Gönderi paylaş" className="size-12 rounded-full [&_svg]:size-7" onClick={() => void handleCompose()}><Plus className="size-7" strokeWidth={3} /></Button>
+          </span>
+          <Link to="/takim" search={{ game: "" }} aria-label="Takım bul" className={TAB} activeProps={TAB_ACTIVE}><Gamepad2 className="size-7" /></Link>
+          <Link to="/mesajlar" aria-label="Mesajlar" className={TAB} activeProps={TAB_ACTIVE}>
+            <span className="relative"><MessageCircle className="size-7" /><UnreadBadge count={unread} /></span>
           </Link>
         </div>
       </nav>

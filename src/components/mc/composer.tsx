@@ -69,6 +69,7 @@ export function Composer() {
         <UserAvatar person={me} className="size-11" />
         <div className="min-w-0">
           <textarea
+            id="paylas"
             value={content}
             onChange={(e) => setContent(e.target.value)}
             maxLength={MAX}

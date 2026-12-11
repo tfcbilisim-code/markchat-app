@@ -90,21 +90,21 @@
 :root {
   color-scheme: dark;
   --radius: 0.9rem;
-  --background: oklch(0.27 0 0);
+  --background: oklch(0.268 0.023 277);
   --foreground: oklch(0.97 0 0);
-  --card: oklch(0.32 0 0);
+  --card: oklch(0.31 0.023 277);
   --card-foreground: oklch(0.97 0 0);
-  --popover: oklch(0.33 0 0);
+  --popover: oklch(0.32 0.023 277);
   --popover-foreground: oklch(0.97 0 0);
   --primary: oklch(0.72 0.19 48);
   --primary-foreground: oklch(0.17 0.03 50);
   --primary-glow: oklch(0.82 0.16 72);
   --ember: oklch(0.62 0.23 30);
-  --secondary: oklch(0.38 0 0);
+  --secondary: oklch(0.37 0.023 277);
   --secondary-foreground: oklch(0.965 0.012 75);
-  --muted: oklch(0.36 0 0);
-  --muted-foreground: oklch(0.78 0 0);
-  --accent: oklch(0.42 0 0);
+  --muted: oklch(0.35 0.023 277);
+  --muted-foreground: oklch(0.78 0.023 277);
+  --accent: oklch(0.41 0.023 277);
   --accent-foreground: oklch(0.965 0.012 75);
   --destructive: oklch(0.64 0.22 25);
   --destructive-foreground: oklch(0.98 0.005 75);
@@ -115,22 +115,22 @@
   --nav-messages: oklch(0.78 0.15 355);
   --nav-profile: oklch(0.87 0.16 90);
   --nav-settings: oklch(0.78 0.12 275);
-  --border: oklch(0.44 0 0);
-  --input: oklch(0.46 0 0);
+  --border: oklch(0.4 0.023 277);
+  --input: oklch(0.44 0.023 277);
   --ring: oklch(0.72 0.19 48);
   --chart-1: oklch(0.72 0.19 48);
   --chart-2: oklch(0.82 0.16 72);
   --chart-3: oklch(0.62 0.23 30);
   --chart-4: oklch(0.76 0.16 150);
   --chart-5: oklch(0.7 0.12 250);
-  --sidebar: oklch(0.29 0 0);
-  --sidebar-cover: oklch(0.2 0 0);
+  --sidebar: oklch(0.3 0.023 277);
+  --sidebar-cover: oklch(0.209 0.02 285);
   --sidebar-foreground: oklch(0.965 0.012 75);
   --sidebar-primary: oklch(0.72 0.19 48);
   --sidebar-primary-foreground: oklch(0.17 0.03 50);
-  --sidebar-accent: oklch(0.42 0 0);
+  --sidebar-accent: oklch(0.41 0.023 277);
   --sidebar-accent-foreground: oklch(0.965 0.012 75);
-  --sidebar-border: oklch(0.44 0 0);
+  --sidebar-border: oklch(0.4 0.023 277);
   --sidebar-ring: oklch(0.72 0.19 48);
   --gradient-ember: linear-gradient(135deg, var(--ember), var(--primary) 55%, var(--primary-glow));
   --shadow-glow: 0 0 44px -10px color-mix(in oklab, var(--primary) 70%, transparent);
@@ -157,7 +157,7 @@
   }
 }
 
-/* Flat gray page background (the user asked for no glow behind the screens). */
+/* Flat blue-gray page background sampled from the user's reference (rgb 35 37 49); no glow behind screens. */
 @utility ambient-bg {
   background-color: var(--background);
 }

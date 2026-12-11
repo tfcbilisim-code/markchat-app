@@ -50,3 +50,4 @@ use the editor.
 - Tournaments and events share the `events` table (`kind`) and the EventBoard component; capacity is enforced by a database trigger. Why: one implementation, no overbooking from the browser.
 - Invite and coupon jetons are granted only by `claim_referral` / `redeem_coupon` and counted in `jeton_balance`; reward amounts live in the database rows/defaults, the invite code is carried across sign-in by `src/lib/invites.ts`. Why: rewards cannot be forged client-side.
 - Signed-in pages build head() with `pageHead` from `src/lib/head.ts`. Why: consistent titles and share metadata.
+- Mobile top bar (menu, search to `/kesfet`, market, players) and the label-less bottom bar with the centre compose button live in AppShell; the compose button focuses the feed composer by its `paylas` id. Why: one shell owns navigation on every signed-in page.
