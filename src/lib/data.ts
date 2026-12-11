@@ -38,7 +38,7 @@ export async function updateProfile(
   patch: Partial<
     Pick<
       Profile,
-      "username" | "display_name" | "bio" | "avatar_url" | "platform" | "favorite_games" | "cover_url" | "avatar_frame" | "profile_pet"
+      "username" | "display_name" | "bio" | "avatar_url" | "platform" | "favorite_games" | "cover_url" | "avatar_frame" | "profile_pet" | "profile_decoration" | "best_friend_id"
     >
   >,
 ): Promise<void> {
@@ -61,19 +61,20 @@ export const xpQuery = (profileId: string) =>
 
 /* ---------- Jetons and frames ---------- */
 
-export type Wallet = { balance: number; ownedFrames: number[]; ownedPets?: number[] };
+export type Wallet = { balance: number; ownedFrames: number[]; ownedPets?: number[]; ownedDecorations?: number[] };
 
 export const walletQuery = (meId: string) =>
   queryOptions({
     queryKey: ["wallet", meId],
     queryFn: async (): Promise<Wallet> => {
-      const [balance, owned, pets] = await Promise.all([
+      const [balance, owned, pets, decorations] = await Promise.all([
         supabase.rpc("jeton_balance"),
         supabase.from("frame_purchases").select("frame").eq("user_id", meId),
         supabase.from("pet_purchases").select("pet").eq("user_id", meId),
+        supabase.from("decoration_purchases").select("decoration").eq("user_id", meId),
       ]);
-      fail(balance.error ?? owned.error ?? pets.error);
-      return { balance: balance.data ?? 0, ownedFrames: (owned.data ?? []).map((r) => r.frame), ownedPets: (pets.data ?? []).map((r) => r.pet) };
+      fail(balance.error ?? owned.error ?? pets.error ?? decorations.error);
+      return { balance: balance.data ?? 0, ownedFrames: (owned.data ?? []).map((r) => r.frame), ownedPets: (pets.data ?? []).map((r) => r.pet), ownedDecorations: (decorations.data ?? []).map((r) => r.decoration) };
     },
   });
 
@@ -333,6 +334,8 @@ export type ProfilePage = {
   following: number;
   posts: number;
   followedByMe: boolean;
+  followsMe: boolean;
+  bestFriend: Author | null;
 };
 
 export const profilePageQuery = (meId: string, username: string) =>
@@ -346,7 +349,7 @@ export const profilePageQuery = (meId: string, username: string) =>
         .maybeSingle();
       fail(error);
       if (!profile) return null;
-      const [followers, following, posts, mine] = await Promise.all([
+      const [followers, following, posts, mine, theirs, friend] = await Promise.all([
         supabase.from("follows").select("*", { count: "exact", head: true }).eq("following_id", profile.id),
         supabase.from("follows").select("*", { count: "exact", head: true }).eq("follower_id", profile.id),
         supabase.from("posts").select("*", { count: "exact", head: true }).eq("author_id", profile.id),
@@ -356,14 +359,20 @@ export const profilePageQuery = (meId: string, username: string) =>
           .eq("follower_id", meId)
           .eq("following_id", profile.id)
           .maybeSingle(),
+        supabase.from("follows").select("follower_id").eq("follower_id", profile.id).eq("following_id", meId).maybeSingle(),
+        profile.best_friend_id
+          ? supabase.from("profiles").select(AUTHOR).eq("id", profile.best_friend_id).maybeSingle()
+          : Promise.resolve({ data: null, error: null }),
       ]);
-      fail(followers.error ?? following.error ?? posts.error ?? mine.error);
+      fail(followers.error ?? following.error ?? posts.error ?? mine.error ?? theirs.error ?? friend.error);
       return {
         profile,
         followers: followers.count ?? 0,
         following: following.count ?? 0,
         posts: posts.count ?? 0,
         followedByMe: Boolean(mine.data),
+        followsMe: Boolean(theirs.data),
+        bestFriend: friend.data,
       };
     },
   });
@@ -500,25 +509,116 @@ export async function buyPet(pet: number): Promise<number> {
  const {data,error}=await supabase.rpc("buy_pet",{_pet:pet}); fail(error);
  if(typeof data!=="number") throw new Error("Satın alma sonucu alınamadı"); return data;
 }
-export const communitiesQuery=(meId:string,search:string)=>queryOptions({queryKey:["communities",meId,search],queryFn:async()=>{
- let q=supabase.from("communities").select("*").order("created_at",{ascending:false}).limit(100);
- const term=search.replace(/[%_*]/g,"").trim(); if(term) q=q.ilike("name",`%${term}%`);
- const [rooms,members]=await Promise.all([q,supabase.from("community_members").select("community_id").eq("user_id",meId)]);
- fail(rooms.error??members.error); const joined=new Set(members.data?.map(r=>r.community_id));
- return (rooms.data??[]).map(r=>({...r,joined:joined.has(r.id)}));
-}});
-export async function createCommunity(ownerId:string,name:string,description:string,kind:"group"|"community",game:string){
- const {data,error}=await supabase.from("communities").insert({owner_id:ownerId,name,description,kind,game:game||null}).select().single();fail(error);
- if(!data)throw new Error("Topluluk oluşturulamadı");
- try { await joinCommunity(ownerId,data.id,true); } catch(e) { await supabase.from("communities").delete().eq("id",data.id); throw e; } return data.id;
+/* ---------- Communities, channels ---------- */
+
+export const communitiesQuery = (meId: string, search: string) =>
+  queryOptions({
+    queryKey: ["communities", meId, search],
+    queryFn: async () => {
+      let q = supabase.from("communities").select("*").order("created_at", { ascending: false }).limit(100);
+      const term = search.replace(/[%_*]/g, "").trim();
+      if (term) q = q.ilike("name", `%${term}%`);
+      const [rooms, members] = await Promise.all([q, supabase.from("community_members").select("community_id").eq("user_id", meId)]);
+      fail(rooms.error ?? members.error);
+      const joined = new Set(members.data?.map((r) => r.community_id));
+      return (rooms.data ?? []).map((r) => ({ ...r, joined: joined.has(r.id) }));
+    },
+  });
+
+export type CommunityInput = { name: string; description: string; kind: "group" | "community"; logoPath: string | null; bannerPath: string | null };
+
+/** Creates the community (the database adds its "genel" channel) and joins the owner. */
+export async function createCommunity(ownerId: string, input: CommunityInput): Promise<string> {
+  const { data, error } = await supabase
+    .from("communities")
+    .insert({ owner_id: ownerId, name: input.name, description: input.description, kind: input.kind, logo_path: input.logoPath, banner_path: input.bannerPath })
+    .select()
+    .single();
+  fail(error);
+  if (!data) throw new Error("Topluluk oluşturulamadı");
+  try {
+    await joinCommunity(ownerId, data.id, true);
+  } catch (e) {
+    await supabase.from("communities").delete().eq("id", data.id);
+    throw e;
+  }
+  return data.id;
 }
-export async function joinCommunity(userId:string,id:string,join:boolean){
- const {error}=join?await supabase.from("community_members").upsert({user_id:userId,community_id:id}):await supabase.from("community_members").delete().eq("user_id",userId).eq("community_id",id);fail(error);
+
+export async function updateCommunity(id: string, patch: { logo_path?: string | null; banner_path?: string | null }): Promise<void> {
+  const { error } = await supabase.from("communities").update(patch).eq("id", id);
+  fail(error);
 }
-export const communityQuery=(id:string)=>queryOptions({queryKey:["community",id],queryFn:async()=>{const {data,error}=await supabase.from("communities").select("*").eq("id",id).maybeSingle();fail(error);return data;}});
-export const communityMessagesQuery=(id:string)=>queryOptions({queryKey:["community-messages",id],queryFn:async()=>{const {data,error}=await supabase.from("community_messages").select("*, author:profiles!community_messages_sender_id_fkey(id,username,display_name,avatar_url,avatar_frame)").eq("community_id",id).order("created_at",{ascending:false}).limit(200);fail(error);return (data??[]).reverse();},refetchInterval:4000});
-export async function sendCommunityMessage(id:string,meId:string,content:string){const {error}=await supabase.from("community_messages").insert({community_id:id,sender_id:meId,content});fail(error);}
-export async function deleteCommunity(id:string){const {error}=await supabase.from("communities").delete().eq("id",id);fail(error);}
+
+export async function joinCommunity(userId: string, id: string, join: boolean): Promise<void> {
+  const { error } = join
+    ? await supabase.from("community_members").upsert({ user_id: userId, community_id: id })
+    : await supabase.from("community_members").delete().eq("user_id", userId).eq("community_id", id);
+  fail(error);
+}
+
+export const communityQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["community", id],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("communities").select("*").eq("id", id).maybeSingle();
+      fail(error);
+      return data;
+    },
+  });
+
+export type Channel = Tables<"community_channels">;
+
+export const channelsQuery = (communityId: string) =>
+  queryOptions({
+    queryKey: ["community-channels", communityId],
+    queryFn: async (): Promise<Channel[]> => {
+      const { data, error } = await supabase.from("community_channels").select("*").eq("community_id", communityId).order("created_at", { ascending: true });
+      fail(error);
+      return data ?? [];
+    },
+  });
+
+export async function createChannel(communityId: string, name: string): Promise<string> {
+  const { data, error } = await supabase.from("community_channels").insert({ community_id: communityId, name }).select("id").single();
+  if (error?.code === "23505") throw new Error("Bu adda bir kanal zaten var");
+  fail(error);
+  if (!data) throw new Error("Kanal oluşturulamadı");
+  return data.id;
+}
+
+export async function deleteChannel(id: string): Promise<void> {
+  const { error } = await supabase.from("community_channels").delete().eq("id", id);
+  fail(error);
+}
+
+export const communityMessagesQuery = (communityId: string, channelId: string) =>
+  queryOptions({
+    queryKey: ["community-messages", communityId, channelId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("community_messages")
+        .select(`*, author:profiles!community_messages_sender_id_fkey(${AUTHOR})`)
+        .eq("community_id", communityId)
+        .eq("channel_id", channelId)
+        .order("created_at", { ascending: false })
+        .limit(200);
+      fail(error);
+      return (data ?? []).reverse();
+    },
+    refetchInterval: 4000,
+  });
+
+export async function sendCommunityMessage(communityId: string, channelId: string, meId: string, content: string): Promise<void> {
+  const { error } = await supabase.from("community_messages").insert({ community_id: communityId, channel_id: channelId, sender_id: meId, content });
+  fail(error);
+}
+
+export async function deleteCommunity(id: string): Promise<void> {
+  const { error } = await supabase.from("communities").delete().eq("id", id);
+  fail(error);
+}
+
 export const chatPreferenceQuery=(meId:string,otherId:string)=>queryOptions({queryKey:["chat-preference",meId,otherId],queryFn:async()=>{const {data,error}=await supabase.from("chat_preferences").select("*").eq("user_id",meId).eq("other_id",otherId).maybeSingle();fail(error);return data;}});
 export async function saveChatPreference(meId:string,otherId:string,background:string,imagePath:string|null=null){const {error}=await supabase.from("chat_preferences").upsert({user_id:meId,other_id:otherId,background,image_path:imagePath});fail(error);}
 export type AudioCall=Tables<"audio_calls">;
@@ -668,3 +768,36 @@ export async function redeemCoupon(code: string): Promise<number> {
   if (typeof data !== "number") throw new Error("Kupon sonucu alınamadı");
   return data;
 }
+
+/* ---------- Decorations, gifts and badges ---------- */
+
+/** Buys a profile decoration; the database checks the balance and charges the price. */
+export async function buyDecoration(decoration: number): Promise<number> {
+  const { data, error } = await supabase.rpc("buy_decoration", { _decoration: decoration });
+  fail(error);
+  if (typeof data !== "number") throw new Error("Satın alma sonucu alınamadı");
+  return data;
+}
+
+/** Sends jetons to a friend; the database requires mutual follows and enough balance. Returns the sender's new balance. */
+export async function giftJetons(recipientId: string, amount: number): Promise<number> {
+  const { data, error } = await supabase.rpc("gift_jetons", { _recipient: recipientId, _amount: amount });
+  fail(error);
+  if (typeof data !== "number") throw new Error("Hediye sonucu alınamadı; bakiyeni yenileyip kontrol et.");
+  return data;
+}
+
+export type Badge = "admin" | "verified";
+
+/** Badges are granted only in the database; everyone signed in can see them. */
+export const badgesQuery = queryOptions({
+  queryKey: ["badges"],
+  queryFn: async (): Promise<Map<string, Badge[]>> => {
+    const { data, error } = await supabase.from("user_roles").select("user_id, role");
+    fail(error);
+    const byUser = new Map<string, Badge[]>();
+    for (const row of data ?? []) byUser.set(row.user_id, [...(byUser.get(row.user_id) ?? []), row.role]);
+    return byUser;
+  },
+  staleTime: 10 * 60_000,
+});

@@ -85,6 +85,20 @@
       "when": 1797001648732,
       "tag": "0011_referral_reward_100",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797006450765,
+      "tag": "0012_badges_gifts_decorations_channels",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797006468883,
+      "tag": "0013_decoration_price_80",
+      "breakpoints": true
     }
   ]
 }

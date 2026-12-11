@@ -41,3 +41,8 @@
 - [x] Mobile top/bottom bars per reference (menu, search, line icons; label-less tabs with centre +) and blue-gray theme rgb(35,37,49)
 - [ ] Notification bell in top bar; waits on: user confirming they want a notifications page
 - [x] Sharper sidebar icons, no placeholder profile icon, full-screen chat with white bubbles, reference profile layout
+- [x] Single search bar on phones; blue tick + MarkChat Admin badge and 10,000 jetons for the markchat account
+- [x] Smaller profile avatar, jeton gifts between mutual followers, best friend on profiles
+- [x] Communities with logo, banner and owner-managed channels
+- [x] Market tabs (pets, frames, decorations) without icons, 20 new frames, 20 decorations at 80 jetons, squared backdrop, names
+- [ ] Voice channels in communities (not requested explicitly; waits on: user asking for them)

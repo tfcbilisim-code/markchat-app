@@ -139,30 +139,36 @@ export type Database = {
       }
       communities: {
         Row: {
+          banner_path: string | null
           created_at: string
           description: string
           game: string | null
           id: string
           kind: string
+          logo_path: string | null
           name: string
           owner_id: string
         }
         ComputedFields: never
         Insert: {
+          banner_path?: string | null
           created_at?: string
           description?: string
           game?: string | null
           id?: string
           kind?: string
+          logo_path?: string | null
           name: string
           owner_id: string
         }
         Update: {
+          banner_path?: string | null
           created_at?: string
           description?: string
           game?: string | null
           id?: string
           kind?: string
+          logo_path?: string | null
           name?: string
           owner_id?: string
         }
@@ -172,6 +178,36 @@ export type Database = {
             columns: ["owner_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_channels: {
+        Row: {
+          community_id: string
+          created_at: string
+          id: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          community_id: string
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          community_id?: string
+          created_at?: string
+          id?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_channels_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
             referencedColumns: ["id"]
           },
         ]
@@ -212,6 +248,7 @@ export type Database = {
       }
       community_messages: {
         Row: {
+          channel_id: string | null
           community_id: string
           content: string
           created_at: string
@@ -220,6 +257,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          channel_id?: string | null
           community_id: string
           content: string
           created_at?: string
@@ -227,6 +265,7 @@ export type Database = {
           sender_id: string
         }
         Update: {
+          channel_id?: string | null
           community_id?: string
           content?: string
           created_at?: string
@@ -234,6 +273,13 @@ export type Database = {
           sender_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "community_messages_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: false
+            referencedRelation: "community_channels"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "community_messages_community_id_fkey"
             columns: ["community_id"]
@@ -334,6 +380,36 @@ export type Database = {
             foreignKeyName: "daily_jeton_claims_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      decoration_purchases: {
+        Row: {
+          created_at: string
+          decoration: number
+          price: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          decoration: number
+          price: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          decoration?: number
+          price?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "decoration_purchases_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
@@ -475,6 +551,79 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "frame_purchases_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      jeton_gifts: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          recipient_id: string
+          sender_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          recipient_id: string
+          sender_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          recipient_id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "jeton_gifts_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jeton_gifts_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      jeton_grants: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          note: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          note?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          note?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "jeton_grants_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -716,6 +865,7 @@ export type Database = {
         Row: {
           avatar_frame: number | null
           avatar_url: string | null
+          best_friend_id: string | null
           bio: string
           cover_url: string | null
           created_at: string
@@ -724,6 +874,7 @@ export type Database = {
           id: string
           onboarded: boolean
           platform: string | null
+          profile_decoration: number | null
           profile_pet: number | null
           username: string
         }
@@ -731,6 +882,7 @@ export type Database = {
         Insert: {
           avatar_frame?: number | null
           avatar_url?: string | null
+          best_friend_id?: string | null
           bio?: string
           cover_url?: string | null
           created_at?: string
@@ -739,12 +891,14 @@ export type Database = {
           id: string
           onboarded?: boolean
           platform?: string | null
+          profile_decoration?: number | null
           profile_pet?: number | null
           username: string
         }
         Update: {
           avatar_frame?: number | null
           avatar_url?: string | null
+          best_friend_id?: string | null
           bio?: string
           cover_url?: string | null
           created_at?: string
@@ -753,10 +907,19 @@ export type Database = {
           id?: string
           onboarded?: boolean
           platform?: string | null
+          profile_decoration?: number | null
           profile_pet?: number | null
           username?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_best_friend_id_fkey"
+            columns: ["best_friend_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       referrals: {
         Row: {
@@ -798,11 +961,31 @@ export type Database = {
           },
         ]
       }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      buy_decoration: { Args: { _decoration: number }; Returns: number }
       buy_frame: { Args: { _frame: number }; Returns: number }
       buy_pet: { Args: { _pet: number }; Returns: number }
       claim_daily_jetons: {
@@ -824,6 +1007,17 @@ export type Database = {
         }[]
       }
       frame_price: { Args: { _frame: number }; Returns: number }
+      gift_jetons: {
+        Args: { _amount: number; _recipient: string }
+        Returns: number
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       jeton_balance: { Args: Record<PropertyKey, never>; Returns: number }
       leaderboard: {
         Args: { _limit?: number }
@@ -841,7 +1035,7 @@ export type Database = {
       redeem_coupon: { Args: { _code: string }; Returns: number }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "verified"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -968,6 +1162,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "verified"],
+    },
   },
 } as const

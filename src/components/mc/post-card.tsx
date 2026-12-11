@@ -6,6 +6,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { UserBadges } from "./user-badges";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -60,9 +61,10 @@ export function PostCard({ post }: { post: PostView }) {
           <Link
             to="/u/$username"
             params={{ username: post.author.username }}
-            className="block truncate font-semibold hover:text-primary"
+            className="flex min-w-0 items-center gap-1 font-semibold hover:text-primary"
           >
-            {post.author.display_name || post.author.username}
+            <span className="truncate">{post.author.display_name || post.author.username}</span>
+            <UserBadges userId={post.author.id} />
           </Link>
           <p className="truncate text-xs text-muted-foreground">
             @{post.author.username} · <time dateTime={post.createdAt}>{timeAgo(post.createdAt)}</time>

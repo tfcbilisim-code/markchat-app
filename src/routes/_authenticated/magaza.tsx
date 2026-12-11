@@ -10,8 +10,8 @@ import { SidebarIcon } from "@/components/mc/sidebar-icon";
 import { Button } from "@/components/ui/button";
 import { buyFrame, claimDailyJetons, dailyJetonQuery, meQuery, updateProfile, walletQuery, type Wallet } from "@/lib/data";
 import { dailyRewardState } from "@/lib/daily-jetons";
-import { PETS } from "@/lib/pets";
-import { PetShop } from "@/components/mc/pet-shop";
+import { DecorationShop, PetShop } from "@/components/mc/pet-shop";
+import { MARKET_GRID } from "@/lib/market";
 import { canAfford, frameById, FRAMES } from "@/lib/frames";
 import { cn } from "@/lib/utils";
 
@@ -25,9 +25,9 @@ export const Route = createFileRoute("/_authenticated/magaza")({
   },
   head: () => ({ meta: [
     { title: "Market — MarkChat" },
-    { name: "description", content: "Jeton bakiyeni görüntüle, profil çerçevelerini satın al ve koleksiyonunu düzenle." },
+    { name: "description", content: "Jeton bakiyeni görüntüle; profil peti, çerçeve ve profil dekorasyonu satın al." },
     { property: "og:title", content: "Market — MarkChat" },
-    { property: "og:description", content: "MarkChat jetonlarınla profil çerçevelerini keşfet." },
+    { property: "og:description", content: "MarkChat jetonlarınla pet, çerçeve ve profil dekorasyonlarını keşfet." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
@@ -41,7 +41,7 @@ function FrameShop() {
   const { data: daily } = useSuspenseQuery(dailyJetonQuery(me.id));
   const [now, setNow] = useState<number | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
-  const [section, setSection] = useState<"frames" | "pets">("frames");
+  const [section, setSection] = useState<"pets" | "frames" | "decorations">("frames");
   const [collection, setCollection] = useState(false);
   const selected = frameById(picked);
   const owned = selected ? wallet.ownedFrames.includes(selected.id) : false;
@@ -63,6 +63,7 @@ function FrameShop() {
         balance: remaining,
         ownedFrames: [...new Set([...(current?.ownedFrames ?? []), id])],
         ownedPets: current?.ownedPets ?? [],
+        ownedDecorations: current?.ownedDecorations ?? [],
       }));
       toast.success("Çerçeve satın alındı");
       try {
@@ -82,6 +83,7 @@ function FrameShop() {
         balance: result.balance,
         ownedFrames: current?.ownedFrames ?? [],
         ownedPets: current?.ownedPets ?? [],
+        ownedDecorations: current?.ownedDecorations ?? [],
       }));
       await queryClient.invalidateQueries({ queryKey: ["daily-jeton"] });
       if (result.claimed) toast.success(`${result.reward} jeton kazandın`);
@@ -123,11 +125,12 @@ function FrameShop() {
         </Button>
       </section>
 
-      <div className="flex gap-2" role="group" aria-label="Market bölümü">
-        <Button variant={section === "frames" ? "secondary" : "ghost"} onClick={() => setSection("frames")}><SidebarIcon name="frame" className="size-6" />Çerçeveler</Button>
-        <Button variant={section === "pets" ? "secondary" : "ghost"} onClick={() => setSection("pets")}><SidebarIcon name="pet" className="size-6" />Profil petleri</Button>
+      <div className="flex flex-wrap gap-1" role="group" aria-label="Market bölümü">
+        <Button variant={section === "pets" ? "secondary" : "ghost"} aria-pressed={section === "pets"} className="min-w-0 px-3" onClick={() => setSection("pets")}>Profil peti</Button>
+        <Button variant={section === "frames" ? "secondary" : "ghost"} aria-pressed={section === "frames"} className="min-w-0 px-3" onClick={() => setSection("frames")}>Çerçeveler</Button>
+        <Button variant={section === "decorations" ? "secondary" : "ghost"} aria-pressed={section === "decorations"} className="min-w-0 px-3" onClick={() => setSection("decorations")}>Profil dekorasyonu</Button>
       </div>
-      {section === "pets" ? <PetShop /> : <>
+      {section === "pets" ? <PetShop /> : section === "decorations" ? <DecorationShop /> : <>
       <div className="flex items-center gap-1 border-b border-border pb-3" role="group" aria-label="Mağaza görünümü">
         <Button variant={collection ? "ghost" : "secondary"} aria-pressed={!collection} onClick={() => setCollection(false)}>Tüm çerçeveler</Button>
         <Button variant={collection ? "secondary" : "ghost"} aria-pressed={collection} onClick={() => setCollection(true)}>Koleksiyonum · {wallet.ownedFrames.length}</Button>
@@ -135,7 +138,7 @@ function FrameShop() {
 
       {selected ? (
         <section aria-label="Seçilen çerçeve" className="flex flex-wrap items-center gap-5 border-b border-border px-3 pb-6 pt-4">
-          <UserAvatar person={{ ...me, avatar_frame: selected.id }} className="mx-6 my-5 size-16 ring-0" />
+          <span style={MARKET_GRID} className="flex size-36 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border"><UserAvatar person={{ ...me, avatar_frame: selected.id }} className="size-14 ring-0" /></span>
           <div className="min-w-0 flex-1 space-y-2">
             <h2 className="text-lg font-bold">{selected.name}</h2>
             <p className="text-sm text-muted-foreground">{owned ? (me.avatar_frame === selected.id ? "Takılı" : "Koleksiyonunda") : `${selected.price} jeton`}</p>
@@ -153,9 +156,9 @@ function FrameShop() {
           const mine = wallet.ownedFrames.includes(f.id);
           const active = me.avatar_frame === f.id;
           return (
-            <Button key={f.id} variant="ghost" aria-label={f.name} aria-pressed={picked === f.id} disabled={busy} onClick={() => setPicked(f.id)} className={cn("h-auto min-h-56 min-w-0 flex-col gap-3 overflow-visible rounded-lg border bg-card px-3 pb-4 pt-12", picked === f.id ? "border-primary bg-primary/10" : "border-border")}>
-              <UserAvatar person={{ ...me, avatar_frame: f.id }} className="size-12 ring-0" />
-              <span className="mt-9 max-w-full whitespace-normal text-center text-sm font-semibold">{f.name}</span>
+            <Button key={f.id} variant="ghost" aria-label={f.name} aria-pressed={picked === f.id} disabled={busy} onClick={() => setPicked(f.id)} className={cn("h-auto min-w-0 flex-col gap-2 rounded-lg border bg-card p-2 pb-3", picked === f.id ? "border-primary bg-primary/10" : "border-border")}>
+              <span style={MARKET_GRID} className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-md"><UserAvatar person={{ ...me, avatar_frame: f.id }} className="size-14 ring-0" /></span>
+              <span className="max-w-full whitespace-normal text-center text-sm font-semibold">{f.name}</span>
               <span className={cn("inline-flex items-center gap-1 text-xs tabular-nums", mine ? "text-primary" : "text-muted-foreground")}>
                 {mine ? <Check className="size-3.5" /> : <Coins className="size-3.5" />}{active ? "Takılı" : mine ? "Sende" : `${f.price} jeton`}
               </span>

@@ -11,6 +11,7 @@ import { FollowButton } from "@/components/mc/follow-button";
 import { TrendingGames } from "@/components/mc/trending";
 import { useMe } from "@/components/mc/use-me";
 import { UserAvatar } from "@/components/mc/user-avatar";
+import { UserBadges } from "@/components/mc/user-badges";
 import { Button } from "@/components/ui/button";
 import { playersQuery } from "@/lib/data";
 
@@ -73,7 +74,8 @@ function DiscoverPage() {
         <p className="mt-1 text-sm text-muted-foreground">Oyuncuları bul, takip et, birlikte oyna.</p>
       </div>
 
-      <div className="relative">
+      {/* Phones search from the top bar; this field is for the wide layout, which has no top bar. */}
+      <div className="relative hidden lg:block">
         <Search className="pointer-events-none absolute left-4 top-1/2 size-4.5 -translate-y-1/2 text-primary" />
         <input
           type="search"
@@ -118,7 +120,7 @@ function DiscoverPage() {
               >
                 <UserAvatar person={p} className="size-12" />
                 <span className="min-w-0">
-                  <span className="block truncate font-semibold">{p.display_name || p.username}</span>
+                  <span className="flex min-w-0 items-center gap-1 font-semibold"><span className="truncate">{p.display_name || p.username}</span><UserBadges userId={p.id} /></span>
                   <span className="block truncate text-xs text-muted-foreground">@{p.username}</span>
                 </span>
               </Link>
