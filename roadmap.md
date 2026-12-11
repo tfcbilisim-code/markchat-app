@@ -40,3 +40,4 @@
 - [ ] Facebook/Instagram follow rows in sidebar; waits on: the user's page links
 - [x] Mobile top/bottom bars per reference (menu, search, line icons; label-less tabs with centre +) and blue-gray theme rgb(35,37,49)
 - [ ] Notification bell in top bar; waits on: user confirming they want a notifications page
+- [x] Sharper sidebar icons, no placeholder profile icon, full-screen chat with white bubbles, reference profile layout

@@ -30,6 +30,8 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- One-to-one chat routes (`/mesajlar/$userId`) render in a bare full-height AppShell branch, and chat bubbles use the `bubble` tokens. Why: chat is full screen and bubble colours stay themeable.
+- Profile tabs are URL state (`tab` search param) and the profile AppShell header owns back/share/settings. Why: tabs stay linkable and the page body stays full-bleed.
 - Profile routes render in a full-page AppShell without sidebars; SidebarProfile shares signed media and computed XP across desktop and mobile navigation. Why: profile entry stays consistent and opens an unobstructed page.
 - SidebarMenu renders the reference-screenshot rows (icons under `src/assets/navigation/menu-*`) on every screen and adds the main sections only on desktop (`main` prop); SidebarProfile owns top gift/wallet controls and the full-bleed profile header. Why: mobile has the bottom bar, desktop does not.
 - Activity mutations invalidate both XP and wallet queries through invalidateActivityRewards. Why: earned and spent jetons must be current without reloading.

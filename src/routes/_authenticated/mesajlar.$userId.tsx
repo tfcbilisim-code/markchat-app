@@ -82,7 +82,7 @@ function ThreadPage() {
 
   if (!valid || (other.isSuccess && !other.data)) {
     return (
-      <div className="mx-auto max-w-2xl">
+      <div className="mx-auto max-w-2xl p-4">
         <EmptyState icon={Send} title="Sohbet bulunamadı" text="Bu oyuncu artık burada değil ya da bağlantı hatalı.">
           <Link to="/mesajlar" className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">
             Mesajlara dön
@@ -93,7 +93,7 @@ function ThreadPage() {
   }
 
   return (
-    <div className="panel mx-auto flex h-[calc(100dvh-11.5rem)] max-w-2xl flex-col overflow-hidden lg:h-[calc(100dvh-3rem)]">
+    <div className="flex h-dvh w-full flex-col overflow-hidden bg-background pb-[env(safe-area-inset-bottom)]">
       <header className="grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-3 border-b border-border px-3 py-3">
         <Button asChild variant="ghost" size="icon" className="rounded-full">
           <Link to="/mesajlar" aria-label="Mesajlara dön">
@@ -137,15 +137,14 @@ function ThreadPage() {
               <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
                 <div
                   className={cn(
-                    "max-w-[80%] rounded-2xl px-3.5 py-2 text-sm",
-                    mine ? "rounded-br-sm bg-ember-gradient text-primary-foreground" : "rounded-bl-sm bg-secondary",
+                    "max-w-[80%] rounded-2xl bg-bubble px-3.5 py-2 text-sm text-bubble-foreground",
+                    mine ? "rounded-br-sm" : "rounded-bl-sm",
                   )}
                 >
                   {m.sticker_id?<ProfilePet id={m.sticker_id} className="size-24"/>:<p className="whitespace-pre-wrap break-words">{m.content}</p>}
                   <p
                     className={cn(
-                      "mt-1 flex items-center justify-end gap-1 text-[10px]",
-                      mine ? "text-primary-foreground/75" : "text-muted-foreground",
+                      "mt-1 flex items-center justify-end gap-1 text-[10px] text-bubble-foreground/60",
                     )}
                   >
                     <time dateTime={m.created_at}>{clockTime(m.created_at)}</time>

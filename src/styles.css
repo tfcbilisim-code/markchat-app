@@ -80,6 +80,8 @@
   --color-nav-profile: var(--nav-profile);
   --color-nav-settings: var(--nav-settings);
   --color-sidebar-cover: var(--sidebar-cover);
+  --color-bubble: var(--bubble);
+  --color-bubble-foreground: var(--bubble-foreground);
 }
 
 @theme {
@@ -125,6 +127,8 @@
   --chart-5: oklch(0.7 0.12 250);
   --sidebar: oklch(0.3 0.023 277);
   --sidebar-cover: oklch(0.209 0.02 285);
+  --bubble: oklch(1 0 0);
+  --bubble-foreground: var(--background);
   --sidebar-foreground: oklch(0.965 0.012 75);
   --sidebar-primary: oklch(0.72 0.19 48);
   --sidebar-primary-foreground: oklch(0.17 0.03 50);

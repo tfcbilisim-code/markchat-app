@@ -39,7 +39,7 @@ export function SidebarMenu({ unread, main = false, onOpen, onSignOut }: { unrea
           {MAIN.map(({ to, label, icon }) => (
             <Button key={to} asChild variant="ghost" className={ROW}>
               <Link to={to} activeProps={{ className: "text-primary" }}>
-                <SidebarIcon name={icon} className="size-8" />
+                <SidebarIcon name={icon} className="size-10" />
                 <span className="min-w-0 flex-1 text-left">{label}</span>
                 {to === "/mesajlar" && unread > 0 ? <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">{unread > 99 ? "99+" : unread}</span> : null}
               </Link>
@@ -51,7 +51,7 @@ export function SidebarMenu({ unread, main = false, onOpen, onSignOut }: { unrea
         {ITEMS.map(({ to, label, icon }) => (
           <Button key={to} asChild variant="ghost" className={ROW}>
             <Link to={to} onClick={onOpen} activeProps={{ className: "text-primary" }}>
-              <SidebarIcon name={icon} className="size-8" />
+              <SidebarIcon name={icon} className="size-10" />
               <span className="min-w-0 flex-1 whitespace-normal text-left leading-tight">{label}</span>
             </Link>
           </Button>

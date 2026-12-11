@@ -1,7 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Gamepad2, Home, Menu, MessageCircle, Plus, Radio, Search, Store, Users } from "lucide-react";
+import { ArrowLeft, Gamepad2, Home, Menu, MessageCircle, Plus, Radio, Search, Settings, Share2, Store, Users } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -59,19 +60,41 @@ export function AppShell({ children }: { children: ReactNode }) {
     await navigate({ to: "/auth", replace: true });
   }
 
+  /** Shares the open profile, or copies its link where sharing is unavailable. */
+  async function handleShare() {
+    const url = window.location.href;
+    try {
+      if (navigator.share) await navigator.share({ title: "MarkChat profili", url });
+      else {
+        await navigator.clipboard.writeText(url);
+        toast.success("Profil bağlantısı kopyalandı");
+      }
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === "AbortError")) toast.error("Bağlantı paylaşılamadı");
+    }
+  }
+
+  // A one-to-one chat fills the whole screen: no bars, no side panels.
+  if (/^\/mesajlar\/[^/]+/.test(pathname)) {
+    return <div className="h-dvh bg-background">{children}</div>;
+  }
+
   if (pathname.startsWith("/u/")) {
     return (
       <div className="min-h-screen ambient-bg">
         <header className="sticky top-0 z-40 border-b border-border bg-background">
-          <div className="mx-auto flex h-14 max-w-5xl items-center gap-3 px-4">
-            <Button asChild variant="ghost" size="icon">
-              <Link to="/akis" aria-label="Akışa dön"><ArrowLeft /></Link>
+          <div className="mx-auto grid h-14 max-w-3xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-2">
+            <Button asChild variant="ghost" size="icon" className="size-11 [&_svg]:size-6">
+              <Link to="/akis" search={{ tab: "all", game: "" }} aria-label="Akışa dön"><ArrowLeft /></Link>
             </Button>
-            <span className="font-bold">Profil</span>
-            <Link to="/akis" aria-label="MarkChat akış" className="ml-auto"><Logo /></Link>
+            <span className="text-lg font-bold">Profil</span>
+            <span className="flex justify-end">
+              <Button variant="ghost" size="icon" aria-label="Profili paylaş" className="size-11 [&_svg]:size-6" onClick={() => void handleShare()}><Share2 /></Button>
+              <Button asChild variant="ghost" size="icon" className="size-11 [&_svg]:size-6"><Link to="/ayarlar" aria-label="Profil ayarları"><Settings /></Link></Button>
+            </span>
           </div>
         </header>
-        <main className="px-4 py-5 sm:px-6">{children}</main>
+        <main>{children}</main>
       </div>
     );
   }
