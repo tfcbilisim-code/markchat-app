@@ -341,6 +341,36 @@ export type Database = {
           },
         ]
       }
+      level_gift_claims: {
+        Row: {
+          created_at: string
+          level: number
+          reward: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          level: number
+          reward?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          level?: number
+          reward?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "level_gift_claims_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lfg_posts: {
         Row: {
           author_id: string
@@ -613,6 +643,7 @@ export type Database = {
       }
       frame_price: { Args: { _frame: number }; Returns: number }
       jeton_balance: { Args: Record<PropertyKey, never>; Returns: number }
+      open_level_gift: { Args: { _level: number }; Returns: number }
       profile_xp: { Args: { _id: string }; Returns: number }
     }
     Enums: {

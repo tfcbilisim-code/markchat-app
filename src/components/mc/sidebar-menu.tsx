@@ -37,8 +37,8 @@ export function SidebarMenu({ unread, onOpen, onSignOut }: { unread: number; onO
           </Link>
         </Button>
         <Button asChild variant="ghost" className={ROW}>
-          <Link to="/u/$username" params={{ username: me.username }} hash="seviye" onClick={onOpen}>
-            <SidebarIcon name="level" />Seviye ve XP
+          <Link to="/hediyeler" onClick={onOpen}>
+            <SidebarIcon name="gift" />Seviye hediyeleri
           </Link>
         </Button>
       </Group>

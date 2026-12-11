@@ -1,0 +1,13 @@
+import { useMutation,useQueryClient,useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
+import { Lock,Check,Gift } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { useMe } from "@/components/mc/use-me";
+import { LevelBar } from "@/components/mc/level-bar";
+import { SidebarIcon } from "@/components/mc/sidebar-icon";
+import { levelGiftsQuery,openLevelGift,xpQuery,meQuery } from "@/lib/data";
+import { levelFromXp } from "@/lib/levels";
+import { canOpenLevelGift } from "@/lib/level-gifts";
+export const Route=createFileRoute("/_authenticated/hediyeler")({loader:async({context})=>{const me=await context.queryClient.ensureQueryData(meQuery);await Promise.all([context.queryClient.ensureQueryData(levelGiftsQuery(me.id)),context.queryClient.ensureQueryData(xpQuery(me.id))]);},head:()=>({meta:[{title:"Seviye hediyeleri — MarkChat"},{name:"description",content:"Seviye atla ve hediye kutularından jeton kazan."},{property:"og:title",content:"Seviye hediyeleri — MarkChat"},{property:"og:description",content:"Ulaştığın her yeni seviyenin kutusunu aç."},{property:"og:type",content:"website"},{name:"twitter:card",content:"summary"}]}),component:Gifts});
+function Gifts(){const me=useMe();const client=useQueryClient();const {data:xp}=useSuspenseQuery(xpQuery(me.id));const {data:claimed}=useSuspenseQuery(levelGiftsQuery(me.id));const level=levelFromXp(xp);const open=useMutation({mutationFn:openLevelGift,onSuccess:async()=>{toast.success("Kutudan 25 jeton çıktı");await Promise.all([client.invalidateQueries({queryKey:["level-gifts"]}),client.invalidateQueries({queryKey:["wallet"]})]);},onError:(e)=>toast.error(e.message)});return <div className="mx-auto max-w-3xl space-y-6"><h1 className="text-2xl font-bold">Seviye hediyeleri</h1><LevelBar xp={xp}/><p className="text-sm text-muted-foreground">2. seviyeden itibaren her seviye için bir kutu · 25 jeton</p><div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{Array.from({length:Math.max(4,level)},(_,i)=>i+2).map(l=>{const ready=canOpenLevelGift(l,level,claimed);const taken=claimed.includes(l);return <section key={l} aria-label={`Seviye ${l} kutusu`} className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-lg border border-border bg-card p-4"><SidebarIcon name="gift" className="size-16"/><h2 className="font-bold">Seviye {l}</h2><Button size="sm" disabled={!ready||open.isPending} onClick={()=>open.mutate(l)}>{taken?<Check/>:ready?<Gift/>:<Lock/>}{taken?"Açıldı":ready?"Kutuyu aç":"Kilitli"}</Button></section>;})}</div></div>;}

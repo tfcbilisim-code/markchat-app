@@ -27,3 +27,6 @@
 - [ ] Add direct-message backgrounds and stickers
 - [ ] Sell profile pets for jetons (100 jetons assumed pending price answer)
 - [ ] Add live audio calls; verify signaling and peer connection; relay for restrictive networks needs external TURN service
+
+- [ ] Redesign full profile: tall cover fading into gray, centered avatar/name, level-colored progress bar
+- [ ] Replace sidebar XP link with gift boxes, one unlock per achieved level; reward 25 jetons pending answer

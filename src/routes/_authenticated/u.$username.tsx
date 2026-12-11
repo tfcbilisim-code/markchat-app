@@ -7,6 +7,7 @@ import { FollowButton } from "@/components/mc/follow-button";
 import { PostCard } from "@/components/mc/post-card";
 import { useMe } from "@/components/mc/use-me";
 import { useMediaUrl, UserAvatar } from "@/components/mc/user-avatar";
+import { LevelBar } from "@/components/mc/level-bar";
 import { ProfilePet } from "@/components/mc/profile-pet";
 import { Button } from "@/components/ui/button";
 import { postsQuery, profilePageQuery, walletQuery, xpQuery } from "@/lib/data";
@@ -82,47 +83,22 @@ function ProfilePage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-4">
-      <section className="panel overflow-hidden">
-        <div className="relative h-36 bg-ember-gradient sm:h-48">
-          {coverUrl ? <img src={coverUrl} alt="" className="absolute inset-0 size-full object-cover" /> : null}
-          <div className="absolute inset-0 bg-linear-to-t from-card/80 to-transparent" />
+      <section className="overflow-hidden bg-background">
+        <div aria-label="Profil arka planı" className="relative h-80 bg-secondary sm:h-[30rem]">
+          {coverUrl ? <img src={coverUrl} alt="Profil arka planı" className="absolute inset-0 size-full object-cover" /> : null}
+          <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-background via-background/20 to-transparent" />
         </div>
-        <div className="px-4 pb-5 sm:px-6">
-          <div className="-mt-12 grid grid-cols-[auto_minmax(0,1fr)] items-end gap-3">
-            <UserAvatar
-              person={profile}
-              className={cn("size-24 text-3xl ring-4 ring-card", profile.avatar_frame ? "ml-5" : "")}
-            />
-            <div className="flex flex-wrap justify-end gap-2 pb-1">
-              {isMe ? (
-                <Button asChild variant="secondary" size="sm" className="rounded-full font-semibold">
-                  <Link to="/ayarlar">
-                    <Settings /> Profili düzenle
-                  </Link>
-                </Button>
-              ) : (
-                <>
-                  <FollowButton targetId={profile.id} following={followedByMe} />
-                  <Button asChild variant="secondary" size="sm" className="rounded-full font-semibold">
-                    <Link to="/mesajlar/$userId" params={{ userId: profile.id }}>
-                      <MessageCircle /> Mesaj
-                    </Link>
-                  </Button>
-                </>
-              )}
+        <div className="relative -mt-16 px-4 pb-5 sm:px-6">
+          <div className="flex flex-col items-center text-center">
+            <UserAvatar person={profile} className="size-24 text-3xl ring-4 ring-background" />
+            <h1 className="mt-16 w-full break-words text-2xl font-bold">{profile.display_name || profile.username}</h1>
+            <p className="mt-1 text-sm text-muted-foreground">@{profile.username}</p>
+            {xp.data !== undefined ? <LevelBar xp={xp.data} className="mt-5 w-full max-w-md" /> : null}
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              {isMe ? <Button asChild variant="secondary" size="sm"><Link to="/ayarlar"><Settings />Profili düzenle</Link></Button> : <><FollowButton targetId={profile.id} following={followedByMe} /><Button asChild variant="secondary" size="sm"><Link to="/mesajlar/$userId" params={{userId:profile.id}}><MessageCircle/>Mesaj</Link></Button></>}
             </div>
+            {profile.profile_pet ? <div aria-label="Profil peti" className="mt-4"><ProfilePet id={profile.profile_pet} className="size-20" /></div> : null}
           </div>
-
-          <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-            <h1 className="min-w-0 break-words text-2xl font-bold">{profile.display_name || profile.username}</h1>
-            {progress ? (
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-ember-gradient px-2.5 py-1 text-xs font-bold text-primary-foreground">
-                <Trophy className="size-3.5" /> Seviye {progress.level}
-              </span>
-            ) : null}
-          </div>
-          <p className="text-sm text-muted-foreground">@{profile.username}</p>
-          {profile.profile_pet ? <div aria-label="Profil peti" className="mt-4 flex items-center gap-3 border-b border-border pb-4"><ProfilePet id={profile.profile_pet} className="size-20" /><span className="text-sm font-semibold">Profil arkadaşım</span></div> : null}
           {profile.bio ? (
             <p className="mt-3 whitespace-pre-wrap break-words text-[15px] leading-relaxed">{profile.bio}</p>
           ) : isMe ? (
@@ -162,27 +138,11 @@ function ProfilePage() {
 
           {progress ? (
             <div id="seviye" className="mt-5 scroll-mt-20 rounded-xl border border-border bg-background/40 p-3.5">
-              <div className="flex items-baseline justify-between gap-3 text-xs">
-                <span className="font-bold">Seviye {progress.level}</span>
-                <span className="tabular-nums text-muted-foreground">
-                  {progress.into} / {progress.span} XP
-                </span>
-              </div>
-              <div
-                className="mt-2 h-2.5 overflow-hidden rounded-full bg-muted"
-                role="progressbar"
-                aria-label="Sonraki seviyeye ilerleme"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={progress.percent}
-              >
-                <div className="h-full rounded-full bg-ember-gradient" style={{ width: `${progress.percent}%` }} />
-              </div>
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
                 <span>Toplam {xp.data} XP</span>
                 {isMe && wallet.data ? (
                   <Link to="/magaza" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">
-                    <Coins className="size-3.5" /> {Math.max(0, wallet.data.balance)} jeton · Çerçeve mağazası
+                    <Coins className="size-3.5" /> {Math.max(0, wallet.data.balance)} jeton · Market
                   </Link>
                 ) : null}
               </div>

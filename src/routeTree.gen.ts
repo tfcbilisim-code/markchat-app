@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAkisRouteImport } from './routes/_authenticated/akis'
 import { Route as AuthenticatedAyarlarRouteImport } from './routes/_authenticated/ayarlar'
+import { Route as AuthenticatedHediyelerRouteImport } from './routes/_authenticated/hediyeler'
 import { Route as AuthenticatedKesfetRouteImport } from './routes/_authenticated/kesfet'
 import { Route as AuthenticatedMagazaRouteImport } from './routes/_authenticated/magaza'
 import { Route as AuthenticatedTakimRouteImport } from './routes/_authenticated/takim'
@@ -45,6 +46,11 @@ const AuthenticatedAkisRoute = AuthenticatedAkisRouteImport.update({
 const AuthenticatedAyarlarRoute = AuthenticatedAyarlarRouteImport.update({
   id: '/ayarlar',
   path: '/ayarlar',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedHediyelerRoute = AuthenticatedHediyelerRouteImport.update({
+  id: '/hediyeler',
+  path: '/hediyeler',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedKesfetRoute = AuthenticatedKesfetRouteImport.update({
@@ -96,6 +102,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/akis': typeof AuthenticatedAkisRoute
   '/ayarlar': typeof AuthenticatedAyarlarRoute
+  '/hediyeler': typeof AuthenticatedHediyelerRoute
   '/kesfet': typeof AuthenticatedKesfetRoute
   '/magaza': typeof AuthenticatedMagazaRoute
   '/takim': typeof AuthenticatedTakimRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/akis': typeof AuthenticatedAkisRoute
   '/ayarlar': typeof AuthenticatedAyarlarRoute
+  '/hediyeler': typeof AuthenticatedHediyelerRoute
   '/kesfet': typeof AuthenticatedKesfetRoute
   '/magaza': typeof AuthenticatedMagazaRoute
   '/takim': typeof AuthenticatedTakimRoute
@@ -126,6 +134,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/akis': typeof AuthenticatedAkisRoute
   '/_authenticated/ayarlar': typeof AuthenticatedAyarlarRoute
+  '/_authenticated/hediyeler': typeof AuthenticatedHediyelerRoute
   '/_authenticated/kesfet': typeof AuthenticatedKesfetRoute
   '/_authenticated/magaza': typeof AuthenticatedMagazaRoute
   '/_authenticated/takim': typeof AuthenticatedTakimRoute
@@ -142,6 +151,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/akis'
     | '/ayarlar'
+    | '/hediyeler'
     | '/kesfet'
     | '/magaza'
     | '/takim'
@@ -156,6 +166,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/akis'
     | '/ayarlar'
+    | '/hediyeler'
     | '/kesfet'
     | '/magaza'
     | '/takim'
@@ -171,6 +182,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/akis'
     | '/_authenticated/ayarlar'
+    | '/_authenticated/hediyeler'
     | '/_authenticated/kesfet'
     | '/_authenticated/magaza'
     | '/_authenticated/takim'
@@ -222,6 +234,13 @@ declare module '@tanstack/react-router' {
       path: '/ayarlar'
       fullPath: '/ayarlar'
       preLoaderRoute: typeof AuthenticatedAyarlarRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/hediyeler': {
+      id: '/_authenticated/hediyeler'
+      path: '/hediyeler'
+      fullPath: '/hediyeler'
+      preLoaderRoute: typeof AuthenticatedHediyelerRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/kesfet': {
@@ -286,6 +305,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAkisRoute: typeof AuthenticatedAkisRoute
   AuthenticatedAyarlarRoute: typeof AuthenticatedAyarlarRoute
+  AuthenticatedHediyelerRoute: typeof AuthenticatedHediyelerRoute
   AuthenticatedKesfetRoute: typeof AuthenticatedKesfetRoute
   AuthenticatedMagazaRoute: typeof AuthenticatedMagazaRoute
   AuthenticatedTakimRoute: typeof AuthenticatedTakimRoute
@@ -299,6 +319,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAkisRoute: AuthenticatedAkisRoute,
   AuthenticatedAyarlarRoute: AuthenticatedAyarlarRoute,
+  AuthenticatedHediyelerRoute: AuthenticatedHediyelerRoute,
   AuthenticatedKesfetRoute: AuthenticatedKesfetRoute,
   AuthenticatedMagazaRoute: AuthenticatedMagazaRoute,
   AuthenticatedTakimRoute: AuthenticatedTakimRoute,

@@ -1,14 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, CheckCheck, Send } from "lucide-react";
+import { ArrowLeft, CheckCheck, Send, Palette, Smile, ImagePlus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { EmptyState, ListSkeleton, LoadError } from "@/components/mc/empty-state";
 import { useMe } from "@/components/mc/use-me";
 import { UserAvatar } from "@/components/mc/user-avatar";
+import { AudioCall } from "@/components/mc/audio-call";
+import { ProfilePet } from "@/components/mc/profile-pet";
+import { PETS } from "@/lib/pets";
+import { useMediaUrl } from "@/components/mc/user-avatar";
 import { Button } from "@/components/ui/button";
-import { markThreadRead, profileByIdQuery, sendMessage, threadQuery } from "@/lib/data";
+import { markThreadRead, profileByIdQuery, sendMessage, threadQuery, chatPreferenceQuery, saveChatPreference, uploadImage } from "@/lib/data";
 import { clockTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -37,6 +41,14 @@ function ThreadPage() {
   const other = useQuery({ ...profileByIdQuery(userId), enabled: valid });
   const thread = useQuery({ ...threadQuery(me.id, userId), enabled: valid });
   const [text, setText] = useState("");
+  const [stickers, setStickers] = useState(false);
+  const [backgrounds, setBackgrounds] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const preferences = useQuery({...chatPreferenceQuery(me.id,userId),enabled:valid});
+  const backgroundUrl=useMediaUrl(preferences.data?.image_path);
+  const backgroundClasses:Record<string,string>={plain:"bg-background",orange:"bg-primary/10",forest:"bg-success/10",ocean:"bg-nav-discover/10"};
+  const customize=useMutation({mutationFn:async(input:{background:string;file?:File})=>{const path=input.file?await uploadImage(me.id,input.file):null;await saveChatPreference(me.id,userId,input.background,path);},onSuccess:()=>queryClient.invalidateQueries({queryKey:["chat-preference"]}),onError:(e)=>toast.error(e.message)});
+
   const bottom = useRef<HTMLDivElement>(null);
   const messageCount = thread.data?.length ?? 0;
   const lastIncomingUnread = thread.data?.some((m) => m.recipient_id === me.id && !m.read_at) ?? false;
@@ -56,7 +68,7 @@ function ThreadPage() {
   }, [lastIncomingUnread, me.id, userId, queryClient]);
 
   const send = useMutation({
-    mutationFn: (content: string) => sendMessage(me.id, userId, content),
+    mutationFn: (input: {content:string;stickerId?:number}) => sendMessage(me.id, userId, input.content,input.stickerId),
     onSuccess: () => {
       setText("");
       return Promise.all([
@@ -101,7 +113,15 @@ function ThreadPage() {
         )}
       </header>
 
-      <div className="flex-1 space-y-2 overflow-y-auto px-3 py-4" aria-live="polite">
+      <AudioCall meId={me.id} otherId={userId}/>
+      <div className="flex items-center gap-1 border-b border-border px-3 py-1">
+        <Button variant="ghost" size="icon" title="Sohbet arka planı" aria-label="Sohbet arka planı" onClick={()=>setBackgrounds(!backgrounds)}><Palette/></Button>
+        <Button variant="ghost" size="icon" title="Stickerlar" aria-label="Stickerlar" onClick={()=>setStickers(!stickers)}><Smile/></Button>
+      </div>
+      {backgrounds?<div className="flex flex-wrap gap-2 border-b border-border p-3">{[{id:"plain",label:"Düz"},{id:"orange",label:"Turuncu"},{id:"forest",label:"Orman"},{id:"ocean",label:"Okyanus"}].map(item=><Button key={item.id} variant="secondary" size="sm" disabled={customize.isPending} onClick={()=>customize.mutate({background:item.id})}>{item.label}</Button>)}<Button size="sm" variant="ghost" onClick={()=>fileInput.current?.click()}><ImagePlus/>Fotoğraf</Button><input ref={fileInput} className="sr-only" type="file" accept="image/*" aria-label="Sohbet fotoğrafı" onChange={e=>{const file=e.target.files?.[0];if(file)customize.mutate({background:"plain",file});e.target.value="";}}/></div>:null}
+      {stickers?<div className="grid max-h-44 grid-cols-5 gap-1 overflow-y-auto border-b border-border p-2">{PETS.map(pet=><Button key={pet.id} variant="ghost" className="h-16" aria-label={`Sticker ${pet.name}`} disabled={send.isPending} onClick={()=>{send.mutate({content:`Sticker: ${pet.name}`,stickerId:pet.id});setStickers(false);}}><ProfilePet id={pet.id} className="size-12"/></Button>)}</div>:null}
+      <div className={cn("relative isolate flex-1 space-y-2 overflow-y-auto px-3 py-4",backgroundClasses[preferences.data?.background??"plain"])} aria-live="polite">
+        {backgroundUrl?<img src={backgroundUrl} alt="" className="pointer-events-none absolute inset-0 -z-10 size-full object-cover opacity-25"/>:null}
         {thread.isPending ? (
           <ListSkeleton rows={1} />
         ) : thread.isError ? (
@@ -121,7 +141,7 @@ function ThreadPage() {
                     mine ? "rounded-br-sm bg-ember-gradient text-primary-foreground" : "rounded-bl-sm bg-secondary",
                   )}
                 >
-                  <p className="whitespace-pre-wrap break-words">{m.content}</p>
+                  {m.sticker_id?<ProfilePet id={m.sticker_id} className="size-24"/>:<p className="whitespace-pre-wrap break-words">{m.content}</p>}
                   <p
                     className={cn(
                       "mt-1 flex items-center justify-end gap-1 text-[10px]",
@@ -143,7 +163,7 @@ function ThreadPage() {
         className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-t border-border p-3"
         onSubmit={(e) => {
           e.preventDefault();
-          if (trimmed && !send.isPending) send.mutate(trimmed);
+          if (trimmed && !send.isPending) send.mutate({content:trimmed});
         }}
       >
         <input
