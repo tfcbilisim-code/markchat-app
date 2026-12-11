@@ -23,6 +23,7 @@ import { Route as AuthenticatedKoleksiyonRouteImport } from './routes/_authentic
 import { Route as AuthenticatedKuponlarRouteImport } from './routes/_authenticated/kuponlar'
 import { Route as AuthenticatedMagazaRouteImport } from './routes/_authenticated/magaza'
 import { Route as AuthenticatedOyunlarimRouteImport } from './routes/_authenticated/oyunlarim'
+import { Route as AuthenticatedProfilDuzenleRouteImport } from './routes/_authenticated/profil-duzenle'
 import { Route as AuthenticatedSkorRouteImport } from './routes/_authenticated/skor'
 import { Route as AuthenticatedTakimRouteImport } from './routes/_authenticated/takim'
 import { Route as AuthenticatedToplulukRouteImport } from './routes/_authenticated/topluluk'
@@ -103,6 +104,12 @@ const AuthenticatedOyunlarimRoute = AuthenticatedOyunlarimRouteImport.update({
   path: '/oyunlarim',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedProfilDuzenleRoute =
+  AuthenticatedProfilDuzenleRouteImport.update({
+    id: '/profil-duzenle',
+    path: '/profil-duzenle',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSkorRoute = AuthenticatedSkorRouteImport.update({
   id: '/skor',
   path: '/skor',
@@ -161,6 +168,7 @@ export interface FileRoutesByFullPath {
   '/kuponlar': typeof AuthenticatedKuponlarRoute
   '/magaza': typeof AuthenticatedMagazaRoute
   '/oyunlarim': typeof AuthenticatedOyunlarimRoute
+  '/profil-duzenle': typeof AuthenticatedProfilDuzenleRoute
   '/skor': typeof AuthenticatedSkorRoute
   '/takim': typeof AuthenticatedTakimRoute
   '/topluluk': typeof AuthenticatedToplulukRoute
@@ -184,6 +192,7 @@ export interface FileRoutesByTo {
   '/kuponlar': typeof AuthenticatedKuponlarRoute
   '/magaza': typeof AuthenticatedMagazaRoute
   '/oyunlarim': typeof AuthenticatedOyunlarimRoute
+  '/profil-duzenle': typeof AuthenticatedProfilDuzenleRoute
   '/skor': typeof AuthenticatedSkorRoute
   '/takim': typeof AuthenticatedTakimRoute
   '/topluluk': typeof AuthenticatedToplulukRoute
@@ -209,6 +218,7 @@ export interface FileRoutesById {
   '/_authenticated/kuponlar': typeof AuthenticatedKuponlarRoute
   '/_authenticated/magaza': typeof AuthenticatedMagazaRoute
   '/_authenticated/oyunlarim': typeof AuthenticatedOyunlarimRoute
+  '/_authenticated/profil-duzenle': typeof AuthenticatedProfilDuzenleRoute
   '/_authenticated/skor': typeof AuthenticatedSkorRoute
   '/_authenticated/takim': typeof AuthenticatedTakimRoute
   '/_authenticated/topluluk': typeof AuthenticatedToplulukRoute
@@ -234,6 +244,7 @@ export interface FileRouteTypes {
     | '/kuponlar'
     | '/magaza'
     | '/oyunlarim'
+    | '/profil-duzenle'
     | '/skor'
     | '/takim'
     | '/topluluk'
@@ -257,6 +268,7 @@ export interface FileRouteTypes {
     | '/kuponlar'
     | '/magaza'
     | '/oyunlarim'
+    | '/profil-duzenle'
     | '/skor'
     | '/takim'
     | '/topluluk'
@@ -281,6 +293,7 @@ export interface FileRouteTypes {
     | '/_authenticated/kuponlar'
     | '/_authenticated/magaza'
     | '/_authenticated/oyunlarim'
+    | '/_authenticated/profil-duzenle'
     | '/_authenticated/skor'
     | '/_authenticated/takim'
     | '/_authenticated/topluluk'
@@ -397,6 +410,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOyunlarimRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/profil-duzenle': {
+      id: '/_authenticated/profil-duzenle'
+      path: '/profil-duzenle'
+      fullPath: '/profil-duzenle'
+      preLoaderRoute: typeof AuthenticatedProfilDuzenleRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/skor': {
       id: '/_authenticated/skor'
       path: '/skor'
@@ -468,6 +488,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedKuponlarRoute: typeof AuthenticatedKuponlarRoute
   AuthenticatedMagazaRoute: typeof AuthenticatedMagazaRoute
   AuthenticatedOyunlarimRoute: typeof AuthenticatedOyunlarimRoute
+  AuthenticatedProfilDuzenleRoute: typeof AuthenticatedProfilDuzenleRoute
   AuthenticatedSkorRoute: typeof AuthenticatedSkorRoute
   AuthenticatedTakimRoute: typeof AuthenticatedTakimRoute
   AuthenticatedToplulukRoute: typeof AuthenticatedToplulukRoute
@@ -490,6 +511,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedKuponlarRoute: AuthenticatedKuponlarRoute,
   AuthenticatedMagazaRoute: AuthenticatedMagazaRoute,
   AuthenticatedOyunlarimRoute: AuthenticatedOyunlarimRoute,
+  AuthenticatedProfilDuzenleRoute: AuthenticatedProfilDuzenleRoute,
   AuthenticatedSkorRoute: AuthenticatedSkorRoute,
   AuthenticatedTakimRoute: AuthenticatedTakimRoute,
   AuthenticatedToplulukRoute: AuthenticatedToplulukRoute,

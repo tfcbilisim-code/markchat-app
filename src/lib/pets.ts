@@ -23,6 +23,9 @@ import p22 from "@/assets/pets/pet-22.png.asset.json";
 import p23 from "@/assets/pets/pet-23.png.asset.json";
 import p24 from "@/assets/pets/pet-24.png.asset.json";
 import p25 from "@/assets/pets/pet-25.png.asset.json";
+import p26 from "@/assets/pets/pet-26.png.asset.json";
+import p27 from "@/assets/pets/pet-27.png.asset.json";
+import p28 from "@/assets/pets/pet-28.png.asset.json";
 
 export const PETS = [
   { id: 1, name: "Minik Kedi", url: p01.url },
@@ -50,6 +53,9 @@ export const PETS = [
   { id: 23, name: "Minik Penguen", url: p23.url },
   { id: 24, name: "Büyücü Kedi", url: p24.url },
   { id: 25, name: "Mavi Slime", url: p25.url },
+  { id: 26, name: "Blok Tilki", url: p26.url },
+  { id: 27, name: "Robo Kedi", url: p27.url },
+  { id: 28, name: "Kor Ejder", url: p28.url },
 ];
 
 export function petById(id: number | null | undefined) {

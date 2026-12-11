@@ -1,14 +1,17 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Gamepad2, Home, Menu, MessageCircle, Plus, Radio, Search, Settings, Share2, Store, Users } from "lucide-react";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
-import { unreadCountQuery } from "@/lib/data";
+import { displaySettingsQuery, unreadCountQuery } from "@/lib/data";
+import { applyDisplay } from "@/lib/display";
 
+import { Composer } from "./composer";
 import { Logo } from "./logo";
 import { TrendingGames } from "./trending";
 import { useMe } from "./use-me";
@@ -42,17 +45,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   useMessageAlerts(me.id);
   const { data: unread = 0 } = useQuery(unreadCountQuery(me.id));
 
+  const [composing, setComposing] = useState(false);
+  const { data: display } = useQuery(displaySettingsQuery(me.id));
+  useEffect(() => {
+    if (display) applyDisplay(display);
+  }, [display]);
+
   const [search, setSearch] = useState("");
 
   function handleSearch(event: FormEvent) {
     event.preventDefault();
     void navigate({ to: "/kesfet", search: { q: search.trim() } });
-  }
-
-  /** The centre button opens the feed and puts the cursor in the post box. */
-  async function handleCompose() {
-    await navigate({ to: "/akis", search: { tab: "all", game: "" } });
-    requestAnimationFrame(() => document.getElementById("paylas")?.focus());
   }
 
   async function handleSignOut() {
@@ -145,13 +148,16 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Logo />
           </Link>
           <SidebarProfile />
+          <div className="px-5 pt-4">
+            <Button className="w-full rounded-full font-bold" onClick={() => setComposing(true)}><Plus />Gönderi paylaş</Button>
+          </div>
           <SidebarMenu main unread={unread} onSignOut={() => void handleSignOut()} />
         </aside>
 
         <main className="min-w-0 px-4 pb-28 pt-5 lg:px-0 lg:pb-10 lg:pt-6">
           {!me.onboarded ? (
             <Link
-              to="/ayarlar"
+              to="/profil-duzenle"
               className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-primary/50 bg-primary/10 px-4 py-3 text-sm hover:bg-primary/15"
             >
               <span className="min-w-0">
@@ -177,6 +183,14 @@ export function AppShell({ children }: { children: ReactNode }) {
         </aside>
       </div>
 
+      {/* Posts are written from the + button, not on the feed itself. */}
+      <Dialog open={composing} onOpenChange={setComposing}>
+        <DialogContent aria-describedby={undefined} className="max-h-[90dvh] overflow-y-auto p-4 pt-10 sm:max-w-xl">
+          <DialogTitle className="sr-only">Gönderi paylaş</DialogTitle>
+          <Composer onDone={() => setComposing(false)} />
+        </DialogContent>
+      </Dialog>
+
       {/* Mobile bottom navigation */}
       <nav
         aria-label="Alt menü"
@@ -186,7 +200,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link to="/akis" search={{ tab: "all", game: "" }} aria-label="Akış" className={TAB} activeProps={TAB_ACTIVE}><Home className="size-7" /></Link>
           <Link to="/topluluk" aria-label="Topluluk" className={TAB} activeProps={TAB_ACTIVE}><Radio className="size-7" /></Link>
           <span className="flex justify-center">
-            <Button size="icon" aria-label="Gönderi paylaş" className="size-12 rounded-full [&_svg]:size-7" onClick={() => void handleCompose()}><Plus className="size-7" strokeWidth={3} /></Button>
+            <Button size="icon" aria-label="Gönderi paylaş" className="size-12 rounded-full [&_svg]:size-7" onClick={() => setComposing(true)}><Plus className="size-7" strokeWidth={3} /></Button>
           </span>
           <Link to="/takim" search={{ game: "" }} aria-label="Takım bul" className={TAB} activeProps={TAB_ACTIVE}><Gamepad2 className="size-7" /></Link>
           <Link to="/mesajlar" aria-label="Mesajlar" className={TAB} activeProps={TAB_ACTIVE}>

@@ -16,7 +16,7 @@ import { LevelBar } from "@/components/mc/level-bar";
 import { SidebarIcon } from "@/components/mc/sidebar-icon";
 import { ProfilePet } from "@/components/mc/profile-pet";
 import { Button } from "@/components/ui/button";
-import { postsQuery, profilePageQuery, updateProfile, walletQuery, xpQuery } from "@/lib/data";
+import { gameAccountsQuery, postsQuery, profilePageQuery, updateProfile, walletQuery, xpQuery } from "@/lib/data";
 import { decorationById } from "@/lib/decorations";
 import { levelProgress, XP_RULES } from "@/lib/levels";
 import { cn } from "@/lib/utils";
@@ -62,6 +62,7 @@ function ProfilePage() {
     enabled: Boolean(profileId),
   });
   const xp = useQuery({ ...xpQuery(profileId ?? ""), enabled: Boolean(profileId) });
+  const gameAccounts = useQuery({ ...gameAccountsQuery(profileId ?? ""), enabled: Boolean(profileId) });
   const coverUrl = useMediaUrl(page.data?.profile.cover_url);
   const wallet = useQuery({ ...walletQuery(me.id), enabled: profileId === me.id });
   const queryClient = useQueryClient();
@@ -137,13 +138,6 @@ function ProfilePage() {
             </p>
           ) : null}
           {profile.profile_pet ? <div aria-label="Profil peti" className="mt-4"><ProfilePet id={profile.profile_pet} className="size-20" /></div> : null}
-          {bestFriend ? (
-            <p className="mt-4 inline-flex max-w-full items-center gap-2 text-sm">
-              <Heart className="size-4 shrink-0 fill-current text-primary" aria-hidden="true" />
-              <span className="shrink-0 text-foreground/75">En iyi arkadaşı</span>
-              <Link to="/u/$username" params={{ username: bestFriend.username }} className="min-w-0 truncate font-bold text-primary">{bestFriend.display_name || bestFriend.username}</Link>
-            </p>
-          ) : null}
         </div>
       </section>
 
@@ -157,7 +151,7 @@ function ProfilePage() {
               </Link>
             </Button>
             <Button asChild className="h-12 min-w-0 rounded-xl bg-ember-gradient text-base font-bold">
-              <Link to="/ayarlar"><Pencil /><span className="truncate">Profili Düzenle</span></Link>
+              <Link to="/profil-duzenle"><Pencil /><span className="truncate">Profili Düzenle</span></Link>
             </Button>
           </>
         ) : (
@@ -175,6 +169,22 @@ function ProfilePage() {
         )}
       </div>
 
+      {bestFriend ? (
+        <Link
+          to="/u/$username"
+          params={{ username: bestFriend.username }}
+          aria-label={`En iyi arkadaş: ${bestFriend.display_name || bestFriend.username}`}
+          className="mx-4 mt-4 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-primary/40 bg-primary/10 px-4 py-3 hover:bg-primary/15"
+        >
+          <UserAvatar person={bestFriend} className="size-12" />
+          <span className="min-w-0">
+            <span className="block text-xs font-semibold text-primary">{isMe ? "En iyi arkadaşım" : "En iyi arkadaşı"}</span>
+            <span className="block truncate font-bold">{bestFriend.display_name || bestFriend.username}</span>
+          </span>
+          <Heart className="size-5 shrink-0 fill-current text-primary" aria-hidden="true" />
+        </Link>
+      ) : null}
+
       <nav aria-label="Profil sekmeleri" className="mx-4 mt-5 grid grid-cols-2 border-b border-border">
         <Link to="/u/$username" params={{ username }} search={{ tab: "hakkinda" }} replace className={cn(TAB, !showPosts && TAB_ON)} aria-current={!showPosts ? "page" : undefined}>Hakkında</Link>
         <Link to="/u/$username" params={{ username }} search={{ tab: "gonderiler" }} replace className={cn(TAB, showPosts && TAB_ON)} aria-current={showPosts ? "page" : undefined}>Gönderiler · {postCount}</Link>
@@ -190,7 +200,7 @@ function ProfilePage() {
             <EmptyState
               icon={Flame}
               title="Henüz gönderi yok"
-              text={isMe ? "İlk gönderini akıştan paylaşabilirsin." : "Bu oyuncu henüz bir şey paylaşmadı."}
+              text={isMe ? "Alttaki + düğmesiyle ilk gönderini paylaşabilirsin." : "Bu oyuncu henüz bir şey paylaşmadı."}
             >
               {isMe ? (
                 <Link to="/akis" search={{ tab: "all", game: "" }} className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">
@@ -248,18 +258,24 @@ function ProfilePage() {
           {profile.favorite_games.length > 0 ? (
             <section>
               <h2 className="flex items-center gap-2 text-base font-bold"><Gamepad2 className="size-5 text-primary" /> Oynadığı oyunlar</h2>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {profile.favorite_games.map((g) => (
-                  <Link
-                    key={g}
-                    to="/akis"
-                    search={{ tab: "all", game: g }}
-                    className="rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/20"
-                  >
-                    {g}
-                  </Link>
-                ))}
-              </div>
+              <ul className="mt-3 space-y-2">
+                {profile.favorite_games.map((g) => {
+                  const account = gameAccounts.data?.find((a) => a.game === g);
+                  return (
+                    <li key={g} className="rounded-xl border border-border bg-card px-4 py-3">
+                      <Link to="/akis" search={{ tab: "all", game: g }} className="font-semibold text-primary hover:underline">{g}</Link>
+                      {account ? (
+                        <dl className="mt-1.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-sm">
+                          {account.game_name ? (<><dt className="text-muted-foreground">Oyun içi ad</dt><dd className="select-all break-all font-medium">{account.game_name}</dd></>) : null}
+                          {account.game_uid ? (<><dt className="text-muted-foreground">ID</dt><dd className="select-all break-all font-medium">{account.game_uid}</dd></>) : null}
+                        </dl>
+                      ) : isMe ? (
+                        <Link to="/oyunlarim" className="mt-1 block text-xs text-muted-foreground hover:text-foreground">Oyun içi adını ve ID'ni ekle</Link>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
             </section>
           ) : null}
         </div>

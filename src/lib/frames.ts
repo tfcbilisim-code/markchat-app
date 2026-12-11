@@ -18,6 +18,9 @@ import f17 from "@/assets/frames-v3/frame-17.png.asset.json";
 import f18 from "@/assets/frames-v3/frame-18.png.asset.json";
 import f19 from "@/assets/frames-v3/frame-19.png.asset.json";
 import f20 from "@/assets/frames-v3/frame-20.png.asset.json";
+import f21 from "@/assets/frames-v3/frame-21.png.asset.json";
+import f22 from "@/assets/frames-v3/frame-22.png.asset.json";
+import f23 from "@/assets/frames-v3/frame-23.png.asset.json";
 
 /**
  * scale: frame image width as a multiple of the avatar diameter, measured so the ring's inner edge
@@ -48,6 +51,9 @@ export const FRAMES: AvatarFrame[] = [
   { id: 18, name: "Samuray", url: f18.url, scale: 1.981, cx: 0.501, cy: 0.458, price: 1000 },
   { id: 19, name: "Şimşek", url: f19.url, scale: 1.66, cx: 0.501, cy: 0.48, price: 1000 },
   { id: 20, name: "Ametist", url: f20.url, scale: 1.856, cx: 0.52, cy: 0.523, price: 1000 },
+  { id: 21, name: "Minecraft Çayırı", url: f21.url, scale: 1.522, cx: 0.459, cy: 0.494, price: 300 },
+  { id: 22, name: "Nether Kapısı", url: f22.url, scale: 1.644, cx: 0.5, cy: 0.498, price: 300 },
+  { id: 23, name: "Elmas Madeni", url: f23.url, scale: 1.625, cx: 0.501, cy: 0.482, price: 300 },
 ];
 
 export function frameById(id: number | null | undefined): AvatarFrame | null {

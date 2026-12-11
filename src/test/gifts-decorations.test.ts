@@ -25,14 +25,14 @@ it("sends the gift through the database and returns the sender's new balance", a
 
 it("sells every profile decoration for 80 jetons through the database", async () => {
   expect(DECORATION_PRICE).toBe(80);
-  expect(DECORATIONS).toHaveLength(20);
+  expect(DECORATIONS).toHaveLength(23);
   rpc.mockResolvedValue({ data: 20, error: null });
   expect(await buyDecoration(3)).toBe(20);
   expect(rpc).toHaveBeenCalledWith("buy_decoration", { _decoration: 3 });
 });
 
-it("gives all 20 new frames a unique name", () => {
-  expect(new Set(FRAMES.map((f) => f.name)).size).toBe(20);
+it("gives all 23 frames a unique name", () => {
+  expect(new Set(FRAMES.map((f) => f.name)).size).toBe(23);
 });
 
 it("turns a typed channel name into a Discord-style one", () => {

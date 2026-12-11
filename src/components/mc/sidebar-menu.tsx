@@ -62,7 +62,7 @@ export function SidebarMenu({ unread, main = false, onOpen, onSignOut }: { unrea
           <Link to="/ayarlar" onClick={onOpen}>
             <span className="min-w-0 flex-1">
               <span className="block text-[1.05rem] font-normal">Ayarlar</span>
-              <span className="mt-0.5 block whitespace-normal text-xs font-normal text-muted-foreground">Profil, bildirimler, şifre, e-posta ve destek buradadır.</span>
+              <span className="mt-0.5 block whitespace-normal text-xs font-normal text-muted-foreground">Tema, ekran boyutu, bildirimler, şifre, e-posta ve destek buradadır.</span>
             </span>
             <SidebarIcon name="settings" className="size-8" />
           </Link>

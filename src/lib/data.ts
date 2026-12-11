@@ -3,6 +3,8 @@ import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 
+import { normalizeDisplay, type DisplaySettings } from "./display";
+
 export type Profile = Tables<"profiles">;
 export type Author = Pick<Profile, "id" | "username" | "display_name" | "avatar_url" | "avatar_frame">;
 
@@ -545,7 +547,7 @@ export async function createCommunity(ownerId: string, input: CommunityInput): P
   return data.id;
 }
 
-export async function updateCommunity(id: string, patch: { logo_path?: string | null; banner_path?: string | null }): Promise<void> {
+export async function updateCommunity(id: string, patch: { name?: string; description?: string; logo_path?: string | null; banner_path?: string | null }): Promise<void> {
   const { error } = await supabase.from("communities").update(patch).eq("id", id);
   fail(error);
 }
@@ -609,8 +611,23 @@ export const communityMessagesQuery = (communityId: string, channelId: string) =
     refetchInterval: 4000,
   });
 
-export async function sendCommunityMessage(communityId: string, channelId: string, meId: string, content: string): Promise<void> {
-  const { error } = await supabase.from("community_messages").insert({ community_id: communityId, channel_id: channelId, sender_id: meId, content });
+export async function sendCommunityMessage(communityId: string, channelId: string, meId: string, content: string, stickerId?: string): Promise<void> {
+  const { error } = await supabase
+    .from("community_messages")
+    .insert({ community_id: communityId, channel_id: channelId, sender_id: meId, content, ...(stickerId ? { sticker_id: stickerId } : {}) });
+  fail(error);
+}
+
+export async function deleteCommunityMessage(id: string): Promise<void> {
+  const { error } = await supabase.from("community_messages").delete().eq("id", id);
+  fail(error);
+}
+
+export async function updateChannel(
+  id: string,
+  patch: { locked?: boolean; write_role_ids?: string[]; background?: string; background_path?: string | null },
+): Promise<void> {
+  const { error } = await supabase.from("community_channels").update(patch).eq("id", id);
   fail(error);
 }
 
@@ -860,4 +877,166 @@ export async function changePassword(password: string): Promise<void> {
 export async function changeEmail(email: string): Promise<void> {
   const { error } = await supabase.auth.updateUser({ email }, { emailRedirectTo: `${window.location.origin}/auth` });
   authFail(error, "E-posta değiştirilemedi");
+}
+
+
+/* ---------- Community roles, members and stickers ---------- */
+
+export type CommunityRole = Tables<"community_roles">;
+export type RoleAssignment = { role_id: string; user_id: string };
+
+export const communityRolesQuery = (communityId: string) =>
+  queryOptions({
+    queryKey: ["community-roles", communityId],
+    queryFn: async (): Promise<{ roles: CommunityRole[]; assignments: RoleAssignment[] }> => {
+      const [roles, assignments] = await Promise.all([
+        supabase.from("community_roles").select("*").eq("community_id", communityId).order("created_at", { ascending: true }),
+        supabase.from("community_member_roles").select("role_id, user_id").eq("community_id", communityId),
+      ]);
+      fail(roles.error ?? assignments.error);
+      return { roles: roles.data ?? [], assignments: assignments.data ?? [] };
+    },
+  });
+
+export async function createRole(communityId: string, name: string): Promise<void> {
+  const { error } = await supabase.from("community_roles").insert({ community_id: communityId, name });
+  if (error?.code === "23505") throw new Error("Bu adda bir rol zaten var");
+  fail(error);
+}
+
+export async function updateRole(
+  id: string,
+  patch: Partial<Pick<CommunityRole, "color" | "manage_community" | "manage_channels" | "manage_stickers" | "manage_messages">>,
+): Promise<void> {
+  const { error } = await supabase.from("community_roles").update(patch).eq("id", id);
+  fail(error);
+}
+
+export async function deleteRole(id: string): Promise<void> {
+  const { error } = await supabase.from("community_roles").delete().eq("id", id);
+  fail(error);
+}
+
+export async function setMemberRole(communityId: string, userId: string, roleId: string, on: boolean): Promise<void> {
+  const { error } = on
+    ? await supabase.from("community_member_roles").upsert({ community_id: communityId, user_id: userId, role_id: roleId })
+    : await supabase.from("community_member_roles").delete().eq("user_id", userId).eq("role_id", roleId);
+  fail(error);
+}
+
+export const communityMembersQuery = (communityId: string) =>
+  queryOptions({
+    queryKey: ["community-members", communityId],
+    queryFn: async (): Promise<Author[]> => {
+      const { data, error } = await supabase
+        .from("community_members")
+        .select(`member:profiles!community_members_user_id_fkey(${AUTHOR})`)
+        .eq("community_id", communityId)
+        .order("created_at", { ascending: true })
+        .limit(500);
+      fail(error);
+      return (data ?? []).map((r) => r.member);
+    },
+  });
+
+export type Sticker = Tables<"community_stickers">;
+
+export const stickersQuery = (communityId: string) =>
+  queryOptions({
+    queryKey: ["community-stickers", communityId],
+    queryFn: async (): Promise<Sticker[]> => {
+      const { data, error } = await supabase.from("community_stickers").select("*").eq("community_id", communityId).order("created_at", { ascending: true });
+      fail(error);
+      return data ?? [];
+    },
+  });
+
+export async function addSticker(communityId: string, meId: string, name: string, file: File): Promise<void> {
+  const path = await uploadImage(meId, file);
+  const { error } = await supabase.from("community_stickers").insert({ community_id: communityId, created_by: meId, name, image_path: path });
+  fail(error);
+}
+
+export async function deleteSticker(id: string): Promise<void> {
+  const { error } = await supabase.from("community_stickers").delete().eq("id", id);
+  fail(error);
+}
+
+export type RoomChat = { id: string; name: string; kind: string; logo_path: string | null; last: { content: string; created_at: string; sender_id: string } | null };
+
+/** The groups and communities I joined, with each one's latest message, for the chats page. */
+export const myRoomsQuery = (meId: string) =>
+  queryOptions({
+    queryKey: ["my-rooms", meId],
+    queryFn: async (): Promise<RoomChat[]> => {
+      const { data, error } = await supabase
+        .from("community_members")
+        .select("room:communities!community_members_community_id_fkey(id, name, kind, logo_path)")
+        .eq("user_id", meId);
+      fail(error);
+      const rooms = (data ?? []).map((r) => r.room);
+      if (rooms.length === 0) return [];
+      const { data: messages, error: messageError } = await supabase
+        .from("community_messages")
+        .select("community_id, content, created_at, sender_id")
+        .in("community_id", rooms.map((r) => r.id))
+        .order("created_at", { ascending: false })
+        .limit(300);
+      fail(messageError);
+      const last = new Map<string, RoomChat["last"]>();
+      for (const m of messages ?? []) if (!last.has(m.community_id)) last.set(m.community_id, m);
+      return rooms
+        .map((r) => ({ ...r, last: last.get(r.id) ?? null }))
+        .sort((a, b) => (b.last?.created_at ?? "").localeCompare(a.last?.created_at ?? "") || a.name.localeCompare(b.name, "tr"));
+    },
+    refetchInterval: 15_000,
+  });
+
+/* ---------- Game accounts ---------- */
+
+export type GameAccount = Pick<Tables<"game_accounts">, "game" | "game_name" | "game_uid">;
+
+export const gameAccountsQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["game-accounts", userId],
+    queryFn: async (): Promise<GameAccount[]> => {
+      const { data, error } = await supabase.from("game_accounts").select("game, game_name, game_uid").eq("user_id", userId).order("game");
+      fail(error);
+      return data ?? [];
+    },
+  });
+
+/** Replaces my in-game names and IDs with the given list; games missing from it are removed. */
+export async function saveGameAccounts(meId: string, accounts: GameAccount[]): Promise<void> {
+  const { data: existing, error } = await supabase.from("game_accounts").select("game").eq("user_id", meId);
+  fail(error);
+  const keep = new Set(accounts.map((a) => a.game));
+  for (const row of existing ?? []) {
+    if (keep.has(row.game)) continue;
+    const removed = await supabase.from("game_accounts").delete().eq("user_id", meId).eq("game", row.game);
+    fail(removed.error);
+  }
+  if (accounts.length === 0) return;
+  const saved = await supabase
+    .from("game_accounts")
+    .upsert(accounts.map((a) => ({ user_id: meId, ...a, updated_at: new Date().toISOString() })));
+  fail(saved.error);
+}
+
+/* ---------- Display settings ---------- */
+
+export const displaySettingsQuery = (meId: string) =>
+  queryOptions({
+    queryKey: ["display-settings", meId],
+    queryFn: async (): Promise<DisplaySettings> => {
+      const { data, error } = await supabase.from("notification_settings").select("theme, ui_scale").eq("user_id", meId).maybeSingle();
+      fail(error);
+      return normalizeDisplay(data);
+    },
+    staleTime: 5 * 60_000,
+  });
+
+export async function saveDisplaySettings(meId: string, settings: DisplaySettings): Promise<void> {
+  const { error } = await supabase.from("notification_settings").upsert({ user_id: meId, ...settings, updated_at: new Date().toISOString() });
+  fail(error);
 }

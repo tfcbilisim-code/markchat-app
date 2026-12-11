@@ -14,7 +14,7 @@ import { UserAvatar } from "./user-avatar";
 
 const MAX = 1000;
 
-export function Composer() {
+export function Composer({ onDone }: { onDone?: () => void }) {
   const me = useMe();
   const queryClient = useQueryClient();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -43,6 +43,7 @@ export function Composer() {
       setGame("");
       setFile(null);
       toast.success("Gönderin paylaşıldı");
+      onDone?.();
       return Promise.all([
         invalidateActivityRewards(queryClient),
         queryClient.invalidateQueries({ queryKey: ["posts"] }),
@@ -69,7 +70,7 @@ export function Composer() {
         <UserAvatar person={me} className="size-11" />
         <div className="min-w-0">
           <textarea
-            id="paylas"
+            autoFocus
             value={content}
             onChange={(e) => setContent(e.target.value)}
             maxLength={MAX}

@@ -184,23 +184,35 @@ export type Database = {
       }
       community_channels: {
         Row: {
+          background: string
+          background_path: string | null
           community_id: string
           created_at: string
           id: string
+          locked: boolean
           name: string
+          write_role_ids: string[]
         }
         ComputedFields: never
         Insert: {
+          background?: string
+          background_path?: string | null
           community_id: string
           created_at?: string
           id?: string
+          locked?: boolean
           name: string
+          write_role_ids?: string[]
         }
         Update: {
+          background?: string
+          background_path?: string | null
           community_id?: string
           created_at?: string
           id?: string
+          locked?: boolean
           name?: string
+          write_role_ids?: string[]
         }
         Relationships: [
           {
@@ -208,6 +220,50 @@ export type Database = {
             columns: ["community_id"]
             isOneToOne: false
             referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_member_roles: {
+        Row: {
+          community_id: string
+          created_at: string
+          role_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          community_id: string
+          created_at?: string
+          role_id: string
+          user_id: string
+        }
+        Update: {
+          community_id?: string
+          created_at?: string
+          role_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_member_roles_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_member_roles_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "community_roles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_member_roles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -254,6 +310,7 @@ export type Database = {
           created_at: string
           id: string
           sender_id: string
+          sticker_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -263,6 +320,7 @@ export type Database = {
           created_at?: string
           id?: string
           sender_id: string
+          sticker_id?: string | null
         }
         Update: {
           channel_id?: string | null
@@ -271,6 +329,7 @@ export type Database = {
           created_at?: string
           id?: string
           sender_id?: string
+          sticker_id?: string | null
         }
         Relationships: [
           {
@@ -290,6 +349,101 @@ export type Database = {
           {
             foreignKeyName: "community_messages_sender_id_fkey"
             columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_messages_sticker_id_fkey"
+            columns: ["sticker_id"]
+            isOneToOne: false
+            referencedRelation: "community_stickers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_roles: {
+        Row: {
+          color: string
+          community_id: string
+          created_at: string
+          id: string
+          manage_channels: boolean
+          manage_community: boolean
+          manage_messages: boolean
+          manage_stickers: boolean
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          color?: string
+          community_id: string
+          created_at?: string
+          id?: string
+          manage_channels?: boolean
+          manage_community?: boolean
+          manage_messages?: boolean
+          manage_stickers?: boolean
+          name: string
+        }
+        Update: {
+          color?: string
+          community_id?: string
+          created_at?: string
+          id?: string
+          manage_channels?: boolean
+          manage_community?: boolean
+          manage_messages?: boolean
+          manage_stickers?: boolean
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_roles_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_stickers: {
+        Row: {
+          community_id: string
+          created_at: string
+          created_by: string
+          id: string
+          image_path: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          community_id: string
+          created_at?: string
+          created_by: string
+          id?: string
+          image_path: string
+          name: string
+        }
+        Update: {
+          community_id?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          image_path?: string
+          name?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_stickers_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_stickers_created_by_fkey"
+            columns: ["created_by"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -558,6 +712,39 @@ export type Database = {
           },
         ]
       }
+      game_accounts: {
+        Row: {
+          game: string
+          game_name: string
+          game_uid: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          game: string
+          game_name?: string
+          game_uid?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          game?: string
+          game_name?: string
+          game_uid?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_accounts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       jeton_gifts: {
         Row: {
           amount: number
@@ -765,6 +952,8 @@ export type Database = {
         Row: {
           message_alerts: boolean
           message_sound: boolean
+          theme: string
+          ui_scale: number
           updated_at: string
           user_id: string
         }
@@ -772,12 +961,16 @@ export type Database = {
         Insert: {
           message_alerts?: boolean
           message_sound?: boolean
+          theme?: string
+          ui_scale?: number
           updated_at?: string
           user_id: string
         }
         Update: {
           message_alerts?: boolean
           message_sound?: boolean
+          theme?: string
+          ui_scale?: number
           updated_at?: string
           user_id?: string
         }
@@ -1028,6 +1221,10 @@ export type Database = {
         }[]
       }
       claim_referral: { Args: { _username: string }; Returns: number }
+      community_can: {
+        Args: { _community: string; _perm: string }
+        Returns: boolean
+      }
       daily_jeton_status: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -1063,6 +1260,10 @@ export type Database = {
       open_level_gift: { Args: { _level: number }; Returns: number }
       profile_xp: { Args: { _id: string }; Returns: number }
       redeem_coupon: { Args: { _code: string }; Returns: number }
+      user_community_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
     }
     Enums: {
       app_role: "admin" | "verified"

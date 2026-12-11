@@ -48,3 +48,8 @@
 - [ ] Voice channels in communities (not requested explicitly; waits on: user asking for them)
 - [ ] Destek hattı e-postası: kullanıcıdan adres bekleniyor (şimdilik resmi MarkChat hesabına yönlendiriyor; `src/lib/support.ts`).
 - [ ] Şifre değiştirme gerçek bir hesapla denenmedi (deneme oturumu şifre değişikliğine izin vermiyor).
+- [x] Chats split into Arkadaşlar / Gruplar / Topluluk sohbetleri; editable communities with roles, permissions, channel locks, channel backgrounds and custom stickers
+- [x] Settings without profile editing; theme (main, white, black) and screen size; official logo on sign-in and admin badge
+- [x] Best friend card on profiles, in-game names and IDs, posting from the + button
+- [x] Minecraft frames (300), pets and decorations in the market and a home preview of one of each
+- [ ] Home screen gradient background image; waits on: the user uploading the image (a built-in orange fade is used meanwhile)

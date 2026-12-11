@@ -4,7 +4,7 @@ import { fallback, zodValidator } from "@tanstack/zod-adapter";
 import { Compass, Flame } from "lucide-react";
 import { z } from "zod";
 
-import { Composer } from "@/components/mc/composer";
+import { HomeShowcase } from "@/components/mc/home-showcase";
 import { EmptyState, ListSkeleton, LoadError } from "@/components/mc/empty-state";
 import { GameChips } from "@/components/mc/game-picker";
 import { PostCard } from "@/components/mc/post-card";
@@ -47,7 +47,7 @@ function FeedPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <h1 className="sr-only">Akış</h1>
-      <Composer />
+      <HomeShowcase />
 
       <div className="panel flex overflow-hidden" role="tablist" aria-label="Akış türü">
         <Link
@@ -112,7 +112,7 @@ function FeedPage() {
           <EmptyState
             icon={Flame}
             title="Akış seni bekliyor"
-            text="Henüz kimse paylaşım yapmadı. İlk gönderiyi atarak ateşi sen yak."
+            text="Henüz kimse paylaşım yapmadı. Alttaki + düğmesiyle ilk gönderiyi sen paylaş."
           />
         )
       ) : (

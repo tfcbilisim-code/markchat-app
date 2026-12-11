@@ -4,7 +4,7 @@ import { Loader2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import { Logo } from "@/components/mc/logo";
+import logo from "@/assets/brand/markchat-logo.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -90,9 +90,7 @@ function AuthPage() {
     <div className="relative isolate flex min-h-screen ambient-bg items-center justify-center overflow-hidden px-4 py-10">
       <main className="panel relative w-full max-w-md overflow-hidden p-7 sm:p-9">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-ember-gradient" />
-        <div>
-          <Logo />
-        </div>
+        <img src={logo.url} alt="MarkChat" width={112} height={112} fetchPriority="high" className="size-28 rounded-3xl" />
         <h1 className="mt-6 text-3xl font-bold">Lobiye hoş geldin</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Giriş yap ya da ilk kez geliyorsan aynı düğmeyle hesabını oluştur.

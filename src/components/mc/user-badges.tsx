@@ -17,8 +17,8 @@ export function UserBadges({ userId, full, className }: { userId: string; full?:
         <BadgeCheck role="img" aria-label="Onaylı hesap" className="size-[1.15em] shrink-0 fill-verified text-background" />
       ) : null}
       {badges.includes("admin") ? (
-        <span title="MarkChat Admin" className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-1.5 py-0.5 text-xs font-bold text-primary">
-          <LogoMark className="size-4" />
+        <span title="MarkChat Admin" className="inline-flex items-center gap-1 rounded-full bg-primary/15 py-0.5 pl-0.5 pr-1.5 text-xs font-bold text-primary">
+          <LogoMark className="size-[1.35em]" />
           <span className={full ? undefined : "sr-only"}>MarkChat Admin</span>
         </span>
       ) : null}
