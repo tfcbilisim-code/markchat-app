@@ -1,0 +1,2 @@
+ALTER TABLE public.profiles ADD COLUMN about_background_url text;
+COMMENT ON COLUMN public.profiles.about_background_url IS 'Independent About background: private media path or trusted preset reference. Null renders a plain background.';

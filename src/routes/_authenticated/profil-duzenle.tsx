@@ -1,12 +1,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Camera, Check, ImagePlus, Loader2, Trash2 } from "lucide-react";
+import { Camera, Check, Loader2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { useMe } from "@/components/mc/use-me";
 import { AvatarPicker } from "@/components/mc/avatar-picker";
-import { useMediaUrl, UserAvatar } from "@/components/mc/user-avatar";
+import { ProfileBackgroundPicker } from "@/components/mc/profile-background-picker";
+import { UserAvatar } from "@/components/mc/user-avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -45,10 +46,7 @@ function EditProfilePage() {
   const [platform, setPlatform] = useState(me.platform ?? "");
   const [games, setGames] = useState<string[]>(me.favorite_games);
   const [avatar, setAvatar] = useState(me.avatar_url);
-  const [cover, setCover] = useState(me.cover_url);
   const frame = me.avatar_frame;
-  const coverInput = useRef<HTMLInputElement>(null);
-  const coverUrl = useMediaUrl(cover);
   const refresh = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: ["me"] }),
@@ -82,20 +80,6 @@ function EditProfilePage() {
       return refresh();
     },
     onError: (error) => toast.error(error instanceof Error ? error.message : "Resim kaydedilemedi"),
-  });
-
-  const changeCover = useMutation({
-    mutationFn: async (file: File | null) => {
-      const path = file ? await uploadImage(me.id, file) : null;
-      await updateProfile(me.id, { cover_url: path });
-      return path;
-    },
-    onSuccess: (path) => {
-      setCover(path);
-      toast.success(path ? "Profil arka planın güncellendi" : "Profil arka planın kaldırıldı");
-      return refresh();
-    },
-    onError: (error) => toast.error(error instanceof Error ? error.message : "Arka plan yüklenemedi"),
   });
 
   const save = useMutation({
@@ -180,53 +164,13 @@ function EditProfilePage() {
           <h2 className="text-sm font-bold">{me.username.startsWith("oyuncu_") ? "Profilin için bir oyuncu seç" : "Önerilen oyuncu resimleri"}</h2>
           <p className="text-xs text-muted-foreground">Beş hazır oyuncudan birini seçebilir veya kendi resmini yükleyebilirsin.</p>
           <div className="grid grid-cols-5 gap-2">
-            {PLAYER_AVATARS.map((picture) => <button key={picture.ref} type="button" aria-label={picture.name} aria-pressed={avatar === picture.ref} disabled={pickPreset.isPending || upload.isPending} onClick={() => pickPreset.mutate(picture.ref)} className={cn("aspect-square overflow-hidden rounded-full border-2 bg-secondary disabled:opacity-50", avatar === picture.ref ? "border-primary" : "border-transparent")}><img src={picture.url} alt="" className="size-full object-cover" /></button>)}
+            {PLAYER_AVATARS.map((picture) => <button key={picture.ref} type="button" aria-label={picture.name} aria-pressed={avatar === picture.ref} disabled={pickPreset.isPending || upload.isPending} onClick={() => pickPreset.mutate(picture.ref)} className={cn("aspect-square overflow-hidden rounded-full border-2 bg-secondary disabled:opacity-50", avatar === picture.ref ? "border-primary" : "border-transparent")}><img src={picture.url} alt="" width={320} height={320} loading="lazy" className="size-full object-cover" /></button>)}
           </div>
         </section>
 
-        <div id="arka-plan" className="scroll-mt-20 space-y-2">
-          <p className="text-sm font-medium">Profil arka planı</p>
-          <div className="relative h-28 overflow-hidden rounded-xl border border-border bg-ember-gradient sm:h-36">
-            {coverUrl ? <img src={coverUrl} alt="" className="absolute inset-0 size-full object-cover" /> : null}
-          </div>
-          <input
-            ref={coverInput}
-            type="file"
-            accept="image/*"
-            className="sr-only"
-            aria-label="Profil arka planı yükle"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) changeCover.mutate(file);
-              e.target.value = "";
-            }}
-          />
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              className="rounded-full"
-              disabled={changeCover.isPending}
-              onClick={() => coverInput.current?.click()}
-            >
-              {changeCover.isPending ? <Loader2 className="animate-spin" /> : <ImagePlus />}
-              {cover ? "Arka planı değiştir" : "Arka plan ekle"}
-            </Button>
-            {cover ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="rounded-full text-destructive hover:text-destructive"
-                disabled={changeCover.isPending}
-                onClick={() => changeCover.mutate(null)}
-              >
-                <Trash2 /> Kaldır
-              </Button>
-            ) : null}
-          </div>
-          <p className="text-xs text-muted-foreground">En fazla 5 MB, yatay görseller en iyi sonucu verir.</p>
+        <div id="arka-plan" className="scroll-mt-20 space-y-6">
+          <ProfileBackgroundPicker userId={me.id} field="cover_url" current={me.cover_url} title="Profil arka planı" description="Profil fotoğrafının arkasında görünen kapak. Hazır oyun dünyalarından birini seç veya kendi resmini yükle." />
+          <ProfileBackgroundPicker userId={me.id} field="about_background_url" current={me.about_background_url} title="Hakkında arka planı" description="Hakkında bölümüne ayrı bir resim seç. Bu seçim profil kapağını değiştirmez." />
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">

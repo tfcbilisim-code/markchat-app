@@ -1279,6 +1279,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          about_background_url: string | null
           avatar_frame: number | null
           avatar_url: string | null
           best_friend_id: string | null
@@ -1296,6 +1297,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          about_background_url?: string | null
           avatar_frame?: number | null
           avatar_url?: string | null
           best_friend_id?: string | null
@@ -1312,6 +1314,7 @@ export type Database = {
           username: string
         }
         Update: {
+          about_background_url?: string | null
           avatar_frame?: number | null
           avatar_url?: string | null
           best_friend_id?: string | null

@@ -76,3 +76,5 @@
 
 - [x] Recommend five simple vector-style human gamer avatars on profile completion/edit; preserve existing profile photos. Headset/masked/hoodie style chosen by user; all five loaded on mobile
 - [x] Make the five free market frames easy to find and verify their placement and free claim button on mobile
+
+- [x] Add six selectable gaming profile covers and independently saved About backgrounds; mobile selection, persistence after reload, separate profile rendering and independent removal checked with a temporary account; custom uploads not exercised

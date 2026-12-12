@@ -54,7 +54,7 @@ export async function updateProfile(
   patch: Partial<
     Pick<
       Profile,
-      "username" | "display_name" | "bio" | "avatar_url" | "platform" | "favorite_games" | "cover_url" | "avatar_frame" | "profile_pet" | "profile_decoration" | "best_friend_id"
+      "username" | "display_name" | "bio" | "avatar_url" | "platform" | "favorite_games" | "cover_url" | "about_background_url" | "avatar_frame" | "profile_pet" | "profile_decoration" | "best_friend_id"
     >
   >,
 ): Promise<void> {

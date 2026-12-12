@@ -65,6 +65,7 @@ function ProfilePage() {
   const xp = useQuery({ ...xpQuery(profileId ?? ""), enabled: Boolean(profileId) });
   const gameAccounts = useQuery({ ...gameAccountsQuery(profileId ?? ""), enabled: Boolean(profileId) });
   const coverUrl = useMediaUrl(page.data?.profile.cover_url);
+  const aboutUrl = useMediaUrl(page.data?.profile.about_background_url);
   const wallet = useQuery({ ...walletQuery(me.id), enabled: profileId === me.id });
   const relation = useQuery({ ...profileRelationQuery(me.id, profileId ?? ""), enabled: Boolean(profileId) && profileId !== me.id });
   const block = useBlockToggle(profileId ?? "");
@@ -105,7 +106,7 @@ function ProfilePage() {
   return (
     <div className="mx-auto w-full max-w-3xl pb-10">
       <section className="relative isolate overflow-hidden bg-secondary">
-        {coverUrl ? <img src={coverUrl} alt="Profil arka planı" className="absolute inset-0 -z-10 size-full object-cover" /> : null}
+        {coverUrl ? <img src={coverUrl} alt="Profil arka planı" width={900} height={400} fetchPriority="high" className="absolute inset-0 -z-10 size-full object-cover" /> : null}
         <div className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-t from-background via-background/40 to-background/10" />
         {decoration ? (
           <>
@@ -217,8 +218,7 @@ function ProfilePage() {
         </div>
       ) : (
         <div className="relative isolate overflow-hidden">
-          {/* The profile background continues behind the About tab. */}
-          {coverUrl ? <img src={coverUrl} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover opacity-35" /> : null}
+          {aboutUrl ? <img src={aboutUrl} alt="Hakkında arka planı" width={900} height={400} loading="lazy" className="absolute inset-0 -z-10 size-full object-cover opacity-60" /> : null}
           <div className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-background/50 via-background/30 to-background" />
         <div className="space-y-4 px-4 pb-8 pt-5">
           <section className="rounded-2xl border border-border bg-card/80 p-4 backdrop-blur-sm">

@@ -2,13 +2,14 @@ import { useQuery } from "@tanstack/react-query";
 
 import { mediaUrlQuery } from "@/lib/data";
 import { playerAvatarUrl } from "@/lib/player-avatars";
+import { profileBackgroundUrl } from "@/lib/profile-backgrounds";
 import { frameById } from "@/lib/frames";
 import { initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 /** Resolves a stored image reference: external https URLs pass through, uploads get a signed link. */
 export function useMediaUrl(ref: string | null | undefined): string | null {
-  const preset = playerAvatarUrl(ref);
+  const preset = playerAvatarUrl(ref) ?? profileBackgroundUrl(ref);
   const isExternal = Boolean(ref && /^https?:\/\//.test(ref));
   const isPath = Boolean(ref) && !isExternal && !ref?.startsWith("preset:");
   const { data } = useQuery({ ...mediaUrlQuery(ref ?? ""), enabled: isPath });
