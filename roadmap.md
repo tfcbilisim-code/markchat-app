@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Replace LiveKit multistream with YouTube/Twitch embedded broadcasts, persisted owner-only listings and safe player links; six validation tests and desktop/mobile share, reload, watch, home and removal checks passed with a temporary listing removed afterwards. Actual external live playback awaits a real embeddable broadcast.
 - [x] Require an external platform for broadcasting while retaining MarkChat visibility; 16 streaming tests pass and phone guidance checked. Real platform delivery still waits on the user's destinations and permissions.
 - [x] Add AdSense publisher ownership verification to the site head without starting ad tracking
 - [ ] Show AdSense in-feed ads; waits on: the user's in-feed ad unit code (data-ad-slot), Google site approval and advertising consent setup
@@ -73,7 +74,7 @@
 - [x] More games in the game lists
 - [ ] Floating bubble over other apps / the phone home screen; blocked by: needs a native Android app with "display over other apps" permission (not possible for a website, not allowed on iPhone)
 - [x] Multi-stream page with authenticated caller-only LiveKit rooms, private credentials, provider destination validation, camera preparation and stop controls; real LiveKit connection/camera/room cleanup checked
-- [ ] Verify actual YouTube/Twitch/Facebook/TikTok delivery; waits on the user’s platform stream destinations and live permissions
+- [x] External RTMP delivery verification retired: user chose embedded YouTube/Twitch broadcasts instead.
 
 - [x] Recommend five simple vector-style human gamer avatars on profile completion/edit; preserve existing profile photos. Headset/masked/hoodie style chosen by user; all five loaded on mobile
 - [x] Make the five free market frames easy to find and verify their placement and free claim button on mobile

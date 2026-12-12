@@ -926,6 +926,39 @@ export type Database = {
           },
         ]
       }
+      live_streams: {
+        Row: {
+          expires_at: string
+          platform: string
+          target: string
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          expires_at?: string
+          platform: string
+          target: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          expires_at?: string
+          platform?: string
+          target?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "live_streams_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       messages: {
         Row: {
           content: string

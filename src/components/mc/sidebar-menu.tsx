@@ -31,7 +31,7 @@ const MAIN = [
 
 /** Broadcasting and recording tools, set apart under their own heading. */
 const LIVE = [
-  { to: "/canli-yayin", label: "Çoklu Yayın", icon: "menu-multistream" },
+  { to: "/canli-yayin", label: "Canlı Yayın", icon: "menu-multistream" },
   { to: "/ekran-kaydi", label: "Ekran Kaydı", icon: "menu-record" },
 ] as const;
 
