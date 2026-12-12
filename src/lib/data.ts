@@ -16,6 +16,18 @@ function fail(error: { message: string } | null): void {
 
 /* ---------- Current user ---------- */
 
+export async function signInWithEmail(email: string, password: string) {
+  return supabase.auth.signInWithPassword({ email: email.trim(), password });
+}
+
+export async function signUpWithEmail(email: string, password: string, origin: string) {
+  return supabase.auth.signUp({
+    email: email.trim(),
+    password,
+    options: { emailRedirectTo: origin },
+  });
+}
+
 async function fetchMe(): Promise<Profile> {
   const { data: auth } = await supabase.auth.getUser();
   const user = auth.user;

@@ -1,5 +1,4 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { Loader2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -10,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { lovable } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
+import { signInWithEmail, signUpWithEmail } from "@/lib/data";
 import { rememberInvite } from "@/lib/invites";
 
 export const Route = createFileRoute("/auth")({
@@ -28,7 +28,7 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-type Provider = "google" | "lovable";
+type Provider = "google";
 
 function GoogleLogo() {
   return (
@@ -46,6 +46,7 @@ function AuthPage() {
   const [pending, setPending] = useState<Provider | "password" | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [mode, setMode] = useState<"login" | "signup">("login");
   const { davet } = Route.useSearch();
 
   // The provider redirect drops the query, so keep the invite code until sign-in finishes.
@@ -74,16 +75,31 @@ function AuthPage() {
     await navigate({ to: "/akis", replace: true });
   }
 
-  async function signInWithPassword(event: FormEvent) {
+  async function submitEmail(event: FormEvent) {
     event.preventDefault();
+    if (pending !== null) return;
     setPending("password");
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-    setPending(null);
-    if (error) {
-      toast.error("E-posta ya da şifre hatalı");
-      return;
+    try {
+      const { data, error } = mode === "signup"
+        ? await signUpWithEmail(email, password, window.location.origin)
+        : await signInWithEmail(email, password);
+      if (error) {
+        toast.error(mode === "signup"
+          ? "Hesap oluşturulamadı. E-postanı ve şifreni kontrol et; mevcut hesabın varsa giriş yap."
+          : "E-posta ya da şifre hatalı");
+        return;
+      }
+      if (!data.session) {
+        toast.error("Oturum açılamadı. Lütfen tekrar giriş yapmayı dene.");
+        return;
+      }
+      if (mode === "signup") toast.success("Hesabın oluşturuldu. MarkChat'e hoş geldin!");
+      await navigate({ to: "/akis", replace: true });
+    } catch {
+      toast.error("Bağlantı kurulamadı. Lütfen tekrar dene.");
+    } finally {
+      setPending(null);
     }
-    await navigate({ to: "/akis", replace: true });
   }
 
   return (
@@ -93,7 +109,7 @@ function AuthPage() {
         <img src={logo.url} alt="MarkChat" width={112} height={112} fetchPriority="high" className="size-28 rounded-3xl" />
         <h1 className="mt-6 text-3xl font-bold">Lobiye hoş geldin</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Giriş yap ya da ilk kez geliyorsan aynı düğmeyle hesabını oluştur.
+          Google ile devam et veya e-postanla giriş yap ya da hesap oluştur.
         </p>
         <div className="mt-7 space-y-3">
           <Button
@@ -114,32 +130,25 @@ function AuthPage() {
             {pending === "google" ? <Loader2 className="animate-spin" /> : <GoogleLogo />}
             Google ile devam et
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            disabled={pending !== null}
-            onClick={() => void signIn("lovable")}
-            className="h-11 w-full rounded-full text-sm font-medium"
-            style={{ gap: 10 }}
-          >
-            {pending === "lovable" ? <Loader2 className="animate-spin" /> : <LovableMark style={{ width: 18, height: 18 }} />}
-            Lovable ile devam et
-          </Button>
         </div>
-        <form className="mt-6 space-y-3 border-t border-border pt-6" onSubmit={(event) => void signInWithPassword(event)}>
-          <h2 className="text-sm font-semibold">E-posta ve şifreyle giriş</h2>
+        <form className="mt-6 space-y-3 border-t border-border pt-6" onSubmit={(event) => void submitEmail(event)}>
+          <div className="grid grid-cols-2 gap-2" aria-label="Hesap işlemi">
+            <Button type="button" variant={mode === "login" ? "secondary" : "outline"} aria-pressed={mode === "login"} disabled={pending !== null} onClick={() => setMode("login")}>Giriş yap</Button>
+            <Button type="button" variant={mode === "signup" ? "secondary" : "outline"} aria-pressed={mode === "signup"} disabled={pending !== null} onClick={() => setMode("signup")}>Hesap oluştur</Button>
+          </div>
+          <h2 className="text-sm font-semibold">{mode === "signup" ? "E-postayla hesap oluştur" : "E-posta ve şifreyle giriş"}</h2>
           <div className="space-y-1.5">
             <Label htmlFor="email">E-posta</Label>
-            <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <Input id="email" type="email" autoComplete="email" disabled={pending !== null} value={email} onChange={(e) => setEmail(e.target.value)} required />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="password">Şifre</Label>
-            <Input id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <Input id="password" type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength={mode === "signup" ? 6 : undefined} disabled={pending !== null} value={password} onChange={(e) => setPassword(e.target.value)} required />
           </div>
           <Button type="submit" variant="secondary" disabled={pending !== null} className="h-11 w-full rounded-full">
-            {pending === "password" ? <Loader2 className="animate-spin" /> : null} Giriş yap
+            {pending === "password" ? <Loader2 className="animate-spin" /> : null} {mode === "signup" ? "Kayıt ol" : "E-postayla giriş yap"}
           </Button>
-          <p className="text-xs text-muted-foreground">Şifreni, giriş yaptıktan sonra Ayarlar'dan belirleyebilirsin.</p>
+          <p className="text-xs text-muted-foreground">{mode === "signup" ? "En az 6 karakterli bir şifre belirle. E-posta onayı veya onay kodu istenmez; hesabınla hemen giriş yaparsın." : "E-postan ve şifrenle giriş yap. İlk kez geliyorsan Hesap oluştur'u seç."}</p>
         </form>
         <p className="mt-7 text-xs leading-relaxed text-muted-foreground">
           MarkChat'te yalnızca gerçek oyuncular var. Paylaşımların ve profilin giriş yapmış üyelere görünür;
