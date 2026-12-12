@@ -13,6 +13,7 @@ import { unseenCount } from "@/lib/notifications";
 import { applyDisplay } from "@/lib/display";
 
 import { Composer } from "./composer";
+import { ProfileMenu } from "./profile-menu";
 import { Logo } from "./logo";
 import { TrendingGames } from "./trending";
 import { useMe } from "./use-me";
@@ -96,17 +97,24 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   if (pathname.startsWith("/u/")) {
+    const username = decodeURIComponent(pathname.split("/")[2] ?? "");
+    const isOwn = username === me.username;
     return (
       <div className="min-h-screen ambient-bg">
         <header className="sticky top-0 z-40 border-b border-border bg-background">
-          <div className="mx-auto grid h-14 max-w-3xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-2">
+          <div className="mx-auto grid h-14 max-w-3xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-2">
             <Button asChild variant="ghost" size="icon" className="size-11 [&_svg]:size-6">
               <Link to="/akis" search={{ tab: "all", game: "" }} aria-label="Akışa dön"><ArrowLeft /></Link>
             </Button>
-            <span className="text-lg font-bold">Profil</span>
+            <span className="truncate text-lg font-bold">{username}</span>
             <span className="flex justify-end">
               <Button variant="ghost" size="icon" aria-label="Profili paylaş" className="size-11 [&_svg]:size-6" onClick={() => void handleShare()}><Share2 /></Button>
-              <Button asChild variant="ghost" size="icon" className="size-11 [&_svg]:size-6"><Link to="/ayarlar" aria-label="Ayarlar"><Settings /></Link></Button>
+              {/* Settings belong to the owner; other profiles get the three-dot menu. */}
+              {isOwn ? (
+                <Button asChild variant="ghost" size="icon" className="size-11 [&_svg]:size-6"><Link to="/ayarlar" aria-label="Ayarlar"><Settings /></Link></Button>
+              ) : (
+                <ProfileMenu username={username} />
+              )}
             </span>
           </div>
         </header>

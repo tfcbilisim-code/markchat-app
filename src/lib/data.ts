@@ -1,4 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
+import { alertedPosts } from "./notifications";
+import { presetAvatarPaths, type PresetAvatarGroup } from "./preset-avatars";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -153,6 +155,19 @@ export const mediaUrlQuery = (path: string) =>
       const { data, error } = await supabase.storage.from("media").createSignedUrl(path, 60 * 60);
       fail(error);
       return data?.signedUrl ?? null;
+    },
+    staleTime: 50 * 60_000,
+    gcTime: 55 * 60_000,
+  });
+
+/** Signed links for one group of ready-made profile photos. */
+export const presetAvatarsQuery = (group: PresetAvatarGroup) =>
+  queryOptions({
+    queryKey: ["preset-avatars", group],
+    queryFn: async (): Promise<{ path: string; url: string }[]> => {
+      const { data, error } = await supabase.storage.from("media").createSignedUrls(presetAvatarPaths(group), 60 * 60);
+      fail(error);
+      return (data ?? []).flatMap((row) => (row.path && row.signedUrl ? [{ path: row.path, url: row.signedUrl }] : []));
     },
     staleTime: 50 * 60_000,
     gcTime: 55 * 60_000,
@@ -1149,7 +1164,7 @@ export async function deleteNft(meId: string, nft: Pick<NftView, "id" | "imagePa
 
 export type NotificationItem = {
   id: string;
-  kind: "follow" | "like" | "comment" | "gift" | "sale";
+  kind: "follow" | "like" | "comment" | "gift" | "sale" | "post";
   person: Author;
   createdAt: string;
   postId?: string;
@@ -1162,19 +1177,26 @@ export const notificationsQuery = (meId: string) =>
   queryOptions({
     queryKey: ["notifications", meId],
     queryFn: async (): Promise<NotificationItem[]> => {
-      const [follows, likes, comments, gifts, sales] = await Promise.all([
+      const [follows, likes, comments, gifts, sales, alerts] = await Promise.all([
         supabase.from("follows").select(`created_at, person:profiles!follows_follower_id_fkey(${AUTHOR})`).eq("following_id", meId).order("created_at", { ascending: false }).limit(40),
         supabase.from("post_likes").select(`created_at, post_id, person:profiles!post_likes_user_id_fkey(${AUTHOR}), post:posts!inner(author_id)`).eq("post.author_id", meId).neq("user_id", meId).order("created_at", { ascending: false }).limit(40),
         supabase.from("comments").select(`id, created_at, post_id, content, person:profiles!comments_author_id_fkey(${AUTHOR}), post:posts!inner(author_id)`).eq("post.author_id", meId).neq("author_id", meId).order("created_at", { ascending: false }).limit(40),
         supabase.from("jeton_gifts").select(`id, created_at, amount, person:profiles!jeton_gifts_sender_id_fkey(${AUTHOR})`).eq("recipient_id", meId).order("created_at", { ascending: false }).limit(40),
         supabase.from("nft_sales").select(`id, created_at, price, nft_name, person:profiles!nft_sales_buyer_id_fkey(${AUTHOR})`).eq("seller_id", meId).order("created_at", { ascending: false }).limit(40),
+        supabase.from("profile_alerts").select("target_id, created_at").eq("user_id", meId),
       ]);
-      fail(follows.error ?? likes.error ?? comments.error ?? gifts.error ?? sales.error);
+      fail(follows.error ?? likes.error ?? comments.error ?? gifts.error ?? sales.error ?? alerts.error);
+      const watched = alerts.data ?? [];
+      const posts = watched.length
+        ? await supabase.from("posts").select(`id, created_at, author_id, person:profiles!posts_author_id_fkey(${AUTHOR})`).in("author_id", watched.map((a) => a.target_id)).order("created_at", { ascending: false }).limit(40)
+        : { data: [], error: null };
+      fail(posts.error);
       const items: NotificationItem[] = [
         ...(follows.data ?? []).map((r) => ({ id: `follow-${r.person.id}`, kind: "follow" as const, person: r.person, createdAt: r.created_at })),
         ...(likes.data ?? []).map((r) => ({ id: `like-${r.post_id}-${r.person.id}`, kind: "like" as const, person: r.person, createdAt: r.created_at, postId: r.post_id })),
         ...(comments.data ?? []).map((r) => ({ id: `comment-${r.id}`, kind: "comment" as const, person: r.person, createdAt: r.created_at, postId: r.post_id, text: r.content })),
         ...(gifts.data ?? []).map((r) => ({ id: `gift-${r.id}`, kind: "gift" as const, person: r.person, createdAt: r.created_at, amount: r.amount })),
+        ...alertedPosts(posts.data ?? [], watched).map((r) => ({ id: `post-${r.id}`, kind: "post" as const, person: r.person, createdAt: r.created_at, postId: r.id })),
         ...(sales.data ?? []).map((r) => ({ id: `sale-${r.id}`, kind: "sale" as const, person: r.person, createdAt: r.created_at, amount: r.price, text: r.nft_name })),
       ];
       return items.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 80);
@@ -1198,6 +1220,38 @@ export async function markNotificationsSeen(meId: string): Promise<string> {
   const { error } = await supabase.from("notification_settings").upsert({ user_id: meId, notifications_seen_at: now });
   fail(error);
   return now;
+}
+
+/* ---------- Blocks and profile alerts ---------- */
+
+export type ProfileRelation = { blocked: boolean; alerts: boolean };
+
+/** What the signed-in player set for another profile: blocked, and alerts for its new posts. */
+export const profileRelationQuery = (meId: string, targetId: string) =>
+  queryOptions({
+    queryKey: ["profile-relation", meId, targetId],
+    queryFn: async (): Promise<ProfileRelation> => {
+      const [block, alert] = await Promise.all([
+        supabase.from("user_blocks").select("blocked_id").eq("blocker_id", meId).eq("blocked_id", targetId).maybeSingle(),
+        supabase.from("profile_alerts").select("target_id").eq("user_id", meId).eq("target_id", targetId).maybeSingle(),
+      ]);
+      fail(block.error ?? alert.error);
+      return { blocked: Boolean(block.data), alerts: Boolean(alert.data) };
+    },
+  });
+
+export async function setBlocked(meId: string, targetId: string, on: boolean): Promise<void> {
+  const { error } = on
+    ? await supabase.from("user_blocks").upsert({ blocker_id: meId, blocked_id: targetId }, { ignoreDuplicates: true })
+    : await supabase.from("user_blocks").delete().eq("blocker_id", meId).eq("blocked_id", targetId);
+  fail(error);
+}
+
+export async function setProfileAlert(meId: string, targetId: string, on: boolean): Promise<void> {
+  const { error } = on
+    ? await supabase.from("profile_alerts").upsert({ user_id: meId, target_id: targetId }, { ignoreDuplicates: true })
+    : await supabase.from("profile_alerts").delete().eq("user_id", meId).eq("target_id", targetId);
+  fail(error);
 }
 
 /* ---------- Admin moderation ---------- */

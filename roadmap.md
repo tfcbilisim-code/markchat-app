@@ -63,3 +63,6 @@
 - [x] 180 bot player accounts (names, bios, games, 89 with photos) following MarkChat, each other and random players; every new account auto-follows MarkChat; bot follows give no XP/jetons and bots stay off the leaderboard (verified: 208 followers on the MarkChat profile, XP unchanged)
 - [x] Admin powers for the MarkChat account: give/remove blue tick, ban/unban, delete any post, delete accounts (browser-checked on a throwaway account)
 - [x] 616 bot posts: every bot has one game photo post and 2-3 text posts, spread over the last three weeks
+- [x] Profile layout per reference, three-dot profile menu (block, post alerts), settings only on own profile (block rules checked with two throwaway accounts)
+- [x] 800 more gmail bot accounts (980 total) with profile photos following each other; 621 photos, some reused
+- [x] 621 ready-made profile photos selectable on the profile setup/edit screen

@@ -31,9 +31,8 @@ use the editor.
 
 ## Project rules
 - One-to-one chat routes (`/mesajlar/$userId`) render in a bare full-height AppShell branch, and chat bubbles use the `bubble` tokens. Why: chat is full screen and bubble colours stay themeable.
-- Profile tabs are URL state (`tab` search param) and the profile AppShell header owns back/share/settings. Why: tabs stay linkable and the page body stays full-bleed.
-- Profile routes render in a full-page AppShell without sidebars; SidebarProfile shares signed media and computed XP across desktop and mobile navigation. Why: profile entry stays consistent and opens an unobstructed page.
-- SidebarMenu renders the reference-screenshot rows (icons under `src/assets/navigation/menu-*`) on every screen and adds the main sections only on desktop (`main` prop); SidebarProfile owns top gift/wallet controls and the full-bleed profile header. Why: mobile has the bottom bar, desktop does not.
+- Profile tabs are URL state (`tab`); the profile AppShell header owns back/share, settings on the own profile and `ProfileMenu` (three dots) on others. Why: linkable tabs, full-bleed body.
+- Profile routes render in a full-page AppShell without sidebars. Why: an unobstructed page.
 - Activity mutations invalidate both XP and wallet queries through invalidateActivityRewards. Why: earned and spent jetons must be current without reloading.
 - Signed-in pages live under `src/routes/_authenticated/` (client-only gate in `route.tsx`); `/` and `/auth` are public. Why: the session is in browser storage, so the server cannot check it.
 - All database reads/writes go through `src/lib/data.ts` (browser client + RLS) as `queryOptions` and plain async functions; components never call the client directly. Why: one place for query keys and invalidation.
@@ -56,7 +55,6 @@ use the editor.
 - Invite and coupon jetons are granted only by `claim_referral` / `redeem_coupon` and counted in `jeton_balance`; reward amounts live in the database rows/defaults, the invite code is carried across sign-in by `src/lib/invites.ts`. Why: rewards cannot be forged client-side.
 - Signed-in pages build head() with `pageHead` from `src/lib/head.ts`. Why: consistent titles and share metadata.
 - Mobile top bar (menu, search to `/kesfet`, market, notifications, players) and the labelled bottom bar with the centre compose button live in AppShell; the compose button (and a desktop sidebar button) opens the Composer in a dialog, the feed has no inline composer. Why: one shell owns navigation and posting on every signed-in page.
-- Each avatar frame carries a measured `scale` and ring centre (`cx`, `cy`) in `src/lib/frames.ts`; UserAvatar positions the image from them. Why: ornaments make the rings off-centre, so centring the image leaves a gap around the photo.
 - Account deletion goes through the `deleteMyAccount` server function (caller-verified, removes uploads, then the auth user; rows cascade); e-mail/password changes use the browser auth client via `src/lib/data.ts`. Why: only the server may delete an account.
 - Notification preferences live in `notification_settings` and are applied by `useMessageAlerts` in AppShell; the support contact is set in `src/lib/support.ts`. Why: one place decides alerts and the support channel.
 - Community permissions live in `community_roles` flags checked by the `community_can` database function (owner has all; only the owner edits roles and assignments); `src/lib/communities.ts` mirrors them for the UI. Channel locks (`locked`, `write_role_ids`) and sticker ownership are enforced in the `check_message_channel` trigger. Why: the browser must not decide who may manage or write.
@@ -65,7 +63,9 @@ use the editor.
 - The brand mark and logo are CDN images in `src/assets/brand/` (LogoMark, sign-in screen; the admin badge is an orange person icon); the favicon is `public/favicon.png` cut from the same logo. Why: one official logo everywhere.
 
 - NFTs are rows in `nfts`, changed only through `create_nft` (fee recorded in `nft_mints`), `set_nft_price` and `buy_nft` (sale recorded in `nft_sales`); `jeton_balance` counts mints and sales, and `src/lib/nfts.ts` mirrors the rules and the fee for the UI. Why: ownership and jetons cannot be forged in the browser.
-- Notifications are derived on read (`notificationsQuery`: follows, likes, comments, gifts, NFT sales); only `notification_settings.notifications_seen_at` is stored for the unseen badge. Why: no second copy of activity to keep in sync.
-- A single post opens at `/gonderi/$postId` in a bare AppShell branch using `PostCard expanded`. Why: one post component for feed and full screen.
+- Notifications are derived on read (`notificationsQuery`); only `notifications_seen_at` and `profile_alerts` (whose posts to notify) are stored. Why: no second copy of activity.
+- A single post opens at `/gonderi/$postId` in a bare AppShell branch using `PostCard expanded`. Why: one post component.
 - Bot accounts are rows in `bot_accounts` (no client access); `profile_xp` and `leaderboard` exclude them, and the `profiles_follow_official` trigger makes each new profile follow the official account. Why: bots must not earn anyone XP/jetons.
 - Admin moderation rules live in `src/lib/moderation.ts`; ban/delete run only in `account.functions.ts`. Every public table needs the restrictive "Banned accounts are blocked" policy. Why: a banned session must lose data access.
+- Blocks (`user_blocks`, `blocked_with`) are enforced by RLS and a trigger that cuts follows. Why: the browser cannot enforce a block.
+- Ready-made avatars are files under `presets/avatars/` in the media bucket, listed by `src/lib/preset-avatars.ts`. Why: shared photos no user folder owns.

@@ -18,3 +18,12 @@ export function unseenCount(items: { createdAt: string }[], seenAt: string | nul
   const seen = Date.parse(seenAt);
   return items.filter((item) => Date.parse(item.createdAt) > seen).length;
 }
+
+/** Posts that raise a "new post" notification: only those shared after alerts were turned on for their author. */
+export function alertedPosts<T extends { author_id: string; created_at: string }>(posts: T[], alerts: { target_id: string; created_at: string }[]): T[] {
+  const since = new Map(alerts.map((a) => [a.target_id, Date.parse(a.created_at)]));
+  return posts.filter((post) => {
+    const from = since.get(post.author_id);
+    return from !== undefined && Date.parse(post.created_at) > from;
+  });
+}

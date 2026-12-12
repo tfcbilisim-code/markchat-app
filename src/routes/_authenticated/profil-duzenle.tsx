@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { useMe } from "@/components/mc/use-me";
+import { AvatarPicker } from "@/components/mc/avatar-picker";
 import { useMediaUrl, UserAvatar } from "@/components/mc/user-avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -67,6 +68,19 @@ function EditProfilePage() {
       return refresh();
     },
     onError: (error) => toast.error(error instanceof Error ? error.message : "Resim yüklenemedi"),
+  });
+
+  const pickPreset = useMutation({
+    mutationFn: async (path: string) => {
+      await updateProfile(me.id, { avatar_url: path });
+      return path;
+    },
+    onSuccess: (path) => {
+      setAvatar(path);
+      toast.success("Profil resmin güncellendi");
+      return refresh();
+    },
+    onError: (error) => toast.error(error instanceof Error ? error.message : "Resim kaydedilemedi"),
   });
 
   const changeCover = useMutation({
@@ -155,7 +169,8 @@ function EditProfilePage() {
               onClick={() => fileInput.current?.click()}
             >
               {upload.isPending ? <Loader2 className="animate-spin" /> : <Camera />} Resmi değiştir
-            </Button>
+            </Button>{" "}
+            <AvatarPicker current={avatar} disabled={pickPreset.isPending || upload.isPending} onPick={(path) => pickPreset.mutate(path)} />
             <p className="mt-1.5 text-xs text-muted-foreground">En fazla 5 MB, kare görseller en iyi sonucu verir.</p>
           </div>
         </div>

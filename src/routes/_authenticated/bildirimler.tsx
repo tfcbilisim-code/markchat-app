@@ -34,6 +34,8 @@ function describe(item: NotificationItem): string {
       return "gönderini beğendi";
     case "comment":
       return `gönderine yorum yaptı: ${item.text ?? ""}`;
+    case "post":
+      return "yeni bir gönderi paylaştı";
     case "gift":
       return `sana ${item.amount ?? 0} jeton hediye etti`;
     case "sale":

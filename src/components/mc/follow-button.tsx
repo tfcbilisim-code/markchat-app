@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { setFollow } from "@/lib/data";
+import { cn } from "@/lib/utils";
 
 import { useMe } from "./use-me";
 
@@ -12,10 +13,12 @@ export function FollowButton({
   targetId,
   following,
   size = "sm",
+  className,
 }: {
   targetId: string;
   following: boolean;
   size?: "sm" | "default";
+  className?: string;
 }) {
   const me = useMe();
   const queryClient = useQueryClient();
@@ -37,13 +40,13 @@ export function FollowButton({
       type="button"
       size={size}
       variant={isFollowing ? "secondary" : "default"}
-      className="rounded-full font-semibold"
+      className={cn("rounded-full font-semibold", className)}
       disabled={mutation.isPending}
       aria-pressed={isFollowing}
       onClick={() => mutation.mutate(!isFollowing)}
     >
       {isFollowing ? <UserCheck /> : <UserPlus />}
-      {isFollowing ? "Takiptesin" : "Takip et"}
+      {isFollowing ? "Takiptesin" : "Takip Et"}
     </Button>
   );
 }

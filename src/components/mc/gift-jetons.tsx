@@ -14,7 +14,7 @@ import { useMe } from "./use-me";
 
 type Recipient = { id: string; username: string; display_name: string };
 
-export function GiftJetons({ recipient, mutual }: { recipient: Recipient; mutual: boolean }) {
+export function GiftJetons({ recipient, mutual, compact = false }: { recipient: Recipient; mutual: boolean; compact?: boolean }) {
   const me = useMe();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -36,7 +36,11 @@ export function GiftJetons({ recipient, mutual }: { recipient: Recipient; mutual
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="secondary"><Gift />Jeton hediye et</Button>
+        {compact ? (
+          <Button variant="secondary" size="icon" aria-label="Jeton hediye et" className="size-12 rounded-xl [&_svg]:size-6"><Gift /></Button>
+        ) : (
+          <Button variant="secondary"><Gift />Jeton hediye et</Button>
+        )}
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
