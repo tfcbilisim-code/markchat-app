@@ -169,6 +169,13 @@
       "when": 1797090676659,
       "tag": "0023_embedded_live_streams",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797091429210,
+      "tag": "0024_extend_embedded_stream_platforms",
+      "breakpoints": true
     }
   ]
 }
