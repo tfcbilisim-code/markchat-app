@@ -21,6 +21,11 @@ import f20 from "@/assets/frames-v3/frame-20.png.asset.json";
 import f21 from "@/assets/frames-v3/frame-21.png.asset.json";
 import f22 from "@/assets/frames-v3/frame-22.png.asset.json";
 import f23 from "@/assets/frames-v3/frame-23.png.asset.json";
+import f24 from "@/assets/frames-v3/frame-24.png.asset.json";
+import f25 from "@/assets/frames-v3/frame-25.png.asset.json";
+import f26 from "@/assets/frames-v3/frame-26.png.asset.json";
+import f27 from "@/assets/frames-v3/frame-27.png.asset.json";
+import f28 from "@/assets/frames-v3/frame-28.png.asset.json";
 
 /**
  * scale: frame image width as a multiple of the avatar diameter, measured so the ring's inner edge
@@ -54,7 +59,17 @@ export const FRAMES: AvatarFrame[] = [
   { id: 21, name: "Minecraft Çayırı", url: f21.url, scale: 1.522, cx: 0.459, cy: 0.494, price: 300 },
   { id: 22, name: "Nether Kapısı", url: f22.url, scale: 1.644, cx: 0.5, cy: 0.498, price: 300 },
   { id: 23, name: "Elmas Madeni", url: f23.url, scale: 1.625, cx: 0.501, cy: 0.482, price: 300 },
+  { id: 24, name: "Beyaz Halka", url: f24.url, scale: 1.161, cx: 0.5, cy: 0.5, price: 0 },
+  { id: 25, name: "Turuncu Halka", url: f25.url, scale: 1.164, cx: 0.5, cy: 0.5, price: 0 },
+  { id: 26, name: "Mavi Halka", url: f26.url, scale: 1.166, cx: 0.5, cy: 0.5, price: 0 },
+  { id: 27, name: "Mor Halka", url: f27.url, scale: 1.16, cx: 0.5, cy: 0.5, price: 0 },
+  { id: 28, name: "Kırmızı Halka", url: f28.url, scale: 1.156, cx: 0.5, cy: 0.5, price: 0 },
 ];
+
+/** Shop order: the free frames come first. */
+export const SHOP_FRAMES: AvatarFrame[] = [...FRAMES.filter((f) => f.price === 0), ...FRAMES.filter((f) => f.price > 0)];
+
+export const priceLabel = (frame: AvatarFrame): string => (frame.price === 0 ? "Ücretsiz" : `${frame.price} jeton`);
 
 export function frameById(id: number | null | undefined): AvatarFrame | null {
   return FRAMES.find((f) => f.id === id) ?? null;

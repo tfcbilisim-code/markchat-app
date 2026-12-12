@@ -31,8 +31,8 @@ it("sells every profile decoration for 80 jetons through the database", async ()
   expect(rpc).toHaveBeenCalledWith("buy_decoration", { _decoration: 3 });
 });
 
-it("gives all 23 frames a unique name", () => {
-  expect(new Set(FRAMES.map((f) => f.name)).size).toBe(23);
+it("gives all 28 frames a unique name", () => {
+  expect(new Set(FRAMES.map((f) => f.name)).size).toBe(28);
 });
 
 it("turns a typed channel name into a Discord-style one", () => {

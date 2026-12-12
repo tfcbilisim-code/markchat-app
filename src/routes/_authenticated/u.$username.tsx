@@ -42,8 +42,8 @@ export const Route = createFileRoute("/_authenticated/u/$username")({
 function Stat({ value, label }: { value: number; label: string }) {
   return (
     <div className="text-center">
-      <p className="text-2xl font-bold tabular-nums">{value.toLocaleString("tr-TR")}</p>
-      <p className="text-sm text-foreground/85">{label}</p>
+      <p className="text-lg font-bold leading-tight tabular-nums">{value.toLocaleString("tr-TR")}</p>
+      <p className="text-xs text-foreground/85">{label}</p>
     </div>
   );
 }
@@ -121,14 +121,14 @@ function ProfilePage() {
           </h1>
           <p className="mt-0.5 text-sm text-foreground/75">@{profile.username}</p>
 
-          <div className="relative mt-8 w-full rounded-2xl border border-border bg-background/75 backdrop-blur-sm">
+          <div className="relative mt-7 w-full max-w-xs rounded-xl border border-border bg-background/75 backdrop-blur-sm">
             {progress ? (
-              <p className="absolute left-1/2 top-0 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-secondary px-3.5 py-1 text-sm font-bold">
-                <Star className="size-4 fill-current text-nav-profile" aria-hidden="true" />
+              <p className="absolute left-1/2 top-0 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-secondary px-3 py-0.5 text-xs font-bold">
+                <Star className="size-3.5 fill-current text-nav-profile" aria-hidden="true" />
                 <span><span className="sr-only">Seviye </span><span aria-hidden="true">LV. </span>{progress.level}</span>
               </p>
             ) : null}
-            <div className="grid grid-cols-3 gap-2 px-3 pb-4 pt-6">
+            <div className="grid grid-cols-3 gap-2 px-3 pb-2 pt-4">
               <Stat value={postCount} label="Gönderiler" />
               <Stat value={followers} label="Takipçiler" />
               <Stat value={following} label="Takip Edilen" />
@@ -216,8 +216,12 @@ function ProfilePage() {
           )}
         </div>
       ) : (
-        <div className="mt-5 space-y-4 px-4">
-          <section className="rounded-2xl border border-border bg-card p-4">
+        <div className="relative isolate overflow-hidden">
+          {/* The profile background continues behind the About tab. */}
+          {coverUrl ? <img src={coverUrl} alt="" aria-hidden="true" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover opacity-35" /> : null}
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-background/50 via-background/30 to-background" />
+        <div className="space-y-4 px-4 pb-8 pt-5">
+          <section className="rounded-2xl border border-border bg-card/80 p-4 backdrop-blur-sm">
             <h2 className="text-base font-bold">Hakkında</h2>
             {profile.bio ? (
               <p className="mt-2 whitespace-pre-wrap break-words text-[15px] leading-relaxed">{profile.bio}</p>
@@ -226,7 +230,7 @@ function ProfilePage() {
             )}
           </section>
 
-          <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
+          <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-foreground/80">
             {profile.platform ? (
               <span className="inline-flex items-center gap-1.5"><Monitor className="size-4" /> {profile.platform}</span>
             ) : null}
@@ -234,7 +238,7 @@ function ProfilePage() {
           </div>
 
           {xp.data !== undefined ? (
-            <section id="seviye" className="scroll-mt-20 rounded-2xl border border-border bg-card p-4">
+            <section id="seviye" className="scroll-mt-20 rounded-2xl border border-border bg-card/80 p-4 backdrop-blur-sm">
               <LevelBar xp={xp.data} />
               <p className="mt-2 text-xs text-muted-foreground">Toplam {xp.data} XP</p>
               {isMe ? (
@@ -261,7 +265,7 @@ function ProfilePage() {
                 {profile.favorite_games.map((g) => {
                   const account = gameAccounts.data?.find((a) => a.game === g);
                   return (
-                    <li key={g} className="rounded-xl border border-border bg-card px-4 py-3">
+                    <li key={g} className="rounded-xl border border-border bg-card/80 px-4 py-3 backdrop-blur-sm">
                       <Link to="/akis" search={{ tab: "all", game: g }} className="font-semibold text-primary hover:underline">{g}</Link>
                       {account ? (
                         <dl className="mt-1.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-sm">
@@ -277,6 +281,7 @@ function ProfilePage() {
               </ul>
             </section>
           ) : null}
+        </div>
         </div>
       )}
     </div>

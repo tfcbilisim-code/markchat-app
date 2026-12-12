@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, MonitorUp } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -58,6 +58,12 @@ export function SidebarMenu({ unread, alerts = 0, main = false, onOpen, onSignOu
             </Link>
           </Button>
         ))}
+        <Button asChild variant="ghost" className={ROW}>
+          <Link to="/ekran-kaydi" onClick={onOpen} activeProps={{ className: "text-primary" }}>
+            <span className="flex size-10 shrink-0 items-center justify-center text-primary"><MonitorUp className="size-7" aria-hidden="true" /></span>
+            <span className="min-w-0 flex-1 text-left">Ekran Kaydı</span>
+          </Link>
+        </Button>
       </div>
       <div className="mt-3 border-t border-border pt-3">
         <Button asChild variant="ghost" className="h-auto w-full justify-start rounded-none px-1 py-3 text-left hover:bg-sidebar-accent">

@@ -13,6 +13,7 @@ import { unseenCount } from "@/lib/notifications";
 import { applyDisplay } from "@/lib/display";
 
 import { Composer } from "./composer";
+import { FloatingBubble } from "./floating-bubble";
 import { ProfileMenu } from "./profile-menu";
 import { Logo } from "./logo";
 import { TrendingGames } from "./trending";
@@ -93,7 +94,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   // A single post opens full screen with its own header.
   if (pathname.startsWith("/gonderi/")) {
-    return <div className="min-h-dvh bg-background">{children}</div>;
+    return <div className="min-h-dvh bg-background">{children}<FloatingBubble /></div>;
   }
 
   if (pathname.startsWith("/u/")) {
@@ -119,6 +120,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main>{children}</main>
+        <FloatingBubble />
       </div>
     );
   }
@@ -204,6 +206,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           </section>
         </aside>
       </div>
+
+      <FloatingBubble />
 
       {/* Posts are written from the + button, not on the feed itself. */}
       <Dialog open={composing} onOpenChange={setComposing}>

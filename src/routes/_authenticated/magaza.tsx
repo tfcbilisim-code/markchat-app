@@ -12,7 +12,7 @@ import { buyFrame, claimDailyJetons, dailyJetonQuery, meQuery, updateProfile, wa
 import { dailyRewardState } from "@/lib/daily-jetons";
 import { DecorationShop, PetShop } from "@/components/mc/pet-shop";
 import { MARKET_GRID } from "@/lib/market";
-import { canAfford, frameById, FRAMES } from "@/lib/frames";
+import { canAfford, frameById, priceLabel, SHOP_FRAMES } from "@/lib/frames";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/magaza")({
@@ -99,7 +99,7 @@ function FrameShop() {
   }, []);
   const dailyState = now === null ? null : dailyRewardState(daily.nextClaimAt, now);
   const busy = buy.isPending || equip.isPending || claim.isPending;
-  const frames = collection ? FRAMES.filter((f) => wallet.ownedFrames.includes(f.id)) : FRAMES;
+  const frames = collection ? SHOP_FRAMES.filter((f) => wallet.ownedFrames.includes(f.id)) : SHOP_FRAMES;
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -141,10 +141,10 @@ function FrameShop() {
           <span style={MARKET_GRID} className="flex size-36 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border"><UserAvatar person={{ ...me, avatar_frame: selected.id }} className="size-14 ring-0" /></span>
           <div className="min-w-0 flex-1 space-y-2">
             <h2 className="text-lg font-bold">{selected.name}</h2>
-            <p className="text-sm text-muted-foreground">{owned ? (me.avatar_frame === selected.id ? "Takılı" : "Koleksiyonunda") : `${selected.price} jeton`}</p>
+            <p className="text-sm text-muted-foreground">{owned ? (me.avatar_frame === selected.id ? "Takılı" : "Koleksiyonunda") : priceLabel(selected)}</p>
             <Button disabled={busy || (owned ? me.avatar_frame === selected.id : !canAfford(selected, balance))} onClick={() => owned ? equip.mutate(selected.id) : buy.mutate(selected.id)}>
               {busy ? <Loader2 className="animate-spin" /> : owned ? <Check /> : <Coins />}
-              {owned ? "Çerçeveyi tak" : "Satın al"}
+              {owned ? "Çerçeveyi tak" : selected.price === 0 ? "Ücretsiz al" : "Satın al"}
             </Button>
             {!owned && !canAfford(selected, balance) ? <p className="text-xs text-muted-foreground">{selected.price - balance} jeton daha gerekli</p> : null}
           </div>
@@ -160,7 +160,7 @@ function FrameShop() {
               <span style={MARKET_GRID} className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-md"><UserAvatar person={{ ...me, avatar_frame: f.id }} className="size-14 ring-0" /></span>
               <span className="max-w-full whitespace-normal text-center text-sm font-semibold">{f.name}</span>
               <span className={cn("inline-flex items-center gap-1 text-xs tabular-nums", mine ? "text-primary" : "text-muted-foreground")}>
-                {mine ? <Check className="size-3.5" /> : <Coins className="size-3.5" />}{active ? "Takılı" : mine ? "Sende" : `${f.price} jeton`}
+                {mine ? <Check className="size-3.5" /> : <Coins className="size-3.5" />}{active ? "Takılı" : mine ? "Sende" : priceLabel(f)}
               </span>
             </Button>
           );

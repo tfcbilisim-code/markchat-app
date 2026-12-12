@@ -66,3 +66,9 @@
 - [x] Profile layout per reference, three-dot profile menu (block, post alerts), settings only on own profile (block rules checked with two throwaway accounts)
 - [x] 800 more gmail bot accounts (980 total) with profile photos following each other; 621 photos, some reused
 - [x] 621 ready-made profile photos selectable on the profile setup/edit screen
+
+- [x] Profile: About tab on the profile background, slimmer stats bar; 5 free ring frames in the market
+- [x] In-app floating message bubble (draggable, can be hidden in settings) and screen recording page (desktop browsers)
+- [x] More games in the game lists
+- [ ] Floating bubble over other apps / the phone home screen; blocked by: needs a native Android app with "display over other apps" permission (not possible for a website, not allowed on iPhone)
+- [ ] Multi-stream to YouTube, Twitch and Facebook; waits on: the user's stream relay account (LiveKit) keys

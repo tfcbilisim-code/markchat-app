@@ -16,6 +16,7 @@ import { Route as AuthenticatedAkisRouteImport } from './routes/_authenticated/a
 import { Route as AuthenticatedAyarlarRouteImport } from './routes/_authenticated/ayarlar'
 import { Route as AuthenticatedBildirimlerRouteImport } from './routes/_authenticated/bildirimler'
 import { Route as AuthenticatedDavetRouteImport } from './routes/_authenticated/davet'
+import { Route as AuthenticatedEkranKaydiRouteImport } from './routes/_authenticated/ekran-kaydi'
 import { Route as AuthenticatedEtkinliklerRouteImport } from './routes/_authenticated/etkinlikler'
 import { Route as AuthenticatedHediyelerRouteImport } from './routes/_authenticated/hediyeler'
 import { Route as AuthenticatedIstatistiklerRouteImport } from './routes/_authenticated/istatistikler'
@@ -69,6 +70,11 @@ const AuthenticatedBildirimlerRoute =
 const AuthenticatedDavetRoute = AuthenticatedDavetRouteImport.update({
   id: '/davet',
   path: '/davet',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedEkranKaydiRoute = AuthenticatedEkranKaydiRouteImport.update({
+  id: '/ekran-kaydi',
+  path: '/ekran-kaydi',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedEtkinliklerRoute =
@@ -181,6 +187,7 @@ export interface FileRoutesByFullPath {
   '/ayarlar': typeof AuthenticatedAyarlarRoute
   '/bildirimler': typeof AuthenticatedBildirimlerRoute
   '/davet': typeof AuthenticatedDavetRoute
+  '/ekran-kaydi': typeof AuthenticatedEkranKaydiRoute
   '/etkinlikler': typeof AuthenticatedEtkinliklerRoute
   '/hediyeler': typeof AuthenticatedHediyelerRoute
   '/istatistikler': typeof AuthenticatedIstatistiklerRoute
@@ -208,6 +215,7 @@ export interface FileRoutesByTo {
   '/ayarlar': typeof AuthenticatedAyarlarRoute
   '/bildirimler': typeof AuthenticatedBildirimlerRoute
   '/davet': typeof AuthenticatedDavetRoute
+  '/ekran-kaydi': typeof AuthenticatedEkranKaydiRoute
   '/etkinlikler': typeof AuthenticatedEtkinliklerRoute
   '/hediyeler': typeof AuthenticatedHediyelerRoute
   '/istatistikler': typeof AuthenticatedIstatistiklerRoute
@@ -237,6 +245,7 @@ export interface FileRoutesById {
   '/_authenticated/ayarlar': typeof AuthenticatedAyarlarRoute
   '/_authenticated/bildirimler': typeof AuthenticatedBildirimlerRoute
   '/_authenticated/davet': typeof AuthenticatedDavetRoute
+  '/_authenticated/ekran-kaydi': typeof AuthenticatedEkranKaydiRoute
   '/_authenticated/etkinlikler': typeof AuthenticatedEtkinliklerRoute
   '/_authenticated/hediyeler': typeof AuthenticatedHediyelerRoute
   '/_authenticated/istatistikler': typeof AuthenticatedIstatistiklerRoute
@@ -266,6 +275,7 @@ export interface FileRouteTypes {
     | '/ayarlar'
     | '/bildirimler'
     | '/davet'
+    | '/ekran-kaydi'
     | '/etkinlikler'
     | '/hediyeler'
     | '/istatistikler'
@@ -293,6 +303,7 @@ export interface FileRouteTypes {
     | '/ayarlar'
     | '/bildirimler'
     | '/davet'
+    | '/ekran-kaydi'
     | '/etkinlikler'
     | '/hediyeler'
     | '/istatistikler'
@@ -321,6 +332,7 @@ export interface FileRouteTypes {
     | '/_authenticated/ayarlar'
     | '/_authenticated/bildirimler'
     | '/_authenticated/davet'
+    | '/_authenticated/ekran-kaydi'
     | '/_authenticated/etkinlikler'
     | '/_authenticated/hediyeler'
     | '/_authenticated/istatistikler'
@@ -397,6 +409,13 @@ declare module '@tanstack/react-router' {
       path: '/davet'
       fullPath: '/davet'
       preLoaderRoute: typeof AuthenticatedDavetRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/ekran-kaydi': {
+      id: '/_authenticated/ekran-kaydi'
+      path: '/ekran-kaydi'
+      fullPath: '/ekran-kaydi'
+      preLoaderRoute: typeof AuthenticatedEkranKaydiRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/etkinlikler': {
@@ -540,6 +559,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAyarlarRoute: typeof AuthenticatedAyarlarRoute
   AuthenticatedBildirimlerRoute: typeof AuthenticatedBildirimlerRoute
   AuthenticatedDavetRoute: typeof AuthenticatedDavetRoute
+  AuthenticatedEkranKaydiRoute: typeof AuthenticatedEkranKaydiRoute
   AuthenticatedEtkinliklerRoute: typeof AuthenticatedEtkinliklerRoute
   AuthenticatedHediyelerRoute: typeof AuthenticatedHediyelerRoute
   AuthenticatedIstatistiklerRoute: typeof AuthenticatedIstatistiklerRoute
@@ -566,6 +586,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAyarlarRoute: AuthenticatedAyarlarRoute,
   AuthenticatedBildirimlerRoute: AuthenticatedBildirimlerRoute,
   AuthenticatedDavetRoute: AuthenticatedDavetRoute,
+  AuthenticatedEkranKaydiRoute: AuthenticatedEkranKaydiRoute,
   AuthenticatedEtkinliklerRoute: AuthenticatedEtkinliklerRoute,
   AuthenticatedHediyelerRoute: AuthenticatedHediyelerRoute,
   AuthenticatedIstatistiklerRoute: AuthenticatedIstatistiklerRoute,
