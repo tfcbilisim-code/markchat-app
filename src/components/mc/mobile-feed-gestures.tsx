@@ -1,4 +1,3 @@
-import { RefreshCw } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
@@ -95,12 +94,7 @@ export function MobileFeedGestures({ children, onSwipe, onRefresh }: {
 
   return (
     <div ref={root} data-testid="mobile-feed-gestures">
-      <div className="mb-3 flex items-center justify-between gap-2 text-xs text-muted-foreground lg:hidden">
-        <span>Aşağı çek: yenile · Yana kaydır: sekme</span>
-        <button type="button" aria-label="Akışı yenile" disabled={status === "Yenileniyor…"} onClick={() => void refresh()} className="flex min-h-11 items-center gap-1 rounded-full px-3 text-primary disabled:opacity-50">
-          <RefreshCw className="size-4" aria-hidden="true" /> Yenile
-        </button>
-      </div>
+      <p className="mb-3 text-xs text-muted-foreground lg:hidden">Aşağı çek: yenile · Yana kaydır: sekme</p>
       <div role="status" aria-live="polite" className="text-center text-xs text-primary" style={{ minHeight: pull > 0 ? pull : undefined }}>
         {pull > 0 ? (pull >= 72 ? "Yenilemek için bırak" : "Yenilemek için aşağı çek") : status}
       </div>

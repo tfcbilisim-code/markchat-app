@@ -88,3 +88,4 @@
 - [x] Add six selectable gaming profile covers and independently saved About backgrounds; mobile selection, persistence after reload, separate profile rendering and independent removal checked with a temporary account; custom uploads not exercised
 
 - [x] TikTok destination, sidebar "Canlı kayıt" group with uploaded icons, on-stream text (font, colour, background), live streams on the home screen with a watch page (phone check with a temporary account: MarkChat-only stream started, appeared on the home screen, was watched with live text change, ended; real platform delivery not exercised)
+- [x] Removed the refresh button from the home feed (pull-to-refresh stays)
