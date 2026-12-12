@@ -136,6 +136,8 @@ function FrameShop() {
         <Button variant={collection ? "secondary" : "ghost"} aria-pressed={collection} onClick={() => setCollection(true)}>Koleksiyonum · {wallet.ownedFrames.length}</Button>
       </div>
 
+      {!collection ? <section aria-label="Ücretsiz profil çerçeveleri" className="rounded-lg border border-primary/40 bg-primary/10 p-4"><h2 className="font-bold">5 ücretsiz profil çerçevesi</h2><p className="mt-1 text-sm text-muted-foreground">Beyaz, Turuncu, Mavi, Mor ve Kırmızı Halka en başta. Birini seçip Ücretsiz al’a dokun; jeton harcamadan profiline tak.</p></section> : null}
+
       {selected ? (
         <section aria-label="Seçilen çerçeve" className="flex flex-wrap items-center gap-5 border-b border-border px-3 pb-6 pt-4">
           <span style={MARKET_GRID} className="flex size-36 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border"><UserAvatar person={{ ...me, avatar_frame: selected.id }} className="size-14 ring-0" /></span>

@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { updateProfile, uploadImage } from "@/lib/data";
+import { PLAYER_AVATARS } from "@/lib/player-avatars";
 import { isValidUsername, normalizeUsername } from "@/lib/format";
 import { GAMES, PLATFORMS } from "@/lib/games";
 import { cn } from "@/lib/utils";
@@ -174,6 +175,14 @@ function EditProfilePage() {
             <p className="mt-1.5 text-xs text-muted-foreground">En fazla 5 MB, kare görseller en iyi sonucu verir.</p>
           </div>
         </div>
+
+        <section aria-label="Önerilen oyuncu resimleri" className="space-y-3">
+          <h2 className="text-sm font-bold">{me.username.startsWith("oyuncu_") ? "Profilin için bir oyuncu seç" : "Önerilen oyuncu resimleri"}</h2>
+          <p className="text-xs text-muted-foreground">Beş hazır oyuncudan birini seçebilir veya kendi resmini yükleyebilirsin.</p>
+          <div className="grid grid-cols-5 gap-2">
+            {PLAYER_AVATARS.map((picture) => <button key={picture.ref} type="button" aria-label={picture.name} aria-pressed={avatar === picture.ref} disabled={pickPreset.isPending || upload.isPending} onClick={() => pickPreset.mutate(picture.ref)} className={cn("aspect-square overflow-hidden rounded-full border-2 bg-secondary disabled:opacity-50", avatar === picture.ref ? "border-primary" : "border-transparent")}><img src={picture.url} alt="" className="size-full object-cover" /></button>)}
+          </div>
+        </section>
 
         <div id="arka-plan" className="scroll-mt-20 space-y-2">
           <p className="text-sm font-medium">Profil arka planı</p>

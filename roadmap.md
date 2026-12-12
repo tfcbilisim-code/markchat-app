@@ -71,4 +71,8 @@
 - [x] In-app floating message bubble (draggable, can be hidden in settings) and screen recording page (desktop browsers)
 - [x] More games in the game lists
 - [ ] Floating bubble over other apps / the phone home screen; blocked by: needs a native Android app with "display over other apps" permission (not possible for a website, not allowed on iPhone)
-- [ ] Multi-stream to YouTube, Twitch and Facebook; waits on: the user's stream relay account (LiveKit) keys
+- [x] Multi-stream page with authenticated caller-only LiveKit rooms, private credentials, provider destination validation, camera preparation and stop controls; real LiveKit connection/camera/room cleanup checked
+- [ ] Verify actual YouTube/Twitch/Facebook delivery; waits on the user’s platform stream destinations and live permissions
+
+- [x] Recommend five simple vector-style human gamer avatars on profile completion/edit; preserve existing profile photos. Headset/masked/hoodie style chosen by user; all five loaded on mobile
+- [x] Make the five free market frames easy to find and verify their placement and free claim button on mobile

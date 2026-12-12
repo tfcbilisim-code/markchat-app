@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, MonitorUp } from "lucide-react";
+import { ChevronDown, MonitorUp, Radio } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -58,6 +58,12 @@ export function SidebarMenu({ unread, alerts = 0, main = false, onOpen, onSignOu
             </Link>
           </Button>
         ))}
+        <Button asChild variant="ghost" className={ROW}>
+          <Link to="/canli-yayin" onClick={onOpen} activeProps={{ className: "text-primary" }}>
+            <span className="flex size-10 shrink-0 items-center justify-center text-primary"><Radio className="size-7" aria-hidden="true" /></span>
+            <span className="min-w-0 flex-1 text-left">Çoklu Yayın</span>
+          </Link>
+        </Button>
         <Button asChild variant="ghost" className={ROW}>
           <Link to="/ekran-kaydi" onClick={onOpen} activeProps={{ className: "text-primary" }}>
             <span className="flex size-10 shrink-0 items-center justify-center text-primary"><MonitorUp className="size-7" aria-hidden="true" /></span>
