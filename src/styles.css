@@ -130,7 +130,7 @@
   --sidebar-cover: oklch(0.209 0.02 285);
   --bubble: oklch(1 0 0);
   --bubble-foreground: var(--background);
-  --verified: oklch(0.7 0.16 245);
+  --verified: #e75d43;
   --sidebar-foreground: oklch(0.965 0.012 75);
   --sidebar-primary: #e75d43;
   --sidebar-primary-foreground: oklch(0.17 0.03 50);

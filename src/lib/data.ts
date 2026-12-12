@@ -148,6 +148,18 @@ export async function uploadImage(userId: string, file: File): Promise<string> {
   return path;
 }
 
+/** Uploads a post video (MP4, WebM or MOV, up to 50 MB) to the caller's folder. */
+export async function uploadVideo(userId: string, file: File): Promise<string> {
+  const { VIDEO_TYPES, videoProblem, videoType } = await import("./video-post");
+  const problem = videoProblem(file);
+  if (problem) throw new Error(problem);
+  const type = videoType(file.type);
+  const path = `${userId}/${crypto.randomUUID()}.${VIDEO_TYPES[type] ?? "mp4"}`;
+  const { error } = await supabase.storage.from("media").upload(path, file, { contentType: type });
+  fail(error);
+  return path;
+}
+
 export const mediaUrlQuery = (path: string) =>
   queryOptions({
     queryKey: ["media", path],
@@ -179,6 +191,8 @@ export type PostView = {
   id: string;
   content: string;
   imagePath: string | null;
+  /** Set for video posts; imagePath is then the cover frame. */
+  videoPath: string | null;
   game: string | null;
   createdAt: string;
   author: Author;
@@ -195,7 +209,7 @@ async function fetchFollowingIds(meId: string): Promise<string[]> {
   return (data ?? []).map((r) => r.following_id);
 }
 
-const POST_SELECT = `id, content, image_url, game, created_at, author:profiles!posts_author_id_fkey(${AUTHOR}), post_likes(user_id), comments(count)` as const;
+const POST_SELECT = `id, content, image_url, video_url, game, created_at, author:profiles!posts_author_id_fkey(${AUTHOR}), post_likes(user_id), comments(count)` as const;
 
 async function fetchPosts(meId: string, filter: PostFilter): Promise<PostView[]> {
   let query = supabase
@@ -215,6 +229,7 @@ async function fetchPosts(meId: string, filter: PostFilter): Promise<PostView[]>
     id: row.id,
     content: row.content,
     imagePath: row.image_url,
+        videoPath: row.video_url,
     game: row.game,
     createdAt: row.created_at,
     author: row.author,
@@ -236,6 +251,7 @@ export const postQuery = (meId: string, id: string) =>
         id: row.id,
         content: row.content,
         imagePath: row.image_url,
+        videoPath: row.video_url,
         game: row.game,
         createdAt: row.created_at,
         author: row.author,
@@ -252,16 +268,40 @@ export const postsQuery = (meId: string, filter: PostFilter) =>
     queryFn: () => fetchPosts(meId, filter),
   });
 
+/** Posts that carry a video, newest first, for the swipe viewer. */
+export const videoPostsQuery = (meId: string) =>
+  queryOptions({
+    queryKey: ["posts", meId, "videos"],
+    queryFn: async (): Promise<PostView[]> => {
+      const { data, error } = await supabase.from("posts").select(POST_SELECT).not("video_url", "is", null).order("created_at", { ascending: false }).limit(40);
+      fail(error);
+      return (data ?? []).map((row) => ({
+        id: row.id,
+        content: row.content,
+        imagePath: row.image_url,
+        videoPath: row.video_url,
+        game: row.game,
+        createdAt: row.created_at,
+        author: row.author,
+        likeCount: row.post_likes.length,
+        likedByMe: row.post_likes.some((l) => l.user_id === meId),
+        commentCount: row.comments[0]?.count ?? 0,
+      }));
+    },
+  });
+
 export async function createPost(input: {
   authorId: string;
   content: string;
   imagePath: string | null;
+  videoPath?: string | null;
   game: string | null;
 }): Promise<void> {
   const { error } = await supabase.from("posts").insert({
     author_id: input.authorId,
     content: input.content,
     image_url: input.imagePath,
+    video_url: input.videoPath ?? null,
     game: input.game,
   });
   fail(error);
@@ -1288,8 +1328,18 @@ export const gameRoomsQuery = queryOptions({
     return data ?? [];
   }, staleTime: 30_000,
 });
+/** One player's open rooms, shown on their profile. */
+export const userGameRoomsQuery = (hostId: string) =>
+  queryOptions({
+    queryKey: ["game-rooms", "host", hostId],
+    queryFn: async (): Promise<GameRoomView[]> => {
+      const { data, error } = await supabase.from("game_rooms").select(`*, profiles!game_rooms_host_id_fkey(${AUTHOR})`).eq("host_id", hostId).gt("expires_at", new Date().toISOString()).order("created_at", { ascending: false });
+      fail(error);
+      return data ?? [];
+    }, staleTime: 30_000,
+  });
 /** Opens (or replaces) the caller's room for one game; the listing lasts six hours. */
-export async function shareGameRoom(hostId: string, input: { game: string; title: string; value: string }) {
+export async function shareGameRoom(hostId: string, input: { game: string; title: string; value: string; gamertag?: string }) {
   const { roomShareSchema } = await import("./game-rooms");
   const room = roomShareSchema.parse(input);
   const { error: removeError } = await supabase.from("game_rooms").delete().eq("host_id", hostId).eq("game", room.game);

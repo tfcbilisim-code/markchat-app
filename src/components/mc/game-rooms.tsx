@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Copy, ExternalLink, Trash2 } from "lucide-react";
+import { Copy, ExternalLink, Trash2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 
 import amongUs from "@/assets/games/tile-among-us.png.asset.json";
@@ -8,7 +8,7 @@ import minecraft from "@/assets/games/tile-minecraft.png.asset.json";
 import roblox from "@/assets/games/tile-roblox.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { removeGameRoom, type GameRoomView } from "@/lib/data";
-import { isLocalAddress, minecraftJoinUrl, robloxUrl, ROOM_COPY, type RoomGame } from "@/lib/game-rooms";
+import { isLocalAddress, minecraftJoinUrl, robloxUrl, ROOM_COPY, xboxProfileUrl, type RoomGame } from "@/lib/game-rooms";
 import { cn } from "@/lib/utils";
 
 import { useMe } from "./use-me";
@@ -52,15 +52,23 @@ export function GameRoomCard({ room }: { room: GameRoomView }) {
       </div>
       {game === "among_us" ? (
         <p className="rounded-lg bg-secondary py-2 text-center font-mono text-2xl font-bold tracking-[0.3em]">{room.target}</p>
-      ) : game === "minecraft" ? (
+      ) : game === "minecraft" && room.target ? (
         <p className="truncate rounded-lg bg-secondary px-3 py-2 font-mono text-sm">{room.target}</p>
+      ) : null}
+      {game === "minecraft" && room.gamertag ? (
+        <div className="space-y-1 rounded-lg bg-secondary px-3 py-2">
+          <p className="text-xs text-muted-foreground">Microsoft (Xbox) oyuncu etiketi</p>
+          <p className="select-all break-all font-bold">{room.gamertag}</p>
+          <p className="text-xs text-muted-foreground">Önce Xbox’ta arkadaş ekle, sonra Minecraft’ı açıp Arkadaşlar sekmesinden dünyasına katıl.</p>
+        </div>
       ) : null}
       {game === "minecraft" && isLocalAddress(room.target) ? <p className="text-xs text-muted-foreground">Bu yerel bir adres: yalnızca odayı açan oyuncuyla aynı Wi-Fi’deysen bağlanırsın.</p> : null}
       <div className="flex flex-wrap gap-2">
         {game === "minecraft" ? (
           <>
-            <Button asChild size="sm"><a href={minecraftJoinUrl(room.title, room.target)}>Minecraft’ta aç</a></Button>
-            <Button size="sm" variant="secondary" onClick={() => copy(room.target, "Sunucu adresi kopyalandı")}><Copy />Adresi kopyala</Button>
+            {room.gamertag ? <Button asChild size="sm"><a href={xboxProfileUrl(room.gamertag)} target="_blank" rel="noopener noreferrer"><UserPlus />Xbox’ta arkadaş ekle</a></Button> : null}
+            <Button asChild size="sm" variant={room.gamertag ? "secondary" : "default"}><a href={room.target ? minecraftJoinUrl(room.title, room.target) : "minecraft://"}>{room.target ? "Minecraft’ta aç" : "Minecraft’ı aç"}</a></Button>
+            {room.target ? <Button size="sm" variant="secondary" onClick={() => copy(room.target, "Sunucu adresi kopyalandı")}><Copy />Adresi kopyala</Button> : null}
           </>
         ) : game === "among_us" ? (
           <Button size="sm" onClick={() => copy(room.target, "Oda kodu kopyalandı")}><Copy />Kodu kopyala</Button>

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mixDiscover } from "@/lib/discover";
-import { isLocalAddress, minecraftJoinUrl, parseRoomTarget, robloxUrl, roomShareSchema } from "@/lib/game-rooms";
+import { isLocalAddress, minecraftJoinUrl, parseGamertag, parseRoomTarget, robloxUrl, roomShareSchema, xboxProfileUrl } from "@/lib/game-rooms";
 
 describe("game rooms", () => {
   it("accepts a Minecraft server address and defaults the Bedrock port", () => {
@@ -22,7 +22,16 @@ describe("game rooms", () => {
   it("requires a title and reports a wrong address", () => {
     expect(roomShareSchema.safeParse({ game: "among_us", title: " ", value: "ABCDEF" }).success).toBe(false);
     expect(roomShareSchema.safeParse({ game: "among_us", title: "Gel", value: "12" }).success).toBe(false);
-    expect(roomShareSchema.parse({ game: "minecraft", title: " Hayatta kalma ", value: "mc.test.net" })).toEqual({ game: "minecraft", title: "Hayatta kalma", target: "mc.test.net:19132" });
+    expect(roomShareSchema.parse({ game: "minecraft", title: " Hayatta kalma ", value: "mc.test.net" })).toEqual({ game: "minecraft", title: "Hayatta kalma", target: "mc.test.net:19132", gamertag: null });
+  });
+  it("opens a Minecraft room with a Microsoft gamertag alone, and only Minecraft keeps one", () => {
+    expect(roomShareSchema.parse({ game: "minecraft", title: "Gel", value: "", gamertag: "  Mark  Chat 7 " })).toEqual({ game: "minecraft", title: "Gel", target: "", gamertag: "Mark Chat 7" });
+    expect(roomShareSchema.parse({ game: "minecraft", title: "Gel", value: "mc.test.net", gamertag: "Oyuncu#1234" })).toEqual({ game: "minecraft", title: "Gel", target: "mc.test.net:19132", gamertag: "Oyuncu#1234" });
+    expect(roomShareSchema.safeParse({ game: "minecraft", title: "Gel", value: "", gamertag: "" }).success).toBe(false);
+    expect(roomShareSchema.safeParse({ game: "minecraft", title: "Gel", value: "mc.test.net", gamertag: "a/b?c" }).success).toBe(false);
+    expect(roomShareSchema.parse({ game: "among_us", title: "Gel", value: "ABCDEF", gamertag: "Oyuncu" }).gamertag).toBeNull();
+    for (const bad of ["", "abcdefghijklmnop", "a/b", "x#abc", " "]) expect(parseGamertag(bad)).toBeNull();
+    expect(xboxProfileUrl("Mark Chat#12")).toBe("https://www.xbox.com/play/user/Mark%20Chat%2312");
   });
   it("marks home-network addresses and builds the Minecraft join link", () => {
     expect(isLocalAddress("192.168.1.20:19132")).toBe(true);

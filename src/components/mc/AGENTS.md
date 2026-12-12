@@ -6,3 +6,5 @@
 
 - Curated public gamer avatars use stable `preset:` references resolved through `src/lib/player-avatars.ts`; user uploads and older private presets still use signed media URLs. Why: public artwork needs no signed link and existing profile pictures remain unchanged.
 - MobileFeedGestures owns phone-only feed pulls/swipes; thresholds live in mobile-gestures.ts, tabs stay in URL state, interactive/scrollable children are excluded. Why: touch scrolling must not accidentally activate controls or navigate.
+- MobileFeedGestures shows no visible text, only a spinner while pulling or refreshing (status text is screen-reader only). Why: the owner wants no refresh wording on the home screen.
+- Buying stays in the market; `OwnedItems` in the profile editor only wears or removes what is owned. Why: one place charges, the editor cannot grant items.

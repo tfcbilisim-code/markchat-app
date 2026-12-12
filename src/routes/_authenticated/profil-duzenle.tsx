@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { useMe } from "@/components/mc/use-me";
 import { AvatarPicker } from "@/components/mc/avatar-picker";
+import { OwnedItems } from "@/components/mc/owned-items";
 import { ProfileBackgroundPicker } from "@/components/mc/profile-background-picker";
 import { UserAvatar } from "@/components/mc/user-avatar";
 import { Button } from "@/components/ui/button";
@@ -167,6 +168,8 @@ function EditProfilePage() {
             {PLAYER_AVATARS.map((picture) => <button key={picture.ref} type="button" aria-label={picture.name} aria-pressed={avatar === picture.ref} disabled={pickPreset.isPending || upload.isPending} onClick={() => pickPreset.mutate(picture.ref)} className={cn("aspect-square overflow-hidden rounded-full border-2 bg-secondary disabled:opacity-50", avatar === picture.ref ? "border-primary" : "border-transparent")}><img src={picture.url} alt="" width={320} height={320} loading="lazy" className="size-full object-cover" /></button>)}
           </div>
         </section>
+
+        <OwnedItems />
 
         <div id="arka-plan" className="scroll-mt-20 space-y-6">
           <ProfileBackgroundPicker userId={me.id} field="cover_url" current={me.cover_url} title="Profil arka planı" description="Profil fotoğrafının arkasında görünen kapak. Hazır oyun dünyalarından birini seç veya kendi resmini yükle." />

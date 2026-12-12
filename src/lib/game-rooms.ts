@@ -9,7 +9,7 @@ export const ROOM_COPY: Record<RoomGame, { label: string; field: string; placeho
     label: "Minecraft",
     field: "Sunucu adresi ve portu",
     placeholder: "oyun.sunucum.com:19132",
-    help: "Bedrock dünyanın açık olduğu sunucu adresini yaz (port yazmazsan 19132 kullanılır). Arkadaşların tek dokunuşla sunucu listesine ekler. Aynı Wi-Fi’deyseniz yerel IP adresi de olur; MarkChat farklı ağlar arasında LAN tüneli kurmaz.",
+    help: "Microsoft (Xbox) oyuncu etiketini yaz: arkadaşların tek dokunuşla Xbox profilini açıp seni arkadaş ekler, sonra Minecraft’ta Arkadaşlar sekmesinden dünyana katılır. Sunucun varsa adresini de yazabilirsin (port yazmazsan 19132 kullanılır). İkisinden biri yeterli.",
   },
   among_us: {
     label: "Among Us",
@@ -61,18 +61,27 @@ export const roomShareSchema = z
     game: z.enum(ROOM_GAMES),
     title: z.string().trim().min(1, "Odaya bir başlık yaz.").max(80, "Başlık en fazla 80 karakter olabilir."),
     value: z.string(),
+    gamertag: z.string().optional(),
   })
   .transform((input, ctx) => {
+    const typedTag = input.game === "minecraft" ? (input.gamertag ?? "").trim() : "";
+    const gamertag = typedTag ? parseGamertag(typedTag) : null;
+    if (typedTag && !gamertag) {
+      ctx.addIssue({ code: "custom", message: "Microsoft oyuncu etiketi en fazla 15 harf ve rakamdan oluşur." });
+      return z.NEVER;
+    }
+    // A Minecraft room may be joined through the host's Microsoft account alone.
+    if (gamertag && !input.value.trim()) return { game: input.game, title: input.title, target: "", gamertag };
     const target = parseRoomTarget(input.game, input.value);
     if (!target) {
       ctx.addIssue({ code: "custom", message: ROOM_ERRORS[input.game] });
       return z.NEVER;
     }
-    return { game: input.game, title: input.title, target };
+    return { game: input.game, title: input.title, target, gamertag };
   });
 
 const ROOM_ERRORS: Record<RoomGame, string> = {
-  minecraft: "Geçerli bir sunucu adresi yaz. Örnek: oyun.sunucum.com:19132",
+  minecraft: "Microsoft oyuncu etiketini ya da geçerli bir sunucu adresi yaz. Örnek: oyun.sunucum.com:19132",
   among_us: "Oda kodu 4 ya da 6 harf olmalı.",
   roblox: "Roblox harita sayfasının bağlantısını yapıştır (roblox.com/games/…).",
 };
@@ -90,4 +99,15 @@ export function minecraftJoinUrl(title: string, target: string): string {
 
 export function robloxUrl(placeId: string): string {
   return `https://www.roblox.com/games/${placeId}`;
+}
+
+/** Cleans a Microsoft (Xbox) gamertag, or null when it cannot be one. */
+export function parseGamertag(value: string): string | null {
+  const tag = value.trim().replace(/\s+/g, " ");
+  return /^[\p{L}\p{N}][\p{L}\p{N} ]{0,14}(#\d{1,5})?$/u.test(tag) ? tag : null;
+}
+
+/** The player's Xbox profile page, where a signed-in visitor can add them as a friend. */
+export function xboxProfileUrl(gamertag: string): string {
+  return `https://www.xbox.com/play/user/${encodeURIComponent(gamertag)}`;
 }

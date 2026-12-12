@@ -4,7 +4,7 @@ import { BadgeCheck, UserRound } from "lucide-react";
 import { badgesQuery } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
-/** Blue tick and MarkChat admin mark for accounts that were granted them. */
+/** Verified tick (brand orange) and MarkChat admin mark for accounts that were granted them. */
 export function UserBadges({ userId, full, className }: { userId: string; full?: boolean; className?: string }) {
   const { data } = useQuery(badgesQuery);
   const badges = data?.get(userId);

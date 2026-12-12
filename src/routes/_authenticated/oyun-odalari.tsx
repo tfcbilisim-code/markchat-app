@@ -35,13 +35,14 @@ function GameRoomsPage() {
   const { data: rooms } = useSuspenseQuery(gameRoomsQuery);
   const [title, setTitle] = useState("");
   const [value, setValue] = useState("");
+  const [gamertag, setGamertag] = useState("");
   const share = useMutation({
     mutationFn: async () => {
-      const parsed = roomShareSchema.safeParse({ game, title, value });
+      const parsed = roomShareSchema.safeParse({ game, title, value, gamertag });
       if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Bilgileri kontrol et.");
-      await shareGameRoom(me.id, { game, title, value });
+      await shareGameRoom(me.id, { game, title, value, gamertag });
     },
-    onSuccess: async () => { await client.invalidateQueries({ queryKey: ["game-rooms"] }); setTitle(""); setValue(""); toast.success("Odan paylaşıldı; ana ekranın Keşfet sekmesinde görünür."); },
+    onSuccess: async () => { await client.invalidateQueries({ queryKey: ["game-rooms"] }); setTitle(""); setValue(""); setGamertag(""); toast.success("Odan paylaşıldı; ana ekranın Keşfet sekmesinde görünür."); },
     onError: (e) => toast.error(e.message),
   });
   return (
@@ -62,7 +63,8 @@ function GameRoomsPage() {
         <h2 className="font-bold">{copy.label} odası aç</h2>
         <p className="text-sm text-muted-foreground">{copy.help}</p>
         <div className="space-y-2"><Label htmlFor="room-title">Oda başlığı</Label><Input id="room-title" value={title} maxLength={80} required disabled={share.isPending} onChange={(e) => setTitle(e.target.value)} placeholder="Gelecek gelsin!" /></div>
-        <div className="space-y-2"><Label htmlFor="room-value">{copy.field}</Label><Input id="room-value" value={value} required disabled={share.isPending} onChange={(e) => setValue(e.target.value)} placeholder={copy.placeholder} autoCapitalize="none" autoCorrect="off" /></div>
+        {game === "minecraft" ? <div className="space-y-2"><Label htmlFor="room-gamertag">Microsoft (Xbox) oyuncu etiketin</Label><Input id="room-gamertag" value={gamertag} maxLength={24} disabled={share.isPending} onChange={(e) => setGamertag(e.target.value)} placeholder="OyuncuAdin" autoCapitalize="none" autoCorrect="off" /></div> : null}
+        <div className="space-y-2"><Label htmlFor="room-value">{game === "minecraft" ? "Sunucu adresi (isteğe bağlı)" : copy.field}</Label><Input id="room-value" value={value} required={game !== "minecraft"} disabled={share.isPending} onChange={(e) => setValue(e.target.value)} placeholder={copy.placeholder} autoCapitalize="none" autoCorrect="off" /></div>
         <Button type="submit" disabled={share.isPending}>{share.isPending ? "Paylaşılıyor…" : "Odayı paylaş"}</Button>
         <p className="text-xs text-muted-foreground">Oda 6 saat listelenir; her oyun için tek odan olur, yenisi eskisinin yerine geçer.</p>
       </form>

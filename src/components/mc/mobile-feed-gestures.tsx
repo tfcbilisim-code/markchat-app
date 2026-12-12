@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { hapticTap, pullDistance, swipeStep } from "@/lib/mobile-gestures";
@@ -94,9 +95,9 @@ export function MobileFeedGestures({ children, onSwipe, onRefresh }: {
 
   return (
     <div ref={root} data-testid="mobile-feed-gestures">
-      <p className="mb-3 text-xs text-muted-foreground lg:hidden">Aşağı çek: yenile · Yana kaydır: sekme</p>
-      <div role="status" aria-live="polite" className="text-center text-xs text-primary" style={{ minHeight: pull > 0 ? pull : undefined }}>
-        {pull > 0 ? (pull >= 72 ? "Yenilemek için bırak" : "Yenilemek için aşağı çek") : status}
+      <div role="status" aria-live="polite" className="flex items-end justify-center overflow-hidden text-primary" style={{ height: pull > 0 ? pull : status === "Yenileniyor…" ? 44 : 0 }}>
+        <Loader2 aria-hidden="true" className={status === "Yenileniyor…" ? "mb-2 size-6 animate-spin" : "mb-2 size-6"} style={pull > 0 ? { transform: `rotate(${pull * 4}deg)`, opacity: Math.min(1, pull / 72) } : undefined} />
+        <span className="sr-only">{pull > 0 ? (pull >= 72 ? "Yenilemek için bırak" : "Yenilemek için aşağı çek") : status}</span>
       </div>
       {children}
     </div>

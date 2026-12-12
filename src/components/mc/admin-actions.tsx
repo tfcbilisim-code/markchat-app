@@ -31,7 +31,7 @@ export function useIsAdmin(): boolean {
 
 const message = (e: unknown) => (e instanceof Error && e.message ? e.message : "İşlem tamamlanamadı");
 
-/** Admin-only controls on another player's profile: blue tick, suspension and account deletion. */
+/** Admin-only controls on another player's profile: verified tick, suspension and account deletion. */
 export function AdminActions({ profile }: { profile: Pick<Profile, "id" | "username" | "display_name"> }) {
   const me = useMe();
   const queryClient = useQueryClient();
@@ -50,7 +50,7 @@ export function AdminActions({ profile }: { profile: Pick<Profile, "id" | "usern
   const verify = useMutation({
     mutationFn: (next: boolean) => setVerified(profile.id, next),
     onSuccess: async (_, next) => {
-      toast.success(next ? "Mavi tik verildi" : "Mavi tik geri alındı");
+      toast.success(next ? "Onay tiki verildi" : "Onay tiki geri alındı");
       await queryClient.invalidateQueries({ queryKey: ["badges"] });
     },
     onError: (e) => toast.error(message(e)),
@@ -82,7 +82,7 @@ export function AdminActions({ profile }: { profile: Pick<Profile, "id" | "usern
       {banned ? <p className="mt-1 text-sm font-semibold text-destructive">Bu hesap askıya alınmış.</p> : null}
       <div className="mt-3 grid gap-2 sm:grid-cols-3">
         <Button variant="secondary" className="min-w-0" disabled={busy} onClick={() => verify.mutate(!verified)}>
-          <BadgeCheck /><span className="truncate">{verified ? "Mavi tiki al" : "Mavi tik ver"}</span>
+          <BadgeCheck /><span className="truncate">{verified ? "Onay tikini al" : "Onay tiki ver"}</span>
         </Button>
         <Button variant="secondary" className="min-w-0" disabled={busy || ban.isPending} onClick={() => suspend.mutate(!banned)}>
           <Ban /><span className="truncate">{banned ? "Askıyı kaldır" : "Hesabı banla"}</span>

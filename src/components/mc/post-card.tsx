@@ -1,7 +1,7 @@
 import { invalidateActivityRewards } from "@/lib/activity-rewards";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Flame, Gamepad2, Maximize2, MessageCircle, MoreHorizontal, Send, Trash2 } from "lucide-react";
+import { Flame, Gamepad2, Maximize2, MessageCircle, MoreHorizontal, Play, Send, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -28,7 +28,13 @@ import { canDeletePost } from "@/lib/moderation";
 
 import { useIsAdmin } from "./admin-actions";
 import { useMe } from "./use-me";
-import { MediaImage, UserAvatar } from "./user-avatar";
+import { MediaImage, useMediaUrl, UserAvatar } from "./user-avatar";
+
+function PostVideo({ path, posterPath }: { path: string; posterPath: string | null }) {
+  const src = useMediaUrl(path);
+  const poster = useMediaUrl(posterPath);
+  return <video src={src ?? undefined} poster={poster ?? undefined} controls playsInline preload="metadata" className="mt-3 max-h-[80dvh] w-full bg-black" />;
+}
 
 /** A post in the feed; `expanded` is the full-screen view with the whole image and open comments. */
 export function PostCard({ post, expanded = false, onDeleted }: { post: PostView; expanded?: boolean; onDeleted?: () => void }) {
@@ -117,7 +123,18 @@ export function PostCard({ post, expanded = false, onDeleted }: { post: PostView
         )
       ) : null}
 
-      {post.imagePath ? (
+      {post.videoPath ? (
+        expanded ? (
+          <PostVideo path={post.videoPath} posterPath={post.imagePath} />
+        ) : (
+          <Link to="/videolar" search={{ v: post.id }} aria-label="Videoyu izle" className="relative mt-3 block border-y border-border bg-muted">
+            {post.imagePath ? <MediaImage path={post.imagePath} alt="" className="aspect-video max-h-[32rem] w-full object-cover" /> : <div className="aspect-video w-full" />}
+            <span className="absolute inset-0 flex items-center justify-center">
+              <span className="flex size-14 items-center justify-center rounded-full bg-background/80 text-foreground"><Play className="size-7 fill-current" /></span>
+            </span>
+          </Link>
+        )
+      ) : post.imagePath ? (
         expanded ? (
           <div className="mt-3 bg-muted">
             <MediaImage path={post.imagePath} alt={`${post.author.display_name || post.author.username} tarafından paylaşılan görsel`} className="min-h-40 w-full object-contain" />

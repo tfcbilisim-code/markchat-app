@@ -1,11 +1,13 @@
 import { invalidateActivityRewards } from "@/lib/activity-rewards";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ImagePlus, Loader2, X } from "lucide-react";
+
+import { makeVideoPoster, videoProblem } from "@/lib/video-post";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { createPost, uploadImage } from "@/lib/data";
+import { createPost, uploadImage, uploadVideo } from "@/lib/data";
 import { cn } from "@/lib/utils";
 
 import { GameSelect } from "./game-picker";
@@ -35,6 +37,13 @@ export function Composer({ onDone }: { onDone?: () => void }) {
 
   const publish = useMutation({
     mutationFn: async () => {
+      if (file && isVideo) {
+        const poster = await makeVideoPoster(file);
+        const videoPath = await uploadVideo(me.id, file);
+        const imagePath = poster ? await uploadImage(me.id, poster) : null;
+        await createPost({ authorId: me.id, content: content.trim(), imagePath, videoPath, game: game || null });
+        return;
+      }
       const imagePath = file ? await uploadImage(me.id, file) : null;
       await createPost({ authorId: me.id, content: content.trim(), imagePath, game: game || null });
     },
@@ -54,6 +63,7 @@ export function Composer({ onDone }: { onDone?: () => void }) {
     onError: (error) => toast.error(error instanceof Error ? error.message : "Gönderi paylaşılamadı"),
   });
 
+  const isVideo = file?.type.startsWith("video/") ?? false;
   const canPublish = (content.trim().length > 0 || file !== null) && !publish.isPending;
   const remaining = MAX - content.length;
 
@@ -81,11 +91,15 @@ export function Composer({ onDone }: { onDone?: () => void }) {
           />
           {preview ? (
             <div className="relative mt-2 overflow-hidden rounded-xl border border-border">
-              <img src={preview} alt="Seçilen görselin önizlemesi" className="max-h-72 w-full object-cover" />
+              {isVideo ? (
+                <video src={preview} controls playsInline muted aria-label="Seçilen videonun önizlemesi" className="max-h-72 w-full bg-black" />
+              ) : (
+                <img src={preview} alt="Seçilen görselin önizlemesi" className="max-h-72 w-full object-cover" />
+              )}
               <button
                 type="button"
                 onClick={() => setFile(null)}
-                aria-label="Görseli kaldır"
+                aria-label={isVideo ? "Videoyu kaldır" : "Görseli kaldır"}
                 className="absolute right-2 top-2 rounded-full bg-background/80 p-1.5 text-foreground backdrop-blur-sm hover:bg-background"
               >
                 <X className="size-4" />
@@ -98,11 +112,14 @@ export function Composer({ onDone }: { onDone?: () => void }) {
         <input
           ref={fileInput}
           type="file"
-          accept="image/*"
+          accept="image/*,video/mp4,video/webm,video/quicktime"
           className="sr-only"
-          aria-label="Görsel ekle"
+          aria-label="Görsel veya video ekle"
           onChange={(e) => {
-            setFile(e.target.files?.[0] ?? null);
+            const picked = e.target.files?.[0] ?? null;
+            const problem = picked?.type.startsWith("video/") ? videoProblem(picked) : null;
+            if (problem) toast.error(problem);
+            else setFile(picked);
             e.target.value = "";
           }}
         />
@@ -113,7 +130,7 @@ export function Composer({ onDone }: { onDone?: () => void }) {
           className="h-9 rounded-full"
           onClick={() => fileInput.current?.click()}
         >
-          <ImagePlus className="text-primary" /> Görsel
+          <ImagePlus className="text-primary" /> Görsel / Video
         </Button>
         <GameSelect value={game} onChange={setGame} placeholder="Oyun etiketi" className="w-auto min-w-36" />
         <span

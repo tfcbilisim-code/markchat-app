@@ -33,6 +33,7 @@ import { Route as AuthenticatedSkorRouteImport } from './routes/_authenticated/s
 import { Route as AuthenticatedTakimRouteImport } from './routes/_authenticated/takim'
 import { Route as AuthenticatedToplulukRouteImport } from './routes/_authenticated/topluluk'
 import { Route as AuthenticatedTurnuvalarRouteImport } from './routes/_authenticated/turnuvalar'
+import { Route as AuthenticatedVideolarRouteImport } from './routes/_authenticated/videolar'
 import { Route as AuthenticatedGonderiPostIdRouteImport } from './routes/_authenticated/gonderi.$postId'
 import { Route as AuthenticatedMesajlarIndexRouteImport } from './routes/_authenticated/mesajlar.index'
 import { Route as AuthenticatedMesajlarUserIdRouteImport } from './routes/_authenticated/mesajlar.$userId'
@@ -164,6 +165,11 @@ const AuthenticatedTurnuvalarRoute = AuthenticatedTurnuvalarRouteImport.update({
   path: '/turnuvalar',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedVideolarRoute = AuthenticatedVideolarRouteImport.update({
+  id: '/videolar',
+  path: '/videolar',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedGonderiPostIdRoute =
   AuthenticatedGonderiPostIdRouteImport.update({
     id: '/gonderi/$postId',
@@ -224,6 +230,7 @@ export interface FileRoutesByFullPath {
   '/takim': typeof AuthenticatedTakimRoute
   '/topluluk': typeof AuthenticatedToplulukRoute
   '/turnuvalar': typeof AuthenticatedTurnuvalarRoute
+  '/videolar': typeof AuthenticatedVideolarRoute
   '/gonderi/$postId': typeof AuthenticatedGonderiPostIdRoute
   '/mesajlar/$userId': typeof AuthenticatedMesajlarUserIdRoute
   '/topluluklar/$communityId': typeof AuthenticatedTopluluklarCommunityIdRoute
@@ -255,6 +262,7 @@ export interface FileRoutesByTo {
   '/takim': typeof AuthenticatedTakimRoute
   '/topluluk': typeof AuthenticatedToplulukRoute
   '/turnuvalar': typeof AuthenticatedTurnuvalarRoute
+  '/videolar': typeof AuthenticatedVideolarRoute
   '/gonderi/$postId': typeof AuthenticatedGonderiPostIdRoute
   '/mesajlar/$userId': typeof AuthenticatedMesajlarUserIdRoute
   '/topluluklar/$communityId': typeof AuthenticatedTopluluklarCommunityIdRoute
@@ -288,6 +296,7 @@ export interface FileRoutesById {
   '/_authenticated/takim': typeof AuthenticatedTakimRoute
   '/_authenticated/topluluk': typeof AuthenticatedToplulukRoute
   '/_authenticated/turnuvalar': typeof AuthenticatedTurnuvalarRoute
+  '/_authenticated/videolar': typeof AuthenticatedVideolarRoute
   '/_authenticated/gonderi/$postId': typeof AuthenticatedGonderiPostIdRoute
   '/_authenticated/mesajlar/$userId': typeof AuthenticatedMesajlarUserIdRoute
   '/_authenticated/topluluklar/$communityId': typeof AuthenticatedTopluluklarCommunityIdRoute
@@ -321,6 +330,7 @@ export interface FileRouteTypes {
     | '/takim'
     | '/topluluk'
     | '/turnuvalar'
+    | '/videolar'
     | '/gonderi/$postId'
     | '/mesajlar/$userId'
     | '/topluluklar/$communityId'
@@ -352,6 +362,7 @@ export interface FileRouteTypes {
     | '/takim'
     | '/topluluk'
     | '/turnuvalar'
+    | '/videolar'
     | '/gonderi/$postId'
     | '/mesajlar/$userId'
     | '/topluluklar/$communityId'
@@ -384,6 +395,7 @@ export interface FileRouteTypes {
     | '/_authenticated/takim'
     | '/_authenticated/topluluk'
     | '/_authenticated/turnuvalar'
+    | '/_authenticated/videolar'
     | '/_authenticated/gonderi/$postId'
     | '/_authenticated/mesajlar/$userId'
     | '/_authenticated/topluluklar/$communityId'
@@ -568,6 +580,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTurnuvalarRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/videolar': {
+      id: '/_authenticated/videolar'
+      path: '/videolar'
+      fullPath: '/videolar'
+      preLoaderRoute: typeof AuthenticatedVideolarRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/gonderi/$postId': {
       id: '/_authenticated/gonderi/$postId'
       path: '/gonderi/$postId'
@@ -635,6 +654,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedTakimRoute: typeof AuthenticatedTakimRoute
   AuthenticatedToplulukRoute: typeof AuthenticatedToplulukRoute
   AuthenticatedTurnuvalarRoute: typeof AuthenticatedTurnuvalarRoute
+  AuthenticatedVideolarRoute: typeof AuthenticatedVideolarRoute
   AuthenticatedGonderiPostIdRoute: typeof AuthenticatedGonderiPostIdRoute
   AuthenticatedMesajlarUserIdRoute: typeof AuthenticatedMesajlarUserIdRoute
   AuthenticatedTopluluklarCommunityIdRoute: typeof AuthenticatedTopluluklarCommunityIdRoute
@@ -665,6 +685,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTakimRoute: AuthenticatedTakimRoute,
   AuthenticatedToplulukRoute: AuthenticatedToplulukRoute,
   AuthenticatedTurnuvalarRoute: AuthenticatedTurnuvalarRoute,
+  AuthenticatedVideolarRoute: AuthenticatedVideolarRoute,
   AuthenticatedGonderiPostIdRoute: AuthenticatedGonderiPostIdRoute,
   AuthenticatedMesajlarUserIdRoute: AuthenticatedMesajlarUserIdRoute,
   AuthenticatedTopluluklarCommunityIdRoute:

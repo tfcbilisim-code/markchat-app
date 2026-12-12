@@ -95,6 +95,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     return <div className="h-dvh bg-background">{children}</div>;
   }
 
+  // The swipe video viewer fills the screen.
+  if (pathname.startsWith("/videolar")) {
+    return <div className="h-dvh bg-black">{children}</div>;
+  }
+
   // A single post opens full screen with its own header.
   if (pathname.startsWith("/gonderi/")) {
     return <div className="min-h-dvh bg-background">{children}<FloatingBubble /></div>;

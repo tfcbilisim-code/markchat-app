@@ -90,3 +90,4 @@
 - [x] TikTok destination, sidebar "Canlı kayıt" group with uploaded icons, on-stream text (font, colour, background), live streams on the home screen with a watch page (phone check with a temporary account: MarkChat-only stream started, appeared on the home screen, was watched with live text change, ended; real platform delivery not exercised)
 - [x] Removed the refresh button from the home feed (pull-to-refresh stays)
 - [x] Orange button/highlight colour set to #E75D43 in all themes
+- [x] Orange verified tick, video posts with reels-style viewer in Keşfet, Minecraft gamertag rooms, rooms on profiles, owned items in the profile editor, no refresh wording on home

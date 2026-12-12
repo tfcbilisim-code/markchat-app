@@ -7,6 +7,7 @@ import { z } from "zod";
 import { AdminActions } from "@/components/mc/admin-actions";
 import { EmptyState, ListSkeleton, LoadError } from "@/components/mc/empty-state";
 import { FollowButton } from "@/components/mc/follow-button";
+import { GameRoomCard } from "@/components/mc/game-rooms";
 import { GiftJetons } from "@/components/mc/gift-jetons";
 import { UserBadges } from "@/components/mc/user-badges";
 import { PostCard } from "@/components/mc/post-card";
@@ -17,7 +18,7 @@ import { LevelBar } from "@/components/mc/level-bar";
 import { SidebarIcon } from "@/components/mc/sidebar-icon";
 import { ProfilePet } from "@/components/mc/profile-pet";
 import { Button } from "@/components/ui/button";
-import { gameAccountsQuery, postsQuery, profilePageQuery, profileRelationQuery, walletQuery, xpQuery } from "@/lib/data";
+import { gameAccountsQuery, userGameRoomsQuery, postsQuery, profilePageQuery, profileRelationQuery, walletQuery, xpQuery } from "@/lib/data";
 import { decorationById } from "@/lib/decorations";
 import { levelProgress, XP_RULES } from "@/lib/levels";
 import { cn } from "@/lib/utils";
@@ -64,6 +65,7 @@ function ProfilePage() {
   });
   const xp = useQuery({ ...xpQuery(profileId ?? ""), enabled: Boolean(profileId) });
   const gameAccounts = useQuery({ ...gameAccountsQuery(profileId ?? ""), enabled: Boolean(profileId) });
+  const rooms = useQuery({ ...userGameRoomsQuery(profileId ?? ""), enabled: Boolean(profileId) });
   const coverUrl = useMediaUrl(page.data?.profile.cover_url);
   const aboutUrl = useMediaUrl(page.data?.profile.about_background_url);
   const wallet = useQuery({ ...walletQuery(me.id), enabled: profileId === me.id });
@@ -256,6 +258,17 @@ function ProfilePage() {
                 </details>
               ) : null}
             </section>
+          ) : null}
+
+          {rooms.data && rooms.data.length > 0 ? (
+            <section aria-labelledby="profil-odalar" className="space-y-3">
+              <h2 id="profil-odalar" className="flex items-center gap-2 text-base font-bold"><Gamepad2 className="size-5 text-primary" /> Çok oyunculu odaları</h2>
+              {rooms.data.map((room) => <GameRoomCard key={room.id} room={room} />)}
+            </section>
+          ) : isMe ? (
+            <Link to="/oyun-odalari" className="block rounded-xl border border-dashed border-border bg-card/80 px-4 py-3 text-sm text-muted-foreground backdrop-blur-sm hover:text-foreground">
+              Minecraft, Among Us veya Roblox odanı aç; açık olduğu sürece profilinde görünür.
+            </Link>
           ) : null}
 
           {profile.favorite_games.length > 0 ? (
