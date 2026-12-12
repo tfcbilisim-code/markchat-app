@@ -1,5 +1,5 @@
 import { AccessToken, EgressClient, EncodingOptionsPreset, RoomServiceClient, StreamOutput, StreamProtocol } from "livekit-server-sdk";
-import { parseLiveMeta, streamOwner, streamRoom } from "./streaming";
+import { parseLiveMeta, streamDestinationsSchema, streamOwner, streamRoom } from "./streaming";
 
 const MAX_VIEWERS = 100;
 const MAX_LISTED = 30;
@@ -39,6 +39,7 @@ export async function joinStream(userId: string) {
 }
 
 export async function startStream(userId: string, destinations: string[], title = "") {
+  streamDestinationsSchema.parse({ destinations, title });
   try {
     const { rooms, egress } = clients();
     const room = streamRoom(userId);
@@ -47,11 +48,9 @@ export async function startStream(userId: string, destinations: string[], title 
       throw new Error("Önce kamera veya ekran paylaşımını aç.");
     }
     if ((await egress.listEgress({ roomName: room, active: true })).length > 0 || (await isLive(rooms, room))) throw new Error("Zaten açık bir yayının var.");
-    if (destinations.length > 0) {
-      await egress.startRoomCompositeEgress(room, new StreamOutput({ protocol: StreamProtocol.RTMP, urls: destinations }), {
-        layout: "speaker", encodingOptions: EncodingOptionsPreset.H264_720P_30,
-      });
-    }
+    await egress.startRoomCompositeEgress(room, new StreamOutput({ protocol: StreamProtocol.RTMP, urls: destinations }), {
+      layout: "speaker", encodingOptions: EncodingOptionsPreset.H264_720P_30,
+    });
     await rooms.updateRoomMetadata(room, JSON.stringify({ live: true, title }));
     return { ok: true };
   } catch { throw new Error("Yayın başlatılamadı. Açık yayınını, görüntü paylaşımını, platform adreslerini ve LiveKit kotanı kontrol et."); }

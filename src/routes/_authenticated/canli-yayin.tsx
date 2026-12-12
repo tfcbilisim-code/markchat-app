@@ -100,10 +100,10 @@ function StreamingPage() {
   const broadcast = useMutation({
     mutationFn: () => {
       const parsed = streamDestinationsSchema.safeParse({ title, destinations: Object.values(destinations).map((s) => s.trim()).filter(Boolean) });
-      if (!parsed.success) throw new Error("Platform yayın adreslerinden biri geçersiz. Adresi platform panelinden yeniden kopyala.");
-      return start({ data: parsed.data }).then(() => parsed.data.destinations.length);
+      if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Platform yayın adreslerini kontrol et.");
+      return start({ data: parsed.data });
     },
-    onSuccess: async (count) => { setDestinations({}); toast.success(count > 0 ? "Yayın başladı; platform panelinden durumunu kontrol et." : "Yayın MarkChat’te başladı."); await refresh(); },
+    onSuccess: async () => { setDestinations({}); toast.success("Çoklu yayın başladı; MarkChat’te de görünür. Platform panelinden durumunu kontrol et."); await refresh(); },
     onError: (e) => toast.error(e.message),
   });
   const finish = useMutation({
@@ -173,11 +173,11 @@ function StreamingPage() {
             <p className="text-xs text-muted-foreground">Platformlar menü adlarını değiştirebilir; “yayın yazılımı”, “akış” veya “stream key” başlıklarını ara.</p>
           </div>
           <p className="rounded-md border border-border p-3"><strong>Anahtarını gizli tut:</strong> Sohbette paylaşma veya ekran görüntüsüne koyma. Birine gönderdiysen platformdan yenile. Adres kabul edilmiyorsa başında/sonunda boşluk olmadığını ve doğru platform kutusunu kullandığını kontrol et.</p>
-          <p className="text-muted-foreground">Yalnızca MarkChat’te yayın yapmak için tüm platform adreslerini boş bırakabilirsin. LiveKit kullanım kotası ve ücretleri yine uygulanır.</p>
+          <p className="text-muted-foreground">En az bir dış platformun yayın adresini eklemelisin. Çoklu yayın başladığında MarkChat ana ekranında da görünür; yalnızca MarkChat’te yayın açılamaz. LiveKit kullanım kotası ve ücretleri uygulanır.</p>
         </div>
       </details>
       <div className="space-y-2"><Label htmlFor="stream-title">Yayın başlığı (MarkChat’te görünür)</Label><Input id="stream-title" value={title} maxLength={STREAM_TITLE_MAX} disabled={active || busy} placeholder="Bu akşam ne oynuyorsun?" onChange={(e) => setTitle(e.target.value)} /></div>
-      <p className="text-sm text-muted-foreground">Platformun yayın panelindeki sunucu adresini ve yayın anahtarını birleştirerek tam yayın adresini gir. Boş bıraktığın platforma yayın yapılmaz; hiç adres girmezsen yayın yalnızca MarkChat’te açılır. Adresler kaydedilmez. TikTok her yayın için yeni adres verir ve yayın anahtarı yalnızca TikTok’un izin verdiği hesaplarda çıkar.</p>
+      <p className="text-sm text-muted-foreground">Platformun yayın panelindeki sunucu adresini ve yayın anahtarını birleştirerek tam yayın adresini gir. En az bir platform adresi zorunludur; çoklu yayın MarkChat’te de görünür. Boş bıraktığın platforma yayın yapılmaz. Adresler kaydedilmez. TikTok yayın anahtarı yalnızca TikTok’un izin verdiği hesaplarda çıkar; her yayın öncesinde güncel adresini kontrol et.</p>
       {STREAM_PLATFORMS.map((p) => <div key={p.id} className="space-y-2"><Label htmlFor={`stream-${p.id}`}>{p.label} yayın adresi</Label><Input id={`stream-${p.id}`} type="password" autoComplete="off" value={destinations[p.id] ?? ""} disabled={active || busy} onChange={(e) => setDestinations((prev) => ({ ...prev, [p.id]: e.target.value }))} placeholder={p.example} /></div>)}
       <div className="flex flex-wrap gap-2"><Button disabled={!ready || busy || active} onClick={() => broadcast.mutate()}>{broadcast.isPending ? <Loader2 className="animate-spin" /> : <Radio />}Yayını başlat</Button><Button variant="destructive" disabled={busy || (!ready && !active)} onClick={() => finish.mutate()}>{finish.isPending ? <Loader2 className="animate-spin" /> : <Square />}Yayını bitir</Button></div>
     </section>

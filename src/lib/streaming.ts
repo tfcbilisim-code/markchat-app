@@ -26,9 +26,9 @@ export function streamPlatform(value: string): StreamPlatformId | null {
 export function validStreamDestination(value: string): boolean { return streamPlatform(value) !== null; }
 
 export const STREAM_TITLE_MAX = 80;
-/** No destination means the stream is shown only inside MarkChat. */
+/** An external destination is required; its broadcast is also shown inside MarkChat. */
 export const streamDestinationsSchema = z.object({
-  destinations: z.array(z.string().max(2048).refine(validStreamDestination, "Geçerli bir YouTube, Twitch, Facebook veya TikTok yayın adresi gir.")).max(STREAM_PLATFORMS.length)
+  destinations: z.array(z.string().max(2048).refine(validStreamDestination, "Geçerli bir YouTube, Twitch, Facebook veya TikTok yayın adresi gir.")).min(1, "En az bir platformun yayın adresini gir. Yalnızca MarkChat’te yayın açılamaz.").max(STREAM_PLATFORMS.length)
     .refine((urls) => new Set(urls.map(streamPlatform)).size === urls.length, "Her platform için yalnızca bir yayın adresi kullan."),
   title: z.string().trim().max(STREAM_TITLE_MAX).default(""),
 });
