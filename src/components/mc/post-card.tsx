@@ -24,6 +24,9 @@ import {
 import { timeAgo } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
+import { canDeletePost } from "@/lib/moderation";
+
+import { useIsAdmin } from "./admin-actions";
 import { useMe } from "./use-me";
 import { MediaImage, UserAvatar } from "./user-avatar";
 
@@ -51,7 +54,7 @@ export function PostCard({ post, expanded = false, onDeleted }: { post: PostView
 
   const liked = like.isPending ? (like.variables ?? post.likedByMe) : post.likedByMe;
   const likeCount = post.likeCount + (liked === post.likedByMe ? 0 : liked ? 1 : -1);
-  const isMine = post.author.id === me.id;
+  const canDelete = canDeletePost(useIsAdmin(), post.author.id === me.id);
 
   return (
     <article className={expanded ? "overflow-hidden" : "panel overflow-hidden"}>
@@ -72,7 +75,7 @@ export function PostCard({ post, expanded = false, onDeleted }: { post: PostView
             @{post.author.username} · <time dateTime={post.createdAt}>{timeAgo(post.createdAt)}</time>
           </p>
         </div>
-        {isMine ? (
+        {canDelete ? (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button type="button" variant="ghost" size="icon" className="rounded-full" aria-label="Gönderi seçenekleri">

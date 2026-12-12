@@ -134,6 +134,13 @@
       "when": 1797071013174,
       "tag": "0018_bot_accounts_and_official_follow",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797072280874,
+      "tag": "0019_admin_moderation",
+      "breakpoints": true
     }
   ]
 }

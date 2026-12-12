@@ -5,6 +5,7 @@ import { CalendarDays, Flame, Gamepad2, Heart, MessageCircle, Monitor, Pencil, S
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { AdminActions } from "@/components/mc/admin-actions";
 import { EmptyState, ListSkeleton, LoadError } from "@/components/mc/empty-state";
 import { FollowButton } from "@/components/mc/follow-button";
 import { GiftJetons } from "@/components/mc/gift-jetons";
@@ -168,6 +169,8 @@ function ProfilePage() {
           </>
         )}
       </div>
+
+      {isMe ? null : <AdminActions profile={profile} />}
 
       {bestFriend ? (
         <Link

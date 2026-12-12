@@ -1343,6 +1343,40 @@ export type Database = {
           },
         ]
       }
+      user_bans: {
+        Row: {
+          banned_by: string | null
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          banned_by?: string | null
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          banned_by?: string | null
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_bans_banned_by_fkey"
+            columns: ["banned_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_bans_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -1367,6 +1401,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_set_verified: {
+        Args: { _user: string; _verified: boolean }
+        Returns: undefined
+      }
       buy_decoration: { Args: { _decoration: number }; Returns: number }
       buy_frame: { Args: { _frame: number }; Returns: number }
       buy_nft: { Args: { _nft: string }; Returns: number }
@@ -1409,6 +1447,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      is_banned: { Args: Record<PropertyKey, never>; Returns: boolean }
       jeton_balance: { Args: Record<PropertyKey, never>; Returns: number }
       leaderboard: {
         Args: { _limit?: number }

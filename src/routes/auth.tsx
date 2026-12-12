@@ -84,7 +84,9 @@ function AuthPage() {
         ? await signUpWithEmail(email, password, window.location.origin)
         : await signInWithEmail(email, password);
       if (error) {
-        toast.error(mode === "signup"
+        toast.error(error.code === "user_banned"
+          ? "Hesabın askıya alındı."
+          : mode === "signup"
           ? "Hesap oluşturulamadı. E-postanı ve şifreni kontrol et; mevcut hesabın varsa giriş yap."
           : "E-posta ya da şifre hatalı");
         return;

@@ -1199,3 +1199,27 @@ export async function markNotificationsSeen(meId: string): Promise<string> {
   fail(error);
   return now;
 }
+
+/* ---------- Admin moderation ---------- */
+
+/** Whether an account is suspended; only admins (and the account itself) can read this. */
+export const banQuery = (userId: string) =>
+  queryOptions({
+    queryKey: ["ban", userId],
+    queryFn: async (): Promise<boolean> => {
+      const { data, error } = await supabase.from("user_bans").select("user_id").eq("user_id", userId).maybeSingle();
+      fail(error);
+      return Boolean(data);
+    },
+  });
+
+/** True when the signed-in account has been suspended. */
+export async function amIBanned(userId: string): Promise<boolean> {
+  const { data } = await supabase.from("user_bans").select("user_id").eq("user_id", userId).maybeSingle();
+  return Boolean(data);
+}
+
+export async function setVerified(userId: string, verified: boolean): Promise<void> {
+  const { error } = await supabase.rpc("admin_set_verified", { _user: userId, _verified: verified });
+  fail(error);
+}
