@@ -4,8 +4,7 @@ import { fallback, zodValidator } from "@tanstack/zod-adapter";
 import { Compass, Flame } from "lucide-react";
 import { z } from "zod";
 
-import { DiscoverFeed, LiveFeed } from "@/components/mc/discover-feed";
-import { LiveNow } from "@/components/mc/live-now";
+import { DiscoverFeed } from "@/components/mc/discover-feed";
 import { HomeShowcase } from "@/components/mc/home-showcase";
 import { EmptyState, ListSkeleton, LoadError } from "@/components/mc/empty-state";
 import { GameChips } from "@/components/mc/game-picker";
@@ -34,7 +33,7 @@ export const Route = createFileRoute("/_authenticated/akis")({
   component: FeedPage,
 });
 
-const TABS = [["all", "Herkes"], ["following", "Takip"], ["discover", "Keşfet"], ["live", "Canlı"]] as const;
+const TABS = [["all", "Herkes"], ["following", "Takip"], ["discover", "Keşfet"]] as const;
 
 function FeedPage() {
   const me = useMe();
@@ -81,7 +80,6 @@ function FeedPage() {
     <div className="mx-auto max-w-2xl space-y-4">
       <h1 className="sr-only">Akış</h1>
       <HomeShowcase />
-      {scope === "live" ? null : <LiveNow />}
 
       <div className="panel flex overflow-hidden" role="tablist" aria-label="Akış türü">
         {TABS.map(([key, label]) => (
@@ -92,21 +90,15 @@ function FeedPage() {
         ))}
       </div>
 
-      {scope === "live" ? (
-        <LiveFeed />
-      ) : (
-        <>
-          <GameChips
-            active={game}
-            render={(g, className, label) => (
-              <Link key={label} to="/akis" search={(prev) => ({ ...prev, game: g })} className={className}>
-                {label}
-              </Link>
-            )}
-          />
-          {scope === "discover" ? <DiscoverFeed game={game} /> : postList}
-        </>
-      )}
+      <GameChips
+        active={game}
+        render={(g, className, label) => (
+          <Link key={label} to="/akis" search={(prev) => ({ ...prev, game: g })} className={className}>
+            {label}
+          </Link>
+        )}
+      />
+      {scope === "discover" ? <DiscoverFeed game={game} /> : postList}
     </div>
   );
 }

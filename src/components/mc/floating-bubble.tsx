@@ -1,20 +1,26 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { EyeOff, MessageCircle } from "lucide-react";
+import { Circle, EyeOff, MessageCircle, PictureInPicture2, Square } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { bubbleEnabled, DEFAULT_PLACE, readPlace, savePlace, setBubbleEnabled, snapBubble, subscribeBubble, type BubblePlace } from "@/lib/bubble";
 import { conversationsQuery, unreadCountQuery } from "@/lib/data";
+import { canRecordScreen, formatDuration } from "@/lib/recorder";
+import { canFloatWindow, openRecordingWindow } from "@/lib/recording-pip";
+import { startRecording, stopRecording } from "@/lib/recording-session";
+import { cn } from "@/lib/utils";
 
 import { useMe } from "./use-me";
+import { useRecording } from "./use-recording";
 import { UserAvatar } from "./user-avatar";
 
 const SIZE = 56;
 const DRAG_START = 6;
 
-/** A draggable message bubble that rests on a side edge of every signed-in screen. */
+/** A draggable bubble on a side edge of every signed-in screen: messages and screen recording. */
 export function FloatingBubble() {
   const me = useMe();
   const enabled = useSyncExternalStore(subscribeBubble, bubbleEnabled, () => false);
@@ -23,10 +29,14 @@ export function FloatingBubble() {
   const [open, setOpen] = useState(false);
   const start = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   const draggedAt = useRef(0);
+  const bubble = useRef<HTMLButtonElement>(null);
   const { data: unread = 0 } = useQuery({ ...unreadCountQuery(me.id), enabled });
   const { data: conversations } = useQuery({ ...conversationsQuery(me.id), enabled: enabled && open });
 
-  useEffect(() => setPlace(readPlace()), []);
+  const { recording, seconds } = useRecording();
+  const [device, setDevice] = useState({ record: false, float: false });
+
+  useEffect(() => { setPlace(readPlace()); setDevice({ record: canRecordScreen(), float: canFloatWindow() }); }, []);
 
   if (!enabled) return null;
 
@@ -53,6 +63,15 @@ export function FloatingBubble() {
     draggedAt.current = Date.now();
   }
 
+  const live = seconds !== null;
+  async function record() {
+    setOpen(false);
+    const result = await startRecording(false);
+    if (result === "unsupported") toast.error("Bu tarayıcı ekran kaydedemiyor");
+    else if (result === "failed") toast.error("Ekran kaydı başlatılamadı");
+  }
+  const status = live ? `, kayıt sürüyor ${formatDuration(seconds)}` : "";
+
   const style = drag
     ? { left: drag.x, top: drag.y }
     : { top: `calc(${place.y * 100}% - ${SIZE / 2}px)`, ...(place.side === "left" ? { left: 8 } : { right: 8 }) };
@@ -61,8 +80,9 @@ export function FloatingBubble() {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverAnchor asChild>
         <button
+          ref={bubble}
           type="button"
-          aria-label={unread > 0 ? `Mesaj baloncuğu, ${unread} okunmamış mesaj` : "Mesaj baloncuğu"}
+          aria-label={`Yüzen baloncuk${unread > 0 ? `, ${unread} okunmamış mesaj` : ""}${status}`}
           aria-expanded={open}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
@@ -73,9 +93,14 @@ export function FloatingBubble() {
             if (Date.now() - draggedAt.current > 400) setOpen((value) => !value);
           }}
           style={{ ...style, width: SIZE, height: SIZE }}
-          className="fixed z-50 flex touch-none select-none items-center justify-center rounded-full bg-primary text-primary-foreground shadow-glow motion-safe:animate-[bubble-float_3s_ease-in-out_infinite]"
+          className={cn("fixed z-50 flex touch-none select-none flex-col items-center justify-center rounded-full shadow-glow motion-safe:animate-[bubble-float_3s_ease-in-out_infinite]", live ? "bg-destructive text-destructive-foreground" : "bg-primary text-primary-foreground")}
         >
-          <MessageCircle className="size-7" aria-hidden="true" />
+          {live ? (
+            <>
+              <Circle className="size-3 fill-current motion-safe:animate-pulse" aria-hidden="true" />
+              <span aria-hidden="true" className="text-[11px] font-bold leading-4 tabular-nums">{formatDuration(seconds)}</span>
+            </>
+          ) : <MessageCircle className="size-7" aria-hidden="true" />}
           {unread > 0 ? (
             <span aria-hidden="true" className="absolute -right-1 -top-1 flex min-w-5 items-center justify-center rounded-full border-2 border-background bg-destructive px-1 text-[11px] font-bold leading-4 text-destructive-foreground">
               {unread > 99 ? "99+" : unread}
@@ -83,14 +108,32 @@ export function FloatingBubble() {
           ) : null}
         </button>
       </PopoverAnchor>
-      <PopoverContent side={place.side === "left" ? "right" : "left"} align="center" className="w-72 p-0" onOpenAutoFocus={(event) => event.preventDefault()}>
+      <PopoverContent side={place.side === "left" ? "right" : "left"} align="center" className="w-72 p-0" onOpenAutoFocus={(event) => event.preventDefault()}
+        // A press on the bubble itself is left to its own click, which toggles the panel.
+        onInteractOutside={(event) => { if (event.target instanceof Node && bubble.current?.contains(event.target)) event.preventDefault(); }}
+      >
+        <section aria-label="Ekran kaydı" className="space-y-2 border-b border-border p-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-bold">Ekran kaydı</h2>
+            {live ? <p role="timer" className="text-sm font-bold tabular-nums text-destructive">{formatDuration(seconds)}</p> : null}
+          </div>
+          {live ? (
+            <Button size="sm" variant="destructive" className="w-full font-bold" onClick={() => { stopRecording(); setOpen(false); toast.success("Kaydın hazır; Ekran Kaydı sayfasında düzenleyebilirsin"); }}><Square />Kaydı bitir</Button>
+          ) : device.record ? (
+            <Button size="sm" className="w-full font-bold" onClick={() => void record()}><Circle />Kaydı başlat</Button>
+          ) : (
+            <p className="text-xs text-muted-foreground">Bu cihazda site ekranı kaydedemiyor; telefonunun kaydedicisiyle aldığın videoyu düzenleyebilirsin.</p>
+          )}
+          {device.float ? <Button size="sm" variant="secondary" className="w-full" onClick={() => { setOpen(false); void openRecordingWindow(); }}><PictureInPicture2 />Oyunun üstünde göster</Button> : null}
+          <Button asChild size="sm" variant="ghost" className="w-full"><Link to="/ekran-kaydi" onClick={() => setOpen(false)}>{recording ? "Kaydı düzenle veya indir" : "Video düzenle"}</Link></Button>
+        </section>
         <h2 className="border-b border-border px-4 py-3 text-base font-bold">Mesajlar</h2>
         {conversations === undefined ? (
           <p className="px-4 py-5 text-sm text-muted-foreground">Yükleniyor…</p>
         ) : conversations.length === 0 ? (
           <p className="px-4 py-5 text-sm text-muted-foreground">Henüz mesajın yok.</p>
         ) : (
-          <ul className="max-h-72 overflow-y-auto">
+          <ul className="max-h-48 overflow-y-auto">
             {conversations.slice(0, 6).map(({ other, last, unread: count }) => (
               <li key={other.id}>
                 <Link to="/mesajlar/$userId" params={{ userId: other.id }} onClick={() => setOpen(false)} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5 hover:bg-secondary/60">

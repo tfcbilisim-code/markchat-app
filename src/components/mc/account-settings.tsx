@@ -89,8 +89,8 @@ function Display() {
       </fieldset>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
         <Label htmlFor="mesaj-baloncugu" className="min-w-0">
-          <span className="block text-sm font-medium">Mesaj baloncuğu</span>
-          <span className="mt-0.5 block text-xs font-normal text-muted-foreground">Ekranın kenarında duran, sürükleyebildiğin mesaj kısayolu. Bu cihaz için geçerlidir.</span>
+          <span className="block text-sm font-medium">Yüzen baloncuk</span>
+          <span className="mt-0.5 block text-xs font-normal text-muted-foreground">Ekranın kenarında duran, sürükleyebildiğin mesaj ve ekran kaydı kısayolu. Bu cihaz için geçerlidir.</span>
         </Label>
         <Switch id="mesaj-baloncugu" checked={bubbleOn} onCheckedChange={setBubbleEnabled} />
       </div>

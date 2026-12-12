@@ -183,6 +183,13 @@
       "when": 1797094644346,
       "tag": "0025_game_rooms",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797096251678,
+      "tag": "0026_deprecate_live_streams",
+      "breakpoints": true
     }
   ]
 }

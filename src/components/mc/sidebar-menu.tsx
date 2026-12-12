@@ -29,9 +29,8 @@ const MAIN = [
   { to: "/bildirimler", label: "Bildirimler", icon: "notifications" },
 ] as const;
 
-/** Broadcasting and recording tools, set apart under their own heading. */
+/** Recording tools, set apart under their own heading. */
 const LIVE = [
-  { to: "/canli-yayin", label: "Ortak Yayın", icon: "menu-live" },
   { to: "/ekran-kaydi", label: "Ekran Kaydı", icon: "menu-record" },
 ] as const;
 

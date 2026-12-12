@@ -1278,45 +1278,6 @@ export async function setVerified(userId: string, verified: boolean): Promise<vo
   fail(error);
 }
 
-/* ---------- Embedded live broadcast announcements ---------- */
-export type LiveStream = Tables<"live_streams">;
-export const ownLiveQuery = (userId: string) => queryOptions({
-  queryKey: ["own-live", userId],
-  queryFn: async () => {
-    const { data, error } = await supabase.from("live_streams").select("*").eq("user_id", userId).maybeSingle();
-    fail(error);
-    return data;
-  }, staleTime: 15_000,
-});
-export const liveStreamQuery = (userId: string) => queryOptions({
-  queryKey: ["live-stream", userId],
-  queryFn: async () => {
-    const { data, error } = await supabase.from("live_streams").select("*").eq("user_id", userId).gt("expires_at", new Date().toISOString()).maybeSingle();
-    fail(error);
-    return data;
-  }, staleTime: 15_000,
-});
-export const liveStreamsQuery = queryOptions({
-  queryKey: ["live-streams"],
-  queryFn: async () => {
-    const { data, error } = await supabase.from("live_streams").select("*, profiles!live_streams_user_id_fkey(id, username, display_name, avatar_url, avatar_frame)").gt("expires_at", new Date().toISOString()).order("expires_at", { ascending: false }).limit(30);
-    fail(error);
-    return data ?? [];
-  }, staleTime: 30_000,
-});
-export async function shareLiveStream(userId: string, input: { title: string; link: string }) {
-  const { streamShareSchema, parseStreamLink } = await import("./streaming");
-  const parsed = streamShareSchema.parse(input);
-  const stream = parseStreamLink(parsed.link);
-  if (!stream) throw new Error("Geçersiz yayın bağlantısı.");
-  const { error } = await supabase.from("live_streams").upsert({ user_id: userId, ...stream, title: parsed.title });
-  fail(error);
-}
-export async function removeLiveStream(userId: string) {
-  const { error } = await supabase.from("live_streams").delete().eq("user_id", userId);
-  fail(error);
-}
-
 /* ---------- Shared game rooms (Minecraft, Among Us, Roblox) ---------- */
 export type GameRoomView = Tables<"game_rooms"> & { profiles: Author | null };
 export const gameRoomsQuery = queryOptions({

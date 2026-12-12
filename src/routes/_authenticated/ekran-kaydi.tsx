@@ -1,86 +1,43 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Circle, Download, MonitorUp, RotateCcw, Square } from "lucide-react";
+import { Circle, Download, FolderOpen, MonitorUp, PictureInPicture2, RotateCcw, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { useRecording } from "@/components/mc/use-recording";
+import { VideoEditor, type EditorSource } from "@/components/mc/video-editor";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { pageHead } from "@/lib/head";
-import { canRecordScreen, formatDuration, pickRecordingMime, recordingFileName } from "@/lib/recorder";
+import { canRecordScreen, formatDuration } from "@/lib/recorder";
+import { canFloatWindow, openRecordingWindow } from "@/lib/recording-pip";
+import { discardRecording, startRecording, stopRecording } from "@/lib/recording-session";
 
 export const Route = createFileRoute("/_authenticated/ekran-kaydi")({
-  head: () => pageHead("Ekran Kaydı", "Oyununu veya ekranını kaydet, videoyu cihazına indir."),
+  head: () => pageHead("Ekran Kaydı", "Ekranını kaydet, videonu kes, hızlandır, filtre ve yazı ekle, cihazına indir."),
   component: ScreenRecordPage,
 });
 
-type Recording = { url: string; name: string };
-
 function ScreenRecordPage() {
   const [supported, setSupported] = useState<boolean | null>(null);
+  const [floating, setFloating] = useState(false);
   const [withMic, setWithMic] = useState(false);
-  const [seconds, setSeconds] = useState<number | null>(null);
-  const [recording, setRecording] = useState<Recording | null>(null);
-  const stop = useRef<(() => void) | null>(null);
+  const [picked, setPicked] = useState<EditorSource | null>(null);
+  const file = useRef<HTMLInputElement>(null);
+  const { recording, seconds } = useRecording();
 
-  useEffect(() => setSupported(canRecordScreen()), []);
-  // Leaving the page ends the capture so the screen and microphone are never left shared.
-  useEffect(() => () => stop.current?.(), []);
-  useEffect(() => () => { if (recording) URL.revokeObjectURL(recording.url); }, [recording]);
+  useEffect(() => { setSupported(canRecordScreen()); setFloating(canFloatWindow()); }, []);
+  useEffect(() => () => { if (picked) URL.revokeObjectURL(picked.url); }, [picked]);
 
   async function begin() {
-    const mime = pickRecordingMime((m) => MediaRecorder.isTypeSupported(m));
-    if (!mime) {
-      toast.error("Bu tarayıcı video kaydedemiyor");
-      return;
-    }
-    const streams: MediaStream[] = [];
-    let audioContext: AudioContext | null = null;
-    const release = () => {
-      streams.forEach((s) => s.getTracks().forEach((t) => t.stop()));
-      void audioContext?.close();
-    };
-    try {
-      const screen = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
-      streams.push(screen);
-      const tracks: MediaStreamTrack[] = [...screen.getVideoTracks()];
-      if (withMic) {
-        const mic = await navigator.mediaDevices.getUserMedia({ audio: true });
-        streams.push(mic);
-        // Game sound and the microphone are mixed into one audio track.
-        audioContext = new AudioContext();
-        const mix = audioContext.createMediaStreamDestination();
-        if (screen.getAudioTracks().length > 0) audioContext.createMediaStreamSource(screen).connect(mix);
-        audioContext.createMediaStreamSource(mic).connect(mix);
-        tracks.push(...mix.stream.getAudioTracks());
-      } else {
-        tracks.push(...screen.getAudioTracks());
-      }
-      const startedAt = new Date();
-      const recorder = new MediaRecorder(new MediaStream(tracks), { mimeType: mime });
-      const chunks: Blob[] = [];
-      recorder.ondataavailable = (event) => { if (event.data.size > 0) chunks.push(event.data); };
-      const timer = window.setInterval(() => setSeconds((Date.now() - startedAt.getTime()) / 1000), 500);
-      recorder.onstop = () => {
-        window.clearInterval(timer);
-        release();
-        stop.current = null;
-        setSeconds(null);
-        if (chunks.length > 0) setRecording({ url: URL.createObjectURL(new Blob(chunks, { type: mime })), name: recordingFileName(startedAt, mime) });
-      };
-      stop.current = () => { if (recorder.state !== "inactive") recorder.stop(); };
-      // The browser's own "stop sharing" button ends the recording too.
-      screen.getVideoTracks()[0]?.addEventListener("ended", () => stop.current?.());
-      setRecording(null);
-      setSeconds(0);
-      recorder.start(1000);
-    } catch (error) {
-      release();
-      if (!(error instanceof DOMException && (error.name === "NotAllowedError" || error.name === "AbortError"))) toast.error("Ekran kaydı başlatılamadı");
-    }
+    const result = await startRecording(withMic);
+    if (result === "started") setPicked(null);
+    else if (result === "unsupported") toast.error("Bu tarayıcı ekran kaydedemiyor");
+    else if (result === "failed") toast.error("Ekran kaydı başlatılamadı");
   }
 
   const live = seconds !== null;
+  const source: EditorSource | null = picked ?? recording;
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
@@ -88,14 +45,14 @@ function ScreenRecordPage() {
         <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary"><MonitorUp className="size-7" /></span>
         <div className="min-w-0">
           <h1 className="text-2xl font-bold">Ekran Kaydı</h1>
-          <p className="text-sm text-muted-foreground">Oyununu kaydet, videoyu cihazına indir. Kayıt yalnızca senin cihazında kalır.</p>
+          <p className="text-sm text-muted-foreground">Oyununu kaydet, videoyu düzenle ve cihazına indir. Videolar yalnızca senin cihazında kalır.</p>
         </div>
       </header>
 
       {supported === false ? (
         <section className="panel space-y-2 p-5">
           <h2 className="text-lg font-bold">Bu cihazda ekran kaydı açılamıyor</h2>
-          <p className="text-sm text-muted-foreground">Telefon tarayıcıları sitelerin ekranı kaydetmesine izin vermiyor. Bilgisayardan (Chrome, Edge, Firefox) girdiğinde bu sayfadan kayıt alabilirsin; telefonda oyun kaydı için telefonun kendi ekran kaydedicisini kullanabilirsin.</p>
+          <p className="text-sm text-muted-foreground">Telefon tarayıcıları sitelerin ekranı kaydetmesine izin vermiyor. Telefonunun kendi ekran kaydedicisiyle kayıt alıp videoyu aşağıdan seçerek burada düzenleyebilirsin; bilgisayardan (Chrome, Edge, Firefox) girdiğinde kaydı doğrudan buradan alabilirsin.</p>
         </section>
       ) : (
         <section className="panel space-y-4 p-5">
@@ -106,32 +63,64 @@ function ScreenRecordPage() {
             </Label>
             <Switch id="kayit-mikrofon" checked={withMic} disabled={live} onCheckedChange={setWithMic} />
           </div>
-          {live ? (
-            <div className="flex flex-wrap items-center gap-4">
-              <p role="timer" className="inline-flex items-center gap-2 text-2xl font-bold tabular-nums">
-                <Circle className="size-4 fill-current text-destructive motion-safe:animate-pulse" aria-hidden="true" />
-                <span className="sr-only">Kayıt süresi </span>{formatDuration(seconds)}
-              </p>
-              <Button variant="destructive" className="font-bold" onClick={() => stop.current?.()}><Square />Kaydı bitir</Button>
-              <p className="w-full text-xs text-muted-foreground">Kayıt sürerken bu sayfayı kapatma; oyuna geçebilirsin.</p>
-            </div>
-          ) : (
-            <Button className="font-bold" disabled={supported === null} onClick={() => void begin()}><Circle />{recording ? "Yeni kayıt başlat" : "Kaydı başlat"}</Button>
-          )}
+          <div className="flex flex-wrap items-center gap-3">
+            {live ? (
+              <>
+                <p role="timer" className="inline-flex items-center gap-2 text-2xl font-bold tabular-nums">
+                  <Circle className="size-4 fill-current text-destructive motion-safe:animate-pulse" aria-hidden="true" />
+                  <span className="sr-only">Kayıt süresi </span>{formatDuration(seconds)}
+                </p>
+                <Button variant="destructive" className="font-bold" onClick={stopRecording}><Square />Kaydı bitir</Button>
+              </>
+            ) : (
+              <Button className="font-bold" disabled={supported === null} onClick={() => void begin()}><Circle />{recording ? "Yeni kayıt başlat" : "Kaydı başlat"}</Button>
+            )}
+            {floating ? <Button variant="secondary" onClick={() => void openRecordingWindow()}><PictureInPicture2 />Oyunun üstünde göster</Button> : null}
+          </div>
+          <p className="text-xs text-muted-foreground">
+            {live ? "Kayıt sürerken MarkChat sekmesini kapatma; uygulamada gezebilir veya oyuna geçebilirsin. " : ""}
+            Yüzen baloncuktan da kaydı başlatıp bitirebilirsin.{floating ? " “Oyunun üstünde göster” diğer pencerelerin üstünde duran küçük bir kayıt penceresi açar." : ""}
+          </p>
         </section>
       )}
 
       {recording ? (
-        <section aria-label="Son kayıt" className="panel space-y-4 p-5">
+        <section aria-label="Son kayıt" className="panel space-y-3 p-5">
           <h2 className="text-lg font-bold">Kaydın hazır</h2>
-          <video src={recording.url} controls playsInline className="aspect-video w-full rounded-lg bg-black" />
+          <p className="text-sm text-muted-foreground">Süre: {formatDuration(recording.seconds)}. İndirmeden MarkChat’i kapatırsan kayıt silinir.</p>
           <div className="flex flex-wrap gap-2">
             <Button asChild className="font-bold"><a href={recording.url} download={recording.name}><Download />Videoyu indir</a></Button>
-            <Button variant="secondary" onClick={() => setRecording(null)}><RotateCcw />Kaydı sil</Button>
+            <Button variant="secondary" onClick={discardRecording}><RotateCcw />Kaydı sil</Button>
           </div>
-          <p className="text-xs text-muted-foreground">İndirmeden sayfadan çıkarsan kayıt silinir.</p>
         </section>
       ) : null}
+
+      <section aria-labelledby="duzenle-baslik" className="panel space-y-4 p-5">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+          <div className="min-w-0">
+            <h2 id="duzenle-baslik" className="text-lg font-bold">Video düzenle</h2>
+            <p className="text-sm text-muted-foreground">{source ? <span className="block truncate">{source.name}</span> : "Kaydını ya da cihazındaki bir videoyu kes, hızlandır, filtre ve yazı ekle."}</p>
+          </div>
+          <Button variant="secondary" onClick={() => file.current?.click()}><FolderOpen />Video seç</Button>
+          <input
+            ref={file}
+            type="file"
+            accept="video/*"
+            className="sr-only"
+            tabIndex={-1}
+            aria-label="Cihazdan video seç"
+            onChange={(event) => {
+              const chosen = event.target.files?.[0];
+              event.target.value = "";
+              if (!chosen) return;
+              if (!chosen.type.startsWith("video/")) return void toast.error("Lütfen bir video dosyası seç");
+              setPicked({ url: URL.createObjectURL(chosen), name: chosen.name });
+            }}
+          />
+        </div>
+        {source ? <VideoEditor key={source.url} source={source} /> : null}
+        {picked && recording ? <Button variant="ghost" size="sm" onClick={() => setPicked(null)}>Son kaydıma dön</Button> : null}
+      </section>
     </div>
   );
 }

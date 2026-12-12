@@ -1,0 +1,1 @@
+COMMENT ON TABLE public.live_streams IS 'DEPRECATED: broadcasting was removed from the app on 2026-12-12; no longer read or written.';
