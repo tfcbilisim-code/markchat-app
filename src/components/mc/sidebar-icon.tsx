@@ -36,8 +36,12 @@ import m5 from "@/assets/navigation/v4/menu-gamepad.png.asset.json";
 import m6 from "@/assets/navigation/v4/menu-community.png.asset.json";
 import m7 from "@/assets/navigation/v4/menu-invite.png.asset.json";
 import m8 from "@/assets/navigation/v4/menu-coupon.png.asset.json";
+import m9 from "@/assets/navigation/v5/menu-multistream.png.asset.json";
+import m10 from "@/assets/navigation/v5/menu-record.png.asset.json";
 
 const icons = {
+  "menu-multistream": m9,
+  "menu-record": m10,
   "menu-stats": m0,
   "menu-tournament": m1,
   "menu-nft": m2,

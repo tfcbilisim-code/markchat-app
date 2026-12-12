@@ -1,14 +1,14 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { streamDestinationsSchema, streamRoom, validStreamDestination } from "@/lib/streaming";
-const mocks = vi.hoisted(() => ({ participants: vi.fn(), active: vi.fn(), start: vi.fn(), stop: vi.fn(), list: vi.fn(), remove: vi.fn() }));
+import { parseLiveMeta, streamDestinationsSchema, streamOwner, streamPlatform, streamRoom, validStreamDestination } from "@/lib/streaming";
+const mocks = vi.hoisted(() => ({ participants: vi.fn(), active: vi.fn(), start: vi.fn(), stop: vi.fn(), list: vi.fn(), remove: vi.fn(), meta: vi.fn() }));
 vi.mock("livekit-server-sdk", () => ({
-  AccessToken: class {},
+  AccessToken: class { grant: unknown; constructor(_k: string, _s: string, public options: { identity: string }) {} addGrant(g: unknown) { this.grant = g; } toJwt() { return Promise.resolve(JSON.stringify({ identity: this.options.identity, grant: this.grant })); } },
   EgressClient: class { listEgress = mocks.active; startRoomCompositeEgress = mocks.start; stopEgress = mocks.stop; },
-  RoomServiceClient: class { listParticipants = mocks.participants; listRooms = mocks.list; deleteRoom = mocks.remove; },
+  RoomServiceClient: class { listParticipants = mocks.participants; listRooms = mocks.list; deleteRoom = mocks.remove; updateRoomMetadata = mocks.meta; },
   StreamOutput: class { constructor(public input: unknown) {} },
   StreamProtocol: { RTMP: 0 }, EncodingOptionsPreset: { H264_720P_30: 1 },
 }));
-import { startStream, stopStream } from "@/lib/streaming.server";
+import { liveRooms, startStream, stopStream, watchStream } from "@/lib/streaming.server";
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubEnv("LIVEKIT_URL", "wss://test.livekit.cloud");
@@ -16,19 +16,26 @@ beforeEach(() => {
   vi.stubEnv("LIVEKIT_API_SECRET", "test-only");
   mocks.participants.mockResolvedValue([{ identity: "user-a", tracks: [{ type: 1 }] }]);
   mocks.active.mockResolvedValue([]);
+  mocks.list.mockResolvedValue([]);
 });
 describe("stream destination safety", () => {
-  it("allows the three intended streaming platforms", () => {
-    expect(validStreamDestination("rtmp://a.rtmp.youtube.com/live2/test-key")).toBe(true);
-    expect(validStreamDestination("rtmp://live.twitch.tv/app/test-key")).toBe(true);
-    expect(validStreamDestination("rtmps://live-api-s.facebook.com:443/rtmp/test-key")).toBe(true);
+  it("allows YouTube, Twitch, Facebook and TikTok", () => {
+    expect(streamPlatform("rtmp://a.rtmp.youtube.com/live2/test-key")).toBe("youtube");
+    expect(streamPlatform("rtmp://live.twitch.tv/app/test-key")).toBe("twitch");
+    expect(streamPlatform("rtmps://live-api-s.facebook.com:443/rtmp/test-key")).toBe("facebook");
+    expect(streamPlatform("rtmp://push-rtmp-l1-va01.tiktokcdn.com/live/test-key?expire=1")).toBe("tiktok");
+  });
+  it("rejects look-alike TikTok hosts", () => {
+    for (const url of ["rtmp://tiktokcdn.com.evil.test/live/key", "rtmp://eviltiktokcdn.com/live/key", "rtmp://.tiktokcdn.com/live/key", "rtmp://push.tiktokcdn.com/live/", "rtmp://push.tiktokcdn.com:8080/live/key", "http://push.tiktokcdn.com/live/key"]) expect(validStreamDestination(url)).toBe(false);
   });
   it("rejects arbitrary destinations and deceptive URLs", () => {
     for (const url of ["http://localhost/video", "rtmp://a.rtmp.youtube.com.evil.test/live2/key", "rtmp://live.twitch.tv:22/app/key", "rtmp://user@live.twitch.tv/app/key", "rtmp://live.twitch.tv/app/", "rtmp://live.twitch.tv/app/key?other=1"]) expect(validStreamDestination(url)).toBe(false);
   });
-  it("requires between one and three distinct platforms", () => {
-    expect(streamDestinationsSchema.safeParse({ destinations: [] }).success).toBe(false);
+  it("allows a MarkChat-only stream and at most one address per platform", () => {
+    expect(streamDestinationsSchema.safeParse({ destinations: [] }).success).toBe(true);
     expect(streamDestinationsSchema.safeParse({ destinations: ["rtmp://live.twitch.tv/app/a", "rtmp://live.twitch.tv/app/b"] }).success).toBe(false);
+    expect(streamDestinationsSchema.safeParse({ destinations: ["rtmp://a.tiktokcdn.com/live/a", "rtmp://b.tiktokcdn-us.com/live/b"] }).success).toBe(false);
+    expect(streamDestinationsSchema.safeParse({ destinations: ["rtmp://live.twitch.tv/app/a", "rtmp://a.tiktokcdn.com/live/a"] }).success).toBe(true);
   });
 });
 it("uses the caller's room, not a room supplied by the browser", async () => {
@@ -55,4 +62,40 @@ it("stops the caller's active egress and removes their room", async () => {
 
 it("validates destinations before any provider call", () => {
   expect(streamDestinationsSchema.safeParse({ destinations: ["rtmp://127.0.0.1/app/key"] }).success).toBe(false);
+});
+
+describe("streams inside MarkChat", () => {
+  it("marks the room live with the title only after the start checks pass", async () => {
+    await startStream("user-a", [], "Gece maçı");
+    expect(mocks.start).not.toHaveBeenCalled();
+    expect(mocks.meta).toHaveBeenCalledWith("mc-stream-user-a", JSON.stringify({ live: true, title: "Gece maçı" }));
+  });
+  it("does not start again while already live in MarkChat", async () => {
+    mocks.list.mockResolvedValue([{ name: "mc-stream-user-a", metadata: JSON.stringify({ live: true, title: "" }) }]);
+    await expect(startStream("user-a", [])).rejects.toThrow();
+    expect(mocks.meta).not.toHaveBeenCalled();
+  });
+  it("lists only rooms the server marked live that still have a broadcaster", async () => {
+    mocks.list.mockResolvedValue([
+      { name: "mc-stream-user-a", metadata: JSON.stringify({ live: true, title: "Açık" }), numPublishers: 1 },
+      { name: "mc-stream-user-b", metadata: "", numPublishers: 1 },
+      { name: "mc-stream-user-c", metadata: JSON.stringify({ live: true }), numPublishers: 0 },
+      { name: "baska-oda", metadata: JSON.stringify({ live: true }), numPublishers: 1 },
+    ]);
+    expect(await liveRooms()).toEqual([{ userId: "user-a", title: "Açık" }]);
+  });
+  it("gives viewers watch-only access and nothing when the stream is off", async () => {
+    expect(await watchStream("viewer", "user-a")).toEqual({ live: false });
+    mocks.list.mockResolvedValue([{ name: "mc-stream-user-a", metadata: JSON.stringify({ live: true, title: "Açık" }) }]);
+    const access = await watchStream("viewer", "user-a");
+    if (!access.live) throw new Error("expected live");
+    const token = JSON.parse(access.token) as { identity: string; grant: Record<string, unknown> };
+    expect(token.identity).toBe("viewer-viewer");
+    expect(token.grant).toMatchObject({ room: "mc-stream-user-a", canPublish: false, canPublishData: false, canSubscribe: true });
+  });
+  it("reads room metadata defensively", () => {
+    expect(parseLiveMeta("not json")).toEqual({ live: false, title: "" });
+    expect(parseLiveMeta(JSON.stringify({ live: "yes" })).live).toBe(false);
+    expect(streamOwner("mc-stream-")).toBeNull();
+  });
 });

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronDown, MonitorUp, Radio } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,12 @@ const MAIN = [
   { to: "/takim", label: "Takım bul", icon: "bottom-team" },
   { to: "/mesajlar", label: "Mesajlar", icon: "bottom-chat" },
   { to: "/bildirimler", label: "Bildirimler", icon: "notifications" },
+] as const;
+
+/** Broadcasting and recording tools, set apart under their own heading. */
+const LIVE = [
+  { to: "/canli-yayin", label: "Çoklu Yayın", icon: "menu-multistream" },
+  { to: "/ekran-kaydi", label: "Ekran Kaydı", icon: "menu-record" },
 ] as const;
 
 const ROW = "group h-14 w-full justify-start gap-4 rounded-none px-1 text-[1.05rem] font-normal hover:bg-sidebar-accent";
@@ -58,18 +64,17 @@ export function SidebarMenu({ unread, alerts = 0, main = false, onOpen, onSignOu
             </Link>
           </Button>
         ))}
-        <Button asChild variant="ghost" className={ROW}>
-          <Link to="/canli-yayin" onClick={onOpen} activeProps={{ className: "text-primary" }}>
-            <span className="flex size-10 shrink-0 items-center justify-center text-primary"><Radio className="size-7" aria-hidden="true" /></span>
-            <span className="min-w-0 flex-1 text-left">Çoklu Yayın</span>
-          </Link>
-        </Button>
-        <Button asChild variant="ghost" className={ROW}>
-          <Link to="/ekran-kaydi" onClick={onOpen} activeProps={{ className: "text-primary" }}>
-            <span className="flex size-10 shrink-0 items-center justify-center text-primary"><MonitorUp className="size-7" aria-hidden="true" /></span>
-            <span className="min-w-0 flex-1 text-left">Ekran Kaydı</span>
-          </Link>
-        </Button>
+      </div>
+      <div className="mt-3 border-t border-border pt-3">
+        <p className="px-1 pb-1 text-xs font-light text-muted-foreground">Canlı kayıt</p>
+        {LIVE.map(({ to, label, icon }) => (
+          <Button key={to} asChild variant="ghost" className={ROW}>
+            <Link to={to} onClick={onOpen} activeProps={{ className: "text-primary" }}>
+              <SidebarIcon name={icon} className="size-10" />
+              <span className="min-w-0 flex-1 text-left">{label}</span>
+            </Link>
+          </Button>
+        ))}
       </div>
       <div className="mt-3 border-t border-border pt-3">
         <Button asChild variant="ghost" className="h-auto w-full justify-start rounded-none px-1 py-3 text-left hover:bg-sidebar-accent">

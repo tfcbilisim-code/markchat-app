@@ -72,9 +72,11 @@
 - [x] More games in the game lists
 - [ ] Floating bubble over other apps / the phone home screen; blocked by: needs a native Android app with "display over other apps" permission (not possible for a website, not allowed on iPhone)
 - [x] Multi-stream page with authenticated caller-only LiveKit rooms, private credentials, provider destination validation, camera preparation and stop controls; real LiveKit connection/camera/room cleanup checked
-- [ ] Verify actual YouTube/Twitch/Facebook delivery; waits on the user’s platform stream destinations and live permissions
+- [ ] Verify actual YouTube/Twitch/Facebook/TikTok delivery; waits on the user’s platform stream destinations and live permissions
 
 - [x] Recommend five simple vector-style human gamer avatars on profile completion/edit; preserve existing profile photos. Headset/masked/hoodie style chosen by user; all five loaded on mobile
 - [x] Make the five free market frames easy to find and verify their placement and free claim button on mobile
 
 - [x] Add six selectable gaming profile covers and independently saved About backgrounds; mobile selection, persistence after reload, separate profile rendering and independent removal checked with a temporary account; custom uploads not exercised
+
+- [x] TikTok destination, sidebar "Canlı kayıt" group with uploaded icons, on-stream text (font, colour, background), live streams on the home screen with a watch page (phone check with a temporary account: MarkChat-only stream started, appeared on the home screen, was watched with live text change, ended; real platform delivery not exercised)

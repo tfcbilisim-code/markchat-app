@@ -37,6 +37,7 @@ import { Route as AuthenticatedMesajlarIndexRouteImport } from './routes/_authen
 import { Route as AuthenticatedMesajlarUserIdRouteImport } from './routes/_authenticated/mesajlar.$userId'
 import { Route as AuthenticatedTopluluklarCommunityIdRouteImport } from './routes/_authenticated/topluluklar.$communityId'
 import { Route as AuthenticatedUUsernameRouteImport } from './routes/_authenticated/u.$username'
+import { Route as AuthenticatedYayinUserIdRouteImport } from './routes/_authenticated/yayin.$userId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -185,6 +186,12 @@ const AuthenticatedUUsernameRoute = AuthenticatedUUsernameRouteImport.update({
   path: '/u/$username',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedYayinUserIdRoute =
+  AuthenticatedYayinUserIdRouteImport.update({
+    id: '/yayin/$userId',
+    path: '/yayin/$userId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -213,6 +220,7 @@ export interface FileRoutesByFullPath {
   '/mesajlar/$userId': typeof AuthenticatedMesajlarUserIdRoute
   '/topluluklar/$communityId': typeof AuthenticatedTopluluklarCommunityIdRoute
   '/u/$username': typeof AuthenticatedUUsernameRoute
+  '/yayin/$userId': typeof AuthenticatedYayinUserIdRoute
   '/mesajlar/': typeof AuthenticatedMesajlarIndexRoute
 }
 export interface FileRoutesByTo {
@@ -242,6 +250,7 @@ export interface FileRoutesByTo {
   '/mesajlar/$userId': typeof AuthenticatedMesajlarUserIdRoute
   '/topluluklar/$communityId': typeof AuthenticatedTopluluklarCommunityIdRoute
   '/u/$username': typeof AuthenticatedUUsernameRoute
+  '/yayin/$userId': typeof AuthenticatedYayinUserIdRoute
   '/mesajlar': typeof AuthenticatedMesajlarIndexRoute
 }
 export interface FileRoutesById {
@@ -273,6 +282,7 @@ export interface FileRoutesById {
   '/_authenticated/mesajlar/$userId': typeof AuthenticatedMesajlarUserIdRoute
   '/_authenticated/topluluklar/$communityId': typeof AuthenticatedTopluluklarCommunityIdRoute
   '/_authenticated/u/$username': typeof AuthenticatedUUsernameRoute
+  '/_authenticated/yayin/$userId': typeof AuthenticatedYayinUserIdRoute
   '/_authenticated/mesajlar/': typeof AuthenticatedMesajlarIndexRoute
 }
 export interface FileRouteTypes {
@@ -304,6 +314,7 @@ export interface FileRouteTypes {
     | '/mesajlar/$userId'
     | '/topluluklar/$communityId'
     | '/u/$username'
+    | '/yayin/$userId'
     | '/mesajlar/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -333,6 +344,7 @@ export interface FileRouteTypes {
     | '/mesajlar/$userId'
     | '/topluluklar/$communityId'
     | '/u/$username'
+    | '/yayin/$userId'
     | '/mesajlar'
   id:
     | '__root__'
@@ -363,6 +375,7 @@ export interface FileRouteTypes {
     | '/_authenticated/mesajlar/$userId'
     | '/_authenticated/topluluklar/$communityId'
     | '/_authenticated/u/$username'
+    | '/_authenticated/yayin/$userId'
     | '/_authenticated/mesajlar/'
   fileRoutesById: FileRoutesById
 }
@@ -570,6 +583,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedUUsernameRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/yayin/$userId': {
+      id: '/_authenticated/yayin/$userId'
+      path: '/yayin/$userId'
+      fullPath: '/yayin/$userId'
+      preLoaderRoute: typeof AuthenticatedYayinUserIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -598,6 +618,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedMesajlarUserIdRoute: typeof AuthenticatedMesajlarUserIdRoute
   AuthenticatedTopluluklarCommunityIdRoute: typeof AuthenticatedTopluluklarCommunityIdRoute
   AuthenticatedUUsernameRoute: typeof AuthenticatedUUsernameRoute
+  AuthenticatedYayinUserIdRoute: typeof AuthenticatedYayinUserIdRoute
   AuthenticatedMesajlarIndexRoute: typeof AuthenticatedMesajlarIndexRoute
 }
 
@@ -627,6 +648,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedTopluluklarCommunityIdRoute:
     AuthenticatedTopluluklarCommunityIdRoute,
   AuthenticatedUUsernameRoute: AuthenticatedUUsernameRoute,
+  AuthenticatedYayinUserIdRoute: AuthenticatedYayinUserIdRoute,
   AuthenticatedMesajlarIndexRoute: AuthenticatedMesajlarIndexRoute,
 }
 

@@ -4,6 +4,7 @@ import { fallback, zodValidator } from "@tanstack/zod-adapter";
 import { Compass, Flame } from "lucide-react";
 import { z } from "zod";
 
+import { LiveNow } from "@/components/mc/live-now";
 import { HomeShowcase } from "@/components/mc/home-showcase";
 import { EmptyState, ListSkeleton, LoadError } from "@/components/mc/empty-state";
 import { GameChips } from "@/components/mc/game-picker";
@@ -48,6 +49,7 @@ function FeedPage() {
     <div className="mx-auto max-w-2xl space-y-4">
       <h1 className="sr-only">Akış</h1>
       <HomeShowcase />
+      <LiveNow />
 
       <div className="panel flex overflow-hidden" role="tablist" aria-label="Akış türü">
         <Link
