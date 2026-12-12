@@ -48,7 +48,6 @@ use the editor.
 - Community messages belong to a channel (`community_channels`); the database creates "genel" with each community and only the owner adds/removes channels; the selected channel is URL state (`kanal`). Why: Discord-like rooms stay linkable and owner-managed.
 
 - The public index redirects client-side to the feed or sign-in; it never renders a landing page. Why: browser session determines the entry point without exposing protected content.
-- Profile pets use a shared catalog and renderer; purchases use buy_pet and the profile trigger enforces ownership before equipping. Why: jeton charges and ownership cannot be forged in the browser.
 
 - Community membership controls message access through RLS; community owners manage the room and users manage their own memberships. Why: discovery does not expose private group messages.
 - Live audio uses authenticated participant-only call signaling and browser WebRTC, with microphone tracks stopped on hangup/unmount. Why: audio stays peer-to-peer and cannot leave the microphone running after exit.
@@ -68,3 +67,4 @@ use the editor.
 - NFTs are rows in `nfts`, changed only through `create_nft` (fee recorded in `nft_mints`), `set_nft_price` and `buy_nft` (sale recorded in `nft_sales`); `jeton_balance` counts mints and sales, and `src/lib/nfts.ts` mirrors the rules and the fee for the UI. Why: ownership and jetons cannot be forged in the browser.
 - Notifications are derived on read (`notificationsQuery`: follows, likes, comments, gifts, NFT sales); only `notification_settings.notifications_seen_at` is stored for the unseen badge. Why: no second copy of activity to keep in sync.
 - A single post opens at `/gonderi/$postId` in a bare AppShell branch using `PostCard expanded`. Why: one post component for feed and full screen.
+- Bot accounts are rows in `bot_accounts` (no client access); `profile_xp` and `leaderboard` exclude them, and the `profiles_follow_official` trigger makes each new profile follow the official account. Why: bots must not earn anyone XP/jetons.

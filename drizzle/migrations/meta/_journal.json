@@ -127,6 +127,13 @@
       "when": 1797012193740,
       "tag": "0017_nft_creation_fee_1000",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797071013174,
+      "tag": "0018_bot_accounts_and_official_follow",
+      "breakpoints": true
     }
   ]
 }
