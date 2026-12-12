@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Installable web app: manifest, home-screen icons and head tags (no offline mode); install on a real phone not exercised.
 - [x] LIVE logo on the sidebar Ortak Yayın row; + menu (Yayın, Ekran Kaydı, Gönderi, Minecraft, Roblox, Among Us); game rooms sharing a Minecraft address, Among Us code or Roblox map link; home tabs Herkes / Takip / Keşfet (mixed) / Canlı. A real LAN tunnel stays blocked (see the Bedrock bridge item).
 - [x] Rename live sharing to Ortak Yayın; Kick/Facebook players and external TikTok LIVE links added. Thirteen validation tests and mobile save/reload/player, home listing, removal and sidebar checks passed. Real live playback awaits an embeddable broadcast.
 - [x] Replace LiveKit multistream with YouTube/Twitch embedded broadcasts, persisted owner-only listings and safe player links; six validation tests and desktop/mobile share, reload, watch, home and removal checks passed with a temporary listing removed afterwards. Actual external live playback awaits a real embeddable broadcast.
