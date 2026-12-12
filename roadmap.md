@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Add AdSense publisher ownership verification to the site head without starting ad tracking
+- [ ] Show AdSense in-feed ads; waits on: the user's in-feed ad unit code (data-ad-slot), Google site approval and advertising consent setup
 - [x] Remove Lovable sign-in button; enable email signup with automatic confirmation and existing player profiles (43 tests passed; browser checked signup submission and missing-session safety; no real email account created)
 - [x] Move frame purchases to a separate shop, use uploaded reference icons, and verify jeton spending and activity balance updates
 - [x] Restyle sidebar from uploaded references with expanded real profile stats, XP, wallet and grouped colorful navigation

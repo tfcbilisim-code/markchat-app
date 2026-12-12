@@ -87,6 +87,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "MarkChat — Oyuncuların sosyal ağı" },
       { name: "description", content: "MarkChat: oyun anlarını paylaş, takım arkadaşı bul, oyuncularla mesajlaş." },
       { name: "author", content: "MarkChat" },
+      // Verify ownership without loading advertising before consent is configured.
+      { name: "google-adsense-account", content: "ca-pub-4692423755347739" },
       { property: "og:title", content: "MarkChat — Oyuncuların sosyal ağı" },
       { property: "og:description", content: "MarkChat: oyun anlarını paylaş, takım arkadaşı bul, oyuncularla mesajlaş." },
       { property: "og:type", content: "website" },
