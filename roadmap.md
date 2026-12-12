@@ -59,3 +59,4 @@
 - [x] New sidebar icons, labelled bottom bar
 - [x] MarkChat Admin badge: orange person icon instead of the logo
 - [x] 180 bot player accounts (names, bios, games, 89 with photos) following MarkChat, each other and random players; every new account auto-follows MarkChat; bot follows give no XP/jetons and bots stay off the leaderboard (verified: 208 followers on the MarkChat profile, XP unchanged)
+- [x] Admin powers for the MarkChat account: give/remove blue tick, ban/unban, delete any post, delete accounts (browser-checked on a throwaway account)
