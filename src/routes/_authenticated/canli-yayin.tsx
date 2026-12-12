@@ -146,6 +146,36 @@ function StreamingPage() {
     </section>
     <section className="panel space-y-4 p-4">
       <h2 className="font-bold">3. Yayın platformlarını seç</h2>
+      <details className="rounded-lg border border-border bg-secondary/40 p-3">
+        <summary className="cursor-pointer text-sm font-semibold text-primary">RTMP adresi nasıl eklenir?</summary>
+        <div className="mt-4 space-y-4 text-sm">
+          <p>RTMP, görüntünü yayın platformuna gönderen adrestir. Platformun verdiği <strong>sunucu adresi</strong> ve <strong>yayın anahtarı</strong> gerekir. LiveKit adresini veya LiveKit API anahtarını bu kutulara yazma.</p>
+          <ol className="list-decimal space-y-2 pl-5">
+            <li>Yayın yapmak istediğin platformun hesabına gir ve canlı yayın panelini aç.</li>
+            <li>Sunucu adresini (RTMP URL / Server URL) ve yayın anahtarını (Stream Key) kopyala.</li>
+            <li>Sunucu adresinin sonuna tek bir <strong>/</strong> koy ve yayın anahtarını ekle. Adres zaten / ile bitiyorsa tekrar ekleme. Anahtarın tamamını, varsa live_ başlangıcını da koru.</li>
+            <li>Oluşan tam adresi aşağıdaki ilgili platformun “yayın adresi” kutusuna yapıştır. Platform zaten tam adres verdiyse anahtarı ikinci kez ekleme.</li>
+            <li>“Görüntüyü hazırla”ya, ardından “Yayını başlat”a bas. Platformun panelini de kontrol et; ayrıca canlıya geçmeni istiyorsa oradan onayla.</li>
+          </ol>
+          <div className="rounded-md bg-background p-3">
+            <p className="font-medium">YouTube için örnek birleştirme</p>
+            <p className="mt-2 break-all text-muted-foreground">Sunucu: rtmp://a.rtmp.youtube.com/live2</p>
+            <p className="text-muted-foreground">Anahtar: YAYIN_ANAHTARIN</p>
+            <p className="mt-2 break-all">Tam adres: rtmp://a.rtmp.youtube.com/live2/YAYIN_ANAHTARIN</p>
+            <p className="mt-2 text-xs text-muted-foreground">Bu yalnızca örnektir; YAYIN_ANAHTARIN yerine hesabının gerçek yayın anahtarını yaz.</p>
+          </div>
+          <div className="space-y-3">
+            <p className="font-semibold">Yayın anahtarını nereden bulabilirsin?</p>
+            <p><strong>YouTube:</strong> YouTube Studio’da Oluştur → Canlı yayın başlat bölümünü aç. Yayın/akış ayarlarından akış URL’sini ve anahtarını al. İlk canlı yayın için hesabının yayın izninin açılmasını beklemen gerekebilir.</p>
+            <p><strong>Twitch:</strong> Yayıncı Paneli → Ayarlar → Yayın bölümündeki birincil yayın anahtarını kopyala. Bu uygulamada sunucu adresi olarak rtmp://live.twitch.tv/app kullan; sonuna / ve anahtarın tamamını ekle.</p>
+            <p><strong>Facebook:</strong> Canlı yayın oluşturma ekranında yayın yazılımı seçeneğini aç. Gösterilen sunucu URL’si ve yayın anahtarını kullan; rtmps:// başlangıcını değiştirme.</p>
+            <p><strong>TikTok:</strong> LIVE erişimin varsa canlı yayın panelinde yayın yazılımı seçeneğini ara. Sunucu URL’si ve anahtar gösteriliyorsa onları kullan. Bu seçenek her hesapta bulunmayabilir; her yayın öncesinde güncel bilgileri kontrol et.</p>
+            <p className="text-xs text-muted-foreground">Platformlar menü adlarını değiştirebilir; “yayın yazılımı”, “akış” veya “stream key” başlıklarını ara.</p>
+          </div>
+          <p className="rounded-md border border-border p-3"><strong>Anahtarını gizli tut:</strong> Sohbette paylaşma veya ekran görüntüsüne koyma. Birine gönderdiysen platformdan yenile. Adres kabul edilmiyorsa başında/sonunda boşluk olmadığını ve doğru platform kutusunu kullandığını kontrol et.</p>
+          <p className="text-muted-foreground">Yalnızca MarkChat’te yayın yapmak için tüm platform adreslerini boş bırakabilirsin. LiveKit kullanım kotası ve ücretleri yine uygulanır.</p>
+        </div>
+      </details>
       <div className="space-y-2"><Label htmlFor="stream-title">Yayın başlığı (MarkChat’te görünür)</Label><Input id="stream-title" value={title} maxLength={STREAM_TITLE_MAX} disabled={active || busy} placeholder="Bu akşam ne oynuyorsun?" onChange={(e) => setTitle(e.target.value)} /></div>
       <p className="text-sm text-muted-foreground">Platformun yayın panelindeki sunucu adresini ve yayın anahtarını birleştirerek tam yayın adresini gir. Boş bıraktığın platforma yayın yapılmaz; hiç adres girmezsen yayın yalnızca MarkChat’te açılır. Adresler kaydedilmez. TikTok her yayın için yeni adres verir ve yayın anahtarı yalnızca TikTok’un izin verdiği hesaplarda çıkar.</p>
       {STREAM_PLATFORMS.map((p) => <div key={p.id} className="space-y-2"><Label htmlFor={`stream-${p.id}`}>{p.label} yayın adresi</Label><Input id={`stream-${p.id}`} type="password" autoComplete="off" value={destinations[p.id] ?? ""} disabled={active || busy} onChange={(e) => setDestinations((prev) => ({ ...prev, [p.id]: e.target.value }))} placeholder={p.example} /></div>)}
