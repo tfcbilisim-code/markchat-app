@@ -50,9 +50,18 @@ function ScreenRecordPage() {
       </header>
 
       {supported === false ? (
-        <section className="panel space-y-2 p-5">
-          <h2 className="text-lg font-bold">Bu cihazda ekran kaydı açılamıyor</h2>
-          <p className="text-sm text-muted-foreground">Telefon tarayıcıları sitelerin ekranı kaydetmesine izin vermiyor. Telefonunun kendi ekran kaydedicisiyle kayıt alıp videoyu aşağıdan seçerek burada düzenleyebilirsin; bilgisayardan (Chrome, Edge, Firefox) girdiğinde kaydı doğrudan buradan alabilirsin.</p>
+        <section aria-labelledby="telefon-kayit" className="panel space-y-4 p-5">
+          <div>
+            <h2 id="telefon-kayit" className="text-lg font-bold">Telefonda ekran kaydı başlat</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Telefonlar, sitelerin ekranı kaydetmesine izin vermiyor; kaydı telefonunun kendi kaydedicisi alır, MarkChat videoyu düzenler.</p>
+          </div>
+          <ol className="list-decimal space-y-2 pl-5 text-sm">
+            <li><strong>Android:</strong> ekranın üstünden iki kez aşağı çek, <strong>Ekran kaydı</strong> kutusuna dokun. <strong>iPhone:</strong> sağ üst köşeden aşağı çek, yuvarlak <strong>kayıt</strong> düğmesine dokun.</li>
+            <li>Oyununu oyna; bitince kırmızı süre göstergesine dokunup kaydı durdur. Video galerine kaydedilir.</li>
+            <li>MarkChat’e dön ve videoyu seç: kes, hızlandır, filtre ve yazı ekle.</li>
+          </ol>
+          <Button className="font-bold" onClick={() => file.current?.click()}><FolderOpen />Kaydettiğim videoyu seç</Button>
+          <p className="text-xs text-muted-foreground">Kutuyu göremiyorsan Android’de hızlı ayarları düzenleyip “Ekran kaydı”nı, iPhone’da Ayarlar → Denetim Merkezi’nden “Ekran Kaydı”nı ekle.</p>
         </section>
       ) : (
         <section className="panel space-y-4 p-5">
