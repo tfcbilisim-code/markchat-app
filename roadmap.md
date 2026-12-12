@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Phone gestures: pull-to-refresh, horizontal feed-tab swipes and supported-device touch feedback; two threshold tests and mobile browser checks passed. Real phone vibration not tested.
+- [ ] Android APK distribution; waits on external Android packaging/signing (native apps cannot be added in this project).
 - [x] Broadcasting removed (Ortak Yayın, Canlı tab, + menu entry; old links redirect); screen recording now survives navigation, the bubble starts/stops it, desktop always-on-top control window, on-device video editor (trim, speed, filter, caption, mute).
 - [x] Installable web app: manifest, home-screen icons and head tags (no offline mode); install on a real phone not exercised.
 - [x] LIVE logo on the sidebar Ortak Yayın row; + menu (Yayın, Ekran Kaydı, Gönderi, Minecraft, Roblox, Among Us); game rooms sharing a Minecraft address, Among Us code or Roblox map link; home tabs Herkes / Takip / Keşfet (mixed) / Canlı. A real LAN tunnel stays blocked (see the Bedrock bridge item).

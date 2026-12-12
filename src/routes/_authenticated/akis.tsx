@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { fallback, zodValidator } from "@tanstack/zod-adapter";
 import { Compass, Flame } from "lucide-react";
@@ -9,9 +9,11 @@ import { HomeShowcase } from "@/components/mc/home-showcase";
 import { EmptyState, ListSkeleton, LoadError } from "@/components/mc/empty-state";
 import { GameChips } from "@/components/mc/game-picker";
 import { PostCard } from "@/components/mc/post-card";
+import { MobileFeedGestures } from "@/components/mc/mobile-feed-gestures";
 import { useMe } from "@/components/mc/use-me";
 import { postsQuery } from "@/lib/data";
 import { cn } from "@/lib/utils";
+import { hapticTap } from "@/lib/mobile-gestures";
 
 const searchSchema = z.object({
   tab: fallback(z.string(), "all").default("all"),
@@ -37,10 +39,26 @@ const TABS = [["all", "Herkes"], ["following", "Takip"], ["discover", "Keşfet"]
 
 function FeedPage() {
   const me = useMe();
+  const queryClient = useQueryClient();
+  const navigate = Route.useNavigate();
   const { tab, game } = Route.useSearch();
   const scope = TABS.find(([key]) => key === tab)?.[0] ?? "all";
   const postScope = scope === "following" ? "following" : "all";
   const posts = useQuery({ ...postsQuery(me.id, { scope: postScope, game }), enabled: scope === "all" || scope === "following" });
+
+  async function refreshFeed() {
+    await queryClient.refetchQueries({
+      type: "active",
+      predicate: (query) => ["posts", "game-rooms", "events", "players", "trending-games"].includes(String(query.queryKey[0])),
+    }, { throwOnError: true });
+  }
+
+  function swipeTab(step: number) {
+    const next = TABS[TABS.findIndex(([key]) => key === scope) + step];
+    if (!next) return;
+    hapticTap();
+    void navigate({ to: "/akis", search: (prev) => ({ ...prev, tab: next[0] }), replace: true });
+  }
 
   const tabClass = (active: boolean) =>
     cn(
@@ -77,13 +95,14 @@ function FeedPage() {
   );
 
   return (
+    <MobileFeedGestures onRefresh={refreshFeed} onSwipe={swipeTab}>
     <div className="mx-auto max-w-2xl space-y-4">
       <h1 className="sr-only">Akış</h1>
       <HomeShowcase />
 
       <div className="panel flex overflow-hidden" role="tablist" aria-label="Akış türü">
         {TABS.map(([key, label]) => (
-          <Link key={key} to="/akis" search={(prev) => ({ ...prev, tab: key })} role="tab" aria-selected={scope === key} className={tabClass(scope === key)}>
+          <Link key={key} to="/akis" search={(prev) => ({ ...prev, tab: key })} role="tab" aria-selected={scope === key} onClick={hapticTap} className={tabClass(scope === key)}>
             {label}
             {scope === key ? <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-primary" /> : null}
           </Link>
@@ -100,5 +119,6 @@ function FeedPage() {
       />
       {scope === "discover" ? <DiscoverFeed game={game} /> : postList}
     </div>
+    </MobileFeedGestures>
   );
 }

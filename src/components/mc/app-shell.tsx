@@ -11,6 +11,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { displaySettingsQuery, notificationsQuery, notificationsSeenQuery, unreadCountQuery } from "@/lib/data";
 import { unseenCount } from "@/lib/notifications";
 import { applyDisplay } from "@/lib/display";
+import { hapticTap } from "@/lib/mobile-gestures";
 
 import { Composer } from "./composer";
 import { CreateMenu } from "./create-menu";
@@ -223,6 +224,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Mobile bottom navigation */}
       <nav
         aria-label="Alt menü"
+        onClick={hapticTap}
         className="fixed inset-x-0 bottom-0 z-40 bg-background pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <div className="grid grid-cols-5 items-center">
