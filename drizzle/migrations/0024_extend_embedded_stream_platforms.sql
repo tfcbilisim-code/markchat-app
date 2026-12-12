@@ -1,0 +1,3 @@
+ALTER TABLE public.live_streams DROP CONSTRAINT live_streams_platform_check, DROP CONSTRAINT live_streams_check;
+ALTER TABLE public.live_streams ADD CONSTRAINT live_streams_platform_check CHECK (platform IN ('youtube','twitch','kick','facebook','tiktok'));
+ALTER TABLE public.live_streams ADD CONSTRAINT live_streams_check CHECK ((platform = 'youtube' AND target ~ '^[A-Za-z0-9_-]{11}$') OR (platform = 'twitch' AND target ~ '^[a-z0-9_]{1,25}$') OR (platform = 'kick' AND target ~ '^[a-z0-9_-]{1,25}$') OR (platform = 'facebook' AND target ~ '^[0-9]{1,30}$') OR (platform = 'tiktok' AND target ~ '^[A-Za-z0-9_][A-Za-z0-9_.]{0,23}$'));

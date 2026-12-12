@@ -9,7 +9,7 @@ export function LiveNow() {
   if (!live.data || live.data.length === 0) return null;
   return (
     <section aria-labelledby="live-now-title" className="panel space-y-3 p-4">
-      <h2 id="live-now-title" className="flex items-center gap-2 text-sm font-bold"><span className="size-2 rounded-full bg-destructive motion-safe:animate-pulse" aria-hidden="true" />Canlı yayınlar</h2>
+      <h2 id="live-now-title" className="flex items-center gap-2 text-sm font-bold"><span className="size-2 rounded-full bg-destructive motion-safe:animate-pulse" aria-hidden="true" />Ortak Yayın</h2>
       <p className="text-xs text-muted-foreground">Oyuncuların paylaştığı bağlantılar; canlı durumu oynatıcıda görebilirsin.</p>
       <ul className="flex gap-3 overflow-x-auto pb-1">
         {live.data.filter((s) => s.profiles).map((s) => (

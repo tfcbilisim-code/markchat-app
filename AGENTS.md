@@ -69,3 +69,4 @@ use the editor.
 - Admin moderation rules live in `src/lib/moderation.ts`; ban/delete run only in `account.functions.ts`. Every public table needs the restrictive "Banned accounts are blocked" policy. Why: a banned session must lose data access.
 - Blocks (`user_blocks`, `blocked_with`) are enforced by RLS and a trigger that cuts follows. Why: the browser cannot enforce a block.
 - Ready-made avatars are files under `presets/avatars/` in the media bucket, listed by `src/lib/preset-avatars.ts`. Why: shared photos no user folder owns.
+- Ortak Yayın uses `streaming.ts` for validated public links and official players; TikTok LIVE is external-only, with persisted listings governed by existing `live_streams` RLS. Why: no video relay, unofficial embedding or stored stream keys.
