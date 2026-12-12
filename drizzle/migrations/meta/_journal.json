@@ -190,6 +190,13 @@
       "when": 1797096251678,
       "tag": "0026_deprecate_live_streams",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1797100082969,
+      "tag": "0027_post_videos_and_minecraft_gamertag",
+      "breakpoints": true
     }
   ]
 }

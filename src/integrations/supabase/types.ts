@@ -774,6 +774,7 @@ export type Database = {
           created_at: string
           expires_at: string
           game: string
+          gamertag: string | null
           host_id: string
           id: string
           target: string
@@ -784,6 +785,7 @@ export type Database = {
           created_at?: string
           expires_at?: string
           game: string
+          gamertag?: string | null
           host_id: string
           id?: string
           target: string
@@ -793,6 +795,7 @@ export type Database = {
           created_at?: string
           expires_at?: string
           game?: string
+          gamertag?: string | null
           host_id?: string
           id?: string
           target?: string
@@ -1287,6 +1290,7 @@ export type Database = {
           game: string | null
           id: string
           image_url: string | null
+          video_url: string | null
         }
         ComputedFields: never
         Insert: {
@@ -1296,6 +1300,7 @@ export type Database = {
           game?: string | null
           id?: string
           image_url?: string | null
+          video_url?: string | null
         }
         Update: {
           author_id?: string
@@ -1304,6 +1309,7 @@ export type Database = {
           game?: string | null
           id?: string
           image_url?: string | null
+          video_url?: string | null
         }
         Relationships: [
           {
