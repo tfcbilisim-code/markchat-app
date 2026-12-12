@@ -151,7 +151,7 @@ function ProfilePage() {
                 <span className="truncate">Cüzdan · {wallet.data ? Math.max(0, wallet.data.balance).toLocaleString("tr-TR") : "—"}</span>
               </Link>
             </Button>
-            <Button asChild className="h-12 min-w-0 rounded-xl bg-ember-gradient text-base font-bold">
+            <Button asChild className="h-12 min-w-0 rounded-xl bg-primary text-base font-bold">
               <Link to="/profil-duzenle"><Pencil /><span className="truncate">Profili Düzenle</span></Link>
             </Button>
           </>

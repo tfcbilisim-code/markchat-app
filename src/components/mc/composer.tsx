@@ -125,7 +125,7 @@ export function Composer({ onDone }: { onDone?: () => void }) {
         >
           {remaining}
         </span>
-        <Button type="submit" disabled={!canPublish} className="rounded-full bg-ember-gradient px-5 font-bold shadow-glow">
+        <Button type="submit" disabled={!canPublish} className="rounded-full bg-primary px-5 font-bold shadow-glow">
           {publish.isPending ? <Loader2 className="animate-spin" /> : null}
           Paylaş
         </Button>

@@ -51,7 +51,7 @@ export function GameChips({
     cn(
       "shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
       selected
-        ? "border-transparent bg-ember-gradient text-primary-foreground shadow-glow"
+        ? "border-transparent bg-primary text-primary-foreground shadow-glow"
         : "border-border bg-secondary/60 text-muted-foreground hover:border-primary/60 hover:text-foreground",
     );
   return (

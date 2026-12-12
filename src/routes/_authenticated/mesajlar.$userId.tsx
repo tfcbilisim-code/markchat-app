@@ -178,7 +178,7 @@ function ThreadPage() {
           size="icon"
           disabled={!trimmed || send.isPending}
           aria-label="Mesajı gönder"
-          className="size-11 rounded-full bg-ember-gradient shadow-glow"
+          className="size-11 rounded-full bg-primary shadow-glow"
         >
           <Send />
         </Button>

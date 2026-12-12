@@ -211,7 +211,7 @@ export function LfgCreateDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="rounded-full bg-ember-gradient font-bold shadow-glow">
+        <Button className="rounded-full bg-primary font-bold shadow-glow">
           <Plus /> İlan ver
         </Button>
       </DialogTrigger>
@@ -284,7 +284,7 @@ export function LfgCreateDialog() {
             </Label>
             <Switch id="lfg-mic" checked={mic} onCheckedChange={setMic} />
           </div>
-          <Button type="submit" disabled={!valid || create.isPending} className="w-full rounded-full bg-ember-gradient font-bold">
+          <Button type="submit" disabled={!valid || create.isPending} className="w-full rounded-full bg-primary font-bold">
             {create.isPending ? <Loader2 className="animate-spin" /> : null}
             İlanı yayınla
           </Button>

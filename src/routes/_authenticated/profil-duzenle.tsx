@@ -269,7 +269,7 @@ function EditProfilePage() {
                   className={cn(
                     "rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors",
                     active
-                      ? "border-transparent bg-ember-gradient text-primary-foreground"
+                      ? "border-transparent bg-primary text-primary-foreground"
                       : "border-border bg-secondary/60 text-muted-foreground hover:border-primary/60 hover:text-foreground",
                   )}
                 >
@@ -312,7 +312,7 @@ function EditProfilePage() {
           </div>
         </fieldset>
 
-        <Button type="submit" disabled={!canSave} className="w-full rounded-full bg-ember-gradient font-bold shadow-glow">
+        <Button type="submit" disabled={!canSave} className="w-full rounded-full bg-primary font-bold shadow-glow">
           {save.isPending ? <Loader2 className="animate-spin" /> : null}
           Kaydet
         </Button>
