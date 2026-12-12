@@ -1,0 +1,93 @@
+import { z } from "zod";
+
+/** Games a player can open a shared room for. */
+export type RoomGame = "minecraft" | "roblox" | "among_us";
+export const ROOM_GAMES = ["minecraft", "roblox", "among_us"] as const;
+
+export const ROOM_COPY: Record<RoomGame, { label: string; field: string; placeholder: string; help: string }> = {
+  minecraft: {
+    label: "Minecraft",
+    field: "Sunucu adresi ve portu",
+    placeholder: "oyun.sunucum.com:19132",
+    help: "Bedrock dünyanın açık olduğu sunucu adresini yaz (port yazmazsan 19132 kullanılır). Arkadaşların tek dokunuşla sunucu listesine ekler. Aynı Wi-Fi’deyseniz yerel IP adresi de olur; MarkChat farklı ağlar arasında LAN tüneli kurmaz.",
+  },
+  among_us: {
+    label: "Among Us",
+    field: "Oda kodu",
+    placeholder: "ABCDEF",
+    help: "Oyunda çevrim içi oda kur ve ekranın altındaki 4 ya da 6 harfli kodu yaz. Arkadaşların kodu kopyalayıp oyunda “Kod gir” ile katılır.",
+  },
+  roblox: {
+    label: "Roblox",
+    field: "Harita bağlantısı",
+    placeholder: "https://www.roblox.com/games/123456/harita",
+    help: "Roblox’ta haritanın (deneyimin) sayfasını aç, bağlantısını kopyalayıp buraya yapıştır.",
+  },
+};
+
+const HOST = /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/;
+
+/** Normalizes what the host typed into the stored target, or null when it is not valid for the game. */
+export function parseRoomTarget(game: RoomGame, value: string): string | null {
+  const input = value.trim();
+  if (!input) return null;
+  if (game === "among_us") {
+    const code = input.replace(/\s+/g, "").toUpperCase();
+    return /^([A-Z]{4}|[A-Z]{6})$/.test(code) ? code : null;
+  }
+  if (game === "minecraft") {
+    const parts = input.toLowerCase().split(/[:\s]+/);
+    if (parts.length > 2) return null;
+    const host = parts[0] ?? "";
+    const port = parts[1] === undefined ? 19132 : Number(parts[1]);
+    if (!HOST.test(host) || host.includes("..") || host.length > 253) return null;
+    if (parts[1] !== undefined && !/^\d{1,5}$/.test(parts[1])) return null;
+    if (!Number.isInteger(port) || port < 1 || port > 65535) return null;
+    return `${host}:${port}`;
+  }
+  try {
+    const url = new URL(input.includes("://") ? input : `https://${input}`);
+    if (url.protocol !== "https:" || url.port || url.username || url.password) return null;
+    if (!["www.roblox.com", "roblox.com", "web.roblox.com"].includes(url.hostname)) return null;
+    const match = /^(?:\/[a-z]{2}(?:-[a-z]{2})?)?\/games\/(\d{1,20})(?:\/|$)/.exec(url.pathname);
+    return match?.[1] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export const roomShareSchema = z
+  .object({
+    game: z.enum(ROOM_GAMES),
+    title: z.string().trim().min(1, "Odaya bir başlık yaz.").max(80, "Başlık en fazla 80 karakter olabilir."),
+    value: z.string(),
+  })
+  .transform((input, ctx) => {
+    const target = parseRoomTarget(input.game, input.value);
+    if (!target) {
+      ctx.addIssue({ code: "custom", message: ROOM_ERRORS[input.game] });
+      return z.NEVER;
+    }
+    return { game: input.game, title: input.title, target };
+  });
+
+const ROOM_ERRORS: Record<RoomGame, string> = {
+  minecraft: "Geçerli bir sunucu adresi yaz. Örnek: oyun.sunucum.com:19132",
+  among_us: "Oda kodu 4 ya da 6 harf olmalı.",
+  roblox: "Roblox harita sayfasının bağlantısını yapıştır (roblox.com/games/…).",
+};
+
+/** True for addresses that only work on the same network (home Wi-Fi). */
+export function isLocalAddress(target: string): boolean {
+  const host = target.split(":")[0] ?? "";
+  return host === "localhost" || /^(10\.|127\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host) || host.endsWith(".local");
+}
+
+/** Bedrock link that adds the server to the player's server list. */
+export function minecraftJoinUrl(title: string, target: string): string {
+  return `minecraft://?addExternalServer=${encodeURIComponent(title.replace(/\|/g, " "))}|${target}`;
+}
+
+export function robloxUrl(placeId: string): string {
+  return `https://www.roblox.com/games/${placeId}`;
+}

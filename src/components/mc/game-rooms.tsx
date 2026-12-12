@@ -1,0 +1,74 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { Copy, ExternalLink, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+
+import amongUs from "@/assets/games/tile-among-us.png.asset.json";
+import minecraft from "@/assets/games/tile-minecraft.png.asset.json";
+import roblox from "@/assets/games/tile-roblox.png.asset.json";
+import { Button } from "@/components/ui/button";
+import { removeGameRoom, type GameRoomView } from "@/lib/data";
+import { isLocalAddress, minecraftJoinUrl, robloxUrl, ROOM_COPY, type RoomGame } from "@/lib/game-rooms";
+import { cn } from "@/lib/utils";
+
+import { useMe } from "./use-me";
+import { UserAvatar } from "./user-avatar";
+
+const TILES: Record<RoomGame, { url: string }> = { minecraft, roblox, among_us: amongUs };
+
+export function GameTile({ game, className }: { game: RoomGame; className?: string }) {
+  return <img src={TILES[game].url} alt="" aria-hidden="true" width={250} height={228} loading="lazy" className={cn("aspect-[250/228] w-20 shrink-0 object-contain", className)} />;
+}
+
+function copy(text: string, done: string) {
+  void navigator.clipboard.writeText(text).then(() => toast.success(done), () => toast.error("Kopyalanamadı"));
+}
+
+/** One shared room: who hosts it and how to join for that game. */
+export function GameRoomCard({ room }: { room: GameRoomView }) {
+  const me = useMe();
+  const client = useQueryClient();
+  const game = room.game as RoomGame;
+  const host = room.profiles;
+  const remove = useMutation({
+    mutationFn: () => removeGameRoom(room.id),
+    onSuccess: async () => { await client.invalidateQueries({ queryKey: ["game-rooms"] }); toast.success("Oda kaldırıldı."); },
+    onError: (e) => toast.error(e.message),
+  });
+  return (
+    <article className="panel space-y-3 p-4" data-testid="game-room">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+        <GameTile game={game} className="w-14" />
+        <div className="min-w-0">
+          <p className="text-xs font-semibold text-primary">{ROOM_COPY[game].label} odası</p>
+          <h3 className="truncate font-bold">{room.title}</h3>
+          {host ? (
+            <Link to="/u/$username" params={{ username: host.username }} className="mt-1 flex min-w-0 items-center gap-2 text-xs text-muted-foreground hover:text-primary">
+              <UserAvatar person={host} className="size-5" />
+              <span className="truncate">{host.display_name || host.username}</span>
+            </Link>
+          ) : null}
+        </div>
+      </div>
+      {game === "among_us" ? (
+        <p className="rounded-lg bg-secondary py-2 text-center font-mono text-2xl font-bold tracking-[0.3em]">{room.target}</p>
+      ) : game === "minecraft" ? (
+        <p className="truncate rounded-lg bg-secondary px-3 py-2 font-mono text-sm">{room.target}</p>
+      ) : null}
+      {game === "minecraft" && isLocalAddress(room.target) ? <p className="text-xs text-muted-foreground">Bu yerel bir adres: yalnızca odayı açan oyuncuyla aynı Wi-Fi’deysen bağlanırsın.</p> : null}
+      <div className="flex flex-wrap gap-2">
+        {game === "minecraft" ? (
+          <>
+            <Button asChild size="sm"><a href={minecraftJoinUrl(room.title, room.target)}>Minecraft’ta aç</a></Button>
+            <Button size="sm" variant="secondary" onClick={() => copy(room.target, "Sunucu adresi kopyalandı")}><Copy />Adresi kopyala</Button>
+          </>
+        ) : game === "among_us" ? (
+          <Button size="sm" onClick={() => copy(room.target, "Oda kodu kopyalandı")}><Copy />Kodu kopyala</Button>
+        ) : (
+          <Button asChild size="sm"><a href={robloxUrl(room.target)} target="_blank" rel="noopener noreferrer"><ExternalLink />Roblox’ta aç</a></Button>
+        )}
+        {room.host_id === me.id ? <Button size="sm" variant="outline" disabled={remove.isPending} onClick={() => remove.mutate()}><Trash2 />Kaldır</Button> : null}
+      </div>
+    </article>
+  );
+}

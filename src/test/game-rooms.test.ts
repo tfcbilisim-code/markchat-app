@@ -1,0 +1,42 @@
+import { describe, expect, it } from "vitest";
+import { mixDiscover } from "@/lib/discover";
+import { isLocalAddress, minecraftJoinUrl, parseRoomTarget, robloxUrl, roomShareSchema } from "@/lib/game-rooms";
+
+describe("game rooms", () => {
+  it("accepts a Minecraft server address and defaults the Bedrock port", () => {
+    expect(parseRoomTarget("minecraft", "Play.Example.com")).toBe("play.example.com:19132");
+    expect(parseRoomTarget("minecraft", "192.168.1.20:25565")).toBe("192.168.1.20:25565");
+    for (const bad of ["", "host:0", "host:70000", "host:abc", "a b c", "evil|host", "http://x.com", "a..b"]) expect(parseRoomTarget("minecraft", bad)).toBeNull();
+  });
+  it("accepts 4 or 6 letter Among Us codes only", () => {
+    expect(parseRoomTarget("among_us", " abc def ")).toBe("ABCDEF");
+    expect(parseRoomTarget("among_us", "qwer")).toBe("QWER");
+    for (const bad of ["ABCDE", "ABC1EF", "ABCDEFG"]) expect(parseRoomTarget("among_us", bad)).toBeNull();
+  });
+  it("accepts only Roblox map page links and keeps the map number", () => {
+    expect(parseRoomTarget("roblox", "https://www.roblox.com/games/920587237/Adopt-Me")).toBe("920587237");
+    expect(parseRoomTarget("roblox", "roblox.com/tr/games/920587237")).toBe("920587237");
+    for (const bad of ["http://www.roblox.com/games/1", "https://www.roblox.com.evil.test/games/1", "https://www.roblox.com/users/1/profile", "https://www.roblox.com/games/abc", "javascript:alert(1)"]) expect(parseRoomTarget("roblox", bad)).toBeNull();
+    expect(robloxUrl("920587237")).toBe("https://www.roblox.com/games/920587237");
+  });
+  it("requires a title and reports a wrong address", () => {
+    expect(roomShareSchema.safeParse({ game: "among_us", title: " ", value: "ABCDEF" }).success).toBe(false);
+    expect(roomShareSchema.safeParse({ game: "among_us", title: "Gel", value: "12" }).success).toBe(false);
+    expect(roomShareSchema.parse({ game: "minecraft", title: " Hayatta kalma ", value: "mc.test.net" })).toEqual({ game: "minecraft", title: "Hayatta kalma", target: "mc.test.net:19132" });
+  });
+  it("marks home-network addresses and builds the Minecraft join link", () => {
+    expect(isLocalAddress("192.168.1.20:19132")).toBe(true);
+    expect(isLocalAddress("172.20.0.4:19132")).toBe(true);
+    expect(isLocalAddress("play.example.com:19132")).toBe(false);
+    expect(minecraftJoinUrl("Benim | dünyam", "mc.test.net:19132")).toBe("minecraft://?addExternalServer=Benim%20%20%20d%C3%BCnyam|mc.test.net:19132");
+  });
+});
+
+describe("discover mix", () => {
+  it("puts one other item after every two posts, taking kinds in turn, and loses nothing", () => {
+    expect(mixDiscover(["p1", "p2", "p3", "p4", "p5"], [["s1", "s2"], ["r1"], [], ["u1"]])).toEqual(["p1", "p2", "s1", "p3", "p4", "r1", "p5", "u1", "s2"]);
+  });
+  it("still shows the other items when there are no posts", () => {
+    expect(mixDiscover([], [["s1"], ["r1"]])).toEqual(["s1", "r1"]);
+  });
+});

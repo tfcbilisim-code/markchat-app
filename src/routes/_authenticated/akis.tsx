@@ -4,6 +4,7 @@ import { fallback, zodValidator } from "@tanstack/zod-adapter";
 import { Compass, Flame } from "lucide-react";
 import { z } from "zod";
 
+import { DiscoverFeed, LiveFeed } from "@/components/mc/discover-feed";
 import { LiveNow } from "@/components/mc/live-now";
 import { HomeShowcase } from "@/components/mc/home-showcase";
 import { EmptyState, ListSkeleton, LoadError } from "@/components/mc/empty-state";
@@ -33,96 +34,78 @@ export const Route = createFileRoute("/_authenticated/akis")({
   component: FeedPage,
 });
 
+const TABS = [["all", "Herkes"], ["following", "Takip"], ["discover", "Keşfet"], ["live", "Canlı"]] as const;
+
 function FeedPage() {
   const me = useMe();
   const { tab, game } = Route.useSearch();
-  const scope = tab === "following" ? "following" : "all";
-  const posts = useQuery(postsQuery(me.id, { scope, game }));
+  const scope = TABS.find(([key]) => key === tab)?.[0] ?? "all";
+  const postScope = scope === "following" ? "following" : "all";
+  const posts = useQuery({ ...postsQuery(me.id, { scope: postScope, game }), enabled: scope === "all" || scope === "following" });
 
   const tabClass = (active: boolean) =>
     cn(
-      "relative flex-1 py-3 text-center text-sm font-bold transition-colors",
+      "relative min-w-0 flex-1 py-3 text-center text-sm font-bold transition-colors",
       active ? "text-primary" : "text-muted-foreground hover:text-foreground",
     );
+
+  const postList = posts.isPending ? (
+    <ListSkeleton />
+  ) : posts.isError ? (
+    <LoadError onRetry={() => void posts.refetch()} />
+  ) : posts.data.length === 0 ? (
+    game ? (
+      <EmptyState icon={Flame} title={`${game} için henüz gönderi yok`} text="Bu oyunla ilgili ilk paylaşımı sen yap.">
+        <Link to="/akis" search={(prev) => ({ ...prev, game: "" })} className="rounded-full border border-border px-4 py-2 text-sm font-semibold hover:border-primary">
+          Filtreyi kaldır
+        </Link>
+      </EmptyState>
+    ) : scope === "following" ? (
+      <EmptyState icon={Compass} title="Takip akışın boş" text="Oyuncuları takip ettiğinde paylaşımları burada görünür.">
+        <Link to="/kesfet" className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">
+          Oyuncuları keşfet
+        </Link>
+      </EmptyState>
+    ) : (
+      <EmptyState icon={Flame} title="Akış seni bekliyor" text="Henüz kimse paylaşım yapmadı. Alttaki + düğmesiyle ilk gönderiyi sen paylaş." />
+    )
+  ) : (
+    <div className="space-y-4">
+      {posts.data.map((post) => (
+        <PostCard key={post.id} post={post} />
+      ))}
+    </div>
+  );
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <h1 className="sr-only">Akış</h1>
       <HomeShowcase />
-      <LiveNow />
+      {scope === "live" ? null : <LiveNow />}
 
       <div className="panel flex overflow-hidden" role="tablist" aria-label="Akış türü">
-        <Link
-          to="/akis"
-          search={(prev) => ({ ...prev, tab: "all" })}
-          role="tab"
-          aria-selected={scope === "all"}
-          className={tabClass(scope === "all")}
-        >
-          Herkes
-          {scope === "all" ? <span className="absolute inset-x-6 bottom-0 h-0.5 rounded-full bg-ember-gradient" /> : null}
-        </Link>
-        <Link
-          to="/akis"
-          search={(prev) => ({ ...prev, tab: "following" })}
-          role="tab"
-          aria-selected={scope === "following"}
-          className={tabClass(scope === "following")}
-        >
-          Takip ettiklerim
-          {scope === "following" ? (
-            <span className="absolute inset-x-6 bottom-0 h-0.5 rounded-full bg-ember-gradient" />
-          ) : null}
-        </Link>
+        {TABS.map(([key, label]) => (
+          <Link key={key} to="/akis" search={(prev) => ({ ...prev, tab: key })} role="tab" aria-selected={scope === key} className={tabClass(scope === key)}>
+            {label}
+            {scope === key ? <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-primary" /> : null}
+          </Link>
+        ))}
       </div>
 
-      <GameChips
-        active={game}
-        render={(g, className, label) => (
-          <Link key={label} to="/akis" search={(prev) => ({ ...prev, game: g })} className={className}>
-            {label}
-          </Link>
-        )}
-      />
-
-      {posts.isPending ? (
-        <ListSkeleton />
-      ) : posts.isError ? (
-        <LoadError onRetry={() => void posts.refetch()} />
-      ) : posts.data.length === 0 ? (
-        game ? (
-          <EmptyState icon={Flame} title={`${game} için henüz gönderi yok`} text="Bu oyunla ilgili ilk paylaşımı sen yap.">
-            <Link
-              to="/akis"
-              search={(prev) => ({ ...prev, game: "" })}
-              className="rounded-full border border-border px-4 py-2 text-sm font-semibold hover:border-primary"
-            >
-              Filtreyi kaldır
-            </Link>
-          </EmptyState>
-        ) : scope === "following" ? (
-          <EmptyState
-            icon={Compass}
-            title="Takip akışın boş"
-            text="Oyuncuları takip ettiğinde paylaşımları burada görünür."
-          >
-            <Link to="/kesfet" className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">
-              Oyuncuları keşfet
-            </Link>
-          </EmptyState>
-        ) : (
-          <EmptyState
-            icon={Flame}
-            title="Akış seni bekliyor"
-            text="Henüz kimse paylaşım yapmadı. Alttaki + düğmesiyle ilk gönderiyi sen paylaş."
-          />
-        )
+      {scope === "live" ? (
+        <LiveFeed />
       ) : (
-        <div className="space-y-4">
-          {posts.data.map((post) => (
-            <PostCard key={post.id} post={post} />
-          ))}
-        </div>
+        <>
+          <GameChips
+            active={game}
+            render={(g, className, label) => (
+              <Link key={label} to="/akis" search={(prev) => ({ ...prev, game: g })} className={className}>
+                {label}
+              </Link>
+            )}
+          />
+          {scope === "discover" ? <DiscoverFeed game={game} /> : postList}
+        </>
       )}
     </div>
   );

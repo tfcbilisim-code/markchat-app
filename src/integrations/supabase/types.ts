@@ -769,6 +769,45 @@ export type Database = {
           },
         ]
       }
+      game_rooms: {
+        Row: {
+          created_at: string
+          expires_at: string
+          game: string
+          host_id: string
+          id: string
+          target: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          game: string
+          host_id: string
+          id?: string
+          target: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          game?: string
+          host_id?: string
+          id?: string
+          target?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_rooms_host_id_fkey"
+            columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       jeton_gifts: {
         Row: {
           amount: number

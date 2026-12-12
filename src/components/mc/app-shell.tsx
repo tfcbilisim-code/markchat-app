@@ -13,6 +13,7 @@ import { unseenCount } from "@/lib/notifications";
 import { applyDisplay } from "@/lib/display";
 
 import { Composer } from "./composer";
+import { CreateMenu } from "./create-menu";
 import { FloatingBubble } from "./floating-bubble";
 import { ProfileMenu } from "./profile-menu";
 import { Logo } from "./logo";
@@ -54,6 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const alerts = notifications && seenAt !== undefined ? unseenCount(notifications, seenAt) : 0;
 
   const [composing, setComposing] = useState(false);
+  const [creating, setCreating] = useState(false);
   const { data: display } = useQuery(displaySettingsQuery(me.id));
   useEffect(() => {
     if (display) applyDisplay(display);
@@ -173,7 +175,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
           <SidebarProfile />
           <div className="px-5 pt-4">
-            <Button className="w-full rounded-full font-bold" onClick={() => setComposing(true)}><Plus />Gönderi paylaş</Button>
+            <Button className="w-full rounded-full font-bold" onClick={() => setCreating(true)}><Plus />Oluştur</Button>
           </div>
           <SidebarMenu main unread={unread} alerts={alerts} onSignOut={() => void handleSignOut()} />
         </aside>
@@ -209,7 +211,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <FloatingBubble />
 
-      {/* Posts are written from the + button, not on the feed itself. */}
+      {/* The + button opens the create menu; posts are written from it, not on the feed. */}
+      <CreateMenu open={creating} onOpenChange={setCreating} onPost={() => setComposing(true)} />
       <Dialog open={composing} onOpenChange={setComposing}>
         <DialogContent aria-describedby={undefined} className="max-h-[90dvh] overflow-y-auto p-4 pt-10 sm:max-w-xl">
           <DialogTitle className="sr-only">Gönderi paylaş</DialogTitle>
@@ -225,9 +228,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="grid grid-cols-5 items-center">
           <Link to="/akis" search={{ tab: "all", game: "" }} className={TAB} activeProps={TAB_ACTIVE}><Home className="size-6" aria-hidden="true" /><span className={TAB_LABEL}>Akış</span></Link>
           <Link to="/topluluk" className={TAB} activeProps={TAB_ACTIVE}><Radio className="size-6" aria-hidden="true" /><span className={TAB_LABEL}>Topluluk</span></Link>
-          <button type="button" aria-label="Gönderi paylaş" className={TAB} onClick={() => setComposing(true)}>
+          <button type="button" aria-label="Oluştur" className={TAB} onClick={() => setCreating(true)}>
             <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground"><Plus className="size-6" strokeWidth={3} aria-hidden="true" /></span>
-            <span className={TAB_LABEL} aria-hidden="true">Paylaş</span>
+            <span className={TAB_LABEL} aria-hidden="true">Oluştur</span>
           </button>
           <Link to="/takim" search={{ game: "" }} className={TAB} activeProps={TAB_ACTIVE}><Gamepad2 className="size-6" aria-hidden="true" /><span className={TAB_LABEL}>Takım</span></Link>
           <Link to="/mesajlar" className={TAB} activeProps={TAB_ACTIVE}>

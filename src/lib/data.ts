@@ -1316,3 +1316,27 @@ export async function removeLiveStream(userId: string) {
   const { error } = await supabase.from("live_streams").delete().eq("user_id", userId);
   fail(error);
 }
+
+/* ---------- Shared game rooms (Minecraft, Among Us, Roblox) ---------- */
+export type GameRoomView = Tables<"game_rooms"> & { profiles: Author | null };
+export const gameRoomsQuery = queryOptions({
+  queryKey: ["game-rooms"],
+  queryFn: async (): Promise<GameRoomView[]> => {
+    const { data, error } = await supabase.from("game_rooms").select(`*, profiles!game_rooms_host_id_fkey(${AUTHOR})`).gt("expires_at", new Date().toISOString()).order("created_at", { ascending: false }).limit(60);
+    fail(error);
+    return data ?? [];
+  }, staleTime: 30_000,
+});
+/** Opens (or replaces) the caller's room for one game; the listing lasts six hours. */
+export async function shareGameRoom(hostId: string, input: { game: string; title: string; value: string }) {
+  const { roomShareSchema } = await import("./game-rooms");
+  const room = roomShareSchema.parse(input);
+  const { error: removeError } = await supabase.from("game_rooms").delete().eq("host_id", hostId).eq("game", room.game);
+  fail(removeError);
+  const { error } = await supabase.from("game_rooms").insert({ host_id: hostId, ...room });
+  fail(error);
+}
+export async function removeGameRoom(id: string) {
+  const { error } = await supabase.from("game_rooms").delete().eq("id", id);
+  fail(error);
+}

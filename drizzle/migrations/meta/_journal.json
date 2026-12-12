@@ -176,6 +176,13 @@
       "when": 1797091429210,
       "tag": "0024_extend_embedded_stream_platforms",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797094644346,
+      "tag": "0025_game_rooms",
+      "breakpoints": true
     }
   ]
 }

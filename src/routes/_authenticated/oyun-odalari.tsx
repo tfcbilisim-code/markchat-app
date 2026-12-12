@@ -1,0 +1,75 @@
+import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { Gamepad2 } from "lucide-react";
+import { useState } from "react";
+import { toast } from "sonner";
+import { z } from "zod";
+
+import { EmptyState } from "@/components/mc/empty-state";
+import { GameRoomCard, GameTile } from "@/components/mc/game-rooms";
+import { RouteError, RouteNotFound } from "@/components/mc/route-error";
+import { useMe } from "@/components/mc/use-me";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { gameRoomsQuery, shareGameRoom } from "@/lib/data";
+import { ROOM_COPY, ROOM_GAMES, roomShareSchema, type RoomGame } from "@/lib/game-rooms";
+import { pageHead } from "@/lib/head";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/_authenticated/oyun-odalari")({
+  validateSearch: z.object({ oyun: z.string().optional() }),
+  head: () => pageHead("Oyun Odaları", "Minecraft sunucunu, Among Us oda kodunu veya Roblox haritanı paylaş, arkadaşların tek dokunuşla katılsın."),
+  loader: ({ context }) => context.queryClient.ensureQueryData(gameRoomsQuery),
+  errorComponent: RouteError,
+  notFoundComponent: RouteNotFound,
+  component: GameRoomsPage,
+});
+
+function GameRoomsPage() {
+  const me = useMe();
+  const client = useQueryClient();
+  const { oyun } = Route.useSearch();
+  const game: RoomGame = ROOM_GAMES.find((g) => g === oyun) ?? "minecraft";
+  const copy = ROOM_COPY[game];
+  const { data: rooms } = useSuspenseQuery(gameRoomsQuery);
+  const [title, setTitle] = useState("");
+  const [value, setValue] = useState("");
+  const share = useMutation({
+    mutationFn: async () => {
+      const parsed = roomShareSchema.safeParse({ game, title, value });
+      if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Bilgileri kontrol et.");
+      await shareGameRoom(me.id, { game, title, value });
+    },
+    onSuccess: async () => { await client.invalidateQueries({ queryKey: ["game-rooms"] }); setTitle(""); setValue(""); toast.success("Odan paylaşıldı; ana ekranın Keşfet sekmesinde görünür."); },
+    onError: (e) => toast.error(e.message),
+  });
+  return (
+    <div className="mx-auto max-w-2xl space-y-5">
+      <header>
+        <h1 className="text-2xl font-bold">Oyun Odaları</h1>
+        <p className="text-sm text-muted-foreground">Odanı paylaş, arkadaşların MarkChat’ten oyununa katılsın.</p>
+      </header>
+      <div className="grid grid-cols-3 gap-3" role="tablist" aria-label="Oyun">
+        {ROOM_GAMES.map((g) => (
+          <Link key={g} to="/oyun-odalari" search={{ oyun: g }} replace role="tab" aria-selected={g === game} className={cn("panel flex flex-col items-center gap-2 p-3 text-sm font-bold", g === game ? "border-primary text-primary" : "text-muted-foreground")}>
+            <GameTile game={g} className="w-full max-w-20" />
+            {ROOM_COPY[g].label}
+          </Link>
+        ))}
+      </div>
+      <form className="panel space-y-4 p-5" onSubmit={(e) => { e.preventDefault(); share.mutate(); }}>
+        <h2 className="font-bold">{copy.label} odası aç</h2>
+        <p className="text-sm text-muted-foreground">{copy.help}</p>
+        <div className="space-y-2"><Label htmlFor="room-title">Oda başlığı</Label><Input id="room-title" value={title} maxLength={80} required disabled={share.isPending} onChange={(e) => setTitle(e.target.value)} placeholder="Gelecek gelsin!" /></div>
+        <div className="space-y-2"><Label htmlFor="room-value">{copy.field}</Label><Input id="room-value" value={value} required disabled={share.isPending} onChange={(e) => setValue(e.target.value)} placeholder={copy.placeholder} autoCapitalize="none" autoCorrect="off" /></div>
+        <Button type="submit" disabled={share.isPending}>{share.isPending ? "Paylaşılıyor…" : "Odayı paylaş"}</Button>
+        <p className="text-xs text-muted-foreground">Oda 6 saat listelenir; her oyun için tek odan olur, yenisi eskisinin yerine geçer.</p>
+      </form>
+      <section className="space-y-3" aria-labelledby="open-rooms">
+        <h2 id="open-rooms" className="text-lg font-bold">Açık odalar</h2>
+        {rooms.length === 0 ? <EmptyState icon={Gamepad2} title="Henüz açık oda yok" text="İlk odayı sen aç, arkadaşların katılsın." /> : rooms.map((room) => <GameRoomCard key={room.id} room={room} />)}
+      </section>
+    </div>
+  );
+}

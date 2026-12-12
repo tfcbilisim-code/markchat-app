@@ -37,9 +37,11 @@ import m6 from "@/assets/navigation/v4/menu-community.png.asset.json";
 import m7 from "@/assets/navigation/v4/menu-invite.png.asset.json";
 import m8 from "@/assets/navigation/v4/menu-coupon.png.asset.json";
 import m9 from "@/assets/navigation/v5/menu-multistream.png.asset.json";
+import m11 from "@/assets/navigation/v6/menu-live.png.asset.json";
 import m10 from "@/assets/navigation/v5/menu-record.png.asset.json";
 
 const icons = {
+  "menu-live": m11,
   "menu-multistream": m9,
   "menu-record": m10,
   "menu-stats": m0,

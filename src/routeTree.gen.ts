@@ -26,6 +26,7 @@ import { Route as AuthenticatedKoleksiyonRouteImport } from './routes/_authentic
 import { Route as AuthenticatedKuponlarRouteImport } from './routes/_authenticated/kuponlar'
 import { Route as AuthenticatedMagazaRouteImport } from './routes/_authenticated/magaza'
 import { Route as AuthenticatedNftRouteImport } from './routes/_authenticated/nft'
+import { Route as AuthenticatedOyunOdalariRouteImport } from './routes/_authenticated/oyun-odalari'
 import { Route as AuthenticatedOyunlarimRouteImport } from './routes/_authenticated/oyunlarim'
 import { Route as AuthenticatedProfilDuzenleRouteImport } from './routes/_authenticated/profil-duzenle'
 import { Route as AuthenticatedSkorRouteImport } from './routes/_authenticated/skor'
@@ -126,6 +127,12 @@ const AuthenticatedNftRoute = AuthenticatedNftRouteImport.update({
   path: '/nft',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedOyunOdalariRoute =
+  AuthenticatedOyunOdalariRouteImport.update({
+    id: '/oyun-odalari',
+    path: '/oyun-odalari',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedOyunlarimRoute = AuthenticatedOyunlarimRouteImport.update({
   id: '/oyunlarim',
   path: '/oyunlarim',
@@ -210,6 +217,7 @@ export interface FileRoutesByFullPath {
   '/kuponlar': typeof AuthenticatedKuponlarRoute
   '/magaza': typeof AuthenticatedMagazaRoute
   '/nft': typeof AuthenticatedNftRoute
+  '/oyun-odalari': typeof AuthenticatedOyunOdalariRoute
   '/oyunlarim': typeof AuthenticatedOyunlarimRoute
   '/profil-duzenle': typeof AuthenticatedProfilDuzenleRoute
   '/skor': typeof AuthenticatedSkorRoute
@@ -240,6 +248,7 @@ export interface FileRoutesByTo {
   '/kuponlar': typeof AuthenticatedKuponlarRoute
   '/magaza': typeof AuthenticatedMagazaRoute
   '/nft': typeof AuthenticatedNftRoute
+  '/oyun-odalari': typeof AuthenticatedOyunOdalariRoute
   '/oyunlarim': typeof AuthenticatedOyunlarimRoute
   '/profil-duzenle': typeof AuthenticatedProfilDuzenleRoute
   '/skor': typeof AuthenticatedSkorRoute
@@ -272,6 +281,7 @@ export interface FileRoutesById {
   '/_authenticated/kuponlar': typeof AuthenticatedKuponlarRoute
   '/_authenticated/magaza': typeof AuthenticatedMagazaRoute
   '/_authenticated/nft': typeof AuthenticatedNftRoute
+  '/_authenticated/oyun-odalari': typeof AuthenticatedOyunOdalariRoute
   '/_authenticated/oyunlarim': typeof AuthenticatedOyunlarimRoute
   '/_authenticated/profil-duzenle': typeof AuthenticatedProfilDuzenleRoute
   '/_authenticated/skor': typeof AuthenticatedSkorRoute
@@ -304,6 +314,7 @@ export interface FileRouteTypes {
     | '/kuponlar'
     | '/magaza'
     | '/nft'
+    | '/oyun-odalari'
     | '/oyunlarim'
     | '/profil-duzenle'
     | '/skor'
@@ -334,6 +345,7 @@ export interface FileRouteTypes {
     | '/kuponlar'
     | '/magaza'
     | '/nft'
+    | '/oyun-odalari'
     | '/oyunlarim'
     | '/profil-duzenle'
     | '/skor'
@@ -365,6 +377,7 @@ export interface FileRouteTypes {
     | '/_authenticated/kuponlar'
     | '/_authenticated/magaza'
     | '/_authenticated/nft'
+    | '/_authenticated/oyun-odalari'
     | '/_authenticated/oyunlarim'
     | '/_authenticated/profil-duzenle'
     | '/_authenticated/skor'
@@ -506,6 +519,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedNftRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/oyun-odalari': {
+      id: '/_authenticated/oyun-odalari'
+      path: '/oyun-odalari'
+      fullPath: '/oyun-odalari'
+      preLoaderRoute: typeof AuthenticatedOyunOdalariRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/oyunlarim': {
       id: '/_authenticated/oyunlarim'
       path: '/oyunlarim'
@@ -608,6 +628,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedKuponlarRoute: typeof AuthenticatedKuponlarRoute
   AuthenticatedMagazaRoute: typeof AuthenticatedMagazaRoute
   AuthenticatedNftRoute: typeof AuthenticatedNftRoute
+  AuthenticatedOyunOdalariRoute: typeof AuthenticatedOyunOdalariRoute
   AuthenticatedOyunlarimRoute: typeof AuthenticatedOyunlarimRoute
   AuthenticatedProfilDuzenleRoute: typeof AuthenticatedProfilDuzenleRoute
   AuthenticatedSkorRoute: typeof AuthenticatedSkorRoute
@@ -637,6 +658,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedKuponlarRoute: AuthenticatedKuponlarRoute,
   AuthenticatedMagazaRoute: AuthenticatedMagazaRoute,
   AuthenticatedNftRoute: AuthenticatedNftRoute,
+  AuthenticatedOyunOdalariRoute: AuthenticatedOyunOdalariRoute,
   AuthenticatedOyunlarimRoute: AuthenticatedOyunlarimRoute,
   AuthenticatedProfilDuzenleRoute: AuthenticatedProfilDuzenleRoute,
   AuthenticatedSkorRoute: AuthenticatedSkorRoute,
