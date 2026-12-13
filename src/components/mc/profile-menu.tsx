@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Ban, Bell, BellOff, Heart, Link2, MessageCircle, MoreVertical } from "lucide-react";
+import { Ban, Bell, BellOff, Link2, MessageCircle, MoreVertical } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { profilePageQuery, profileRelationQuery, setBlocked, setProfileAlert, updateProfile } from "@/lib/data";
+import { profilePageQuery, profileRelationQuery, setBlocked, setProfileAlert } from "@/lib/data";
 
 import { useMe } from "./use-me";
 
@@ -38,7 +38,7 @@ export function useBlockToggle(targetId: string) {
   });
 }
 
-/** Three-dot menu on another player's profile: post alerts, best friend, message, copy link, block. */
+/** Three-dot menu on another player's profile: post alerts, message, copy link, block. */
 export function ProfileMenu({ username }: { username: string }) {
   const me = useMe();
   const queryClient = useQueryClient();
@@ -55,18 +55,8 @@ export function ProfileMenu({ username }: { username: string }) {
     },
     onError: (e) => toast.error(message(e, "Bildirim ayarı kaydedilemedi")),
   });
-  const bestFriend = useMutation({
-    mutationFn: (id: string | null) => updateProfile(me.id, { best_friend_id: id }),
-    onSuccess: async (_, id) => {
-      toast.success(id ? "En iyi arkadaşın olarak eklendi" : "En iyi arkadaşlıktan çıkarıldı");
-      await Promise.all([queryClient.invalidateQueries({ queryKey: ["me"] }), queryClient.invalidateQueries({ queryKey: ["profile"] })]);
-    },
-    onError: (e) => toast.error(message(e, "En iyi arkadaş kaydedilemedi")),
-  });
-
   if (!profile || profile.id === me.id || !relation.data) return <span className="size-11" />;
   const { blocked, alerts: alertsOn } = relation.data;
-  const isBestFriend = me.best_friend_id === profile.id;
   const name = profile.display_name || profile.username;
 
   async function copyLink() {
@@ -89,9 +79,6 @@ export function ProfileMenu({ username }: { username: string }) {
             <>
               <DropdownMenuItem disabled={alerts.isPending} onSelect={() => alerts.mutate(!alertsOn)}>
                 {alertsOn ? <BellOff /> : <Bell />}{alertsOn ? "Bildirimleri kapat" : "Bildirimleri aç"}
-              </DropdownMenuItem>
-              <DropdownMenuItem disabled={bestFriend.isPending} onSelect={() => bestFriend.mutate(isBestFriend ? null : profile.id)}>
-                <Heart className={isBestFriend ? "fill-current text-primary" : undefined} />{isBestFriend ? "En iyi arkadaşlıktan çıkar" : "En iyi arkadaş yap"}
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
                 <Link to="/mesajlar/$userId" params={{ userId: profile.id }}><MessageCircle />Mesaj gönder</Link>
