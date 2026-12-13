@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import logo from "@/assets/brand/markchat-logo-2.png.asset.json";
+import { ApkDownload } from "@/components/mc/apk-download";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -156,6 +157,7 @@ function AuthPage() {
           MarkChat'te yalnızca gerçek oyuncular var. Paylaşımların ve profilin giriş yapmış üyelere görünür;
           özel mesajlarını yalnızca sen ve yazıştığın kişi görür.
         </p>
+        <ApkDownload />
       </main>
     </div>
   );

@@ -14,6 +14,7 @@ import { applyDisplay } from "@/lib/display";
 import { hapticTap } from "@/lib/mobile-gestures";
 
 import { Composer } from "./composer";
+import { ApkDownload } from "./apk-download";
 import { CreateMenu } from "./create-menu";
 import { ProfileMenu } from "./profile-menu";
 import { Logo } from "./logo";
@@ -144,6 +145,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <SheetContent side="left" aria-describedby={undefined} className="flex w-[min(25rem,80vw)] max-w-none flex-col gap-0 overflow-y-auto border-0 bg-sidebar p-0 pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-none">
                 <SheetTitle className="sr-only">MarkChat menüsü</SheetTitle>
                 <SidebarProfile onOpen={() => setPanelOpen(false)} />
+                <ApkDownload />
                 <SidebarMenu unread={unread} onOpen={() => setPanelOpen(false)} onSignOut={() => { setPanelOpen(false); void handleSignOut(); }} />
               </SheetContent>
             </Sheet>
@@ -178,6 +180,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Logo />
           </Link>
           <SidebarProfile />
+          <ApkDownload />
           <div className="px-5 pt-4">
             <Button className="w-full rounded-full font-bold" onClick={() => setCreating(true)}><Plus />Oluştur</Button>
           </div>
