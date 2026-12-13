@@ -5,7 +5,6 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { useMe } from "@/components/mc/use-me";
-import { AvatarPicker } from "@/components/mc/avatar-picker";
 import { OwnedItems } from "@/components/mc/owned-items";
 import { ProfileBackgroundPicker } from "@/components/mc/profile-background-picker";
 import { UserAvatar } from "@/components/mc/user-avatar";
@@ -14,7 +13,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { updateProfile, uploadImage } from "@/lib/data";
-import { PLAYER_AVATARS } from "@/lib/player-avatars";
 import { isValidUsername, normalizeUsername } from "@/lib/format";
 import { GAMES, PLATFORMS } from "@/lib/games";
 import { cn } from "@/lib/utils";
@@ -68,19 +66,6 @@ function EditProfilePage() {
       return refresh();
     },
     onError: (error) => toast.error(error instanceof Error ? error.message : "Resim yüklenemedi"),
-  });
-
-  const pickPreset = useMutation({
-    mutationFn: async (path: string) => {
-      await updateProfile(me.id, { avatar_url: path });
-      return path;
-    },
-    onSuccess: (path) => {
-      setAvatar(path);
-      toast.success("Profil resmin güncellendi");
-      return refresh();
-    },
-    onError: (error) => toast.error(error instanceof Error ? error.message : "Resim kaydedilemedi"),
   });
 
   const save = useMutation({
@@ -155,19 +140,10 @@ function EditProfilePage() {
               onClick={() => fileInput.current?.click()}
             >
               {upload.isPending ? <Loader2 className="animate-spin" /> : <Camera />} Resmi değiştir
-            </Button>{" "}
-            <AvatarPicker current={avatar} disabled={pickPreset.isPending || upload.isPending} onPick={(path) => pickPreset.mutate(path)} />
+            </Button>
             <p className="mt-1.5 text-xs text-muted-foreground">En fazla 5 MB, kare görseller en iyi sonucu verir.</p>
           </div>
         </div>
-
-        <section aria-label="Önerilen oyuncu resimleri" className="space-y-3">
-          <h2 className="text-sm font-bold">{me.username.startsWith("oyuncu_") ? "Profilin için bir oyuncu seç" : "Önerilen oyuncu resimleri"}</h2>
-          <p className="text-xs text-muted-foreground">Beş hazır oyuncudan birini seçebilir veya kendi resmini yükleyebilirsin.</p>
-          <div className="grid grid-cols-5 gap-2">
-            {PLAYER_AVATARS.map((picture) => <button key={picture.ref} type="button" aria-label={picture.name} aria-pressed={avatar === picture.ref} disabled={pickPreset.isPending || upload.isPending} onClick={() => pickPreset.mutate(picture.ref)} className={cn("aspect-square overflow-hidden rounded-full border-2 bg-secondary disabled:opacity-50", avatar === picture.ref ? "border-primary" : "border-transparent")}><img src={picture.url} alt="" width={320} height={320} loading="lazy" className="size-full object-cover" /></button>)}
-          </div>
-        </section>
 
         <OwnedItems />
 

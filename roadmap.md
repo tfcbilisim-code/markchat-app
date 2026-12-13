@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Remove the floating bubble, its settings switch and all ready-made profile-photo choices; preserve photo uploads and existing avatars.
 - [x] Phone gestures: pull-to-refresh, horizontal feed-tab swipes and supported-device touch feedback; two threshold tests and mobile browser checks passed. Real phone vibration not tested.
 - [ ] Android APK distribution; waits on external Android packaging/signing (native apps cannot be added in this project).
 - [x] Broadcasting removed (Ortak Yayın, Canlı tab, + menu entry; old links redirect); screen recording now survives navigation, the bubble starts/stops it, desktop always-on-top control window, on-device video editor (trim, speed, filter, caption, mute).

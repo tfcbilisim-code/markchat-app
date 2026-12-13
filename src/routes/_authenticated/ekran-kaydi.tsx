@@ -88,7 +88,7 @@ function ScreenRecordPage() {
           </div>
           <p className="text-xs text-muted-foreground">
             {live ? "Kayıt sürerken MarkChat sekmesini kapatma; uygulamada gezebilir veya oyuna geçebilirsin. " : ""}
-            Yüzen baloncuktan da kaydı başlatıp bitirebilirsin.{floating ? " “Oyunun üstünde göster” diğer pencerelerin üstünde duran küçük bir kayıt penceresi açar." : ""}
+            {floating ? "“Oyunun üstünde göster” diğer pencerelerin üstünde duran küçük bir kayıt penceresi açar." : ""}
           </p>
         </section>
       )}

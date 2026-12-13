@@ -15,7 +15,6 @@ import { hapticTap } from "@/lib/mobile-gestures";
 
 import { Composer } from "./composer";
 import { CreateMenu } from "./create-menu";
-import { FloatingBubble } from "./floating-bubble";
 import { ProfileMenu } from "./profile-menu";
 import { Logo } from "./logo";
 import { TrendingGames } from "./trending";
@@ -102,7 +101,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   // A single post opens full screen with its own header.
   if (pathname.startsWith("/gonderi/")) {
-    return <div className="min-h-dvh bg-background">{children}<FloatingBubble /></div>;
+    return <div className="min-h-dvh bg-background">{children}</div>;
   }
 
   if (pathname.startsWith("/u/")) {
@@ -128,7 +127,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
         <main>{children}</main>
-        <FloatingBubble />
       </div>
     );
   }
@@ -214,8 +212,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           </section>
         </aside>
       </div>
-
-      <FloatingBubble />
 
       {/* The + button opens the create menu; posts are written from it, not on the feed. */}
       <CreateMenu open={creating} onOpenChange={setCreating} onPost={() => setComposing(true)} />

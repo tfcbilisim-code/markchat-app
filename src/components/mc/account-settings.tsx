@@ -1,5 +1,3 @@
-import { useSyncExternalStore } from "react";
-import { bubbleEnabled, setBubbleEnabled, subscribeBubble } from "@/lib/bubble";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
@@ -62,7 +60,6 @@ function Display() {
       return queryClient.invalidateQueries({ queryKey: options.queryKey });
     },
   });
-  const bubbleOn = useSyncExternalStore(subscribeBubble, bubbleEnabled, () => false);
   return (
     <section id="gorunum" aria-labelledby="gorunum-baslik" className="panel scroll-mt-20 space-y-5 p-5 sm:p-6">
       <h2 id="gorunum-baslik" className="text-xl font-bold">Görünüm</h2>
@@ -87,13 +84,6 @@ function Display() {
         </div>
         <p className="text-xs text-muted-foreground">Yazıları ve düğmeleri birlikte büyütür ya da küçültür.</p>
       </fieldset>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-        <Label htmlFor="mesaj-baloncugu" className="min-w-0">
-          <span className="block text-sm font-medium">Yüzen baloncuk</span>
-          <span className="mt-0.5 block text-xs font-normal text-muted-foreground">Ekranın kenarında duran, sürükleyebildiğin mesaj ve ekran kaydı kısayolu. Bu cihaz için geçerlidir.</span>
-        </Label>
-        <Switch id="mesaj-baloncugu" checked={bubbleOn} onCheckedChange={setBubbleEnabled} />
-      </div>
     </section>
   );
 }
