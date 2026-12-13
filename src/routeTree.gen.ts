@@ -17,7 +17,9 @@ import { Route as AuthenticatedAyarlarRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedBildirimlerRouteImport } from './routes/_authenticated/bildirimler'
 import { Route as AuthenticatedCanliYayinRouteImport } from './routes/_authenticated/canli-yayin'
 import { Route as AuthenticatedDavetRouteImport } from './routes/_authenticated/davet'
+import { Route as AuthenticatedEditorRouteImport } from './routes/_authenticated/editor'
 import { Route as AuthenticatedEkranKaydiRouteImport } from './routes/_authenticated/ekran-kaydi'
+import { Route as AuthenticatedEngellenenlerRouteImport } from './routes/_authenticated/engellenenler'
 import { Route as AuthenticatedEtkinliklerRouteImport } from './routes/_authenticated/etkinlikler'
 import { Route as AuthenticatedHediyelerRouteImport } from './routes/_authenticated/hediyeler'
 import { Route as AuthenticatedIstatistiklerRouteImport } from './routes/_authenticated/istatistikler'
@@ -25,6 +27,7 @@ import { Route as AuthenticatedKesfetRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedKoleksiyonRouteImport } from './routes/_authenticated/koleksiyon'
 import { Route as AuthenticatedKuponlarRouteImport } from './routes/_authenticated/kuponlar'
 import { Route as AuthenticatedMagazaRouteImport } from './routes/_authenticated/magaza'
+import { Route as AuthenticatedMinecraftRouteImport } from './routes/_authenticated/minecraft'
 import { Route as AuthenticatedNftRouteImport } from './routes/_authenticated/nft'
 import { Route as AuthenticatedOyunOdalariRouteImport } from './routes/_authenticated/oyun-odalari'
 import { Route as AuthenticatedOyunlarimRouteImport } from './routes/_authenticated/oyunlarim'
@@ -81,11 +84,22 @@ const AuthenticatedDavetRoute = AuthenticatedDavetRouteImport.update({
   path: '/davet',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedEditorRoute = AuthenticatedEditorRouteImport.update({
+  id: '/editor',
+  path: '/editor',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedEkranKaydiRoute = AuthenticatedEkranKaydiRouteImport.update({
   id: '/ekran-kaydi',
   path: '/ekran-kaydi',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedEngellenenlerRoute =
+  AuthenticatedEngellenenlerRouteImport.update({
+    id: '/engellenenler',
+    path: '/engellenenler',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedEtkinliklerRoute =
   AuthenticatedEtkinliklerRouteImport.update({
     id: '/etkinlikler',
@@ -121,6 +135,11 @@ const AuthenticatedKuponlarRoute = AuthenticatedKuponlarRouteImport.update({
 const AuthenticatedMagazaRoute = AuthenticatedMagazaRouteImport.update({
   id: '/magaza',
   path: '/magaza',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedMinecraftRoute = AuthenticatedMinecraftRouteImport.update({
+  id: '/minecraft',
+  path: '/minecraft',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedNftRoute = AuthenticatedNftRouteImport.update({
@@ -214,7 +233,9 @@ export interface FileRoutesByFullPath {
   '/bildirimler': typeof AuthenticatedBildirimlerRoute
   '/canli-yayin': typeof AuthenticatedCanliYayinRoute
   '/davet': typeof AuthenticatedDavetRoute
+  '/editor': typeof AuthenticatedEditorRoute
   '/ekran-kaydi': typeof AuthenticatedEkranKaydiRoute
+  '/engellenenler': typeof AuthenticatedEngellenenlerRoute
   '/etkinlikler': typeof AuthenticatedEtkinliklerRoute
   '/hediyeler': typeof AuthenticatedHediyelerRoute
   '/istatistikler': typeof AuthenticatedIstatistiklerRoute
@@ -222,6 +243,7 @@ export interface FileRoutesByFullPath {
   '/koleksiyon': typeof AuthenticatedKoleksiyonRoute
   '/kuponlar': typeof AuthenticatedKuponlarRoute
   '/magaza': typeof AuthenticatedMagazaRoute
+  '/minecraft': typeof AuthenticatedMinecraftRoute
   '/nft': typeof AuthenticatedNftRoute
   '/oyun-odalari': typeof AuthenticatedOyunOdalariRoute
   '/oyunlarim': typeof AuthenticatedOyunlarimRoute
@@ -246,7 +268,9 @@ export interface FileRoutesByTo {
   '/bildirimler': typeof AuthenticatedBildirimlerRoute
   '/canli-yayin': typeof AuthenticatedCanliYayinRoute
   '/davet': typeof AuthenticatedDavetRoute
+  '/editor': typeof AuthenticatedEditorRoute
   '/ekran-kaydi': typeof AuthenticatedEkranKaydiRoute
+  '/engellenenler': typeof AuthenticatedEngellenenlerRoute
   '/etkinlikler': typeof AuthenticatedEtkinliklerRoute
   '/hediyeler': typeof AuthenticatedHediyelerRoute
   '/istatistikler': typeof AuthenticatedIstatistiklerRoute
@@ -254,6 +278,7 @@ export interface FileRoutesByTo {
   '/koleksiyon': typeof AuthenticatedKoleksiyonRoute
   '/kuponlar': typeof AuthenticatedKuponlarRoute
   '/magaza': typeof AuthenticatedMagazaRoute
+  '/minecraft': typeof AuthenticatedMinecraftRoute
   '/nft': typeof AuthenticatedNftRoute
   '/oyun-odalari': typeof AuthenticatedOyunOdalariRoute
   '/oyunlarim': typeof AuthenticatedOyunlarimRoute
@@ -280,7 +305,9 @@ export interface FileRoutesById {
   '/_authenticated/bildirimler': typeof AuthenticatedBildirimlerRoute
   '/_authenticated/canli-yayin': typeof AuthenticatedCanliYayinRoute
   '/_authenticated/davet': typeof AuthenticatedDavetRoute
+  '/_authenticated/editor': typeof AuthenticatedEditorRoute
   '/_authenticated/ekran-kaydi': typeof AuthenticatedEkranKaydiRoute
+  '/_authenticated/engellenenler': typeof AuthenticatedEngellenenlerRoute
   '/_authenticated/etkinlikler': typeof AuthenticatedEtkinliklerRoute
   '/_authenticated/hediyeler': typeof AuthenticatedHediyelerRoute
   '/_authenticated/istatistikler': typeof AuthenticatedIstatistiklerRoute
@@ -288,6 +315,7 @@ export interface FileRoutesById {
   '/_authenticated/koleksiyon': typeof AuthenticatedKoleksiyonRoute
   '/_authenticated/kuponlar': typeof AuthenticatedKuponlarRoute
   '/_authenticated/magaza': typeof AuthenticatedMagazaRoute
+  '/_authenticated/minecraft': typeof AuthenticatedMinecraftRoute
   '/_authenticated/nft': typeof AuthenticatedNftRoute
   '/_authenticated/oyun-odalari': typeof AuthenticatedOyunOdalariRoute
   '/_authenticated/oyunlarim': typeof AuthenticatedOyunlarimRoute
@@ -314,7 +342,9 @@ export interface FileRouteTypes {
     | '/bildirimler'
     | '/canli-yayin'
     | '/davet'
+    | '/editor'
     | '/ekran-kaydi'
+    | '/engellenenler'
     | '/etkinlikler'
     | '/hediyeler'
     | '/istatistikler'
@@ -322,6 +352,7 @@ export interface FileRouteTypes {
     | '/koleksiyon'
     | '/kuponlar'
     | '/magaza'
+    | '/minecraft'
     | '/nft'
     | '/oyun-odalari'
     | '/oyunlarim'
@@ -346,7 +377,9 @@ export interface FileRouteTypes {
     | '/bildirimler'
     | '/canli-yayin'
     | '/davet'
+    | '/editor'
     | '/ekran-kaydi'
+    | '/engellenenler'
     | '/etkinlikler'
     | '/hediyeler'
     | '/istatistikler'
@@ -354,6 +387,7 @@ export interface FileRouteTypes {
     | '/koleksiyon'
     | '/kuponlar'
     | '/magaza'
+    | '/minecraft'
     | '/nft'
     | '/oyun-odalari'
     | '/oyunlarim'
@@ -379,7 +413,9 @@ export interface FileRouteTypes {
     | '/_authenticated/bildirimler'
     | '/_authenticated/canli-yayin'
     | '/_authenticated/davet'
+    | '/_authenticated/editor'
     | '/_authenticated/ekran-kaydi'
+    | '/_authenticated/engellenenler'
     | '/_authenticated/etkinlikler'
     | '/_authenticated/hediyeler'
     | '/_authenticated/istatistikler'
@@ -387,6 +423,7 @@ export interface FileRouteTypes {
     | '/_authenticated/koleksiyon'
     | '/_authenticated/kuponlar'
     | '/_authenticated/magaza'
+    | '/_authenticated/minecraft'
     | '/_authenticated/nft'
     | '/_authenticated/oyun-odalari'
     | '/_authenticated/oyunlarim'
@@ -468,11 +505,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDavetRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/editor': {
+      id: '/_authenticated/editor'
+      path: '/editor'
+      fullPath: '/editor'
+      preLoaderRoute: typeof AuthenticatedEditorRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/ekran-kaydi': {
       id: '/_authenticated/ekran-kaydi'
       path: '/ekran-kaydi'
       fullPath: '/ekran-kaydi'
       preLoaderRoute: typeof AuthenticatedEkranKaydiRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/engellenenler': {
+      id: '/_authenticated/engellenenler'
+      path: '/engellenenler'
+      fullPath: '/engellenenler'
+      preLoaderRoute: typeof AuthenticatedEngellenenlerRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/etkinlikler': {
@@ -522,6 +573,13 @@ declare module '@tanstack/react-router' {
       path: '/magaza'
       fullPath: '/magaza'
       preLoaderRoute: typeof AuthenticatedMagazaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/minecraft': {
+      id: '/_authenticated/minecraft'
+      path: '/minecraft'
+      fullPath: '/minecraft'
+      preLoaderRoute: typeof AuthenticatedMinecraftRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/nft': {
@@ -638,7 +696,9 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBildirimlerRoute: typeof AuthenticatedBildirimlerRoute
   AuthenticatedCanliYayinRoute: typeof AuthenticatedCanliYayinRoute
   AuthenticatedDavetRoute: typeof AuthenticatedDavetRoute
+  AuthenticatedEditorRoute: typeof AuthenticatedEditorRoute
   AuthenticatedEkranKaydiRoute: typeof AuthenticatedEkranKaydiRoute
+  AuthenticatedEngellenenlerRoute: typeof AuthenticatedEngellenenlerRoute
   AuthenticatedEtkinliklerRoute: typeof AuthenticatedEtkinliklerRoute
   AuthenticatedHediyelerRoute: typeof AuthenticatedHediyelerRoute
   AuthenticatedIstatistiklerRoute: typeof AuthenticatedIstatistiklerRoute
@@ -646,6 +706,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedKoleksiyonRoute: typeof AuthenticatedKoleksiyonRoute
   AuthenticatedKuponlarRoute: typeof AuthenticatedKuponlarRoute
   AuthenticatedMagazaRoute: typeof AuthenticatedMagazaRoute
+  AuthenticatedMinecraftRoute: typeof AuthenticatedMinecraftRoute
   AuthenticatedNftRoute: typeof AuthenticatedNftRoute
   AuthenticatedOyunOdalariRoute: typeof AuthenticatedOyunOdalariRoute
   AuthenticatedOyunlarimRoute: typeof AuthenticatedOyunlarimRoute
@@ -669,7 +730,9 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBildirimlerRoute: AuthenticatedBildirimlerRoute,
   AuthenticatedCanliYayinRoute: AuthenticatedCanliYayinRoute,
   AuthenticatedDavetRoute: AuthenticatedDavetRoute,
+  AuthenticatedEditorRoute: AuthenticatedEditorRoute,
   AuthenticatedEkranKaydiRoute: AuthenticatedEkranKaydiRoute,
+  AuthenticatedEngellenenlerRoute: AuthenticatedEngellenenlerRoute,
   AuthenticatedEtkinliklerRoute: AuthenticatedEtkinliklerRoute,
   AuthenticatedHediyelerRoute: AuthenticatedHediyelerRoute,
   AuthenticatedIstatistiklerRoute: AuthenticatedIstatistiklerRoute,
@@ -677,6 +740,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedKoleksiyonRoute: AuthenticatedKoleksiyonRoute,
   AuthenticatedKuponlarRoute: AuthenticatedKuponlarRoute,
   AuthenticatedMagazaRoute: AuthenticatedMagazaRoute,
+  AuthenticatedMinecraftRoute: AuthenticatedMinecraftRoute,
   AuthenticatedNftRoute: AuthenticatedNftRoute,
   AuthenticatedOyunOdalariRoute: AuthenticatedOyunOdalariRoute,
   AuthenticatedOyunlarimRoute: AuthenticatedOyunlarimRoute,

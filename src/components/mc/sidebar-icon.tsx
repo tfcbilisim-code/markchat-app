@@ -27,23 +27,23 @@ import i24 from "@/assets/navigation/bottom-team.png.asset.json";
 import i25 from "@/assets/navigation/bottom-feed.png.asset.json";
 import i26 from "@/assets/navigation/bottom-discover.png.asset.json";
 import i27 from "@/assets/navigation/bottom-profile.png.asset.json";
-import m0 from "@/assets/navigation/v4/menu-stats.png.asset.json";
-import m1 from "@/assets/navigation/v4/menu-tournament.png.asset.json";
-import m2 from "@/assets/navigation/v4/menu-nft.png.asset.json";
-import m3 from "@/assets/navigation/v4/menu-trophy.png.asset.json";
-import m4 from "@/assets/navigation/v4/menu-scoreboard.png.asset.json";
-import m5 from "@/assets/navigation/v4/menu-gamepad.png.asset.json";
-import m6 from "@/assets/navigation/v4/menu-community.png.asset.json";
-import m7 from "@/assets/navigation/v4/menu-invite.png.asset.json";
-import m8 from "@/assets/navigation/v4/menu-coupon.png.asset.json";
-import m9 from "@/assets/navigation/v5/menu-multistream.png.asset.json";
-import m11 from "@/assets/navigation/v6/menu-live.png.asset.json";
-import m10 from "@/assets/navigation/v5/menu-record.png.asset.json";
+import m0 from "@/assets/navigation/v7/stats.png.asset.json";
+import m1 from "@/assets/navigation/v7/tournament.png.asset.json";
+import m2 from "@/assets/navigation/v7/nft.png.asset.json";
+import m3 from "@/assets/navigation/v7/trophy.png.asset.json";
+import m4 from "@/assets/navigation/v7/scoreboard.png.asset.json";
+import m5 from "@/assets/navigation/v7/gamepad.png.asset.json";
+import m6 from "@/assets/navigation/v7/community.png.asset.json";
+import m7 from "@/assets/navigation/v7/gift.png.asset.json";
+import m8 from "@/assets/navigation/v7/coupon.png.asset.json";
+import m9 from "@/assets/navigation/v7/minecraft.png.asset.json";
+import m10 from "@/assets/navigation/v7/blocked.png.asset.json";
+import m11 from "@/assets/navigation/v7/apk.png.asset.json";
 
 const icons = {
-  "menu-live": m11,
-  "menu-multistream": m9,
-  "menu-record": m10,
+  "menu-minecraft": m9,
+  "menu-blocked": m10,
+  "menu-apk": m11,
   "menu-stats": m0,
   "menu-tournament": m1,
   "menu-nft": m2,

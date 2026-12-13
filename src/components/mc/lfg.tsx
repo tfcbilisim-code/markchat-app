@@ -22,6 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { createLfg, deleteLfg, setLfgOpen, type LfgView } from "@/lib/data";
 import { timeAgo } from "@/lib/format";
 import { PLATFORMS, PLAY_TIMES, SKILL_LEVELS } from "@/lib/games";
+import { parseSlots } from "@/lib/lfg";
 import { cn } from "@/lib/utils";
 
 import { GameSelect } from "./game-picker";
@@ -182,7 +183,7 @@ export function LfgCreateDialog() {
   const [skill, setSkill] = useState("");
   const [platform, setPlatform] = useState("");
   const [playTime, setPlayTime] = useState("");
-  const [slots, setSlots] = useState(1);
+  const [slots, setSlots] = useState("1");
   const [mic, setMic] = useState(false);
 
   const create = useMutation({
@@ -194,7 +195,7 @@ export function LfgCreateDialog() {
         skill_level: skill || null,
         platform: platform || null,
         play_time: playTime || null,
-        slots,
+        slots: parseSlots(slots) ?? 1,
         mic_required: mic,
       }),
     onSuccess: () => {
@@ -206,7 +207,7 @@ export function LfgCreateDialog() {
     },
     onError: () => toast.error("İlan yayınlanamadı"),
   });
-  const valid = game !== "" && title.trim().length >= 3;
+  const valid = game !== "" && title.trim().length >= 3 && parseSlots(slots) !== null;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -270,11 +271,11 @@ export function LfgCreateDialog() {
               <Label htmlFor="lfg-slots">Aranan kişi</Label>
               <Input
                 id="lfg-slots"
-                type="number"
-                min={1}
-                max={10}
+                type="text"
+                inputMode="numeric"
+                maxLength={3}
                 value={slots}
-                onChange={(e) => setSlots(Math.min(10, Math.max(1, Number(e.target.value) || 1)))}
+                onChange={(e) => setSlots(e.target.value.replace(/\D/g, ""))}
               />
             </div>
           </div>

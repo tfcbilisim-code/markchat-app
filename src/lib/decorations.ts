@@ -21,8 +21,11 @@ import d20 from "@/assets/decorations/deco-20.png.asset.json";
 import d21 from "@/assets/decorations/deco-21.png.asset.json";
 import d22 from "@/assets/decorations/deco-22.png.asset.json";
 import d23 from "@/assets/decorations/deco-23.png.asset.json";
+import d24 from "@/assets/shop/deco-24.png.asset.json";
+import d25 from "@/assets/shop/deco-25.png.asset.json";
+import d26 from "@/assets/shop/deco-26.png.asset.json";
 
-/** Corner ornaments shown on the profile header; the price is duplicated in the buy_decoration database function. */
+/** Small ornaments worn at the corner of the profile photo; the price is duplicated in the buy_decoration database function. */
 export const DECORATION_PRICE = 80;
 
 export const DECORATIONS = [
@@ -49,6 +52,9 @@ export const DECORATIONS = [
   { id: 21, name: "Şampiyon Arması", url: d21.url },
   { id: 22, name: "Creeper Adası", url: d22.url },
   { id: 23, name: "Oyuncu Kedi", url: d23.url },
+  { id: 24, name: "2027 Noel", url: d24.url },
+  { id: 25, name: "2027 Buz", url: d25.url },
+  { id: 26, name: "2027 Kraliyet", url: d26.url },
 ];
 
 export function decorationById(id: number | null | undefined) {

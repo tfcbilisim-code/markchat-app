@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, Coins, Gift, Loader2, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -10,12 +10,15 @@ import { SidebarIcon } from "@/components/mc/sidebar-icon";
 import { Button } from "@/components/ui/button";
 import { buyFrame, claimDailyJetons, dailyJetonQuery, meQuery, updateProfile, walletQuery, type Wallet } from "@/lib/data";
 import { dailyRewardState } from "@/lib/daily-jetons";
-import { DecorationShop, PetShop } from "@/components/mc/pet-shop";
+import { BadgeShop, BubbleShop, DecorationShop } from "@/components/mc/item-shop";
 import { MARKET_GRID } from "@/lib/market";
 import { canAfford, frameById, priceLabel, SHOP_FRAMES } from "@/lib/frames";
 import { cn } from "@/lib/utils";
 
+const SECTIONS = [["cerceveler", "Çerçeveler"], ["rozetler", "Rozetler"], ["balonlar", "Sohbet balonları"], ["dekorasyonlar", "Profil dekorasyonları"]] as const;
+
 export const Route = createFileRoute("/_authenticated/magaza")({
+  validateSearch: (search: Record<string, unknown>): { bolum?: string } => (typeof search["bolum"] === "string" ? { bolum: search["bolum"] } : {}),
   loader: async ({ context }) => {
     const me = await context.queryClient.ensureQueryData(meQuery);
     await Promise.all([
@@ -25,9 +28,9 @@ export const Route = createFileRoute("/_authenticated/magaza")({
   },
   head: () => ({ meta: [
     { title: "Market — MarkChat" },
-    { name: "description", content: "Jeton bakiyeni görüntüle; profil peti, çerçeve ve profil dekorasyonu satın al." },
+    { name: "description", content: "Jeton bakiyeni görüntüle; çerçeve, rozet, sohbet balonu ve profil dekorasyonu satın al." },
     { property: "og:title", content: "Market — MarkChat" },
-    { property: "og:description", content: "MarkChat jetonlarınla pet, çerçeve ve profil dekorasyonlarını keşfet." },
+    { property: "og:description", content: "MarkChat jetonlarınla çerçeve, rozet, sohbet balonu ve profil dekorasyonlarını keşfet." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
@@ -41,7 +44,8 @@ function FrameShop() {
   const { data: daily } = useSuspenseQuery(dailyJetonQuery(me.id));
   const [now, setNow] = useState<number | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
-  const [section, setSection] = useState<"pets" | "frames" | "decorations">("frames");
+  const { bolum } = Route.useSearch();
+  const section = SECTIONS.find(([key]) => key === bolum)?.[0] ?? "cerceveler";
   const [collection, setCollection] = useState(false);
   const selected = frameById(picked);
   const owned = selected ? wallet.ownedFrames.includes(selected.id) : false;
@@ -60,10 +64,9 @@ function FrameShop() {
     mutationFn: buyFrame,
     onSuccess: async (remaining, id) => {
       queryClient.setQueryData<Wallet>(walletQuery(me.id).queryKey, (current) => ({
+        ...current,
         balance: remaining,
         ownedFrames: [...new Set([...(current?.ownedFrames ?? []), id])],
-        ownedPets: current?.ownedPets ?? [],
-        ownedDecorations: current?.ownedDecorations ?? [],
       }));
       toast.success("Çerçeve satın alındı");
       try {
@@ -80,10 +83,9 @@ function FrameShop() {
     mutationFn: claimDailyJetons,
     onSuccess: async (result) => {
       queryClient.setQueryData<Wallet>(walletQuery(me.id).queryKey, (current) => ({
+        ...current,
         balance: result.balance,
         ownedFrames: current?.ownedFrames ?? [],
-        ownedPets: current?.ownedPets ?? [],
-        ownedDecorations: current?.ownedDecorations ?? [],
       }));
       await queryClient.invalidateQueries({ queryKey: ["daily-jeton"] });
       if (result.claimed) toast.success(`${result.reward} jeton kazandın`);
@@ -125,12 +127,14 @@ function FrameShop() {
         </Button>
       </section>
 
-      <div className="flex flex-wrap gap-1" role="group" aria-label="Market bölümü">
-        <Button variant={section === "pets" ? "secondary" : "ghost"} aria-pressed={section === "pets"} className="min-w-0 px-3" onClick={() => setSection("pets")}>Profil peti</Button>
-        <Button variant={section === "frames" ? "secondary" : "ghost"} aria-pressed={section === "frames"} className="min-w-0 px-3" onClick={() => setSection("frames")}>Çerçeveler</Button>
-        <Button variant={section === "decorations" ? "secondary" : "ghost"} aria-pressed={section === "decorations"} className="min-w-0 px-3" onClick={() => setSection("decorations")}>Profil dekorasyonu</Button>
-      </div>
-      {section === "pets" ? <PetShop /> : section === "decorations" ? <DecorationShop /> : <>
+      <nav aria-label="Market bölümü" className="flex flex-wrap gap-1">
+        {SECTIONS.map(([key, label]) => (
+          <Button key={key} asChild variant={section === key ? "secondary" : "ghost"} className="min-w-0 px-3">
+            <Link to="/magaza" search={{ bolum: key }} replace aria-current={section === key ? "page" : undefined}>{label}</Link>
+          </Button>
+        ))}
+      </nav>
+      {section === "rozetler" ? <BadgeShop /> : section === "balonlar" ? <BubbleShop /> : section === "dekorasyonlar" ? <DecorationShop /> : <>
       <div className="flex items-center gap-1 border-b border-border pb-3" role="group" aria-label="Mağaza görünümü">
         <Button variant={collection ? "ghost" : "secondary"} aria-pressed={!collection} onClick={() => setCollection(false)}>Tüm çerçeveler</Button>
         <Button variant={collection ? "secondary" : "ghost"} aria-pressed={collection} onClick={() => setCollection(true)}>Koleksiyonum · {wallet.ownedFrames.length}</Button>

@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { mediaUrlQuery } from "@/lib/data";
 import { playerAvatarUrl } from "@/lib/player-avatars";
 import { profileBackgroundUrl } from "@/lib/profile-backgrounds";
+import { decorationById } from "@/lib/decorations";
 import { frameById } from "@/lib/frames";
 import { initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -22,12 +23,15 @@ type AvatarPerson = {
   username: string;
   avatar_url: string | null;
   avatar_frame?: number | null;
+  /** Worn decoration; drawn small at the photo's top-right corner, above the frame when one is worn. */
+  profile_decoration?: number | null;
 };
 
 export function UserAvatar({ person, className }: { person: AvatarPerson; className?: string }) {
   const url = useMediaUrl(person.avatar_url);
   const label = person.display_name || person.username;
   const frame = frameById(person.avatar_frame);
+  const decoration = decorationById(person.profile_decoration);
   return (
     <span
       className={cn(
@@ -54,6 +58,16 @@ export function UserAvatar({ person, className }: { person: AvatarPerson; classN
             left: `${50 - frame.cx * frame.scale * 100}%`,
             top: `${50 - frame.cy * frame.scale * 100}%`,
           }}
+        />
+      ) : null}
+      {decoration ? (
+        <img
+          src={decoration.url}
+          alt=""
+          aria-hidden="true"
+          data-testid="avatar-decoration"
+          className="pointer-events-none absolute z-10 max-w-none select-none object-contain"
+          style={frame ? { width: "62%", height: "62%", right: "-26%", top: "-34%" } : { width: "52%", height: "52%", right: "-16%", top: "-16%" }}
         />
       ) : null}
     </span>

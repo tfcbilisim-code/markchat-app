@@ -18,6 +18,8 @@ const ITEMS = [
   { to: "/topluluk", label: "Topluluklar", icon: "menu-community" },
   { to: "/davet", label: "Arkadaşlarını Davet Et & Ödül Kazan", icon: "menu-invite" },
   { to: "/kuponlar", label: "Kuponlarım", icon: "menu-coupon" },
+  { to: "/minecraft", label: "Minecraft Dünyaları ve Modları", icon: "menu-minecraft" },
+  { to: "/engellenenler", label: "Engellenenler", icon: "menu-blocked" },
 ] as const;
 
 /** Desktop has no bottom bar, so its sidebar also carries the main sections. */
@@ -27,11 +29,6 @@ const MAIN = [
   { to: "/takim", label: "Takım bul", icon: "bottom-team" },
   { to: "/mesajlar", label: "Mesajlar", icon: "bottom-chat" },
   { to: "/bildirimler", label: "Bildirimler", icon: "notifications" },
-] as const;
-
-/** Recording tools, set apart under their own heading. */
-const LIVE = [
-  { to: "/ekran-kaydi", label: "Ekran Kaydı", icon: "menu-record" },
 ] as const;
 
 const ROW = "group h-14 w-full justify-start gap-4 rounded-none px-1 text-[1.05rem] font-normal hover:bg-sidebar-accent";
@@ -65,17 +62,6 @@ export function SidebarMenu({ unread, alerts = 0, main = false, onOpen, onSignOu
         ))}
       </div>
       <div className="mt-3 border-t border-border pt-3">
-        <p className="px-1 pb-1 text-xs font-light text-muted-foreground">Canlı kayıt</p>
-        {LIVE.map(({ to, label, icon }) => (
-          <Button key={to} asChild variant="ghost" className={ROW}>
-            <Link to={to} onClick={onOpen} activeProps={{ className: "text-primary" }}>
-              <SidebarIcon name={icon} className="size-10" />
-              <span className="min-w-0 flex-1 text-left">{label}</span>
-            </Link>
-          </Button>
-        ))}
-      </div>
-      <div className="mt-3 border-t border-border pt-3">
         <Button asChild variant="ghost" className="h-auto w-full justify-start rounded-none px-1 py-3 text-left hover:bg-sidebar-accent">
           <Link to="/ayarlar" onClick={onOpen}>
             <span className="min-w-0 flex-1">
@@ -102,7 +88,7 @@ export function SidebarMenu({ unread, alerts = 0, main = false, onOpen, onSignOu
         {help ? (
           <ul className="space-y-2 px-1 pb-3 text-sm text-muted-foreground">
             <li><strong className="text-foreground">Jeton:</strong> gönderi, yorum, beğeni, takipçi, günlük ödül, davet ve kuponla kazanılır.</li>
-            <li><strong className="text-foreground">Market:</strong> üstteki jeton düğmesinden çerçeve ve pet alabilirsin.</li>
+            <li><strong className="text-foreground">Market:</strong> üstteki jeton düğmesinden çerçeve, rozet, sohbet balonu ve profil dekorasyonu alabilirsin.</li>
             <li><strong className="text-foreground">NFT:</strong> 1000 jetona kendi NFT'ni oluşturur, istediğin fiyata satışa koyarsın.</li>
             <li><strong className="text-foreground">Seviye:</strong> XP kazandıkça yükselir; profilinde ve skor tahtasında görünür.</li>
           </ul>

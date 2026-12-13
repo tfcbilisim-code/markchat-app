@@ -83,6 +83,9 @@
   --color-bubble: var(--bubble);
   --color-bubble-foreground: var(--bubble-foreground);
   --color-verified: var(--verified);
+  --color-online: var(--online);
+  --color-worlds: var(--worlds);
+  --color-bubble-art: var(--bubble-art);
 }
 
 @theme {
@@ -131,6 +134,9 @@
   --bubble: oklch(1 0 0);
   --bubble-foreground: var(--background);
   --verified: #e75e43;
+  --online: #6fe01a;
+  --worlds: #6aa30f;
+  --bubble-art: #ffffff;
   --sidebar-foreground: oklch(0.965 0.012 75);
   --sidebar-primary: #e75e43;
   --sidebar-primary-foreground: oklch(0.17 0.03 50);
@@ -277,4 +283,32 @@
 @keyframes bubble-float {
   0%, 100% { translate: 0 0; }
   50% { translate: 0 -6px; }
+}
+
+/* Home: the multiplayer-worlds band fades from the page colour into green. */
+@utility bg-worlds {
+  background-image: linear-gradient(100deg, var(--background) 0%, color-mix(in oklab, var(--worlds) 55%, var(--background)) 55%, var(--worlds) 100%);
+}
+
+/* Home: the greeting band behind the quick share buttons. */
+@utility bg-greeting {
+  background-image: linear-gradient(100deg, color-mix(in oklab, var(--primary) 12%, var(--background)) 0%, color-mix(in oklab, var(--primary) 55%, var(--background)) 100%);
+}
+
+@keyframes splash-pop {
+  0% { opacity: 0; transform: scale(0.82); }
+  60% { opacity: 1; transform: scale(1.04); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes splash-rise {
+  0% { opacity: 0; transform: translateY(0.75rem); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@utility animate-splash-pop {
+  animation: splash-pop 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
+}
+@utility animate-splash-rise {
+  animation: splash-rise 0.5s 0.35s ease-out both;
+  @media (prefers-reduced-motion: reduce) { animation: none; }
 }

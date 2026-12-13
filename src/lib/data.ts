@@ -1,6 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
 import { alertedPosts } from "./notifications";
-import { presetAvatarPaths, type PresetAvatarGroup } from "./preset-avatars";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
@@ -54,7 +53,7 @@ export async function updateProfile(
   patch: Partial<
     Pick<
       Profile,
-      "username" | "display_name" | "bio" | "avatar_url" | "platform" | "favorite_games" | "cover_url" | "about_background_url" | "avatar_frame" | "profile_pet" | "profile_decoration" | "best_friend_id"
+      "username" | "display_name" | "bio" | "avatar_url" | "platform" | "favorite_games" | "cover_url" | "about_background_url" | "avatar_frame" | "profile_decoration" | "chat_bubble" | "profile_badge" | "devices"
     >
   >,
 ): Promise<void> {
@@ -77,26 +76,35 @@ export const xpQuery = (profileId: string) =>
 
 /* ---------- Jetons and frames ---------- */
 
-export type Wallet = { balance: number; ownedFrames: number[]; ownedPets?: number[]; ownedDecorations?: number[] };
+export type Wallet = { balance: number; ownedFrames: number[]; ownedDecorations?: number[]; ownedBubbles?: number[]; ownedBadges?: number[] };
 
 export const walletQuery = (meId: string) =>
   queryOptions({
     queryKey: ["wallet", meId],
     queryFn: async (): Promise<Wallet> => {
-      const [balance, owned, pets, decorations] = await Promise.all([
+      const [balance, owned, items, decorations] = await Promise.all([
         supabase.rpc("jeton_balance"),
         supabase.from("frame_purchases").select("frame").eq("user_id", meId),
-        supabase.from("pet_purchases").select("pet").eq("user_id", meId),
+        supabase.from("item_purchases").select("kind, item").eq("user_id", meId),
         supabase.from("decoration_purchases").select("decoration").eq("user_id", meId),
       ]);
-      fail(balance.error ?? owned.error ?? pets.error ?? decorations.error);
-      return { balance: balance.data ?? 0, ownedFrames: (owned.data ?? []).map((r) => r.frame), ownedPets: (pets.data ?? []).map((r) => r.pet), ownedDecorations: (decorations.data ?? []).map((r) => r.decoration) };
+      fail(balance.error ?? owned.error ?? items.error ?? decorations.error);
+      const of = (kind: string) => (items.data ?? []).filter((r) => r.kind === kind).map((r) => r.item);
+      return { balance: balance.data ?? 0, ownedFrames: (owned.data ?? []).map((r) => r.frame), ownedDecorations: (decorations.data ?? []).map((r) => r.decoration), ownedBubbles: of("bubble"), ownedBadges: of("badge") };
     },
   });
 
 /** Buys a frame with jetons; the database checks the balance and charges the price. */
 export async function buyFrame(frame: number): Promise<number> {
   const { data, error } = await supabase.rpc("buy_frame", { _frame: frame });
+  fail(error);
+  if (typeof data !== "number") throw new Error("Satın alma sonucu alınamadı; bakiyeni yenileyip kontrol et.");
+  return data;
+}
+
+/** Buys a chat bubble or a badge with jetons; the database knows the price and charges it. */
+export async function buyItem(kind: "bubble" | "badge", item: number): Promise<number> {
+  const { data, error } = await supabase.rpc("buy_item", { _kind: kind, _item: item });
   fail(error);
   if (typeof data !== "number") throw new Error("Satın alma sonucu alınamadı; bakiyeni yenileyip kontrol et.");
   return data;
@@ -172,18 +180,24 @@ export const mediaUrlQuery = (path: string) =>
     gcTime: 55 * 60_000,
   });
 
-/** Signed links for one group of ready-made profile photos. */
-export const presetAvatarsQuery = (group: PresetAvatarGroup) =>
-  queryOptions({
-    queryKey: ["preset-avatars", group],
-    queryFn: async (): Promise<{ path: string; url: string }[]> => {
-      const { data, error } = await supabase.storage.from("media").createSignedUrls(presetAvatarPaths(group), 60 * 60);
-      fail(error);
-      return (data ?? []).flatMap((row) => (row.path && row.signedUrl ? [{ path: row.path, url: row.signedUrl }] : []));
-    },
-    staleTime: 50 * 60_000,
-    gcTime: 55 * 60_000,
-  });
+/** Uploads a Minecraft world or add-on (up to 50 MB) to the caller's folder. */
+export async function uploadMcFile(userId: string, file: File): Promise<{ path: string; name: string; size: number }> {
+  const { mcExtension, mcFileProblem } = await import("./mc-files");
+  const problem = mcFileProblem(file);
+  if (problem) throw new Error(problem);
+  const path = `${userId}/${crypto.randomUUID()}.${mcExtension(file.name)}`;
+  const { error } = await supabase.storage.from("media").upload(path, file, { contentType: "application/octet-stream" });
+  fail(error);
+  return { path, name: file.name.slice(0, 120), size: file.size };
+}
+
+/** A short-lived link that downloads a shared file under its original name. */
+export async function fileDownloadUrl(path: string, name: string): Promise<string> {
+  const { data, error } = await supabase.storage.from("media").createSignedUrl(path, 10 * 60, { download: name });
+  fail(error);
+  if (!data?.signedUrl) throw new Error("İndirme bağlantısı oluşturulamadı");
+  return data.signedUrl;
+}
 
 /* ---------- Posts ---------- */
 
@@ -194,6 +208,8 @@ export type PostView = {
   /** Set for video posts; imagePath is then the cover frame. */
   videoPath: string | null;
   game: string | null;
+  /** A shared Minecraft world or add-on. */
+  file: { path: string; name: string; size: number } | null;
   createdAt: string;
   author: Author;
   likeCount: number;
@@ -201,7 +217,7 @@ export type PostView = {
   commentCount: number;
 };
 
-export type PostFilter = { scope: "all" | "following"; game: string; authorId?: string };
+export type PostFilter = { scope: "all" | "following"; game: string; authorId?: string; filesOnly?: boolean };
 
 async function fetchFollowingIds(meId: string): Promise<string[]> {
   const { data, error } = await supabase.from("follows").select("following_id").eq("follower_id", meId);
@@ -209,7 +225,29 @@ async function fetchFollowingIds(meId: string): Promise<string[]> {
   return (data ?? []).map((r) => r.following_id);
 }
 
-const POST_SELECT = `id, content, image_url, video_url, game, created_at, author:profiles!posts_author_id_fkey(${AUTHOR}), post_likes(user_id), comments(count)` as const;
+const POST_SELECT = `id, content, image_url, video_url, file_path, file_name, file_size, game, created_at, author:profiles!posts_author_id_fkey(${AUTHOR}), post_likes(user_id), comments(count)` as const;
+
+type PostRow = {
+  id: string; content: string; image_url: string | null; video_url: string | null; file_path: string | null; file_name: string | null; file_size: number | null;
+  game: string | null; created_at: string; author: Author; post_likes: { user_id: string }[]; comments: { count: number }[];
+};
+
+/** The one mapping from a post row to what every post view shows. */
+function toPostView(row: PostRow, meId: string): PostView {
+  return {
+    id: row.id,
+    content: row.content,
+    imagePath: row.image_url,
+    videoPath: row.video_url,
+    game: row.game,
+    file: row.file_path && row.file_name && row.file_size ? { path: row.file_path, name: row.file_name, size: row.file_size } : null,
+    createdAt: row.created_at,
+    author: row.author,
+    likeCount: row.post_likes.length,
+    likedByMe: row.post_likes.some((l) => l.user_id === meId),
+    commentCount: row.comments[0]?.count ?? 0,
+  };
+}
 
 async function fetchPosts(meId: string, filter: PostFilter): Promise<PostView[]> {
   let query = supabase
@@ -219,24 +257,14 @@ async function fetchPosts(meId: string, filter: PostFilter): Promise<PostView[]>
     .limit(60);
   if (filter.game) query = query.eq("game", filter.game);
   if (filter.authorId) query = query.eq("author_id", filter.authorId);
+  if (filter.filesOnly) query = query.not("file_path", "is", null);
   if (filter.scope === "following") {
     const ids = await fetchFollowingIds(meId);
     query = query.in("author_id", [...ids, meId]);
   }
   const { data, error } = await query;
   fail(error);
-  return (data ?? []).map((row) => ({
-    id: row.id,
-    content: row.content,
-    imagePath: row.image_url,
-        videoPath: row.video_url,
-    game: row.game,
-    createdAt: row.created_at,
-    author: row.author,
-    likeCount: row.post_likes.length,
-    likedByMe: row.post_likes.some((l) => l.user_id === meId),
-    commentCount: row.comments[0]?.count ?? 0,
-  }));
+  return (data ?? []).map((row) => toPostView(row, meId));
 }
 
 /** One post for the full-screen view; null when it was deleted. */
@@ -247,24 +275,13 @@ export const postQuery = (meId: string, id: string) =>
       const { data: row, error } = await supabase.from("posts").select(POST_SELECT).eq("id", id).maybeSingle();
       fail(error);
       if (!row) return null;
-      return {
-        id: row.id,
-        content: row.content,
-        imagePath: row.image_url,
-        videoPath: row.video_url,
-        game: row.game,
-        createdAt: row.created_at,
-        author: row.author,
-        likeCount: row.post_likes.length,
-        likedByMe: row.post_likes.some((l) => l.user_id === meId),
-        commentCount: row.comments[0]?.count ?? 0,
-      };
+      return toPostView(row, meId);
     },
   });
 
 export const postsQuery = (meId: string, filter: PostFilter) =>
   queryOptions({
-    queryKey: ["posts", meId, filter.scope, filter.game, filter.authorId ?? ""],
+    queryKey: ["posts", meId, filter.scope, filter.game, filter.authorId ?? "", filter.filesOnly ? "files" : ""],
     queryFn: () => fetchPosts(meId, filter),
   });
 
@@ -275,18 +292,7 @@ export const videoPostsQuery = (meId: string) =>
     queryFn: async (): Promise<PostView[]> => {
       const { data, error } = await supabase.from("posts").select(POST_SELECT).not("video_url", "is", null).order("created_at", { ascending: false }).limit(40);
       fail(error);
-      return (data ?? []).map((row) => ({
-        id: row.id,
-        content: row.content,
-        imagePath: row.image_url,
-        videoPath: row.video_url,
-        game: row.game,
-        createdAt: row.created_at,
-        author: row.author,
-        likeCount: row.post_likes.length,
-        likedByMe: row.post_likes.some((l) => l.user_id === meId),
-        commentCount: row.comments[0]?.count ?? 0,
-      }));
+      return (data ?? []).map((row) => toPostView(row, meId));
     },
   });
 
@@ -295,6 +301,7 @@ export async function createPost(input: {
   content: string;
   imagePath: string | null;
   videoPath?: string | null;
+  file?: { path: string; name: string; size: number } | null;
   game: string | null;
 }): Promise<void> {
   const { error } = await supabase.from("posts").insert({
@@ -303,6 +310,7 @@ export async function createPost(input: {
     image_url: input.imagePath,
     video_url: input.videoPath ?? null,
     game: input.game,
+    ...(input.file ? { file_path: input.file.path, file_name: input.file.name, file_size: input.file.size } : {}),
   });
   fail(error);
 }
@@ -426,7 +434,6 @@ export type ProfilePage = {
   posts: number;
   followedByMe: boolean;
   followsMe: boolean;
-  bestFriend: Author | null;
 };
 
 export const profilePageQuery = (meId: string, username: string) =>
@@ -440,7 +447,7 @@ export const profilePageQuery = (meId: string, username: string) =>
         .maybeSingle();
       fail(error);
       if (!profile) return null;
-      const [followers, following, posts, mine, theirs, friend] = await Promise.all([
+      const [followers, following, posts, mine, theirs] = await Promise.all([
         supabase.from("follows").select("*", { count: "exact", head: true }).eq("following_id", profile.id),
         supabase.from("follows").select("*", { count: "exact", head: true }).eq("follower_id", profile.id),
         supabase.from("posts").select("*", { count: "exact", head: true }).eq("author_id", profile.id),
@@ -451,11 +458,8 @@ export const profilePageQuery = (meId: string, username: string) =>
           .eq("following_id", profile.id)
           .maybeSingle(),
         supabase.from("follows").select("follower_id").eq("follower_id", profile.id).eq("following_id", meId).maybeSingle(),
-        profile.best_friend_id
-          ? supabase.from("profiles").select(AUTHOR).eq("id", profile.best_friend_id).maybeSingle()
-          : Promise.resolve({ data: null, error: null }),
       ]);
-      fail(followers.error ?? following.error ?? posts.error ?? mine.error ?? theirs.error ?? friend.error);
+      fail(followers.error ?? following.error ?? posts.error ?? mine.error ?? theirs.error);
       return {
         profile,
         followers: followers.count ?? 0,
@@ -463,7 +467,6 @@ export const profilePageQuery = (meId: string, username: string) =>
         posts: posts.count ?? 0,
         followedByMe: Boolean(mine.data),
         followsMe: Boolean(theirs.data),
-        bestFriend: friend.data,
       };
     },
   });
@@ -495,6 +498,7 @@ export const playersQuery = (meId: string, search: string) =>
         .from("profiles")
         .select("*")
         .neq("id", meId)
+        .eq("is_guest", false)
         .order("created_at", { ascending: false })
         .limit(40);
       const term = search.replace(/[,()%*\\"]/g, " ").trim();
@@ -596,10 +600,6 @@ export const unreadCountQuery = (meId: string) =>
   });
 
 
-export async function buyPet(pet: number): Promise<number> {
- const {data,error}=await supabase.rpc("buy_pet",{_pet:pet}); fail(error);
- if(typeof data!=="number") throw new Error("Satın alma sonucu alınamadı"); return data;
-}
 /* ---------- Communities, channels ---------- */
 
 export const communitiesQuery = (meId: string, search: string) =>
@@ -689,7 +689,7 @@ export const communityMessagesQuery = (communityId: string, channelId: string) =
     queryFn: async () => {
       const { data, error } = await supabase
         .from("community_messages")
-        .select(`*, author:profiles!community_messages_sender_id_fkey(${AUTHOR})`)
+        .select(`*, author:profiles!community_messages_sender_id_fkey(${AUTHOR}, chat_bubble)`)
         .eq("community_id", communityId)
         .eq("channel_id", channelId)
         .order("created_at", { ascending: false })
@@ -725,8 +725,26 @@ export async function deleteCommunity(id: string): Promise<void> {
   fail(error);
 }
 
-export const chatPreferenceQuery=(meId:string,otherId:string)=>queryOptions({queryKey:["chat-preference",meId,otherId],queryFn:async()=>{const {data,error}=await supabase.from("chat_preferences").select("*").eq("user_id",meId).eq("other_id",otherId).maybeSingle();fail(error);return data;}});
-export async function saveChatPreference(meId:string,otherId:string,background:string,imagePath:string|null=null){const {error}=await supabase.from("chat_preferences").upsert({user_id:meId,other_id:otherId,background,image_path:imagePath});fail(error);}
+/** The background of a one-to-one chat: whichever side set it last, so both see the same one. */
+export const chatPreferenceQuery = (meId: string, otherId: string) =>
+  queryOptions({
+    queryKey: ["chat-preference", meId, otherId],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("chat_preferences")
+        .select("*")
+        .or(`and(user_id.eq.${meId},other_id.eq.${otherId}),and(user_id.eq.${otherId},other_id.eq.${meId})`)
+        .order("updated_at", { ascending: false })
+        .limit(1);
+      fail(error);
+      return data?.[0] ?? null;
+    },
+    refetchInterval: 30_000,
+  });
+export async function saveChatPreference(meId: string, otherId: string, background: string, imagePath: string | null = null) {
+  const { error } = await supabase.from("chat_preferences").upsert({ user_id: meId, other_id: otherId, background, image_path: imagePath, updated_at: new Date().toISOString() });
+  fail(error);
+}
 export type AudioCall=Tables<"audio_calls">;
 export const audioCallsQuery=(meId:string,otherId:string)=>queryOptions({queryKey:["audio-calls",meId,otherId],queryFn:async()=>{const {data,error}=await supabase.from("audio_calls").select("*").or(`and(caller_id.eq.${meId},recipient_id.eq.${otherId}),and(caller_id.eq.${otherId},recipient_id.eq.${meId})`).in("status",["ringing","accepted"]).gt("created_at",new Date(Date.now()-60*60*1000).toISOString()).order("created_at",{ascending:false}).limit(1);fail(error);return data?.[0]??null;},refetchInterval:2000});
 export async function createAudioCall(meId:string,otherId:string,offer:string){const {data,error}=await supabase.from("audio_calls").insert({caller_id:meId,recipient_id:otherId,offer}).select().single();fail(error);if(!data)throw new Error("Arama başlatılamadı");return data;}
@@ -741,17 +759,19 @@ export type EventKind = "tournament" | "event";
 export type EventView = Omit<Tables<"events">, "owner_id"> & { owner: Author; count: number; joined: boolean };
 export type EventInput = { title: string; description: string; game: string | null; starts_at: string; max_players: number | null };
 
-export const eventsQuery = (meId: string, kind: EventKind) =>
+export const eventsQuery = (meId: string, kind: EventKind, communityId?: string) =>
   queryOptions({
-    queryKey: ["events", kind, meId],
+    queryKey: ["events", kind, meId, communityId ?? ""],
     queryFn: async (): Promise<EventView[]> => {
-      const { data, error } = await supabase
+      const base = supabase
         .from("events")
-        .select(`id, kind, title, description, game, starts_at, max_players, created_at, owner:profiles!events_owner_id_fkey(${AUTHOR}), event_participants(user_id)`)
+        .select(`id, kind, title, description, game, starts_at, max_players, created_at, community_id, owner:profiles!events_owner_id_fkey(${AUTHOR}), event_participants(user_id)`)
         .eq("kind", kind)
         .gte("starts_at", new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
         .order("starts_at", { ascending: true })
         .limit(100);
+      // Community events stay inside their community.
+      const { data, error } = await (communityId ? base.eq("community_id", communityId) : base.is("community_id", null));
       fail(error);
       return (data ?? []).map(({ event_participants, ...row }) => ({
         ...row,
@@ -761,8 +781,8 @@ export const eventsQuery = (meId: string, kind: EventKind) =>
     },
   });
 
-export async function createEvent(ownerId: string, kind: EventKind, input: EventInput): Promise<void> {
-  const { error } = await supabase.from("events").insert({ owner_id: ownerId, kind, ...input });
+export async function createEvent(ownerId: string, kind: EventKind, input: EventInput, communityId?: string): Promise<void> {
+  const { error } = await supabase.from("events").insert({ owner_id: ownerId, kind, ...input, ...(communityId ? { community_id: communityId } : {}) });
   fail(error);
 }
 
@@ -1350,4 +1370,92 @@ export async function shareGameRoom(hostId: string, input: { game: string; title
 export async function removeGameRoom(id: string) {
   const { error } = await supabase.from("game_rooms").delete().eq("id", id);
   fail(error);
+}
+
+/* ---------- Presence, supporters, relations, blocked list ---------- */
+
+/** Tells the database the signed-in player is here now; the database sets the time itself. */
+export async function touchPresence(meId: string): Promise<void> {
+  const { error } = await supabase.from("profiles").update({ last_seen_at: new Date().toISOString() }).eq("id", meId);
+  fail(error);
+}
+
+export type OnlinePlayer = Author & { cover_url: string | null; last_seen_at: string | null };
+
+/** Players seen in the last few minutes, newest first. */
+export const onlinePlayersQuery = (meId: string) =>
+  queryOptions({
+    queryKey: ["players", "online", meId],
+    queryFn: async (): Promise<OnlinePlayer[]> => {
+      const { ONLINE_WINDOW_MS } = await import("./presence");
+      const { data, error } = await supabase
+        .from("profiles")
+        .select(`${AUTHOR}, cover_url, last_seen_at`)
+        .eq("is_guest", false)
+        .neq("id", meId)
+        .gt("last_seen_at", new Date(Date.now() - ONLINE_WINDOW_MS).toISOString())
+        .order("last_seen_at", { ascending: false })
+        .limit(20);
+      fail(error);
+      return data ?? [];
+    },
+    refetchInterval: 60_000,
+  });
+
+export type Supporter = Author & { total: number };
+
+/** Players who sent this profile jetons, biggest total first. */
+export const supportersQuery = (profileId: string) =>
+  queryOptions({
+    queryKey: ["supporters", profileId],
+    queryFn: async (): Promise<Supporter[]> => {
+      const { data, error } = await supabase.rpc("profile_supporters", { _profile: profileId, _limit: 50 });
+      fail(error);
+      return data ?? [];
+    },
+    staleTime: 30_000,
+  });
+
+export type RelationView = { kind: string; person: Author };
+
+/** The people a player labelled on their own profile (best friend, sibling…). */
+export const relationsQuery = (profileId: string) =>
+  queryOptions({
+    queryKey: ["relations", profileId],
+    queryFn: async (): Promise<RelationView[]> => {
+      const { data, error } = await supabase
+        .from("profile_relations")
+        .select(`kind, created_at, person:profiles!profile_relations_other_id_fkey(${AUTHOR})`)
+        .eq("user_id", profileId)
+        .order("created_at", { ascending: true });
+      fail(error);
+      return (data ?? []).map((r) => ({ kind: r.kind, person: r.person }));
+    },
+  });
+
+export async function setRelation(meId: string, otherId: string, kind: string | null): Promise<void> {
+  const { error } = kind
+    ? await supabase.from("profile_relations").upsert({ user_id: meId, other_id: otherId, kind })
+    : await supabase.from("profile_relations").delete().eq("user_id", meId).eq("other_id", otherId);
+  fail(error);
+}
+
+/** Everyone the signed-in player blocked, newest first. */
+export const blockedPlayersQuery = (meId: string) =>
+  queryOptions({
+    queryKey: ["profile-relation", "blocked-list", meId],
+    queryFn: async (): Promise<Author[]> => {
+      const { data, error } = await supabase
+        .from("user_blocks")
+        .select(`created_at, person:profiles!user_blocks_blocked_id_fkey(${AUTHOR})`)
+        .eq("blocker_id", meId)
+        .order("created_at", { ascending: false });
+      fail(error);
+      return (data ?? []).map((r) => r.person);
+    },
+  });
+
+/** Opens a read-only guest session; the database refuses every write from it. */
+export async function signInAsGuest() {
+  return supabase.auth.signInAnonymously();
 }

@@ -1,11 +1,12 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { fallback, zodValidator } from "@tanstack/zod-adapter";
-import { Compass, Flame } from "lucide-react";
+import { Box, Compass, Flame } from "lucide-react";
 import { z } from "zod";
 
 import { DiscoverFeed } from "@/components/mc/discover-feed";
-import { HomeShowcase } from "@/components/mc/home-showcase";
+import { HomeTop } from "@/components/mc/home-top";
+import { openComposer } from "@/lib/compose";
 import { EmptyState, ListSkeleton, LoadError } from "@/components/mc/empty-state";
 import { GameChips } from "@/components/mc/game-picker";
 import { PostCard } from "@/components/mc/post-card";
@@ -35,7 +36,7 @@ export const Route = createFileRoute("/_authenticated/akis")({
   component: FeedPage,
 });
 
-const TABS = [["all", "Herkes"], ["following", "Takip"], ["discover", "Keşfet"]] as const;
+const TABS = [["all", "Herkes"], ["following", "Takip"], ["discover", "Keşfet"], ["minecraft", "Minecraft"]] as const;
 
 function FeedPage() {
   const me = useMe();
@@ -44,7 +45,8 @@ function FeedPage() {
   const { tab, game } = Route.useSearch();
   const scope = TABS.find(([key]) => key === tab)?.[0] ?? "all";
   const postScope = scope === "following" ? "following" : "all";
-  const posts = useQuery({ ...postsQuery(me.id, { scope: postScope, game }), enabled: scope === "all" || scope === "following" });
+  const filesOnly = scope === "minecraft";
+  const posts = useQuery({ ...postsQuery(me.id, filesOnly ? { scope: "all", game: "", filesOnly: true } : { scope: postScope, game }), enabled: scope !== "discover" });
 
   async function refreshFeed() {
     await queryClient.refetchQueries({
@@ -71,7 +73,11 @@ function FeedPage() {
   ) : posts.isError ? (
     <LoadError onRetry={() => void posts.refetch()} />
   ) : posts.data.length === 0 ? (
-    game ? (
+    filesOnly ? (
+      <EmptyState icon={Box} title="Henüz Minecraft paylaşımı yok" text="Dünyanı ya da modunu ilk sen paylaş; gönderi olarak akışta görünür.">
+        <button type="button" onClick={() => openComposer("minecraft")} className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Dünya / mod paylaş</button>
+      </EmptyState>
+    ) : game ? (
       <EmptyState icon={Flame} title={`${game} için henüz gönderi yok`} text="Bu oyunla ilgili ilk paylaşımı sen yap.">
         <Link to="/akis" search={(prev) => ({ ...prev, game: "" })} className="rounded-full border border-border px-4 py-2 text-sm font-semibold hover:border-primary">
           Filtreyi kaldır
@@ -98,7 +104,7 @@ function FeedPage() {
     <MobileFeedGestures onRefresh={refreshFeed} onSwipe={swipeTab}>
     <div className="mx-auto max-w-2xl space-y-4">
       <h1 className="sr-only">Akış</h1>
-      <HomeShowcase />
+      <HomeTop />
 
       <div className="panel flex overflow-hidden" role="tablist" aria-label="Akış türü">
         {TABS.map(([key, label]) => (
@@ -109,14 +115,14 @@ function FeedPage() {
         ))}
       </div>
 
-      <GameChips
+      {filesOnly ? null : <GameChips
         active={game}
         render={(g, className, label) => (
           <Link key={label} to="/akis" search={(prev) => ({ ...prev, game: g })} className={className}>
             {label}
           </Link>
         )}
-      />
+      />}
       {scope === "discover" ? <DiscoverFeed game={game} /> : postList}
     </div>
     </MobileFeedGestures>

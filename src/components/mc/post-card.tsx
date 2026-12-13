@@ -1,7 +1,7 @@
 import { invalidateActivityRewards } from "@/lib/activity-rewards";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Flame, Gamepad2, Maximize2, MessageCircle, MoreHorizontal, Play, Send, Trash2 } from "lucide-react";
+import { Download, Gamepad2, Heart, Loader2, Maximize2, MessageCircle, MoreHorizontal, Play, Send, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -18,15 +18,18 @@ import {
   commentsQuery,
   deleteComment,
   deletePost,
+  fileDownloadUrl,
   setLike,
   type PostView,
 } from "@/lib/data";
 import { timeAgo } from "@/lib/format";
+import { formatBytes, mcKindLabel } from "@/lib/mc-files";
 import { cn } from "@/lib/utils";
 
 import { canDeletePost } from "@/lib/moderation";
 
 import { useIsAdmin } from "./admin-actions";
+import { SidebarIcon } from "./sidebar-icon";
 import { useMe } from "./use-me";
 import { MediaImage, useMediaUrl, UserAvatar } from "./user-avatar";
 
@@ -34,6 +37,30 @@ function PostVideo({ path, posterPath }: { path: string; posterPath: string | nu
   const src = useMediaUrl(path);
   const poster = useMediaUrl(posterPath);
   return <video src={src ?? undefined} poster={poster ?? undefined} controls playsInline preload="metadata" className="mt-3 max-h-[80dvh] w-full bg-black" />;
+}
+
+/** A shared Minecraft world or add-on: downloading it under its own name lets the phone offer "open in Minecraft". */
+function PostFile({ file }: { file: NonNullable<PostView["file"]> }) {
+  const download = useMutation({
+    mutationFn: () => fileDownloadUrl(file.path, file.name),
+    onSuccess: (url) => { window.location.assign(url); },
+    onError: (e) => toast.error(e.message || "Dosya indirilemedi"),
+  });
+  return (
+    <div data-testid="post-file" className="mx-4 mt-3 space-y-3 rounded-2xl border border-border bg-secondary/60 p-3 sm:mx-5">
+      <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+        <SidebarIcon name="menu-minecraft" className="size-12" />
+        <div className="min-w-0">
+          <p className="truncate font-bold">{file.name}</p>
+          <p className="text-xs text-muted-foreground">{mcKindLabel(file.name)} · {formatBytes(file.size)}</p>
+        </div>
+      </div>
+      <Button type="button" className="w-full rounded-full font-bold" disabled={download.isPending} onClick={() => download.mutate()}>
+        {download.isPending ? <Loader2 className="animate-spin" /> : <Download />}İndir ve Minecraft’ta aç
+      </Button>
+      <p className="text-xs text-muted-foreground">İndirme bitince dosyaya dokun; telefonun “Minecraft ile aç” seçeneğini sunar ve oyun içe aktarır.</p>
+    </div>
+  );
 }
 
 /** A post in the feed; `expanded` is the full-screen view with the whole image and open comments. */
@@ -150,6 +177,8 @@ export function PostCard({ post, expanded = false, onDeleted }: { post: PostView
         )
       ) : null}
 
+      {post.file ? <PostFile file={post.file} /> : null}
+
       <div className="flex items-center gap-1 px-2 py-2 sm:px-3">
         <button
           type="button"
@@ -162,7 +191,7 @@ export function PostCard({ post, expanded = false, onDeleted }: { post: PostView
             liked ? "text-primary" : "text-muted-foreground",
           )}
         >
-          <Flame className={cn("size-5 transition-transform", liked && "scale-110 fill-primary")} />
+          <Heart className={cn("size-5 transition-transform", liked && "scale-110 fill-primary")} />
           <span>{likeCount}</span>
         </button>
         <button

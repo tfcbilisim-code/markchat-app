@@ -1,13 +1,15 @@
 import { invalidateActivityRewards } from "@/lib/activity-rewards";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ImagePlus, Loader2, X } from "lucide-react";
+import { Box, ImagePlus, Loader2, X } from "lucide-react";
 
 import { makeVideoPoster, videoProblem } from "@/lib/video-post";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { createPost, uploadImage, uploadVideo } from "@/lib/data";
+import { createPost, uploadImage, uploadMcFile, uploadVideo } from "@/lib/data";
+import type { ComposeMode } from "@/lib/compose";
+import { formatBytes, MC_ACCEPT, mcFileProblem, mcKindLabel } from "@/lib/mc-files";
 import { cn } from "@/lib/utils";
 
 import { GameSelect } from "./game-picker";
@@ -16,10 +18,12 @@ import { UserAvatar } from "./user-avatar";
 
 const MAX = 1000;
 
-export function Composer({ onDone }: { onDone?: () => void }) {
+export function Composer({ onDone, mode = "post" }: { onDone?: () => void; mode?: ComposeMode }) {
   const me = useMe();
   const queryClient = useQueryClient();
   const fileInput = useRef<HTMLInputElement>(null);
+  const mcInput = useRef<HTMLInputElement>(null);
+  const [mcFile, setMcFile] = useState<File | null>(null);
   const [content, setContent] = useState("");
   const [game, setGame] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -37,6 +41,13 @@ export function Composer({ onDone }: { onDone?: () => void }) {
 
   const publish = useMutation({
     mutationFn: async () => {
+      if (mcFile) {
+        // A Minecraft share is a normal post carrying the file; a picked image becomes its cover.
+        const shared = await uploadMcFile(me.id, mcFile);
+        const imagePath = file && !isVideo ? await uploadImage(me.id, file) : null;
+        await createPost({ authorId: me.id, content: content.trim(), imagePath, file: shared, game: game || "Minecraft" });
+        return;
+      }
       if (file && isVideo) {
         const poster = await makeVideoPoster(file);
         const videoPath = await uploadVideo(me.id, file);
@@ -51,6 +62,7 @@ export function Composer({ onDone }: { onDone?: () => void }) {
       setContent("");
       setGame("");
       setFile(null);
+      setMcFile(null);
       toast.success("Gönderin paylaşıldı");
       onDone?.();
       return Promise.all([
@@ -64,7 +76,7 @@ export function Composer({ onDone }: { onDone?: () => void }) {
   });
 
   const isVideo = file?.type.startsWith("video/") ?? false;
-  const canPublish = (content.trim().length > 0 || file !== null) && !publish.isPending;
+  const canPublish = (content.trim().length > 0 || file !== null || mcFile !== null) && !publish.isPending;
   const remaining = MAX - content.length;
 
   return (
@@ -85,7 +97,7 @@ export function Composer({ onDone }: { onDone?: () => void }) {
             onChange={(e) => setContent(e.target.value)}
             maxLength={MAX}
             rows={3}
-            placeholder="Bugün ne oynadın? Bir an, bir skor, bir taktik paylaş…"
+            placeholder={mode === "minecraft" ? "Dünyanı ya da modunu anlat: adı, sürümü, içinde neler var…" : "Bugün ne oynadın? Bir an, bir skor, bir taktik paylaş…"}
             aria-label="Gönderi metni"
             className="w-full resize-none bg-transparent text-[15px] leading-relaxed outline-hidden placeholder:text-muted-foreground"
           />
@@ -106,9 +118,37 @@ export function Composer({ onDone }: { onDone?: () => void }) {
               </button>
             </div>
           ) : null}
+          {mcFile ? (
+            <div className="mt-2 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border bg-secondary/60 p-3">
+              <Box className="size-7 text-primary" aria-hidden="true" />
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-semibold">{mcFile.name}</span>
+                <span className="block text-xs text-muted-foreground">{mcKindLabel(mcFile.name)} · {formatBytes(mcFile.size)}</span>
+              </span>
+              <button type="button" onClick={() => setMcFile(null)} aria-label="Minecraft dosyasını kaldır" className="rounded-full p-1.5 text-muted-foreground hover:text-foreground"><X className="size-4" /></button>
+            </div>
+          ) : mode === "minecraft" ? (
+            <p className="mt-2 text-xs text-muted-foreground">Aşağıdaki “Minecraft dosyası” düğmesiyle .mcworld, .mcpack, .mcaddon, .mctemplate ya da .zip dosyanı ekle (en fazla 50 MB).</p>
+          ) : null}
         </div>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-border pt-3">
+        <input
+          ref={mcInput}
+          type="file"
+          accept={MC_ACCEPT}
+          className="sr-only"
+          aria-label="Minecraft dünyası veya modu ekle"
+          onChange={(e) => {
+            const picked = e.target.files?.[0] ?? null;
+            e.target.value = "";
+            if (!picked) return;
+            const problem = mcFileProblem(picked);
+            if (problem) return void toast.error(problem);
+            setMcFile(picked);
+            if (file?.type.startsWith("video/")) setFile(null);
+          }}
+        />
         <input
           ref={fileInput}
           type="file"
@@ -119,6 +159,7 @@ export function Composer({ onDone }: { onDone?: () => void }) {
             const picked = e.target.files?.[0] ?? null;
             const problem = picked?.type.startsWith("video/") ? videoProblem(picked) : null;
             if (problem) toast.error(problem);
+            else if (picked?.type.startsWith("video/") && mcFile) toast.error("Minecraft dosyasına yalnızca kapak görseli eklenebilir");
             else setFile(picked);
             e.target.value = "";
           }}
@@ -131,6 +172,9 @@ export function Composer({ onDone }: { onDone?: () => void }) {
           onClick={() => fileInput.current?.click()}
         >
           <ImagePlus className="text-primary" /> Görsel / Video
+        </Button>
+        <Button type="button" variant={mode === "minecraft" && !mcFile ? "default" : "secondary"} size="sm" className="h-9 rounded-full" onClick={() => mcInput.current?.click()}>
+          <Box /> Minecraft dosyası
         </Button>
         <GameSelect value={game} onChange={setGame} placeholder="Oyun etiketi" className="w-auto min-w-36" />
         <span

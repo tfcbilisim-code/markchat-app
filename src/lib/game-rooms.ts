@@ -19,9 +19,9 @@ export const ROOM_COPY: Record<RoomGame, { label: string; field: string; placeho
   },
   roblox: {
     label: "Roblox",
-    field: "Harita bağlantısı",
-    placeholder: "https://www.roblox.com/games/123456/harita",
-    help: "Roblox’ta haritanın (deneyimin) sayfasını aç, bağlantısını kopyalayıp buraya yapıştır.",
+    field: "Roblox paylaşım bağlantısı",
+    placeholder: "https://www.roblox.com/share?code=…",
+    help: "Roblox’ta haritayı aç, Paylaş’a dokunup bağlantıyı kopyala ve buraya yapıştır. Bağlantı https://www.roblox.com/share ile başlamalı.",
   },
 };
 
@@ -49,6 +49,11 @@ export function parseRoomTarget(game: RoomGame, value: string): string | null {
     const url = new URL(input.includes("://") ? input : `https://${input}`);
     if (url.protocol !== "https:" || url.port || url.username || url.password) return null;
     if (!["www.roblox.com", "roblox.com", "web.roblox.com"].includes(url.hostname)) return null;
+    if (/^\/share\/?$/.test(url.pathname)) {
+      const code = url.searchParams.get("code") ?? "";
+      const type = url.searchParams.get("type") ?? "ExperienceDetails";
+      return /^[A-Za-z0-9]{6,64}$/.test(code) && /^[A-Za-z]{1,40}$/.test(type) ? `share:${code}:${type}` : null;
+    }
     const match = /^(?:\/[a-z]{2}(?:-[a-z]{2})?)?\/games\/(\d{1,20})(?:\/|$)/.exec(url.pathname);
     return match?.[1] ?? null;
   } catch {
@@ -83,7 +88,7 @@ export const roomShareSchema = z
 const ROOM_ERRORS: Record<RoomGame, string> = {
   minecraft: "Microsoft oyuncu etiketini ya da geçerli bir sunucu adresi yaz. Örnek: oyun.sunucum.com:19132",
   among_us: "Oda kodu 4 ya da 6 harf olmalı.",
-  roblox: "Roblox harita sayfasının bağlantısını yapıştır (roblox.com/games/…).",
+  roblox: "Roblox’tan kopyaladığın paylaşım bağlantısını yapıştır (https://www.roblox.com/share?code=…).",
 };
 
 /** True for addresses that only work on the same network (home Wi-Fi). */
@@ -97,8 +102,11 @@ export function minecraftJoinUrl(title: string, target: string): string {
   return `minecraft://?addExternalServer=${encodeURIComponent(title.replace(/\|/g, " "))}|${target}`;
 }
 
-export function robloxUrl(placeId: string): string {
-  return `https://www.roblox.com/games/${placeId}`;
+/** Opens a stored Roblox target: a share link (share:code:type) or an older map id. */
+export function robloxUrl(target: string): string {
+  const share = /^share:([A-Za-z0-9]{6,64}):([A-Za-z]{1,40})$/.exec(target);
+  if (share) return `https://www.roblox.com/share?code=${share[1]}&type=${share[2]}`;
+  return `https://www.roblox.com/games/${target}`;
 }
 
 /** Cleans a Microsoft (Xbox) gamertag, or null when it cannot be one. */

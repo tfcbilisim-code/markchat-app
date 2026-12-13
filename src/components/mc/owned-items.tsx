@@ -6,13 +6,13 @@ import { updateProfile, walletQuery } from "@/lib/data";
 import { DECORATIONS } from "@/lib/decorations";
 import { FRAMES } from "@/lib/frames";
 import { MARKET_GRID } from "@/lib/market";
-import { PETS } from "@/lib/pets";
+import { CHAT_BUBBLES, SHOP_BADGES } from "@/lib/shop-items";
 import { cn } from "@/lib/utils";
 
 import { useMe } from "./use-me";
 import { UserAvatar } from "./user-avatar";
 
-type Field = "avatar_frame" | "profile_pet" | "profile_decoration";
+type Field = "avatar_frame" | "profile_decoration" | "chat_bubble" | "profile_badge";
 
 /** Everything bought in the market, worn or taken off from the profile editor. Buying stays in the market. */
 export function OwnedItems() {
@@ -21,16 +21,17 @@ export function OwnedItems() {
   const wallet = useQuery(walletQuery(me.id));
   const wear = useMutation({
     mutationFn: ({ field, id }: { field: Field; id: number | null }) =>
-      updateProfile(me.id, field === "avatar_frame" ? { avatar_frame: id } : field === "profile_pet" ? { profile_pet: id } : { profile_decoration: id }),
+      updateProfile(me.id, field === "avatar_frame" ? { avatar_frame: id } : field === "chat_bubble" ? { chat_bubble: id } : field === "profile_badge" ? { profile_badge: id } : { profile_decoration: id }),
     onSuccess: async () => {
       toast.success("Profilin güncellendi");
-      await Promise.all(["wallet", "me", "profile", "posts"].map((key) => client.invalidateQueries({ queryKey: [key] })));
+      await Promise.all(["wallet", "me", "profile", "posts", "community-messages"].map((key) => client.invalidateQueries({ queryKey: [key] })));
     },
     onError: (e) => toast.error(e.message),
   });
   const groups: { field: Field; title: string; worn: number | null; items: { id: number; name: string; url: string }[] }[] = [
     { field: "avatar_frame", title: "Çerçevelerim", worn: me.avatar_frame, items: FRAMES.filter((f) => wallet.data?.ownedFrames.includes(f.id)) },
-    { field: "profile_pet", title: "Petlerim", worn: me.profile_pet, items: PETS.filter((p) => wallet.data?.ownedPets?.includes(p.id)) },
+    { field: "profile_badge", title: "Rozetlerim", worn: me.profile_badge, items: SHOP_BADGES.filter((b) => wallet.data?.ownedBadges?.includes(b.id)) },
+    { field: "chat_bubble", title: "Sohbet balonlarım", worn: me.chat_bubble, items: CHAT_BUBBLES.filter((b) => wallet.data?.ownedBubbles?.includes(b.id)) },
     { field: "profile_decoration", title: "Dekorasyonlarım", worn: me.profile_decoration, items: DECORATIONS.filter((d) => wallet.data?.ownedDecorations?.includes(d.id)) },
   ];
   const empty = groups.every((g) => g.items.length === 0);
@@ -45,7 +46,7 @@ export function OwnedItems() {
       ) : wallet.isError ? (
         <p className="text-xs text-destructive">Satın aldıkların yüklenemedi.</p>
       ) : empty ? (
-        <p className="text-xs text-muted-foreground">Henüz çerçeve, pet veya dekorasyon almadın. Marketten aldıkların burada görünür.</p>
+        <p className="text-xs text-muted-foreground">Henüz çerçeve, rozet, sohbet balonu veya dekorasyon almadın. Marketten aldıkların burada görünür.</p>
       ) : (
         <>
           <p className="text-xs text-muted-foreground">Takmak için dokun; takılı olana yeniden dokunursan çıkar.</p>

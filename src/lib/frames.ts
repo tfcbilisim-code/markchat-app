@@ -26,6 +26,9 @@ import f25 from "@/assets/frames-v3/frame-25.png.asset.json";
 import f26 from "@/assets/frames-v3/frame-26.png.asset.json";
 import f27 from "@/assets/frames-v3/frame-27.png.asset.json";
 import f28 from "@/assets/frames-v3/frame-28.png.asset.json";
+import f29 from "@/assets/shop/frame-29.png.asset.json";
+import f30 from "@/assets/shop/frame-30.png.asset.json";
+import f31 from "@/assets/shop/frame-31.png.asset.json";
 
 /**
  * scale: frame image width as a multiple of the avatar diameter, measured so the ring's inner edge
@@ -64,6 +67,9 @@ export const FRAMES: AvatarFrame[] = [
   { id: 26, name: "Mavi Halka", url: f26.url, scale: 1.166, cx: 0.5, cy: 0.5, price: 0 },
   { id: 27, name: "Mor Halka", url: f27.url, scale: 1.16, cx: 0.5, cy: 0.5, price: 0 },
   { id: 28, name: "Kırmızı Halka", url: f28.url, scale: 1.156, cx: 0.5, cy: 0.5, price: 0 },
+  { id: 29, name: "Noel Baba", url: f29.url, scale: 1.568, cx: 0.515, cy: 0.484, price: 300 },
+  { id: 30, name: "Yılbaşı Çelengi", url: f30.url, scale: 1.634, cx: 0.51, cy: 0.513, price: 300 },
+  { id: 31, name: "Kar Gecesi", url: f31.url, scale: 1.538, cx: 0.49, cy: 0.45, price: 300 },
 ];
 
 /** Shop order: the free frames come first. */

@@ -8,7 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
-import { displaySettingsQuery, notificationsQuery, notificationsSeenQuery, unreadCountQuery } from "@/lib/data";
+import { displaySettingsQuery, notificationsQuery, notificationsSeenQuery, touchPresence, unreadCountQuery } from "@/lib/data";
+import { onComposeRequest, type ComposeMode } from "@/lib/compose";
+import { PRESENCE_BEAT_MS } from "@/lib/presence";
 import { unseenCount } from "@/lib/notifications";
 import { applyDisplay } from "@/lib/display";
 import { hapticTap } from "@/lib/mobile-gestures";
@@ -56,6 +58,19 @@ export function AppShell({ children }: { children: ReactNode }) {
   const alerts = notifications && seenAt !== undefined ? unseenCount(notifications, seenAt) : 0;
 
   const [composing, setComposing] = useState(false);
+  const [composeMode, setComposeMode] = useState<ComposeMode>("post");
+  // Home buttons ask for the composer through the compose bus.
+  useEffect(() => onComposeRequest((mode) => { setComposeMode(mode); setComposing(true); }), []);
+
+  // While the app is open the player counts as online; guests are never listed.
+  useEffect(() => {
+    if (me.is_guest) return;
+    const beat = () => { if (document.visibilityState === "visible") void touchPresence(me.id).catch(() => undefined); };
+    beat();
+    const timer = window.setInterval(beat, PRESENCE_BEAT_MS);
+    document.addEventListener("visibilitychange", beat);
+    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", beat); };
+  }, [me.id, me.is_guest]);
   const [creating, setCreating] = useState(false);
   const { data: display } = useQuery(displaySettingsQuery(me.id));
   useEffect(() => {
@@ -188,7 +203,15 @@ export function AppShell({ children }: { children: ReactNode }) {
         </aside>
 
         <main className="min-w-0 px-4 pb-28 pt-5 lg:px-0 lg:pb-10 lg:pt-6">
-          {!me.onboarded ? (
+          {me.is_guest ? (
+            <div role="status" className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-primary/50 bg-primary/10 px-4 py-3 text-sm">
+              <span className="min-w-0">
+                <span className="block font-bold text-primary">Misafir olarak geziyorsun</span>
+                <span className="block text-muted-foreground">Paylaşmak, mesajlaşmak ve takip etmek için hesap oluştur.</span>
+              </span>
+              <Button size="sm" className="rounded-full font-bold" onClick={() => void handleSignOut()}>Hesap oluştur</Button>
+            </div>
+          ) : !me.onboarded ? (
             <Link
               to="/profil-duzenle"
               className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-primary/50 bg-primary/10 px-4 py-3 text-sm hover:bg-primary/15"
@@ -217,11 +240,11 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       {/* The + button opens the create menu; posts are written from it, not on the feed. */}
-      <CreateMenu open={creating} onOpenChange={setCreating} onPost={() => setComposing(true)} />
+      <CreateMenu open={creating} onOpenChange={setCreating} onPost={() => { setComposeMode("post"); setComposing(true); }} />
       <Dialog open={composing} onOpenChange={setComposing}>
         <DialogContent aria-describedby={undefined} className="max-h-[90dvh] overflow-y-auto p-4 pt-10 sm:max-w-xl">
-          <DialogTitle className="sr-only">Gönderi paylaş</DialogTitle>
-          <Composer onDone={() => setComposing(false)} />
+          <DialogTitle className="sr-only">{composeMode === "minecraft" ? "Minecraft dünyası veya modu paylaş" : "Gönderi paylaş"}</DialogTitle>
+          <Composer key={composeMode} mode={composeMode} onDone={() => setComposing(false)} />
         </DialogContent>
       </Dialog>
 
