@@ -83,11 +83,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" },
       { title: "MarkChat — Oyuncuların sosyal ağı" },
       { name: "description", content: "MarkChat: oyun anlarını paylaş, takım arkadaşı bul, oyuncularla mesajlaş." },
       { name: "author", content: "MarkChat" },
-      { name: "theme-color", content: "#111113" },
+      { name: "theme-color", content: "#232532" },
+      { name: "color-scheme", content: "only dark" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "MarkChat" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },

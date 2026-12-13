@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Apply exact #232532 main background and #E75E43 accents, matching manifest/head colours, automatic-dark-mode protection and requested mobile zoom restrictions; manual themes, scrolling and selectable text sizes preserved. Nine tests and mobile browser checks passed; physical Android night filters and actual pinch-zoom overrides not tested.
 - [x] Remove the floating bubble, its settings switch and all ready-made profile-photo choices; preserve photo uploads and existing avatars.
 - [x] Phone gestures: pull-to-refresh, horizontal feed-tab swipes and supported-device touch feedback; two threshold tests and mobile browser checks passed. Real phone vibration not tested.
 - [x] User-supplied Android APK: public download with official logo on sign-in and side panels, hidden in installed app windows; real Android installation not tested.

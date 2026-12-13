@@ -38,6 +38,10 @@ export function applyDisplay(settings: DisplaySettings): void {
   const root = document.documentElement;
   root.dataset["theme"] = settings.theme;
   root.style.fontSize = `${settings.ui_scale}%`;
+  // Keep the browser's automatic recolouring off without overriding a chosen white theme.
+  document.querySelector('meta[name="color-scheme"]')?.setAttribute(
+    "content", settings.theme === "light" ? "only light" : "only dark",
+  );
   try {
     window.localStorage.setItem(KEY, JSON.stringify(settings));
   } catch {
