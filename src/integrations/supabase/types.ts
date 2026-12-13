@@ -1367,6 +1367,7 @@ export type Database = {
           display_name: string
           favorite_games: string[]
           id: string
+          is_guest: boolean
           onboarded: boolean
           platform: string | null
           profile_decoration: number | null
@@ -1385,6 +1386,7 @@ export type Database = {
           display_name?: string
           favorite_games?: string[]
           id: string
+          is_guest?: boolean
           onboarded?: boolean
           platform?: string | null
           profile_decoration?: number | null
@@ -1402,6 +1404,7 @@ export type Database = {
           display_name?: string
           favorite_games?: string[]
           id?: string
+          is_guest?: boolean
           onboarded?: boolean
           platform?: string | null
           profile_decoration?: number | null
@@ -1598,6 +1601,7 @@ export type Database = {
         Returns: boolean
       }
       is_banned: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_guest: { Args: Record<PropertyKey, never>; Returns: boolean }
       jeton_balance: { Args: Record<PropertyKey, never>; Returns: number }
       leaderboard: {
         Args: { _limit?: number }

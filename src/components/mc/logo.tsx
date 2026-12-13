@@ -1,4 +1,4 @@
-import mark from "@/assets/brand/markchat-mark.png.asset.json";
+import mark from "@/assets/brand/markchat-mark-2.png.asset.json";
 import { cn } from "@/lib/utils";
 
 /** The MarkChat speech-bubble mark from the official logo. */

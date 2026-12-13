@@ -197,6 +197,13 @@
       "when": 1797100082969,
       "tag": "0027_post_videos_and_minecraft_gamertag",
       "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1797122633975,
+      "tag": "0028_guest_accounts_read_only",
+      "breakpoints": true
     }
   ]
 }
