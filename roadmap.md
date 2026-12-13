@@ -9,7 +9,8 @@
 - [x] Replace LiveKit multistream with YouTube/Twitch embedded broadcasts, persisted owner-only listings and safe player links; six validation tests and desktop/mobile share, reload, watch, home and removal checks passed with a temporary listing removed afterwards. Actual external live playback awaits a real embeddable broadcast.
 - [x] Require an external platform for broadcasting while retaining MarkChat visibility; 16 streaming tests pass and phone guidance checked. Real platform delivery still waits on the user's destinations and permissions.
 - [x] Add AdSense publisher ownership verification to the site head without starting ad tracking
-- [ ] Show AdSense in-feed ads; waits on: the user's in-feed ad unit code (data-ad-slot), Google site approval and advertising consent setup
+- [x] Add public ads.txt for the user's AdSense publisher account; verify the file and existing ownership meta tag in the running app without starting ad requests.
+- [ ] Show AdSense in-feed ads (slot 6639943736, layout key -6t+ed+2i-1n-4w); waits on: Google site approval and advertising consent setup (Google-certified CMP where required). Do not load the ad script before consent setup.
 - [x] Remove Lovable sign-in button; enable email signup with automatic confirmation and existing player profiles (43 tests passed; browser checked signup submission and missing-session safety; no real email account created)
 - [x] Move frame purchases to a separate shop, use uploaded reference icons, and verify jeton spending and activity balance updates
 - [x] Restyle sidebar from uploaded references with expanded real profile stats, XP, wallet and grouped colorful navigation
