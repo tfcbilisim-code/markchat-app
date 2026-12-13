@@ -89,6 +89,7 @@ export type Database = {
           background: string
           image_path: string | null
           other_id: string
+          updated_at: string
           user_id: string
         }
         ComputedFields: never
@@ -96,12 +97,14 @@ export type Database = {
           background?: string
           image_path?: string | null
           other_id: string
+          updated_at?: string
           user_id: string
         }
         Update: {
           background?: string
           image_path?: string | null
           other_id?: string
+          updated_at?: string
           user_id?: string
         }
         Relationships: [
@@ -629,6 +632,7 @@ export type Database = {
       }
       events: {
         Row: {
+          community_id: string | null
           created_at: string
           description: string
           game: string | null
@@ -641,6 +645,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          community_id?: string | null
           created_at?: string
           description?: string
           game?: string | null
@@ -652,6 +657,7 @@ export type Database = {
           title: string
         }
         Update: {
+          community_id?: string | null
           created_at?: string
           description?: string
           game?: string | null
@@ -663,6 +669,13 @@ export type Database = {
           title?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "events_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "events_owner_id_fkey"
             columns: ["owner_id"]
@@ -805,6 +818,39 @@ export type Database = {
           {
             foreignKeyName: "game_rooms_host_id_fkey"
             columns: ["host_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      item_purchases: {
+        Row: {
+          created_at: string
+          item: number
+          kind: string
+          price: number
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          item: number
+          kind: string
+          price: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          item?: number
+          kind?: string
+          price?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "item_purchases_user_id_fkey"
+            columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["id"]
@@ -1287,6 +1333,9 @@ export type Database = {
           author_id: string
           content: string
           created_at: string
+          file_name: string | null
+          file_path: string | null
+          file_size: number | null
           game: string | null
           id: string
           image_url: string | null
@@ -1297,6 +1346,9 @@ export type Database = {
           author_id: string
           content?: string
           created_at?: string
+          file_name?: string | null
+          file_path?: string | null
+          file_size?: number | null
           game?: string | null
           id?: string
           image_url?: string | null
@@ -1306,6 +1358,9 @@ export type Database = {
           author_id?: string
           content?: string
           created_at?: string
+          file_name?: string | null
+          file_path?: string | null
+          file_size?: number | null
           game?: string | null
           id?: string
           image_url?: string | null
@@ -1355,6 +1410,43 @@ export type Database = {
           },
         ]
       }
+      profile_relations: {
+        Row: {
+          created_at: string
+          kind: string
+          other_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          kind: string
+          other_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          kind?: string
+          other_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_relations_other_id_fkey"
+            columns: ["other_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profile_relations_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           about_background_url: string | null
@@ -1362,14 +1454,18 @@ export type Database = {
           avatar_url: string | null
           best_friend_id: string | null
           bio: string
+          chat_bubble: number | null
           cover_url: string | null
           created_at: string
+          devices: string[]
           display_name: string
           favorite_games: string[]
           id: string
           is_guest: boolean
+          last_seen_at: string | null
           onboarded: boolean
           platform: string | null
+          profile_badge: number | null
           profile_decoration: number | null
           profile_pet: number | null
           username: string
@@ -1381,14 +1477,18 @@ export type Database = {
           avatar_url?: string | null
           best_friend_id?: string | null
           bio?: string
+          chat_bubble?: number | null
           cover_url?: string | null
           created_at?: string
+          devices?: string[]
           display_name?: string
           favorite_games?: string[]
           id: string
           is_guest?: boolean
+          last_seen_at?: string | null
           onboarded?: boolean
           platform?: string | null
+          profile_badge?: number | null
           profile_decoration?: number | null
           profile_pet?: number | null
           username: string
@@ -1399,14 +1499,18 @@ export type Database = {
           avatar_url?: string | null
           best_friend_id?: string | null
           bio?: string
+          chat_bubble?: number | null
           cover_url?: string | null
           created_at?: string
+          devices?: string[]
           display_name?: string
           favorite_games?: string[]
           id?: string
           is_guest?: boolean
+          last_seen_at?: string | null
           onboarded?: boolean
           platform?: string | null
+          profile_badge?: number | null
           profile_decoration?: number | null
           profile_pet?: number | null
           username?: string
@@ -1560,6 +1664,7 @@ export type Database = {
       blocked_with: { Args: { _other: string }; Returns: boolean }
       buy_decoration: { Args: { _decoration: number }; Returns: number }
       buy_frame: { Args: { _frame: number }; Returns: number }
+      buy_item: { Args: { _item: number; _kind: string }; Returns: number }
       buy_nft: { Args: { _nft: string }; Returns: number }
       buy_pet: { Args: { _pet: number }; Returns: number }
       claim_daily_jetons: {
@@ -1602,6 +1707,7 @@ export type Database = {
       }
       is_banned: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_guest: { Args: Record<PropertyKey, never>; Returns: boolean }
+      item_price: { Args: { _item: number; _kind: string }; Returns: number }
       jeton_balance: { Args: Record<PropertyKey, never>; Returns: number }
       leaderboard: {
         Args: { _limit?: number }
@@ -1615,6 +1721,17 @@ export type Database = {
         }[]
       }
       open_level_gift: { Args: { _level: number }; Returns: number }
+      profile_supporters: {
+        Args: { _limit?: number; _profile: string }
+        Returns: {
+          avatar_frame: number
+          avatar_url: string
+          display_name: string
+          id: string
+          total: number
+          username: string
+        }[]
+      }
       profile_xp: { Args: { _id: string }; Returns: number }
       redeem_coupon: { Args: { _code: string }; Returns: number }
       set_nft_price: {

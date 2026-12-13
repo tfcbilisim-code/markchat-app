@@ -94,3 +94,15 @@
 - [x] Removed the refresh button from the home feed (pull-to-refresh stays)
 - [x] Orange button/highlight colour set to #E75D43 in all themes
 - [x] Orange verified tick, video posts with reels-style viewer in Keşfet, Minecraft gamertag rooms, rooms on profiles, owned items in the profile editor, no refresh wording on home
+
+## Big update (owner list, 13 Dec)
+- [ ] 1. Sign-in: remove Google, guest entry button, 5 ready profiles + backgrounds only at sign-up, splash animation, 3D APK icon on the download card
+- [ ] 2. Side panel: 12 uploaded 3D icons, Engellenenler page, remove screen recording everywhere
+- [ ] 3. + menu per reference (Oyunlar, Editör, Gönderi, Turnuva, Eşleşme; Minecraft/Among Us/Roblox; Roblox asks for https://www.roblox.com/share link)
+- [ ] 4. Home per reference: search, new-year banner, player rings, greeting + quick share buttons, green multiplayer-worlds area, posts below
+- [ ] 5. Posts: heart like icon; Minecraft world/mod shares shown as posts with download
+- [ ] 6. Profile per reference: 4-column stats box, online state, supporters (jeton senders) under the bio, relationship labels set from own About, device list, decoration at avatar corner
+- [ ] 7. 3D verified tick image; level badge per level tier
+- [ ] 8. Market: Çerçeveler / Rozetler / Sohbet balonları / Profil dekorasyonları; pets removed; uploaded Christmas frames, badges, bubbles and 2027 decorations
+- [ ] 9. Communities: Sohbet + Olaylar instead of Kanallar; chat backgrounds (photos too) visible to all members; worn chat bubbles visible in DMs, groups and communities
+- [ ] 10. Team search: free player count (typing 4 must stay 4)
