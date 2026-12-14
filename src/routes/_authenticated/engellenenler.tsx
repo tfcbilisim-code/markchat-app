@@ -52,7 +52,7 @@ function BlockedPage() {
               <Link to="/u/$username" params={{ username: person.username }} search={{ tab: "hakkinda" }} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
                 <UserAvatar person={person} className="size-11" />
                 <span className="min-w-0">
-                  <span className="block truncate font-semibold">{person.display_name || person.username}</span>
+                  <span className="block truncate font-semibold">{person.username}</span>
                   <span className="block truncate text-xs text-muted-foreground">@{person.username}</span>
                 </span>
               </Link>

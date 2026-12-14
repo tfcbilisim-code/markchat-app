@@ -45,7 +45,7 @@ export function AdminActions({ profile }: { profile: Pick<Profile, "id" | "usern
   const removeAccount = useServerFn(adminDeleteAccount);
   const verified = targetBadges.includes("verified");
   const banned = ban.data === true;
-  const name = profile.display_name || profile.username;
+  const name = profile.username;
 
   const verify = useMutation({
     mutationFn: (next: boolean) => setVerified(profile.id, next),

@@ -107,7 +107,7 @@ export function EventBoard({ kind }: { kind: EventKind }) {
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
                   <Link to="/u/$username" params={{ username: ev.owner.username }} className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
                     <UserAvatar person={ev.owner} className="size-7 text-[10px]" />
-                    <span className="truncate">{ev.owner.display_name || ev.owner.username}</span>
+                    <span className="truncate">{ev.owner.username}</span>
                   </Link>
                   {ev.joined ? (
                     <Button variant="secondary" disabled={join.isPending} onClick={() => join.mutate({ id: ev.id, join: false })}>Ayrıl</Button>

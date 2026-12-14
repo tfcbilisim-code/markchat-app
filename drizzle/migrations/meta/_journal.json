@@ -211,6 +211,13 @@
       "when": 1797194005969,
       "tag": "0029_big_update_shop_relations_presence_files",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1797207209697,
+      "tag": "0030_signup_username_and_animated_chat_backgrounds",
+      "breakpoints": true
     }
   ]
 }

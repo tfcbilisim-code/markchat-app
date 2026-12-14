@@ -120,7 +120,7 @@ function DiscoverPage() {
               >
                 <UserAvatar person={p} className="size-12" />
                 <span className="min-w-0">
-                  <span className="flex min-w-0 items-center gap-1 font-semibold"><span className="truncate">{p.display_name || p.username}</span><UserBadges userId={p.id} /></span>
+                  <span className="flex min-w-0 items-center gap-1 font-semibold"><span className="truncate">{p.username}</span><UserBadges userId={p.id} /></span>
                   <span className="block truncate text-xs text-muted-foreground">@{p.username}</span>
                 </span>
               </Link>

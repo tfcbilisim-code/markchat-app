@@ -92,7 +92,7 @@ export function PostCard({ post, expanded = false, onDeleted }: { post: PostView
   return (
     <article className={expanded ? "overflow-hidden" : "panel overflow-hidden"}>
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 pt-4 sm:px-5">
-        <Link to="/u/$username" params={{ username: post.author.username }} aria-label={`${post.author.display_name || post.author.username} profili`}>
+        <Link to="/u/$username" params={{ username: post.author.username }} aria-label={`${post.author.username} profili`}>
           <UserAvatar person={post.author} className="size-11" />
         </Link>
         <div className="min-w-0">
@@ -101,7 +101,7 @@ export function PostCard({ post, expanded = false, onDeleted }: { post: PostView
             params={{ username: post.author.username }}
             className="flex min-w-0 items-center gap-1 font-semibold hover:text-primary"
           >
-            <span className="truncate">{post.author.display_name || post.author.username}</span>
+            <span className="truncate">{post.author.username}</span>
             <UserBadges userId={post.author.id} />
           </Link>
           <p className="truncate text-xs text-muted-foreground">
@@ -164,13 +164,13 @@ export function PostCard({ post, expanded = false, onDeleted }: { post: PostView
       ) : post.imagePath ? (
         expanded ? (
           <div className="mt-3 bg-muted">
-            <MediaImage path={post.imagePath} alt={`${post.author.display_name || post.author.username} tarafından paylaşılan görsel`} className="min-h-40 w-full object-contain" />
+            <MediaImage path={post.imagePath} alt={`${post.author.username} tarafından paylaşılan görsel`} className="min-h-40 w-full object-contain" />
           </div>
         ) : (
           <Link to="/gonderi/$postId" params={{ postId: post.id }} aria-label="Gönderiyi tam ekran aç" className="mt-3 block border-y border-border bg-muted">
             <MediaImage
               path={post.imagePath}
-              alt={`${post.author.display_name || post.author.username} tarafından paylaşılan görsel`}
+              alt={`${post.author.username} tarafından paylaşılan görsel`}
               className="aspect-video max-h-[32rem] w-full object-cover"
             />
           </Link>
@@ -270,7 +270,7 @@ function Comments({ postId }: { postId: string }) {
                     params={{ username: c.author.username }}
                     className="truncate text-sm font-semibold hover:text-primary"
                   >
-                    {c.author.display_name || c.author.username}
+                    {c.author.username}
                   </Link>
                   <span className="shrink-0 text-xs text-muted-foreground">{timeAgo(c.createdAt)}</span>
                   {c.author.id === me.id ? (

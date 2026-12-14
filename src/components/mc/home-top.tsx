@@ -47,7 +47,7 @@ type Person = { id: string; username: string; display_name: string; avatar_url: 
 
 function PlayerTile({ person, online }: { person: Person; online: boolean }) {
   const cover = useMediaUrl(person.cover_url);
-  const name = person.display_name || person.username;
+  const name = person.username;
   return (
     <Link to="/u/$username" params={{ username: person.username }} search={{ tab: "hakkinda" }} aria-label={`${name} profili${online ? ", çevrim içi" : ""}`} className="relative block w-[5.5rem] shrink-0">
       <span className="relative isolate flex h-24 flex-col items-center justify-end overflow-hidden rounded-2xl bg-card pb-1.5">
@@ -104,7 +104,7 @@ function WorldTile({ room }: { room: GameRoomView }) {
       <span className="min-w-0">
         <span className="block text-[11px] font-semibold text-primary">{ROOM_COPY[game].label}</span>
         <span className="block truncate text-sm font-bold">{room.title}</span>
-        {host ? <span className="block truncate text-xs text-muted-foreground">{host.display_name || host.username}</span> : null}
+        {host ? <span className="block truncate text-xs text-muted-foreground">{host.username}</span> : null}
       </span>
     </Link>
   );

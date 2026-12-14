@@ -110,7 +110,7 @@ function ProfilePage() {
         <div className="mx-auto flex w-full max-w-md flex-col items-center px-4 pb-5 pt-12 text-center">
           <UserAvatar person={profile} className="size-24 text-3xl" />
           <h1 className="mt-9 flex w-full flex-wrap items-center justify-center gap-1.5 text-2xl font-bold">
-            <span className="min-w-0 break-words">{profile.display_name || profile.username}</span>
+            <span className="min-w-0 break-words">{profile.username}</span>
             <UserBadges userId={profile.id} full />
           </h1>
           <p className="mt-0.5 text-sm text-foreground/75">@{profile.username}</p>

@@ -57,7 +57,7 @@ export function ProfileMenu({ username }: { username: string }) {
   });
   if (!profile || profile.id === me.id || !relation.data) return <span className="size-11" />;
   const { blocked, alerts: alertsOn } = relation.data;
-  const name = profile.display_name || profile.username;
+  const name = profile.username;
 
   async function copyLink() {
     try {

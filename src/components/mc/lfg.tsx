@@ -102,7 +102,7 @@ export function LfgCard({ listing }: { listing: LfgView }) {
           <UserAvatar person={listing.author} className="size-9 text-xs" />
           <span className="min-w-0">
             <span className="block truncate text-sm font-semibold">
-              {listing.author.display_name || listing.author.username}
+              {listing.author.username}
             </span>
             <span className="block truncate text-xs text-muted-foreground">@{listing.author.username}</span>
           </span>

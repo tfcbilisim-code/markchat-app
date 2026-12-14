@@ -43,7 +43,7 @@ function PlayerCard({ player }: { player: PlayerView }) {
         <UserAvatar person={player} className="size-12" />
         <span className="min-w-0">
           <span className={LABEL}>Önerilen oyuncu</span>
-          <span className="flex min-w-0 items-center gap-1 font-bold"><span className="truncate">{player.display_name || player.username}</span><UserBadges userId={player.id} /></span>
+          <span className="flex min-w-0 items-center gap-1 font-bold"><span className="truncate">{player.username}</span><UserBadges userId={player.id} /></span>
           <span className="block truncate text-xs text-muted-foreground">@{player.username}</span>
         </span>
       </Link>
@@ -65,7 +65,7 @@ function VideoStrip() {
       </div>
       <div className="flex gap-2 overflow-x-auto pb-1">
         {videos.data.slice(0, 12).map((post) => {
-          const name = post.author.display_name || post.author.username;
+          const name = post.author.username;
           return (
             <Link key={post.id} to="/videolar" search={{ v: post.id }} aria-label={`${name} videosunu izle`} className="relative aspect-[9/16] w-28 shrink-0 overflow-hidden rounded-xl border border-border bg-muted">
               {post.imagePath ? <MediaImage path={post.imagePath} alt="" className="size-full object-cover" /> : null}

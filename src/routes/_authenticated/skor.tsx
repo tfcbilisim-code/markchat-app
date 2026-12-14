@@ -38,7 +38,7 @@ function Leaderboard() {
               <span className={cn("text-center text-lg font-bold tabular-nums", index < 3 ? "text-primary" : "text-muted-foreground")}>{index + 1}</span>
               <UserAvatar person={row} className="size-10" />
               <span className="min-w-0">
-                <span className="block truncate font-semibold">{row.display_name || row.username}{row.id === me.id ? " (sen)" : ""}</span>
+                <span className="block truncate font-semibold">{row.username}{row.id === me.id ? " (sen)" : ""}</span>
                 <span className="block truncate text-xs text-muted-foreground">@{row.username} · Seviye {levelFromXp(row.xp)}</span>
               </span>
               <span className="text-sm font-bold tabular-nums">{row.xp.toLocaleString("tr-TR")} XP</span>

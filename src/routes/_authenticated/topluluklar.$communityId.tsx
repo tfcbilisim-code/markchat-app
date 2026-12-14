@@ -265,7 +265,7 @@ function Room() {
                       <UserAvatar person={m.author} />
                       <div className="min-w-0">
                         <p className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-bold text-primary">
-                          <span className="truncate">{m.author.display_name || m.author.username}</span>
+                          <span className="truncate">{m.author.username}</span>
                           <UserBadges userId={m.author.id} />
                           {rolesOf(m.author.id).map((r) => (
                             <span key={r.id} className={cn("rounded-full border border-current px-1.5 text-[10px] font-semibold", roleColorClass(r.color))}>{r.name}</span>

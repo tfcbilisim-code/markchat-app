@@ -1742,6 +1742,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string[]
       }
+      username_available: { Args: { _username: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "verified"

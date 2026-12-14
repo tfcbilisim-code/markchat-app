@@ -104,7 +104,7 @@ function ThreadPage() {
           <>
             <UserAvatar person={other.data} />
             <Link to="/u/$username" params={{ username: other.data.username }} className="min-w-0 hover:text-primary">
-              <h1 className="truncate font-sans text-base font-bold">{other.data.display_name || other.data.username}</h1>
+              <h1 className="truncate font-sans text-base font-bold">{other.data.username}</h1>
               <p className="truncate text-xs text-muted-foreground">@{other.data.username}</p>
             </Link>
           </>

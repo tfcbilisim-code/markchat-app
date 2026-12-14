@@ -54,7 +54,7 @@ function Reel({ post, muted }: { post: PostView; muted: boolean }) {
     else element.pause();
   }, [active, paused, src]);
 
-  const name = post.author.display_name || post.author.username;
+  const name = post.author.username;
   return (
     <section ref={box} id={`reel-${post.id}`} data-testid="reel" data-active={active} aria-label={`${name} videosu`} className="relative h-dvh snap-start snap-always bg-black">
       <video ref={video} src={src ?? undefined} poster={poster ?? undefined} preload="none" loop playsInline muted={muted} className="size-full object-contain" />

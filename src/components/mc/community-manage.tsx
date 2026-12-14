@@ -153,7 +153,7 @@ function Roles({ communityId }: { communityId: string }) {
             <li key={member.id} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 py-3">
               <UserAvatar person={member} />
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">{member.display_name || member.username}</p>
+                <p className="truncate text-sm font-semibold">{member.username}</p>
                 <div className="mt-1.5 flex flex-wrap gap-1.5" role="group" aria-label={`${member.username} rolleri`}>
                   {roles.map((role) => {
                     const on = has(member.id, role.id);

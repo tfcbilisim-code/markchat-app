@@ -29,7 +29,7 @@ type AvatarPerson = {
 
 export function UserAvatar({ person, className }: { person: AvatarPerson; className?: string }) {
   const url = useMediaUrl(person.avatar_url);
-  const label = person.display_name || person.username;
+  const label = person.username;
   const frame = frameById(person.avatar_frame);
   const decoration = decorationById(person.profile_decoration);
   return (

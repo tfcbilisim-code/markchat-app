@@ -45,7 +45,7 @@ export function GameRoomCard({ room }: { room: GameRoomView }) {
           {host ? (
             <Link to="/u/$username" params={{ username: host.username }} className="mt-1 flex min-w-0 items-center gap-2 text-xs text-muted-foreground hover:text-primary">
               <UserAvatar person={host} className="size-5" />
-              <span className="truncate">{host.display_name || host.username}</span>
+              <span className="truncate">{host.username}</span>
             </Link>
           ) : null}
         </div>

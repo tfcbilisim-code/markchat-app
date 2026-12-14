@@ -71,7 +71,7 @@ function NotificationsPage() {
       ) : (
         <ul className="panel divide-y divide-border overflow-hidden">
           {items.map((item) => {
-            const name = item.person.display_name || item.person.username;
+            const name = item.person.username;
             const body = (
               <>
                 <UserAvatar person={item.person} className="size-11" />

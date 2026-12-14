@@ -89,7 +89,7 @@ function Invite() {
               <li key={row.person.id}>
                 <Link to="/u/$username" params={{ username: row.person.username }} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3 hover:bg-accent/40">
                   <UserAvatar person={row.person} className="size-9" />
-                  <span className="min-w-0 truncate font-semibold">{row.person.display_name || row.person.username}</span>
+                  <span className="min-w-0 truncate font-semibold">{row.person.username}</span>
                   <span className="text-sm font-bold text-primary">+{row.reward} jeton</span>
                 </Link>
               </li>

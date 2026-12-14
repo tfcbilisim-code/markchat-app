@@ -69,7 +69,7 @@ function InboxPage() {
                 <Link to="/mesajlar/$userId" params={{ userId: other.id }} className={ROW}>
                   <UserAvatar person={other} className="size-12" />
                   <span className="min-w-0">
-                    <span className="block truncate font-semibold">{other.display_name || other.username}</span>
+                    <span className="block truncate font-semibold">{other.username}</span>
                     <span className={cn("block truncate text-sm", unread > 0 ? "font-semibold text-foreground" : "text-muted-foreground")}>
                       {last.sender_id === me.id ? "Sen: " : ""}
                       {last.content}
