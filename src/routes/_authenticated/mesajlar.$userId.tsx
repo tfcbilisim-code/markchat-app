@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, CheckCheck, Send, Palette, Smile, ImagePlus } from "lucide-react";
+import { ArrowLeft, CheckCheck, Send, Palette, Smile, ImagePlus, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -10,9 +10,9 @@ import { UserAvatar } from "@/components/mc/user-avatar";
 import { AudioCall } from "@/components/mc/audio-call";
 import { ProfilePet } from "@/components/mc/profile-pet";
 import { PETS } from "@/lib/pets";
-import { useMediaUrl } from "@/components/mc/user-avatar";
+import { MediaImage, useMediaUrl } from "@/components/mc/user-avatar";
 import { Button } from "@/components/ui/button";
-import { markThreadRead, profileByIdQuery, sendMessage, threadQuery, chatPreferenceQuery, saveChatPreference, uploadImage } from "@/lib/data";
+import { markThreadRead, profileByIdQuery, sendMessage, sendPhotoMessage, threadQuery, chatPreferenceQuery, saveChatPreference, uploadImage } from "@/lib/data";
 import { clockTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -78,6 +78,16 @@ function ThreadPage() {
     },
     onError: () => toast.error("Mesaj gönderilemedi"),
   });
+  const photoInput = useRef<HTMLInputElement>(null);
+  const sendPhoto = useMutation({
+    mutationFn: (file: File) => sendPhotoMessage(me.id, userId, file),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: ["thread", me.id, userId] }),
+        queryClient.invalidateQueries({ queryKey: ["conversations"] }),
+      ]),
+    onError: (e) => toast.error(e instanceof Error ? e.message : "Fotoğraf gönderilemedi"),
+  });
   const trimmed = text.trim();
 
   if (!valid || (other.isSuccess && !other.data)) {
@@ -141,7 +151,7 @@ function ThreadPage() {
                     mine ? "rounded-br-sm" : "rounded-bl-sm",
                   )}
                 >
-                  {m.sticker_id?<ProfilePet id={m.sticker_id} className="size-24"/>:<p className="whitespace-pre-wrap break-words">{m.content}</p>}
+                  {m.image_path?<MediaImage path={m.image_path} alt="Gönderilen fotoğraf" className="-mx-1.5 max-h-80 w-56 max-w-[calc(100%+0.75rem)] rounded-xl object-cover"/>:m.sticker_id?<ProfilePet id={m.sticker_id} className="size-24"/>:<p className="whitespace-pre-wrap break-words">{m.content}</p>}
                   <p
                     className={cn(
                       "mt-1 flex items-center justify-end gap-1 text-[10px] text-bubble-foreground/60",
@@ -159,12 +169,16 @@ function ThreadPage() {
       </div>
 
       <form
-        className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-t border-border p-3"
+        className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 border-t border-border p-3"
         onSubmit={(e) => {
           e.preventDefault();
           if (trimmed && !send.isPending) send.mutate({content:trimmed});
         }}
       >
+        <input ref={photoInput} type="file" accept="image/*" className="sr-only" aria-label="Fotoğraf seç" onChange={(e) => { const file = e.target.files?.[0]; if (file) sendPhoto.mutate(file); e.target.value = ""; }} />
+        <Button type="button" variant="ghost" size="icon" disabled={sendPhoto.isPending} aria-label="Fotoğraf gönder" className="size-11 rounded-full" onClick={() => photoInput.current?.click()}>
+          {sendPhoto.isPending ? <Loader2 className="animate-spin" /> : <ImagePlus />}
+        </Button>
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}

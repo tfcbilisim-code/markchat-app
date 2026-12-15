@@ -11,13 +11,13 @@ describe("Email accounts", () => {
   it("creates an account with a real email and same-origin redirect", async () => {
     const result = { data: { session: { user: { id: "real-user" } } }, error: null };
     auth.signUp.mockResolvedValue(result);
-    expect(await signUpWithEmail(" player@example.com ", "safe-password", "https://mark-chat.live")).toBe(result);
-    expect(auth.signUp).toHaveBeenCalledWith({ email: "player@example.com", password: "safe-password", options: { emailRedirectTo: "https://mark-chat.live" } });
+    expect(await signUpWithEmail(" player@example.com ", "safe-password", "https://mark-chat.live", { username: "kaan_07", avatar: "preset:player-blue" })).toBe(result);
+    expect(auth.signUp).toHaveBeenCalledWith({ email: "player@example.com", password: "safe-password", options: { emailRedirectTo: "https://mark-chat.live", data: { username: "kaan_07", avatar: "preset:player-blue" } } });
   });
 
   it("preserves a missing session instead of pretending signup logged in", async () => {
     auth.signUp.mockResolvedValue({ data: { session: null }, error: null });
-    expect((await signUpWithEmail("player@example.com", "safe-password", "https://mark-chat.live")).data.session).toBeNull();
+    expect((await signUpWithEmail("player@example.com", "safe-password", "https://mark-chat.live", { username: "kaan_07", avatar: "preset:player-blue" })).data.session).toBeNull();
   });
 
   it("signs existing email accounts in without changing the password", async () => {

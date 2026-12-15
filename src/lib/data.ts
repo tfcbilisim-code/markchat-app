@@ -21,12 +21,19 @@ export async function signInWithEmail(email: string, password: string) {
   return supabase.auth.signInWithPassword({ email: email.trim(), password });
 }
 
-export async function signUpWithEmail(email: string, password: string, origin: string) {
+/** The database re-checks the username and the avatar choice when it creates the profile. */
+export async function signUpWithEmail(email: string, password: string, origin: string, profile: { username: string; avatar: string }) {
   return supabase.auth.signUp({
     email: email.trim(),
     password,
-    options: { emailRedirectTo: origin },
+    options: { emailRedirectTo: origin, data: profile },
   });
+}
+
+export async function usernameAvailable(username: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc("username_available", { _username: username });
+  fail(error);
+  return data === true;
 }
 
 async function fetchMe(): Promise<Profile> {
@@ -574,6 +581,13 @@ export async function sendMessage(meId: string, otherId: string, content: string
   fail(error);
 }
 
+/** Uploads a photo to the sender's folder and sends it as a message. */
+export async function sendPhotoMessage(meId: string, otherId: string, file: File): Promise<void> {
+  const path = await uploadImage(meId, file);
+  const { error } = await supabase.from("messages").insert({ sender_id: meId, recipient_id: otherId, content: "Fotoğraf", image_path: path });
+  fail(error);
+}
+
 export async function markThreadRead(meId: string, otherId: string): Promise<void> {
   const { error } = await supabase
     .from("messages")
@@ -926,6 +940,19 @@ export const badgesQuery = queryOptions({
     return byUser;
   },
   staleTime: 10 * 60_000,
+});
+
+/** Market badges players are wearing, by user id; shown next to their name everywhere. */
+export const wornBadgesQuery = queryOptions({
+  queryKey: ["worn-badges"],
+  queryFn: async (): Promise<Map<string, number>> => {
+    const { data, error } = await supabase.from("profiles").select("id, profile_badge").not("profile_badge", "is", null);
+    fail(error);
+    const byUser = new Map<string, number>();
+    for (const row of data ?? []) if (row.profile_badge !== null) byUser.set(row.id, row.profile_badge);
+    return byUser;
+  },
+  staleTime: 60_000,
 });
 
 /* ---------- Notification settings and account ---------- */

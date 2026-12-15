@@ -8,10 +8,12 @@ import { ApkDownload } from "@/components/mc/apk-download";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { lovable } from "@/integrations/lovable/index";
 import { supabase } from "@/integrations/supabase/client";
-import { signInWithEmail, signUpWithEmail } from "@/lib/data";
+import { signInAsGuest, signInWithEmail, signUpWithEmail, usernameAvailable } from "@/lib/data";
+import { isValidUsername, normalizeUsername } from "@/lib/format";
 import { rememberInvite } from "@/lib/invites";
+import { PLAYER_AVATARS } from "@/lib/player-avatars";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (search: Record<string, unknown>): { davet?: string } =>
@@ -19,9 +21,9 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Giriş yap — MarkChat" },
-      { name: "description", content: "MarkChat'e giriş yap veya saniyeler içinde hesabını oluştur." },
+      { name: "description", content: "MarkChat'e giriş yap, saniyeler içinde hesabını oluştur veya misafir olarak göz at." },
       { property: "og:title", content: "Giriş yap — MarkChat" },
-      { property: "og:description", content: "MarkChat'e giriş yap veya saniyeler içinde hesabını oluştur." },
+      { property: "og:description", content: "MarkChat'e giriş yap, saniyeler içinde hesabını oluştur veya misafir olarak göz at." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -29,60 +31,59 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-type Provider = "google";
-
-function GoogleLogo() {
-  return (
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true" style={{ width: 18, height: 18 }}>
-      <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
-      <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z" />
-      <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z" />
-      <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" />
-    </svg>
-  );
-}
-
 function AuthPage() {
   const navigate = useNavigate();
-  const [pending, setPending] = useState<Provider | "password" | null>(null);
+  const [pending, setPending] = useState<"guest" | "password" | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [username, setUsername] = useState("");
+  const [avatar, setAvatar] = useState<string>(PLAYER_AVATARS[0].ref);
   const [mode, setMode] = useState<"login" | "signup">("login");
   const { davet } = Route.useSearch();
 
-  // The provider redirect drops the query, so keep the invite code until sign-in finishes.
   useEffect(() => {
     if (davet) rememberInvite(davet.toLowerCase());
   }, [davet]);
 
-  // Already signed in (or just returned from the provider): go straight to the feed.
+  // Already signed in: go straight to the feed.
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => {
       if (data.session) void navigate({ to: "/akis", replace: true });
     });
   }, [navigate]);
 
-  async function signIn(provider: Provider) {
-    setPending(provider);
-    const result = await lovable.auth.signInWithOAuth(provider, {
-      redirect_uri: `${window.location.origin}/auth`,
-    });
-    if (result.error) {
+  async function enterAsGuest() {
+    if (pending !== null) return;
+    setPending("guest");
+    try {
+      const { data, error } = await signInAsGuest();
+      if (error || !data.session) {
+        toast.error("Misafir girişi yapılamadı. Lütfen tekrar dene.");
+        return;
+      }
+      await navigate({ to: "/akis", replace: true });
+    } catch {
+      toast.error("Bağlantı kurulamadı. Lütfen tekrar dene.");
+    } finally {
       setPending(null);
-      toast.error("Giriş yapılamadı. Lütfen tekrar dene.");
-      return;
     }
-    if (result.redirected) return;
-    await navigate({ to: "/akis", replace: true });
   }
 
   async function submitEmail(event: FormEvent) {
     event.preventDefault();
     if (pending !== null) return;
+    if (mode === "signup" && !isValidUsername(username)) {
+      toast.error("Kullanıcı adı 3-20 karakter olmalı; yalnızca küçük harf, rakam ve alt çizgi.");
+      return;
+    }
     setPending("password");
     try {
+      if (mode === "signup" && !(await usernameAvailable(username))) {
+        toast.error("Bu kullanıcı adı alınmış. Başka bir tane dene.");
+        return;
+      }
       const { data, error } = mode === "signup"
-        ? await signUpWithEmail(email, password, window.location.origin)
+        ? await signUpWithEmail(email, password, window.location.origin, { username, avatar })
         : await signInWithEmail(email, password);
       if (error) {
         toast.error(error.code === "user_banned"
@@ -105,6 +106,7 @@ function AuthPage() {
     }
   }
 
+  const busy = pending !== null;
   return (
     <div className="relative isolate flex min-h-screen ambient-bg items-center justify-center overflow-hidden px-4 py-10">
       <main className="panel relative w-full max-w-md overflow-hidden p-7 sm:p-9">
@@ -112,51 +114,63 @@ function AuthPage() {
         <img src={logo.url} alt="MarkChat" width={112} height={112} fetchPriority="high" className="size-28 rounded-3xl" />
         <h1 className="mt-6 text-3xl font-bold">Lobiye hoş geldin</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Google ile devam et veya e-postanla giriş yap ya da hesap oluştur.
+          E-postanla giriş yap, hesap oluştur ya da hesap açmadan misafir olarak göz at.
         </p>
-        <div className="mt-7 space-y-3">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={pending !== null}
-            onClick={() => void signIn("google")}
-            className="h-11 w-full rounded-full text-sm font-medium"
-            style={{
-              backgroundColor: "#131314",
-              borderColor: "#8E918F",
-              color: "#E3E3E3",
-              paddingLeft: 12,
-              paddingRight: 12,
-              gap: 10,
-            }}
-          >
-            {pending === "google" ? <Loader2 className="animate-spin" /> : <GoogleLogo />}
-            Google ile devam et
-          </Button>
-        </div>
-        <form className="mt-6 space-y-3 border-t border-border pt-6" onSubmit={(event) => void submitEmail(event)}>
+        <form className="mt-6 space-y-3" onSubmit={(event) => void submitEmail(event)}>
           <div className="grid grid-cols-2 gap-2" aria-label="Hesap işlemi">
-            <Button type="button" variant={mode === "login" ? "secondary" : "outline"} aria-pressed={mode === "login"} disabled={pending !== null} onClick={() => setMode("login")}>Giriş yap</Button>
-            <Button type="button" variant={mode === "signup" ? "secondary" : "outline"} aria-pressed={mode === "signup"} disabled={pending !== null} onClick={() => setMode("signup")}>Hesap oluştur</Button>
+            <Button type="button" variant={mode === "login" ? "secondary" : "outline"} aria-pressed={mode === "login"} disabled={busy} onClick={() => setMode("login")}>Giriş yap</Button>
+            <Button type="button" variant={mode === "signup" ? "secondary" : "outline"} aria-pressed={mode === "signup"} disabled={busy} onClick={() => setMode("signup")}>Hesap oluştur</Button>
           </div>
-          <h2 className="text-sm font-semibold">{mode === "signup" ? "E-postayla hesap oluştur" : "E-posta ve şifreyle giriş"}</h2>
+          {mode === "signup" ? (
+            <>
+              <div className="space-y-1.5">
+                <Label htmlFor="username">Kullanıcı adı</Label>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">@</span>
+                  <Input id="username" autoComplete="username" className="pl-7" maxLength={20} disabled={busy} value={username} onChange={(e) => setUsername(normalizeUsername(e.target.value))} required />
+                </div>
+                <p className="text-xs text-muted-foreground">Herkes seni bu adla görür. 3-20 karakter: küçük harf, rakam ve alt çizgi.</p>
+              </div>
+              <fieldset className="space-y-1.5">
+                <legend className="text-sm font-medium">Profil resmini seç</legend>
+                <div className="grid grid-cols-5 gap-2">
+                  {PLAYER_AVATARS.map((item) => (
+                    <button
+                      key={item.ref}
+                      type="button"
+                      aria-label={item.name}
+                      aria-pressed={avatar === item.ref}
+                      disabled={busy}
+                      onClick={() => setAvatar(item.ref)}
+                      className={cn("aspect-square overflow-hidden rounded-full border-2 outline-hidden focus-visible:ring-2 focus-visible:ring-ring", avatar === item.ref ? "border-primary" : "border-transparent opacity-70")}
+                    >
+                      <img src={item.url} alt="" className="size-full object-cover" />
+                    </button>
+                  ))}
+                </div>
+                <p className="text-xs text-muted-foreground">Sonradan profil ayarlarından kendi fotoğrafını yükleyebilirsin.</p>
+              </fieldset>
+            </>
+          ) : null}
           <div className="space-y-1.5">
             <Label htmlFor="email">E-posta</Label>
-            <Input id="email" type="email" autoComplete="email" disabled={pending !== null} value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <Input id="email" type="email" autoComplete="email" disabled={busy} value={email} onChange={(e) => setEmail(e.target.value)} required />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="password">Şifre</Label>
-            <Input id="password" type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength={mode === "signup" ? 6 : undefined} disabled={pending !== null} value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <Input id="password" type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength={mode === "signup" ? 6 : undefined} disabled={busy} value={password} onChange={(e) => setPassword(e.target.value)} required />
           </div>
-          <Button type="submit" variant="secondary" disabled={pending !== null} className="h-11 w-full rounded-full">
+          <Button type="submit" disabled={busy} className="h-11 w-full rounded-full font-bold">
             {pending === "password" ? <Loader2 className="animate-spin" /> : null} {mode === "signup" ? "Kayıt ol" : "E-postayla giriş yap"}
           </Button>
-          <p className="text-xs text-muted-foreground">{mode === "signup" ? "En az 6 karakterli bir şifre belirle. E-posta onayı veya onay kodu istenmez; hesabınla hemen giriş yaparsın." : "E-postan ve şifrenle giriş yap. İlk kez geliyorsan Hesap oluştur'u seç."}</p>
+          <p className="text-xs text-muted-foreground">{mode === "signup" ? "En az 6 karakterli bir şifre belirle. E-posta onayı istenmez; hesabınla hemen giriş yaparsın." : "İlk kez geliyorsan Hesap oluştur'u seç."}</p>
         </form>
-        <p className="mt-7 text-xs leading-relaxed text-muted-foreground">
-          MarkChat'te yalnızca gerçek oyuncular var. Paylaşımların ve profilin giriş yapmış üyelere görünür;
-          özel mesajlarını yalnızca sen ve yazıştığın kişi görür.
-        </p>
+        <div className="mt-6 border-t border-border pt-6">
+          <Button type="button" variant="outline" disabled={busy} onClick={() => void enterAsGuest()} className="h-11 w-full rounded-full">
+            {pending === "guest" ? <Loader2 className="animate-spin" /> : null} Misafir olarak devam et
+          </Button>
+          <p className="mt-2 text-xs text-muted-foreground">Misafirler yalnızca gezebilir; paylaşmak, mesajlaşmak ve takip etmek için hesap gerekir.</p>
+        </div>
         <ApkDownload />
       </main>
     </div>

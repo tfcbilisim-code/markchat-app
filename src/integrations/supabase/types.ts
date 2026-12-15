@@ -1052,6 +1052,7 @@ export type Database = {
           content: string
           created_at: string
           id: string
+          image_path: string | null
           read_at: string | null
           recipient_id: string
           sender_id: string
@@ -1062,6 +1063,7 @@ export type Database = {
           content: string
           created_at?: string
           id?: string
+          image_path?: string | null
           read_at?: string | null
           recipient_id: string
           sender_id: string
@@ -1071,6 +1073,7 @@ export type Database = {
           content?: string
           created_at?: string
           id?: string
+          image_path?: string | null
           read_at?: string | null
           recipient_id?: string
           sender_id?: string

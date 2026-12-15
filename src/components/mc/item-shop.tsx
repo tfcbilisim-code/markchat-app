@@ -38,7 +38,7 @@ function ItemShop({ label, removeLabel, note, items, price, owned, equipped, buy
   const selected = items.find((p) => p.id === picked);
   const mine = selected ? owned.includes(selected.id) : false;
   const balance = Math.max(0, wallet.balance);
-  const refresh = () => Promise.all(["wallet", "me", "profile", "community-messages", "profile-by-id"].map((key) => client.invalidateQueries({ queryKey: [key] })));
+  const refresh = () => Promise.all(["wallet", "me", "profile", "community-messages", "profile-by-id", "worn-badges"].map((key) => client.invalidateQueries({ queryKey: [key] })));
   const wear = useMutation({
     mutationFn: equip,
     onSuccess: async () => {

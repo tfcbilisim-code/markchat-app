@@ -24,7 +24,7 @@ export function OwnedItems() {
       updateProfile(me.id, field === "avatar_frame" ? { avatar_frame: id } : field === "chat_bubble" ? { chat_bubble: id } : field === "profile_badge" ? { profile_badge: id } : { profile_decoration: id }),
     onSuccess: async () => {
       toast.success("Profilin güncellendi");
-      await Promise.all(["wallet", "me", "profile", "posts", "community-messages"].map((key) => client.invalidateQueries({ queryKey: [key] })));
+      await Promise.all(["wallet", "me", "profile", "posts", "community-messages", "worn-badges"].map((key) => client.invalidateQueries({ queryKey: [key] })));
     },
     onError: (e) => toast.error(e.message),
   });

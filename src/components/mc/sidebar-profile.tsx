@@ -22,7 +22,7 @@ export function SidebarProfile({ onOpen }: { onOpen?: () => void }) {
    <Link to="/u/$username" params={{username:me.username}} onClick={onOpen} aria-label="Profilimi aç" className="group">
     <span className="block w-full min-w-0 text-left">
      <span className="flex h-24 items-center justify-between gap-4"><UserAvatar person={me} className="ml-4 size-20 text-2xl ring-2 ring-background"/></span>
-     <span className="mt-6 flex items-center gap-2"><span className="flex min-w-0 flex-1 items-center gap-1.5 text-2xl font-bold"><span className="truncate">{me.display_name||me.username}</span><UserBadges userId={me.id}/></span><ChevronRight className="size-5 shrink-0"/></span>
+     <span className="mt-6 flex items-center gap-2"><span className="flex min-w-0 flex-1 items-center gap-1.5 text-2xl font-bold"><span className="truncate">{me.username}</span><UserBadges userId={me.id}/></span><ChevronRight className="size-5 shrink-0"/></span>
      <span className="mt-1 block truncate text-sm font-normal text-muted-foreground">@{me.username}</span>
     </span>
    </Link>

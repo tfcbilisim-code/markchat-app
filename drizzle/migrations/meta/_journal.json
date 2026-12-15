@@ -218,6 +218,13 @@
       "when": 1797207209697,
       "tag": "0030_signup_username_and_animated_chat_backgrounds",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1797338098633,
+      "tag": "0031_dm_message_photos",
+      "breakpoints": true
     }
   ]
 }

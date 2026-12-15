@@ -39,7 +39,6 @@ function EditProfilePage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const fileInput = useRef<HTMLInputElement>(null);
-  const [displayName, setDisplayName] = useState(me.display_name);
   const [username, setUsername] = useState(me.username);
   const [bio, setBio] = useState(me.bio);
   const [platform, setPlatform] = useState(me.platform ?? "");
@@ -71,7 +70,7 @@ function EditProfilePage() {
   const save = useMutation({
     mutationFn: () =>
       updateProfile(me.id, {
-        display_name: displayName.trim(),
+        display_name: username,
         username,
         bio: bio.trim(),
         platform: platform || null,
@@ -86,7 +85,7 @@ function EditProfilePage() {
   });
 
   const usernameOk = isValidUsername(username);
-  const canSave = usernameOk && displayName.trim().length > 0 && !save.isPending;
+  const canSave = usernameOk && !save.isPending;
 
   function toggleGame(game: string) {
     setGames((current) =>
@@ -115,7 +114,7 @@ function EditProfilePage() {
       >
         <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
           <UserAvatar
-            person={{ display_name: displayName, username, avatar_url: avatar, avatar_frame: frame }}
+            person={{ display_name: username, username, avatar_url: avatar, avatar_frame: frame }}
             className="size-20 text-2xl"
           />
           <div className="min-w-0">
@@ -153,16 +152,6 @@ function EditProfilePage() {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="display-name">Görünen ad</Label>
-            <Input
-              id="display-name"
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              maxLength={40}
-              required
-            />
-          </div>
           <div className="space-y-1.5">
             <Label htmlFor="username">Kullanıcı adı</Label>
             <div className="relative">
