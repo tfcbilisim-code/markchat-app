@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mixDiscover } from "@/lib/discover";
-import { isLocalAddress, minecraftJoinUrl, parseGamertag, parseRoomTarget, robloxUrl, roomShareSchema, xboxProfileUrl } from "@/lib/game-rooms";
+import { isLocalAddress, minecraftJoinUrl, ROOM_GAMES, roomInfoLink, parseGamertag, parseRoomTarget, robloxUrl, roomShareSchema, xboxProfileUrl } from "@/lib/game-rooms";
 
 describe("game rooms", () => {
   it("accepts a Minecraft server address and defaults the Bedrock port", () => {
@@ -18,6 +18,14 @@ describe("game rooms", () => {
     expect(parseRoomTarget("roblox", "roblox.com/tr/games/920587237")).toBe("920587237");
     for (const bad of ["http://www.roblox.com/games/1", "https://www.roblox.com.evil.test/games/1", "https://www.roblox.com/users/1/profile", "https://www.roblox.com/games/abc", "javascript:alert(1)"]) expect(parseRoomTarget("roblox", bad)).toBeNull();
     expect(robloxUrl("920587237")).toBe("https://www.roblox.com/games/920587237");
+  });
+  it("lets the host pick any listed game and keeps its room info as one line", () => {
+    expect(ROOM_GAMES).toEqual(["minecraft", "brawl_stars", "cs2", "valorant", "lol", "roblox", "among_us", "pubg_mobile", "mobile_legends", "clash_royale"]);
+    expect(roomShareSchema.parse({ game: "valorant", title: "Dereceli", value: "  Mark   Chat#TR1 " })).toEqual({ game: "valorant", title: "Dereceli", target: "Mark Chat#TR1", gamertag: null });
+    expect(parseRoomTarget("brawl_stars", "x".repeat(121))).toBeNull();
+    expect(parseRoomTarget("cs2", " ")).toBeNull();
+    expect(roomInfoLink("https://link.brawlstars.com/invite/gameroom/tr?tag=ABC")).toBe("https://link.brawlstars.com/invite/gameroom/tr?tag=ABC");
+    for (const bad of ["http://x.test", "javascript:alert(1)", "Kod: https://x.test", "ABC123"]) expect(roomInfoLink(bad)).toBeNull();
   });
   it("requires a title and reports a wrong address", () => {
     expect(roomShareSchema.safeParse({ game: "among_us", title: " ", value: "ABCDEF" }).success).toBe(false);

@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/oyun-odalari")({
   validateSearch: z.object({ oyun: z.string().optional() }),
-  head: () => pageHead("Oyun Odaları", "Minecraft sunucunu, Among Us oda kodunu veya Roblox haritanı paylaş, arkadaşların tek dokunuşla katılsın."),
+  head: () => pageHead("Oyun Odaları", "İstediğin oyunu seç, odanı paylaş, arkadaşların MarkChat’ten oyununa katılsın."),
   loader: ({ context }) => context.queryClient.ensureQueryData(gameRoomsQuery),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
@@ -49,13 +49,13 @@ function GameRoomsPage() {
     <div className="mx-auto max-w-2xl space-y-5">
       <header>
         <h1 className="text-2xl font-bold">Oyun Odaları</h1>
-        <p className="text-sm text-muted-foreground">Odanı paylaş, arkadaşların MarkChat’ten oyununa katılsın.</p>
+        <p className="text-sm text-muted-foreground">Oyununu seç, odanı paylaş, arkadaşların MarkChat’ten oyununa katılsın.</p>
       </header>
-      <div className="grid grid-cols-3 gap-3" role="tablist" aria-label="Oyun">
+      <div className="grid grid-cols-5 gap-2" role="tablist" aria-label="Oyun">
         {ROOM_GAMES.map((g) => (
-          <Link key={g} to="/oyun-odalari" search={{ oyun: g }} replace role="tab" aria-selected={g === game} className={cn("panel flex flex-col items-center gap-2 p-3 text-sm font-bold", g === game ? "border-primary text-primary" : "text-muted-foreground")}>
-            <GameTile game={g} className="w-full max-w-20" />
-            {ROOM_COPY[g].label}
+          <Link key={g} to="/oyun-odalari" search={{ oyun: g }} replace role="tab" aria-selected={g === game} aria-label={ROOM_COPY[g].label} className={cn("flex min-w-0 flex-col items-center gap-1 rounded-xl border-2 p-1.5 text-[11px] font-bold leading-tight", g === game ? "border-primary bg-card text-primary" : "border-transparent text-muted-foreground")}>
+            <GameTile game={g} className="w-full" />
+            <span className="line-clamp-2 w-full text-center">{ROOM_COPY[g].label}</span>
           </Link>
         ))}
       </div>

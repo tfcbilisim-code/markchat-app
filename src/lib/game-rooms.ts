@@ -1,8 +1,14 @@
 import { z } from "zod";
 
 /** Games a player can open a shared room for. */
-export type RoomGame = "minecraft" | "roblox" | "among_us";
-export const ROOM_GAMES = ["minecraft", "roblox", "among_us"] as const;
+export const ROOM_GAMES = ["minecraft", "brawl_stars", "cs2", "valorant", "lol", "roblox", "among_us", "pubg_mobile", "mobile_legends", "clash_royale"] as const;
+export type RoomGame = (typeof ROOM_GAMES)[number];
+
+/** Games whose room is joined with free text the host writes (a lobby code, an invite link or an in-game name). */
+const INFO_HELP = "Oyunda lobini kur, sonra oda kodunu, davet bağlantını ya da oyun içi adını yaz. Arkadaşların bunu kopyalayıp oyunda sana katılır.";
+function info(label: string, placeholder: string) {
+  return { label, field: "Oda kodu, davet bağlantısı ya da oyun içi ad", placeholder, help: INFO_HELP };
+}
 
 export const ROOM_COPY: Record<RoomGame, { label: string; field: string; placeholder: string; help: string }> = {
   minecraft: {
@@ -23,7 +29,30 @@ export const ROOM_COPY: Record<RoomGame, { label: string; field: string; placeho
     placeholder: "https://www.roblox.com/share?code=…",
     help: "Roblox’ta haritayı aç, Paylaş’a dokunup bağlantıyı kopyala ve buraya yapıştır. Bağlantı https://www.roblox.com/share ile başlamalı.",
   },
+  brawl_stars: info("Brawl Stars", "Takım kodu ya da davet bağlantısı"),
+  cs2: info("Counter-Strike 2", "Lobi kodu ya da Steam arkadaş kodu"),
+  valorant: info("Valorant", "Parti kodu ya da Riot kimliği (Ad#TR1)"),
+  lol: info("League of Legends", "Riot kimliği (Ad#TR1)"),
+  pubg_mobile: info("PUBG Mobile", "Oda kimliği ya da oyuncu kimliği"),
+  mobile_legends: info("Mobile Legends", "Lobi bilgisi ya da oyuncu kimliği"),
+  clash_royale: info("Clash Royale", "Davet bağlantısı ya da oyuncu etiketi"),
 };
+
+/** True for the games that take free-text room info instead of a checked address, code or link. */
+export function isInfoGame(game: RoomGame): boolean {
+  return game !== "minecraft" && game !== "roblox" && game !== "among_us";
+}
+
+/** The https link inside free-text room info, when the whole text is one. */
+export function roomInfoLink(target: string): string | null {
+  if (!/^https:\/\/\S+$/.test(target)) return null;
+  try {
+    const url = new URL(target);
+    return url.protocol === "https:" && !url.username && !url.password ? url.href : null;
+  } catch {
+    return null;
+  }
+}
 
 const HOST = /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/;
 
@@ -31,6 +60,11 @@ const HOST = /^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$/;
 export function parseRoomTarget(game: RoomGame, value: string): string | null {
   const input = value.trim();
   if (!input) return null;
+  if (isInfoGame(game)) {
+    const text = input.replace(/\s+/g, " ");
+    // eslint-disable-next-line no-control-regex
+    return text.length <= 120 && !/[\u0000-\u001f\u007f-\u009f]/.test(text) ? text : null;
+  }
   if (game === "among_us") {
     const code = input.replace(/\s+/g, "").toUpperCase();
     return /^([A-Z]{4}|[A-Z]{6})$/.test(code) ? code : null;
@@ -85,7 +119,9 @@ export const roomShareSchema = z
     return { game: input.game, title: input.title, target, gamertag };
   });
 
+const INFO_ERROR = "Oda bilgisini yaz (en fazla 120 karakter).";
 const ROOM_ERRORS: Record<RoomGame, string> = {
+  brawl_stars: INFO_ERROR, cs2: INFO_ERROR, valorant: INFO_ERROR, lol: INFO_ERROR, pubg_mobile: INFO_ERROR, mobile_legends: INFO_ERROR, clash_royale: INFO_ERROR,
   minecraft: "Microsoft oyuncu etiketini ya da geçerli bir sunucu adresi yaz. Örnek: oyun.sunucum.com:19132",
   among_us: "Oda kodu 4 ya da 6 harf olmalı.",
   roblox: "Roblox’tan kopyaladığın paylaşım bağlantısını yapıştır (https://www.roblox.com/share?code=…).",

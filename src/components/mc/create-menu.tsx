@@ -9,7 +9,7 @@ import { GameTile } from "./game-rooms";
 const ACTION = "flex min-w-0 flex-col items-center gap-2 rounded-xl py-2 text-xs font-medium hover:bg-secondary focus-visible:outline-2 focus-visible:outline-ring";
 const ICON = "size-9 text-foreground";
 
-/** The panel behind the + button: games, editor, post, feed video, tournament, team match, then the three game rooms. */
+/** The panel behind the + button: games, editor, post, feed video, tournament, team match, then the room games. */
 export function CreateMenu({ open, onOpenChange, onPost, onVideo }: { open: boolean; onOpenChange: (open: boolean) => void; onPost: () => void; onVideo: () => void }) {
   const close = () => onOpenChange(false);
   return (
@@ -25,11 +25,11 @@ export function CreateMenu({ open, onOpenChange, onPost, onVideo }: { open: bool
           <Link to="/takim" search={{ game: "" }} onClick={close} className={ACTION}><Target className={ICON} aria-hidden="true" />Eşleşme</Link>
         </div>
         <div className="border-t border-border" />
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-5 gap-1">
           {ROOM_GAMES.map((game) => (
             <Link key={game} to="/oyun-odalari" search={{ oyun: game }} onClick={close} aria-label={`${ROOM_COPY[game].label} odası aç`} className={ACTION}>
-              <GameTile game={game} className="w-full max-w-24" />
-              <span className="font-bold">{ROOM_COPY[game].label}</span>
+              <GameTile game={game} className="w-full max-w-14" />
+              <span className="line-clamp-2 w-full text-center text-[11px] font-bold leading-tight">{ROOM_COPY[game].label}</span>
             </Link>
           ))}
         </div>

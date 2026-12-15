@@ -3,21 +3,28 @@ import { Link } from "@tanstack/react-router";
 import { Copy, ExternalLink, Trash2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 
-import amongUs from "@/assets/games/tile-among-us.png.asset.json";
-import minecraft from "@/assets/games/tile-minecraft.png.asset.json";
-import roblox from "@/assets/games/tile-roblox.png.asset.json";
+import amongUs from "@/assets/games/logo-among-us.png.asset.json";
+import brawlStars from "@/assets/games/logo-brawl-stars.png.asset.json";
+import clashRoyale from "@/assets/games/logo-clash-royale.png.asset.json";
+import cs2 from "@/assets/games/logo-cs2.png.asset.json";
+import lol from "@/assets/games/logo-lol.png.asset.json";
+import minecraft from "@/assets/games/logo-minecraft.png.asset.json";
+import mobileLegends from "@/assets/games/logo-mobile-legends.png.asset.json";
+import pubgMobile from "@/assets/games/logo-pubg-mobile.png.asset.json";
+import roblox from "@/assets/games/logo-roblox.png.asset.json";
+import valorant from "@/assets/games/logo-valorant.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { removeGameRoom, type GameRoomView } from "@/lib/data";
-import { isLocalAddress, minecraftJoinUrl, robloxUrl, ROOM_COPY, xboxProfileUrl, type RoomGame } from "@/lib/game-rooms";
+import { isInfoGame, isLocalAddress, minecraftJoinUrl, robloxUrl, ROOM_COPY, roomInfoLink, xboxProfileUrl, type RoomGame } from "@/lib/game-rooms";
 import { cn } from "@/lib/utils";
 
 import { useMe } from "./use-me";
 import { UserAvatar } from "./user-avatar";
 
-const TILES: Record<RoomGame, { url: string }> = { minecraft, roblox, among_us: amongUs };
+const TILES: Record<RoomGame, { url: string }> = { minecraft, roblox, among_us: amongUs, brawl_stars: brawlStars, cs2, valorant, lol, pubg_mobile: pubgMobile, mobile_legends: mobileLegends, clash_royale: clashRoyale };
 
 export function GameTile({ game, className }: { game: RoomGame; className?: string }) {
-  return <img src={TILES[game].url} alt="" aria-hidden="true" width={250} height={228} loading="lazy" className={cn("aspect-[250/228] w-20 shrink-0 object-contain", className)} />;
+  return <img src={TILES[game].url} alt="" aria-hidden="true" width={256} height={256} loading="lazy" className={cn("aspect-square w-20 shrink-0 object-contain", className)} />;
 }
 
 function copy(text: string, done: string) {
@@ -30,6 +37,7 @@ export function GameRoomCard({ room }: { room: GameRoomView }) {
   const client = useQueryClient();
   const game = room.game as RoomGame;
   const host = room.profiles;
+  const link = isInfoGame(game) ? roomInfoLink(room.target) : null;
   const remove = useMutation({
     mutationFn: () => removeGameRoom(room.id),
     onSuccess: async () => { await client.invalidateQueries({ queryKey: ["game-rooms"] }); toast.success("Oda kaldırıldı."); },
@@ -52,6 +60,8 @@ export function GameRoomCard({ room }: { room: GameRoomView }) {
       </div>
       {game === "among_us" ? (
         <p className="rounded-lg bg-secondary py-2 text-center font-mono text-2xl font-bold tracking-[0.3em]">{room.target}</p>
+      ) : isInfoGame(game) ? (
+        <p className="select-all break-all rounded-lg bg-secondary px-3 py-2 text-sm font-semibold">{room.target}</p>
       ) : game === "minecraft" && room.target ? (
         <p className="truncate rounded-lg bg-secondary px-3 py-2 font-mono text-sm">{room.target}</p>
       ) : null}
@@ -72,6 +82,11 @@ export function GameRoomCard({ room }: { room: GameRoomView }) {
           </>
         ) : game === "among_us" ? (
           <Button size="sm" onClick={() => copy(room.target, "Oda kodu kopyalandı")}><Copy />Kodu kopyala</Button>
+        ) : isInfoGame(game) ? (
+          <>
+            {link ? <Button asChild size="sm"><a href={link} target="_blank" rel="noopener noreferrer"><ExternalLink />Bağlantıyı aç</a></Button> : null}
+            <Button size="sm" variant={link ? "secondary" : "default"} onClick={() => copy(room.target, "Oda bilgisi kopyalandı")}><Copy />Kopyala</Button>
+          </>
         ) : (
           <Button asChild size="sm"><a href={robloxUrl(room.target)} target="_blank" rel="noopener noreferrer"><ExternalLink />Roblox’ta aç</a></Button>
         )}

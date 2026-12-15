@@ -225,6 +225,13 @@
       "when": 1797338098633,
       "tag": "0031_dm_message_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1797357049136,
+      "tag": "0032_game_rooms_more_games",
+      "breakpoints": true
     }
   ]
 }
