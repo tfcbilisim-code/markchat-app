@@ -15,7 +15,7 @@ import { useMe } from "@/components/mc/use-me";
 import { useMediaUrl, UserAvatar } from "@/components/mc/user-avatar";
 import { UserBadges } from "@/components/mc/user-badges";
 import { Button } from "@/components/ui/button";
-import { deleteGameChat, gameChatQuery, gameLeaderboardQuery, gamePostCountQuery, gameRoomsQuery, postsQuery, sendGameChat } from "@/lib/data";
+import { deleteGameChat, gameChatQuery, gameLeaderboardQuery, gamePlayerCountQuery, gamePostCountQuery, gameRoomsQuery, postsQuery, sendGameChat } from "@/lib/data";
 import { clockTime } from "@/lib/format";
 import { ALL_GAMES, ROOM_COPY, ROOM_GAMES, ROOM_MESSAGE_MAX, roomGameTag, topRoom, type RoomGame } from "@/lib/game-rooms";
 import { pageHead } from "@/lib/head";
@@ -54,7 +54,9 @@ function GamesPage() {
   const best = topRoom(rooms.data ?? []);
   const bestPoster = useMediaUrl(game ? null : best?.poster_path);
   const postCount = useQuery(gamePostCountQuery(tag));
-  const visitors = list.reduce((sum, room) => sum + room.visitors, 0);
+  // Players who put the game on their profile count too, next to the people who visited its open rooms.
+  const players = useQuery(gamePlayerCountQuery(tag));
+  const visitors = list.reduce((sum, room) => sum + room.visitors, 0) + (players.data ?? 0);
   const title = game ? ROOM_COPY[game].label : "Tümü";
 
   return (
@@ -76,7 +78,7 @@ function GamesPage() {
           ) : null}
           <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
             <p className="flex items-center gap-4 text-sm font-bold">
-              <span className="flex items-center gap-1" aria-label={`${visitors} oda ziyaretçisi`}><User className="size-4" aria-hidden="true" />{visitors.toLocaleString("tr-TR")}</span>
+              <span className="flex items-center gap-1" data-testid="game-people" data-ready={players.isSuccess} aria-label={`${visitors} oyuncu`}><User className="size-4" aria-hidden="true" />{visitors.toLocaleString("tr-TR")}</span>
               <span className="flex items-center gap-1" aria-label={`${postCount.data ?? 0} gönderi`}><Newspaper className="size-4" aria-hidden="true" />{(postCount.data ?? 0).toLocaleString("tr-TR")}</span>
             </p>
             <Button asChild size="sm" className="font-extrabold uppercase"><Link to="/oyun-odalari" search={game ? { oyun: game } : {}}>Oda aç</Link></Button>

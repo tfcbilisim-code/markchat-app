@@ -12,7 +12,7 @@ import { GameRoomCard } from "@/components/mc/game-rooms";
 import { GiftJetons } from "@/components/mc/gift-jetons";
 import { UserBadges } from "@/components/mc/user-badges";
 import { PostCard } from "@/components/mc/post-card";
-import { ProfileAlbum, ProfileCommunities, ProfileGames, ProfileRelations, ProfileSupporters } from "@/components/mc/profile-about";
+import { ProfileAlbum, ProfileCommunities, ProfileGames, ProfileRelations, ProfileSocials, ProfileSupporters } from "@/components/mc/profile-about";
 import { useBlockToggle } from "@/components/mc/profile-menu";
 import { useMe } from "@/components/mc/use-me";
 import { useMediaUrl, UserAvatar } from "@/components/mc/user-avatar";
@@ -88,21 +88,21 @@ function ProfilePage() {
 
   if (page.isPending) {
     return (
-      <div className="mx-auto max-w-2xl p-4">
+      <div className="mx-auto max-w-2xl px-4 pb-4 pt-20">
         <ListSkeleton rows={2} />
       </div>
     );
   }
   if (page.isError) {
     return (
-      <div className="mx-auto max-w-2xl p-4">
+      <div className="mx-auto max-w-2xl px-4 pb-4 pt-20">
         <LoadError onRetry={() => void page.refetch()} />
       </div>
     );
   }
   if (!page.data) {
     return (
-      <div className="mx-auto max-w-2xl p-4">
+      <div className="mx-auto max-w-2xl px-4 pb-4 pt-20">
         <EmptyState icon={UserX} title="Oyuncu bulunamadı" text={`@${username} adında bir oyuncu yok.`}>
           <Link to="/kesfet" search={{ q: "" }} className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">
             Oyuncuları keşfet
@@ -124,7 +124,7 @@ function ProfilePage() {
       <section className="relative isolate overflow-hidden bg-secondary">
         {coverUrl ? <img src={coverUrl} alt="Profil arka planı" width={900} height={400} fetchPriority="high" className="absolute inset-0 -z-10 size-full object-cover" /> : null}
         <div className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-t from-background via-background/40 to-background/10" />
-        <div className="mx-auto flex w-full max-w-md flex-col items-center px-4 pb-5 pt-10 text-center">
+        <div className="mx-auto flex w-full max-w-md flex-col items-center px-4 pb-5 pt-20 text-center">
           <UserAvatar person={profile} className="size-28 text-3xl" />
           <h1 className="mt-10 flex w-full flex-wrap items-center justify-center gap-1.5 text-2xl font-extrabold">
             <span className="min-w-0 break-words">{profile.username}</span>
@@ -132,7 +132,7 @@ function ProfilePage() {
             {isMe ? <Link to="/profil-duzenle" search={{ sekme: "fotograf" }} aria-label="Profili düzenle" className="grid size-7 place-items-center rounded-full hover:bg-background/40"><Pencil className="size-4" /></Link> : null}
           </h1>
 
-          <div className="relative mt-8 w-full rounded-xl border border-border bg-background/70 backdrop-blur-sm" data-testid="profile-stats">
+          <div className="relative mt-8 w-full rounded-xl border border-border bg-background/80" data-testid="profile-stats">
             {progress ? (
               <p className="absolute left-1/2 top-0 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-secondary px-3 py-0.5 text-sm font-bold">
                 <Star className="size-4 fill-current text-nav-profile" aria-hidden="true" />
@@ -239,10 +239,11 @@ function ProfilePage() {
           <ProfileSupporters profileId={profile.id} isMe={isMe} />
           <ProfileRelations profileId={profile.id} isMe={isMe} />
           <ProfileCommunities profileId={profile.id} isMe={isMe} />
+          <ProfileSocials links={profile.social_links} isMe={isMe} />
           <ProfileGames profileId={profile.id} games={profile.favorite_games} isMe={isMe} />
 
           {xp.data !== undefined ? (
-            <section id="seviye" className="scroll-mt-20 rounded-2xl border border-border bg-card/80 p-4 backdrop-blur-sm">
+            <section id="seviye" className="scroll-mt-20 rounded-2xl border border-border bg-card/90 p-4">
               <LevelBar xp={xp.data} />
               <p className="mt-2 text-xs text-muted-foreground">Toplam {xp.data} XP</p>
               {isMe ? (
@@ -267,10 +268,6 @@ function ProfilePage() {
               <h2 id="profil-odalar" className="flex items-center gap-2 text-base font-bold"><Gamepad2 className="size-5 text-primary" /> Çok oyunculu odaları</h2>
               {rooms.data.map((room) => <GameRoomCard key={room.id} room={room} />)}
             </section>
-          ) : isMe ? (
-            <Link to="/oyun-odalari" className="block rounded-xl border border-dashed border-border bg-card/80 px-4 py-3 text-sm text-muted-foreground backdrop-blur-sm hover:text-foreground">
-              Minecraft, Among Us veya Roblox odanı aç; açık olduğu sürece profilinde görünür.
-            </Link>
           ) : null}
 
         </div>

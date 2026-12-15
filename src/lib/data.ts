@@ -60,7 +60,7 @@ export async function updateProfile(
   patch: Partial<
     Pick<
       Profile,
-      "username" | "display_name" | "bio" | "avatar_url" | "platform" | "favorite_games" | "cover_url" | "about_background_url" | "avatar_frame" | "profile_decoration" | "chat_bubble" | "profile_badge" | "devices"
+      "username" | "display_name" | "bio" | "avatar_url" | "platform" | "favorite_games" | "cover_url" | "about_background_url" | "avatar_frame" | "profile_decoration" | "chat_bubble" | "profile_badge" | "devices" | "social_links"
     >
   >,
 ): Promise<void> {
@@ -334,7 +334,7 @@ export async function setLike(postId: string, userId: string, liked: boolean): P
   fail(error);
 }
 
-export type CommentView = { id: string; content: string; createdAt: string; author: Author };
+export type CommentView = { id: string; content: string; createdAt: string; author: Author & { chat_bubble: number | null } };
 
 export const commentsQuery = (postId: string) =>
   queryOptions({
@@ -342,7 +342,7 @@ export const commentsQuery = (postId: string) =>
     queryFn: async (): Promise<CommentView[]> => {
       const { data, error } = await supabase
         .from("comments")
-        .select(`id, content, created_at, author:profiles!comments_author_id_fkey(${AUTHOR})`)
+        .select(`id, content, created_at, author:profiles!comments_author_id_fkey(${AUTHOR}, chat_bubble)`)
         .eq("post_id", postId)
         .order("created_at", { ascending: true })
         .limit(200);
@@ -1573,6 +1573,20 @@ export const gamePostCountQuery = (gameName: string) =>
     staleTime: 60_000,
   });
 
+/** How many players put this game on their profile ("" counts everyone with at least one game). */
+export const gamePlayerCountQuery = (gameName: string) =>
+  queryOptions({
+    queryKey: ["profile", "game-count", gameName],
+    queryFn: async (): Promise<number> => {
+      let query = supabase.from("profiles").select("id", { count: "exact", head: true });
+      query = gameName ? query.contains("favorite_games", [gameName]) : query.not("favorite_games", "eq", "{}");
+      const { count, error } = await query;
+      fail(error);
+      return count ?? 0;
+    },
+    staleTime: 60_000,
+  });
+
 export type GameChatMessage = Tables<"game_chat_messages"> & { author: (Author & { chat_bubble: number | null }) | null };
 /** The newest 100 messages of a game's public chat, oldest first. */
 export const gameChatQuery = (game: string) =>
@@ -1705,7 +1719,7 @@ export async function removeProfilePhoto(photo: ProfilePhoto): Promise<void> {
   await supabase.storage.from("media").remove([photo.path]);
 }
 
-export type ProfileCommunity = { id: string; name: string; kind: string; game: string | null; logo_path: string | null; is_owner: boolean };
+export type ProfileCommunity = { id: string; name: string; kind: string; game: string | null; logo_path: string | null; banner_path: string | null; is_owner: boolean };
 /** Communities a player created or joined, own ones first. */
 export const profileCommunitiesQuery = (profileId: string) =>
   queryOptions({

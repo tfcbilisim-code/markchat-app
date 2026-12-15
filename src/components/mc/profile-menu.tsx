@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Ban, Bell, BellOff, Link2, MessageCircle, MoreVertical } from "lucide-react";
+import { Ban, Bell, BellOff, Link2, MessageCircle, MoreVertical, Phone } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -36,6 +36,20 @@ export function useBlockToggle(targetId: string) {
     },
     onError: (e) => toast.error(message(e, "İşlem tamamlanamadı")),
   });
+}
+
+/** The call button on another player's profile: opens their chat and starts ringing. Hidden for guests and blocked players. */
+export function ProfileCall({ username, className }: { username: string; className?: string }) {
+  const me = useMe();
+  const page = useQuery(profilePageQuery(me.id, username));
+  const profile = page.data?.profile;
+  const relation = useQuery({ ...profileRelationQuery(me.id, profile?.id ?? ""), enabled: Boolean(profile) });
+  if (!profile || profile.id === me.id || me.is_guest || !relation.data || relation.data.blocked) return null;
+  return (
+    <Button asChild variant="ghost" size="icon" className={className}>
+      <Link to="/mesajlar/$userId" params={{ userId: profile.id }} search={{ ara: "1" }} aria-label={`${profile.username} oyuncusunu sesli ara`}><Phone /></Link>
+    </Button>
+  );
 }
 
 /** Three-dot menu on another player's profile: post alerts, message, copy link, block. */

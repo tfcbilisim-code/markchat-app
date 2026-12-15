@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Crown, Loader2, Plus, Trash2, UserPlus, X } from "lucide-react";
 import { useState } from "react";
+import { siDiscord, siInstagram, siKick, siTiktok, siTwitch, siX, siYoutube } from "simple-icons";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -10,16 +11,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
   addProfilePhoto, gameAccountsQuery, peoplePickQuery, PROFILE_PHOTO_MAX, profileCommunitiesQuery, profilePhotosQuery, relationsQuery, removeProfilePhoto, setRelation,
-  supportersQuery, type Author, type ProfilePhoto,
+  supportersQuery, type Author, type ProfileCommunity, type ProfilePhoto,
 } from "@/lib/data";
 import { CROP_SQUARE } from "@/lib/crop";
 import { MAX_RELATIONS, RELATION_KINDS, relationLabel, type RelationKind } from "@/lib/relations";
+import { socialLinks, type SocialId } from "@/lib/socials";
 import { cn } from "@/lib/utils";
 
 import { gameLogoUrl } from "./game-rooms";
 import { CropPick } from "./image-cropper";
-import { MediaImage, UserAvatar } from "./user-avatar";
-import { UserBadges } from "./user-badges";
+import { MediaImage, useMediaUrl, UserAvatar } from "./user-avatar";
 
 const HEADING = "text-base font-bold text-foreground/70";
 
@@ -115,17 +116,15 @@ export function ProfileRelations({ profileId, isMe }: { profileId: string; isMe:
       {list.length === 0 ? (
         <p className="text-sm text-muted-foreground">En iyi arkadaşını, can dostunu, kardeşini ya da moderatörünü buradan ekle.</p>
       ) : (
-        <ul className="grid grid-cols-2 gap-2">
+        <ul className="flex gap-4 overflow-x-auto px-1 pb-1 pt-3">
           {list.map((r) => (
-            <li key={r.person.id} data-testid="relation" className="relative rounded-xl border border-border bg-card/80 backdrop-blur-sm">
-              <Link to="/u/$username" params={{ username: r.person.username }} search={{ tab: "hakkinda" }} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 p-2.5">
-                <UserAvatar person={r.person} className="size-10" />
-                <span className="min-w-0">
-                  <span className="flex min-w-0 items-center gap-1"><span className="truncate text-sm font-bold">{r.person.username}</span><UserBadges userId={r.person.id} /></span>
-                  <span className="block truncate text-xs font-semibold text-primary">{relationLabel(r.kind)}</span>
-                </span>
+            <li key={r.person.id} data-testid="relation" className="relative w-20 shrink-0">
+              <Link to="/u/$username" params={{ username: r.person.username }} search={{ tab: "hakkinda" }} className="flex flex-col items-center text-center">
+                <UserAvatar person={r.person} className="size-14" />
+                <span className="mt-3 w-full truncate text-xs font-bold">{r.person.username}</span>
+                <span className="w-full truncate text-[11px] font-semibold text-primary">{relationLabel(r.kind)}</span>
               </Link>
-              {isMe ? <button type="button" aria-label={`${r.person.username} oyuncusunu kaldır`} disabled={remove.isPending} onClick={() => remove.mutate(r.person.id)} className="absolute -right-1.5 -top-1.5 grid size-6 place-items-center rounded-full bg-secondary text-muted-foreground"><X className="size-3.5" /></button> : null}
+              {isMe ? <button type="button" aria-label={`${r.person.username} oyuncusunu kaldır`} disabled={remove.isPending} onClick={() => remove.mutate(r.person.id)} className="absolute -top-2 right-0 z-20 grid size-6 place-items-center rounded-full bg-secondary text-muted-foreground shadow-tile"><X className="size-3.5" /></button> : null}
             </li>
           ))}
         </ul>
@@ -183,16 +182,62 @@ export function ProfileCommunities({ profileId, isMe }: { profileId: string; isM
       {list.length === 0 ? (
         <p className="text-sm text-muted-foreground">Kurduğun ve katıldığın topluluklar burada görünür.</p>
       ) : (
-        <ul className="grid grid-cols-2 gap-2">
-          {list.map((c) => (
-            <li key={c.id} data-testid="profile-community">
-              <Link to="/topluluklar/$communityId" params={{ communityId: c.id }} search={{ kanal: "", yonet: "" }} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 rounded-xl border border-border bg-card/80 p-2.5 backdrop-blur-sm">
-                {c.logo_path ? <MediaImage path={c.logo_path} alt="" className="size-10 rounded-lg object-cover" /> : <span aria-hidden="true" className="grid size-10 place-items-center rounded-lg bg-secondary text-sm font-extrabold">{c.name.slice(0, 1).toUpperCase()}</span>}
-                <span className="min-w-0">
-                  <span className="block truncate text-sm font-bold">{c.name}</span>
-                  <span className="flex items-center gap-1 text-xs text-muted-foreground">{c.is_owner ? <><Crown className="size-3 text-nav-profile" aria-hidden="true" />Kurucu</> : "Üye"}</span>
-                </span>
-              </Link>
+        <ul className="space-y-3">
+          {list.map((c) => <li key={c.id} data-testid="profile-community"><CommunityCard community={c} /></li>)}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** One community as a wide card on its own background picture. */
+function CommunityCard({ community: c }: { community: ProfileCommunity }) {
+  const banner = useMediaUrl(c.banner_path);
+  return (
+    <Link to="/topluluklar/$communityId" params={{ communityId: c.id }} search={{ kanal: "", yonet: "" }} className="relative isolate flex h-32 items-end overflow-hidden rounded-2xl border border-border bg-card shadow-tile">
+      {banner ? <img src={banner} alt="" loading="lazy" decoding="async" className="absolute inset-0 -z-20 size-full object-cover" /> : null}
+      <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-background/90 via-background/45 to-background/10" />
+      <span className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-3">
+        {c.logo_path ? <MediaImage path={c.logo_path} alt="" className="size-14 rounded-xl object-cover" /> : <span aria-hidden="true" className="grid size-14 place-items-center rounded-xl bg-secondary text-xl font-extrabold">{c.name.slice(0, 1).toUpperCase()}</span>}
+        <span className="min-w-0">
+          <span className="block truncate text-lg font-extrabold">{c.name}</span>
+          {c.game ? <span className="block truncate text-xs font-semibold text-foreground/80">{c.game}</span> : null}
+        </span>
+        <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-extrabold", c.is_owner ? "bg-primary text-primary-foreground" : "bg-secondary text-secondary-foreground")}>
+          {c.is_owner ? <><Crown className="size-3.5" aria-hidden="true" />Kurucu</> : "Üye"}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+const SOCIAL_ICONS: Record<SocialId, string> = {
+  instagram: siInstagram.path, tiktok: siTiktok.path, youtube: siYoutube.path, twitch: siTwitch.path, kick: siKick.path, x: siX.path, discord: siDiscord.path,
+};
+
+/** The player's social accounts, each with its own logo; Discord names are copied since they have no page to open. */
+export function ProfileSocials({ links, isMe }: { links: unknown; isMe: boolean }) {
+  const list = socialLinks(links);
+  if (list.length === 0 && !isMe) return null;
+  const PILL = "inline-flex min-w-0 max-w-full items-center gap-2 rounded-full border border-border bg-card px-3.5 py-2 text-sm font-bold shadow-tile";
+  const icon = (id: SocialId) => <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 shrink-0 fill-current"><path d={SOCIAL_ICONS[id]} /></svg>;
+  return (
+    <section aria-labelledby="profil-sosyal" className="space-y-3">
+      <h2 id="profil-sosyal" className={HEADING}>Sosyal medya</h2>
+      {list.length === 0 ? (
+        <Link to="/profil-duzenle" search={{ sekme: "bilgiler" }} className="block text-sm text-muted-foreground hover:text-foreground">Sosyal medya hesaplarını profiline ekle.</Link>
+      ) : (
+        <ul className="flex flex-wrap gap-2">
+          {list.map((s) => (
+            <li key={s.id} className="min-w-0 max-w-full" data-testid="profile-social">
+              {s.url ? (
+                <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={`${s.label}: ${s.handle}`} className={PILL}>{icon(s.id)}<span className="truncate">{s.handle}</span></a>
+              ) : (
+                <button type="button" aria-label={`${s.label} adını kopyala: ${s.handle}`} className={PILL}
+                  onClick={() => void navigator.clipboard.writeText(s.handle).then(() => toast.success(`${s.label} adı kopyalandı`), () => toast.error("Kopyalanamadı"))}>
+                  {icon(s.id)}<span className="truncate">{s.handle}</span>
+                </button>
+              )}
             </li>
           ))}
         </ul>
@@ -215,7 +260,7 @@ export function ProfileGames({ profileId, games, isMe }: { profileId: string; ga
           const account = accounts.data?.find((a) => a.game === g);
           const logo = gameLogoUrl(g);
           return (
-            <li key={g} data-testid="profile-game" className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl border border-border bg-card/80 p-2.5 backdrop-blur-sm">
+            <li key={g} data-testid="profile-game" className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-xl border border-border bg-card/90 p-2.5">
               {logo ? <img src={logo} alt="" width={48} height={48} loading="lazy" className="size-12 rounded-lg" /> : <span aria-hidden="true" className="grid size-12 place-items-center rounded-lg bg-secondary text-lg font-extrabold">{g.slice(0, 1)}</span>}
               <div className="min-w-0">
                 <Link to="/akis" search={{ tab: "all", game: g }} className="block truncate font-bold hover:text-primary">{g}</Link>

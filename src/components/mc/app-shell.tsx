@@ -14,11 +14,12 @@ import { PRESENCE_BEAT_MS } from "@/lib/presence";
 import { unseenCount } from "@/lib/notifications";
 import { applyDisplay } from "@/lib/display";
 import { hapticTap } from "@/lib/mobile-gestures";
+import { cn } from "@/lib/utils";
 
 import { Composer } from "./composer";
 import { ApkDownload } from "./apk-download";
 import { CreateMenu } from "./create-menu";
-import { ProfileMenu } from "./profile-menu";
+import { ProfileCall, ProfileMenu } from "./profile-menu";
 import { Logo } from "./logo";
 import { TrendingGames } from "./trending";
 import { useMe } from "./use-me";
@@ -28,6 +29,39 @@ import { SidebarProfile } from "./sidebar-profile";
 import { SidebarMenu } from "./sidebar-menu";
 import { SidebarIcon } from "./sidebar-icon";
 import { useReferralClaim } from "./use-referral-claim";
+
+/** The profile's top bar: it lies over the cover with no bar behind it, and turns solid once the page is scrolled. */
+function ProfileHeader({ username, isOwn, onShare }: { username: string; isOwn: boolean; onShare: () => void }) {
+  const [solid, setSolid] = useState(false);
+  useEffect(() => {
+    const check = () => setSolid(window.scrollY > 140);
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, []);
+  const ICON = "size-11 [&_svg]:size-6";
+  return (
+    <header data-testid="profile-header" data-solid={solid} className={cn("fixed inset-x-0 top-0 z-40 transition-colors", solid ? "bg-background shadow-tile" : "bg-linear-to-b from-black/45 to-transparent text-white")}>
+      <div className="mx-auto grid h-14 max-w-3xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-2">
+        <Button asChild variant="ghost" size="icon" className={ICON}>
+          <Link to="/akis" search={{ tab: "all", game: "" }} aria-label="Akışa dön"><ArrowLeft /></Link>
+        </Button>
+        <span className="truncate text-lg font-bold">{username}</span>
+        <span className="flex justify-end">
+          {/* Calling is for other players; nobody calls their own profile. */}
+          {isOwn ? null : <ProfileCall username={username} className={ICON} />}
+          <Button variant="ghost" size="icon" aria-label="Profili paylaş" className={ICON} onClick={onShare}><Share2 /></Button>
+          {/* Settings belong to the owner; other profiles get the three-dot menu. */}
+          {isOwn ? (
+            <Button asChild variant="ghost" size="icon" className={ICON}><Link to="/ayarlar" aria-label="Ayarlar"><Settings /></Link></Button>
+          ) : (
+            <ProfileMenu username={username} />
+          )}
+        </span>
+      </div>
+    </header>
+  );
+}
 
 const TAB = "relative flex h-[4.25rem] flex-col items-center justify-center gap-1 text-muted-foreground";
 const TAB_LABEL = "text-[11px] font-semibold leading-none";
@@ -130,23 +164,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     const isOwn = username === me.username;
     return (
       <div className="min-h-screen ambient-bg">
-        <header className="sticky top-0 z-40 border-b border-border bg-background">
-          <div className="mx-auto grid h-14 max-w-3xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-2">
-            <Button asChild variant="ghost" size="icon" className="size-11 [&_svg]:size-6">
-              <Link to="/akis" search={{ tab: "all", game: "" }} aria-label="Akışa dön"><ArrowLeft /></Link>
-            </Button>
-            <span className="truncate text-lg font-bold">{username}</span>
-            <span className="flex justify-end">
-              <Button variant="ghost" size="icon" aria-label="Profili paylaş" className="size-11 [&_svg]:size-6" onClick={() => void handleShare()}><Share2 /></Button>
-              {/* Settings belong to the owner; other profiles get the three-dot menu. */}
-              {isOwn ? (
-                <Button asChild variant="ghost" size="icon" className="size-11 [&_svg]:size-6"><Link to="/ayarlar" aria-label="Ayarlar"><Settings /></Link></Button>
-              ) : (
-                <ProfileMenu username={username} />
-              )}
-            </span>
-          </div>
-        </header>
+        <ProfileHeader username={username} isOwn={isOwn} onShare={() => void handleShare()} />
         <main>{children}</main>
       </div>
     );
@@ -155,7 +173,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen ambient-bg">
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-40 bg-background lg:hidden">
+      <header className="sticky top-0 z-40 bg-background shadow-tile lg:hidden">
         <div className="grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-2">
           <div className="flex items-center">
             <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
@@ -257,7 +275,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <nav
         aria-label="Alt menü"
         onClick={hapticTap}
-        className="fixed inset-x-0 bottom-0 z-40 bg-background pb-[env(safe-area-inset-bottom)] lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 bg-background pb-[env(safe-area-inset-bottom)] shadow-nav lg:hidden"
       >
         <div className="grid grid-cols-5 items-center">
           <Link to="/akis" search={{ tab: "all", game: "" }} className={TAB} activeProps={TAB_ACTIVE}><Home className="size-6" aria-hidden="true" /><span className={TAB_LABEL}>Akış</span></Link>

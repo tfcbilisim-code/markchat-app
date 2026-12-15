@@ -9,3 +9,6 @@
 - The home Keşfet tab orders its mixed content with `mixDiscover` (`src/lib/discover.ts`). Why: one tested rule for interleaving.
 - A post video is `posts.video_url` with its cover frame in `image_url` (rules in `video-post.ts`); video posts open in the bare swipe viewer `/videolar`. Why: feeds show a still and fetch no video until it is watched.
 - The games hub (`/oyunlar`, URL state `oyun` + `sekme`) reads rooms, tagged posts (`roomGameTag`), `game_leaderboard` (points in `game_room_scores`, credited by a trigger whenever a room's popularity rises, kept after the room closes) and the per-game public chat `game_chat_messages`. Why: leaderboard points cannot be written from the browser and survive the six-hour rooms.
+- Profile social accounts are handles in `profiles.social_links`, checked and turned into links only by `src/lib/socials.ts`. Why: a stored value must never become an arbitrary link.
+- Theme colours, `shadow-tile`/`shadow-nav` and `lazy-paint` are tokens/utilities in `src/styles.css`; the main background colour is repeated in `public/manifest.webmanifest` and the root `theme-color`. Why: the installed app bar must match the theme.
+- No default query `staleTime`: an edit followed by navigation showed the old profile. Why: saved changes must appear at once.

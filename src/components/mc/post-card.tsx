@@ -1,3 +1,4 @@
+import { BubbleBox } from "./chat-bubble";
 import { invalidateActivityRewards } from "@/lib/activity-rewards";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -90,7 +91,7 @@ export function PostCard({ post, expanded = false, onDeleted }: { post: PostView
   const canDelete = canDeletePost(useIsAdmin(), post.author.id === me.id);
 
   return (
-    <article className={expanded ? "overflow-hidden" : "panel overflow-hidden"}>
+    <article className={expanded ? "overflow-hidden" : "panel lazy-paint overflow-hidden"}>
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 pt-4 sm:px-5">
         <Link to="/u/$username" params={{ username: post.author.username }} aria-label={`${post.author.username} profili`}>
           <UserAvatar person={post.author} className="size-11" />
@@ -263,7 +264,7 @@ function Comments({ postId }: { postId: string }) {
           {comments.map((c) => (
             <li key={c.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5">
               <UserAvatar person={c.author} className="size-8 text-xs" />
-              <div className="min-w-0 rounded-2xl rounded-tl-sm bg-secondary px-3 py-2">
+              <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <Link
                     to="/u/$username"
@@ -284,7 +285,8 @@ function Comments({ postId }: { postId: string }) {
                     </button>
                   ) : null}
                 </div>
-                <p className="whitespace-pre-wrap break-words text-sm">{c.content}</p>
+                {/* The author's worn chat bubble shows on comments too. */}
+                <div className="mt-1 flex" data-testid="comment-body"><BubbleBox bubbleId={c.author.chat_bubble} className="max-w-full rounded-tl-sm bg-secondary text-foreground"><p className="whitespace-pre-wrap break-words">{c.content}</p></BubbleBox></div>
               </div>
             </li>
           ))}

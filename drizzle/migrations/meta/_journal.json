@@ -253,6 +253,13 @@
       "when": 1797359189676,
       "tag": "0035_game_hub_scores_and_chat",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797360165097,
+      "tag": "0036_profile_socials_and_community_banner",
+      "breakpoints": true
     }
   ]
 }

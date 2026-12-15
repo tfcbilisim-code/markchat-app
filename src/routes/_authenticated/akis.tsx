@@ -106,7 +106,7 @@ function FeedPage() {
       <h1 className="sr-only">Akış</h1>
       <HomeTop />
 
-      <div className="panel flex overflow-hidden" role="tablist" aria-label="Akış türü">
+      <div className="panel flex overflow-hidden shadow-tile" role="tablist" aria-label="Akış türü">
         {TABS.map(([key, label]) => (
           <Link key={key} to="/akis" search={(prev) => ({ ...prev, tab: key })} role="tab" aria-selected={scope === key} onClick={hapticTap} className={tabClass(scope === key)}>
             {label}

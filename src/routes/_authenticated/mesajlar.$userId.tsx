@@ -7,7 +7,9 @@ import { toast } from "sonner";
 import { EmptyState, ListSkeleton, LoadError } from "@/components/mc/empty-state";
 import { useMe } from "@/components/mc/use-me";
 import { UserAvatar } from "@/components/mc/user-avatar";
+import { z } from "zod";
 import { AudioCall } from "@/components/mc/audio-call";
+import { BubbleBox } from "@/components/mc/chat-bubble";
 import { ProfilePet } from "@/components/mc/profile-pet";
 import { PETS } from "@/lib/pets";
 import { MediaImage, useMediaUrl } from "@/components/mc/user-avatar";
@@ -17,6 +19,7 @@ import { clockTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/mesajlar/$userId")({
+  validateSearch: z.object({ ara: z.string().optional() }),
   head: () => ({
     meta: [
       { title: "Sohbet — MarkChat" },
@@ -36,6 +39,8 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function ThreadPage() {
   const me = useMe();
   const { userId } = Route.useParams();
+  const { ara } = Route.useSearch();
+  const navigate = Route.useNavigate();
   const valid = UUID.test(userId) && userId !== me.id;
   const queryClient = useQueryClient();
   const other = useQuery({ ...profileByIdQuery(userId), enabled: valid });
@@ -123,7 +128,7 @@ function ThreadPage() {
         )}
       </header>
 
-      <AudioCall meId={me.id} otherId={userId}/>
+      <AudioCall meId={me.id} otherId={userId} autoStart={valid && ara === "1"} onAutoStarted={() => void navigate({ to: ".", search: {}, replace: true })}/>
       <div className="flex items-center gap-1 border-b border-border px-3 py-1">
         <Button variant="ghost" size="icon" title="Sohbet arka planı" aria-label="Sohbet arka planı" onClick={()=>setBackgrounds(!backgrounds)}><Palette/></Button>
         <Button variant="ghost" size="icon" title="Stickerlar" aria-label="Stickerlar" onClick={()=>setStickers(!stickers)}><Smile/></Button>
@@ -145,21 +150,18 @@ function ThreadPage() {
             const mine = m.sender_id === me.id;
             return (
               <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
-                <div
-                  className={cn(
-                    "max-w-[80%] rounded-2xl bg-bubble px-3.5 py-2 text-sm text-bubble-foreground",
-                    mine ? "rounded-br-sm" : "rounded-bl-sm",
-                  )}
-                >
+                <div className="max-w-[80%]">
+                <BubbleBox bubbleId={mine ? me.chat_bubble : other.data?.chat_bubble} className={mine ? "rounded-br-sm" : "rounded-bl-sm"}>
                   {m.image_path?<MediaImage path={m.image_path} alt="Gönderilen fotoğraf" className="-mx-1.5 max-h-80 w-56 max-w-[calc(100%+0.75rem)] rounded-xl object-cover"/>:m.sticker_id?<ProfilePet id={m.sticker_id} className="size-24"/>:<p className="whitespace-pre-wrap break-words">{m.content}</p>}
                   <p
                     className={cn(
-                      "mt-1 flex items-center justify-end gap-1 text-[10px] text-bubble-foreground/60",
+                      "mt-1 flex items-center justify-end gap-1 text-[10px] opacity-60",
                     )}
                   >
                     <time dateTime={m.created_at}>{clockTime(m.created_at)}</time>
                     {mine && m.read_at ? <CheckCheck className="size-3" aria-label="Okundu" /> : null}
                   </p>
+                </BubbleBox>
                 </div>
               </div>
             );

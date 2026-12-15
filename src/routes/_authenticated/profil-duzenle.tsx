@@ -22,6 +22,7 @@ import { pageHead } from "@/lib/head";
 import { MARKET_GRID } from "@/lib/market";
 import { DEVICES } from "@/lib/presence";
 import { CHAT_BUBBLES, SHOP_BADGES } from "@/lib/shop-items";
+import { cleanSocials, SOCIALS, socialLinks, type SocialId } from "@/lib/socials";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -99,15 +100,21 @@ function EditProfilePage() {
   const [decoration, setDecoration] = useState(me.profile_decoration);
   const [badge, setBadge] = useState(me.profile_badge);
   const [bubble, setBubble] = useState(me.chat_bubble);
+  const savedSocials = () => Object.fromEntries(socialLinks(me.social_links).map((s) => [s.id, s.handle])) as Partial<Record<SocialId, string>>;
+  const [socials, setSocials] = useState(savedSocials);
   const coverUrl = useMediaUrl(cover);
   const usernameOk = isValidUsername(username);
 
   const save = useMutation({
-    mutationFn: () =>
-      updateProfile(me.id, {
+    mutationFn: () => {
+      const checked = cleanSocials(socials);
+      if (checked.error) throw new Error(checked.error);
+      return updateProfile(me.id, {
+        social_links: checked.links,
         display_name: username, username, bio: bio.trim(), platform: platform || null, devices, favorite_games: games,
         avatar_url: avatar, cover_url: cover, about_background_url: about, avatar_frame: frame, profile_decoration: decoration, profile_badge: badge, chat_bubble: bubble,
-      }),
+      });
+    },
     onSuccess: async () => {
       toast.success("Profilin kaydedildi");
       await Promise.all(["me", "profile", "posts", "comments", "wallet", "community-messages", "worn-badges"].map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
@@ -128,7 +135,7 @@ function EditProfilePage() {
     else if (tab === "dekorasyon") setDecoration(null);
     else if (tab === "rozet") setBadge(null);
     else if (tab === "balon") setBubble(null);
-    else { setUsername(me.username); setBio(me.bio); setPlatform(me.platform ?? ""); setDevices(me.devices); setGames(me.favorite_games); }
+    else { setUsername(me.username); setBio(me.bio); setPlatform(me.platform ?? ""); setDevices(me.devices); setGames(me.favorite_games); setSocials(savedSocials()); }
   }
 
   const owned = wallet.data;
@@ -236,6 +243,18 @@ function EditProfilePage() {
                     </button>
                   );
                 })}
+              </div>
+            </fieldset>
+            <fieldset className="space-y-3">
+              <legend className="text-sm font-medium">Sosyal medya hesaplarım</legend>
+              <p className="text-xs text-muted-foreground">Kullanıcı adını ya da profil bağlantını yaz; profilinde simgesiyle görünür. Boş bıraktıkların gösterilmez.</p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {SOCIALS.map((s) => (
+                  <div key={s.id} className="space-y-1.5">
+                    <Label htmlFor={`social-${s.id}`}>{s.label}</Label>
+                    <Input id={`social-${s.id}`} value={socials[s.id] ?? ""} maxLength={120} autoCapitalize="none" autoComplete="off" placeholder={s.placeholder} onChange={(e) => setSocials({ ...socials, [s.id]: e.target.value })} />
+                  </div>
+                ))}
               </div>
             </fieldset>
             <Button type="submit" disabled={!usernameOk || save.isPending} className="w-full rounded-full font-bold">{save.isPending ? <Loader2 className="animate-spin" /> : null}Kaydet</Button>

@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { CommunityManage } from "@/components/mc/community-manage";
+import { BubbleBox } from "@/components/mc/chat-bubble";
 import { useMe } from "@/components/mc/use-me";
 import { MediaImage, useMediaUrl, UserAvatar } from "@/components/mc/user-avatar";
 import { UserBadges } from "@/components/mc/user-badges";
@@ -274,7 +275,7 @@ function Room() {
                         {sticker ? (
                           <MediaImage path={sticker.image_path} alt={`Sticker: ${sticker.name}`} className="mt-1 size-24 object-contain" />
                         ) : (
-                          <p className="whitespace-pre-wrap break-words text-sm">{m.content}</p>
+                          <div className="mt-0.5 flex"><BubbleBox bubbleId={m.author.chat_bubble} className="max-w-full rounded-none bg-transparent p-0 text-foreground"><p className="whitespace-pre-wrap break-words">{m.content}</p></BubbleBox></div>
                         )}
                       </div>
                       {m.author.id === me.id || perms.messages ? (

@@ -19,7 +19,7 @@ import { MediaImage, useMediaUrl, UserAvatar } from "./user-avatar";
 import { UserBadges } from "./user-badges";
 
 const TILE = "flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-white/25 bg-black/35 px-2 py-3 text-center text-sm font-semibold leading-tight text-white backdrop-blur-[2px]";
-const PILL = "inline-flex min-w-0 items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-sm font-bold shadow-sm";
+const PILL = "inline-flex min-w-0 items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-sm font-bold shadow-tile";
 
 /** The new-year banner: one decoration, one frame and one badge from the owner's set, each opening its market tab. */
 function NewYearBanner() {
@@ -51,7 +51,7 @@ function PlayerTile({ person, online }: { person: Person; online: boolean }) {
   const name = person.username;
   return (
     <Link to="/u/$username" params={{ username: person.username }} search={{ tab: "hakkinda" }} aria-label={`${name} profili${online ? ", çevrim içi" : ""}`} className="relative block w-[5.5rem] shrink-0">
-      <span className="relative isolate flex h-24 flex-col items-center justify-end overflow-hidden rounded-2xl bg-card pb-1.5">
+      <span className="relative isolate flex h-24 flex-col items-center justify-end overflow-hidden rounded-2xl bg-card pb-1.5 shadow-tile">
         {cover ? <img src={cover} alt="" loading="lazy" className="absolute inset-x-0 top-0 -z-10 h-14 w-full object-cover" /> : null}
         <UserAvatar person={person} className="size-11 text-xs" />
         <span className="mt-1.5 flex w-full items-center justify-center gap-1 px-1 text-xs"><span className="truncate">{person.username}</span><UserBadges userId={person.id} /></span>
@@ -70,7 +70,7 @@ function OnlinePlayers() {
   const others = (online.data ?? []).filter((p) => now !== null && isOnline(p.last_seen_at, now));
   return (
     <section aria-label="Çevrim içi oyuncular" className="space-y-2">
-      <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 pt-2 lg:mx-0 lg:px-0">
+      <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-4 pt-2 lg:mx-0 lg:px-0">
         {me.is_guest ? null : <PlayerTile person={me} online />}
         {others.map((p) => <PlayerTile key={p.id} person={p} online />)}
       </div>
@@ -113,9 +113,9 @@ function HomeVideos() {
       ) : videos.data.length === 0 ? (
         <p className="rounded-xl bg-card px-4 py-4 text-sm text-muted-foreground">Henüz akış videosu yok. “Video ekle” ile ilk videoyu sen paylaş.</p>
       ) : (
-        <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0">
+        <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-4 lg:mx-0 lg:px-0">
           {videos.data.slice(0, 12).map((post) => (
-            <Link key={post.id} to="/videolar" search={{ v: post.id }} aria-label={`${post.author.username} videosunu izle`} className="relative aspect-[2/3] w-[27%] min-w-24 max-w-40 shrink-0 overflow-hidden rounded-md bg-card">
+            <Link key={post.id} to="/videolar" search={{ v: post.id }} aria-label={`${post.author.username} videosunu izle`} className="relative aspect-[2/3] w-[27%] min-w-24 max-w-40 shrink-0 overflow-hidden rounded-md bg-card shadow-tile">
               {post.imagePath ? <MediaImage path={post.imagePath} alt="" className="size-full object-cover" /> : <Play className="absolute inset-0 m-auto size-8 text-muted-foreground" aria-hidden="true" />}
             </Link>
           ))}
@@ -132,7 +132,7 @@ export function RoomTile({ room }: { room: GameRoomView }) {
   const poster = useMediaUrl(room.poster_path);
   return (
     <Link to="/oda/$roomId" params={{ roomId: room.id }} search={{ sekme: "sohbet" }} data-testid="world-tile" aria-label={`${room.title}, ${ROOM_COPY[game].label} odası`} className="relative block min-w-0">
-      <span className="block overflow-hidden rounded-lg bg-card">
+      <span className="block overflow-hidden rounded-lg bg-card shadow-tile">
         <span className="relative isolate block h-24 overflow-hidden">
           {poster ? <img src={poster} alt="" loading="lazy" className="absolute inset-0 -z-20 size-full object-cover" /> : <GameTile game={game} className="absolute inset-0 -z-20 aspect-auto h-full w-full scale-150 object-cover blur-md" />}
           <span aria-hidden="true" className="absolute inset-0 -z-10 bg-background/45" />

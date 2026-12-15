@@ -41,7 +41,7 @@ export function UserAvatar({ person, className }: { person: AvatarPerson; classN
     >
       <span className="absolute inset-0 flex items-center justify-center overflow-hidden rounded-full bg-ember-gradient">
         {url ? (
-          <img src={url} alt="" loading="lazy" referrerPolicy="no-referrer" className="size-full object-cover" />
+          <img src={url} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" className="size-full object-cover" />
         ) : (
           <span aria-hidden="true">{initials(label)}</span>
         )}
@@ -51,6 +51,7 @@ export function UserAvatar({ person, className }: { person: AvatarPerson; classN
           src={frame.url}
           alt=""
           aria-hidden="true"
+          decoding="async"
           className="pointer-events-none absolute max-w-none select-none"
           style={{
             width: `${frame.scale * 100}%`,
@@ -77,5 +78,5 @@ export function UserAvatar({ person, className }: { person: AvatarPerson; classN
 export function MediaImage({ path, alt, className }: { path: string; alt: string; className?: string }) {
   const url = useMediaUrl(path);
   if (!url) return <div className={cn("animate-pulse bg-muted", className)} aria-hidden="true" />;
-  return <img src={url} alt={alt} loading="lazy" className={className} />;
+  return <img src={url} alt={alt} loading="lazy" decoding="async" className={className} />;
 }

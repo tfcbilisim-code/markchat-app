@@ -1790,6 +1790,7 @@ export type Database = {
           profile_badge: number | null
           profile_decoration: number | null
           profile_pet: number | null
+          social_links: NonNullable<Json>
           username: string
         }
         ComputedFields: never
@@ -1813,6 +1814,7 @@ export type Database = {
           profile_badge?: number | null
           profile_decoration?: number | null
           profile_pet?: number | null
+          social_links?: NonNullable<Json>
           username: string
         }
         Update: {
@@ -1835,6 +1837,7 @@ export type Database = {
           profile_badge?: number | null
           profile_decoration?: number | null
           profile_pet?: number | null
+          social_links?: NonNullable<Json>
           username?: string
         }
         Relationships: [
@@ -2062,6 +2065,7 @@ export type Database = {
       profile_communities: {
         Args: { _profile: string }
         Returns: {
+          banner_path: string
           game: string
           id: string
           is_owner: boolean
