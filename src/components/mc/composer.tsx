@@ -1,6 +1,6 @@
 import { invalidateActivityRewards } from "@/lib/activity-rewards";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Box, ImagePlus, Loader2, X } from "lucide-react";
+import { Box, ImagePlus, Loader2, Video, X } from "lucide-react";
 
 import { makeVideoPoster, videoProblem } from "@/lib/video-post";
 import { useEffect, useRef, useState } from "react";
@@ -63,7 +63,7 @@ export function Composer({ onDone, mode = "post" }: { onDone?: () => void; mode?
       setGame("");
       setFile(null);
       setMcFile(null);
-      toast.success("Gönderin paylaşıldı");
+      toast.success(videoMode ? "Videon akışta paylaşıldı" : "Gönderin paylaşıldı");
       onDone?.();
       return Promise.all([
         invalidateActivityRewards(queryClient),
@@ -76,7 +76,9 @@ export function Composer({ onDone, mode = "post" }: { onDone?: () => void; mode?
   });
 
   const isVideo = file?.type.startsWith("video/") ?? false;
-  const canPublish = (content.trim().length > 0 || file !== null || mcFile !== null) && !publish.isPending;
+  /** Feed-video mode: the post is the video itself, so one must be picked. */
+  const videoMode = mode === "video";
+  const canPublish = (videoMode ? isVideo : content.trim().length > 0 || file !== null || mcFile !== null) && !publish.isPending;
   const remaining = MAX - content.length;
 
   return (
@@ -96,15 +98,15 @@ export function Composer({ onDone, mode = "post" }: { onDone?: () => void; mode?
             value={content}
             onChange={(e) => setContent(e.target.value)}
             maxLength={MAX}
-            rows={3}
-            placeholder={mode === "minecraft" ? "Dünyanı ya da modunu anlat: adı, sürümü, içinde neler var…" : "Bugün ne oynadın? Bir an, bir skor, bir taktik paylaş…"}
+            rows={videoMode ? 2 : 3}
+            placeholder={videoMode ? "Videona bir açıklama yaz…" : mode === "minecraft" ? "Dünyanı ya da modunu anlat: adı, sürümü, içinde neler var…" : "Bugün ne oynadın? Bir an, bir skor, bir taktik paylaş…"}
             aria-label="Gönderi metni"
             className="w-full resize-none bg-transparent text-[15px] leading-relaxed outline-hidden placeholder:text-muted-foreground"
           />
           {preview ? (
             <div className="relative mt-2 overflow-hidden rounded-xl border border-border">
               {isVideo ? (
-                <video src={preview} controls playsInline muted aria-label="Seçilen videonun önizlemesi" className="max-h-72 w-full bg-black" />
+                <video src={preview} controls playsInline muted aria-label="Seçilen videonun önizlemesi" className={videoMode ? "mx-auto aspect-[9/16] max-h-80 bg-black object-contain" : "max-h-72 w-full bg-black"} />
               ) : (
                 <img src={preview} alt="Seçilen görselin önizlemesi" className="max-h-72 w-full object-cover" />
               )}
@@ -117,6 +119,12 @@ export function Composer({ onDone, mode = "post" }: { onDone?: () => void; mode?
                 <X className="size-4" />
               </button>
             </div>
+          ) : videoMode ? (
+            <button type="button" onClick={() => fileInput.current?.click()} className="mt-2 flex aspect-[9/16] max-h-64 w-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-secondary/60 text-sm font-semibold hover:border-primary">
+              <Video className="size-9 text-primary" aria-hidden="true" />
+              Video seç
+              <span className="px-4 text-center text-xs font-normal text-muted-foreground">Dikey video en iyi görünür · MP4, WebM veya MOV · en fazla 50 MB</span>
+            </button>
           ) : null}
           {mcFile ? (
             <div className="mt-2 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-border bg-secondary/60 p-3">
@@ -152,14 +160,15 @@ export function Composer({ onDone, mode = "post" }: { onDone?: () => void; mode?
         <input
           ref={fileInput}
           type="file"
-          accept="image/*,video/mp4,video/webm,video/quicktime"
+          accept={videoMode ? "video/mp4,video/webm,video/quicktime" : "image/*,video/mp4,video/webm,video/quicktime"}
           className="sr-only"
-          aria-label="Görsel veya video ekle"
+          aria-label={videoMode ? "Video ekle" : "Görsel veya video ekle"}
           onChange={(e) => {
             const picked = e.target.files?.[0] ?? null;
             const problem = picked?.type.startsWith("video/") ? videoProblem(picked) : null;
             if (problem) toast.error(problem);
             else if (picked?.type.startsWith("video/") && mcFile) toast.error("Minecraft dosyasına yalnızca kapak görseli eklenebilir");
+            else if (videoMode && picked && !picked.type.startsWith("video/")) toast.error("Buraya yalnızca video ekleyebilirsin");
             else setFile(picked);
             e.target.value = "";
           }}
@@ -171,11 +180,11 @@ export function Composer({ onDone, mode = "post" }: { onDone?: () => void; mode?
           className="h-9 rounded-full"
           onClick={() => fileInput.current?.click()}
         >
-          <ImagePlus className="text-primary" /> Görsel / Video
+          {videoMode ? <><Video className="text-primary" /> Video seç</> : <><ImagePlus className="text-primary" /> Görsel / Video</>}
         </Button>
-        <Button type="button" variant={mode === "minecraft" && !mcFile ? "default" : "secondary"} size="sm" className="h-9 rounded-full" onClick={() => mcInput.current?.click()}>
+        {videoMode ? null : <Button type="button" variant={mode === "minecraft" && !mcFile ? "default" : "secondary"} size="sm" className="h-9 rounded-full" onClick={() => mcInput.current?.click()}>
           <Box /> Minecraft dosyası
-        </Button>
+        </Button>}
         <GameSelect value={game} onChange={setGame} placeholder="Oyun etiketi" className="w-auto min-w-36" />
         <span
           className={cn(

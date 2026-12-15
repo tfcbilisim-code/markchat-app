@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { Play, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import banner from "@/assets/home/yeni-yil-koyu.jpg.asset.json";
-import { gameRoomsQuery, onlinePlayersQuery, type GameRoomView } from "@/lib/data";
+import { gameRoomsQuery, onlinePlayersQuery, videoPostsQuery, type GameRoomView } from "@/lib/data";
 import { openComposer } from "@/lib/compose";
 import { decorationById } from "@/lib/decorations";
 import { frameById } from "@/lib/frames";
@@ -14,7 +15,7 @@ import { shopBadgeById } from "@/lib/shop-items";
 import { GameTile } from "./game-rooms";
 import { SidebarIcon } from "./sidebar-icon";
 import { useMe } from "./use-me";
-import { useMediaUrl, UserAvatar } from "./user-avatar";
+import { MediaImage, useMediaUrl, UserAvatar } from "./user-avatar";
 import { UserBadges } from "./user-badges";
 
 const TILE = "flex min-w-0 flex-col items-center gap-2 rounded-2xl border border-white/25 bg-black/35 px-2 py-3 text-center text-sm font-semibold leading-tight text-white backdrop-blur-[2px]";
@@ -95,38 +96,81 @@ function Greeting() {
   );
 }
 
-function WorldTile({ room }: { room: GameRoomView }) {
+/** "Keşfette İzle": feed videos as tall covers; tapping one opens the swipe viewer at that video. */
+function HomeVideos() {
+  const me = useMe();
+  const videos = useQuery(videoPostsQuery(me.id));
+  return (
+    <section aria-labelledby="kesfette-izle" className="space-y-3" data-testid="home-videos">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+        <h2 id="kesfette-izle" className="truncate text-lg font-extrabold">Keşfette İzle</h2>
+        <button type="button" onClick={() => openComposer("video")} className="inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground"><Plus className="size-4" aria-hidden="true" />Video ekle</button>
+      </div>
+      {videos.isPending ? (
+        <div className="h-40 animate-pulse rounded-md bg-card" aria-hidden="true" />
+      ) : videos.isError ? (
+        <p className="text-sm text-muted-foreground">Videolar yüklenemedi.</p>
+      ) : videos.data.length === 0 ? (
+        <p className="rounded-xl bg-card px-4 py-4 text-sm text-muted-foreground">Henüz akış videosu yok. “Video ekle” ile ilk videoyu sen paylaş.</p>
+      ) : (
+        <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0">
+          {videos.data.slice(0, 12).map((post) => (
+            <Link key={post.id} to="/videolar" search={{ v: post.id }} aria-label={`${post.author.username} videosunu izle`} className="relative aspect-[2/3] w-[27%] min-w-24 max-w-40 shrink-0 overflow-hidden rounded-md bg-card">
+              {post.imagePath ? <MediaImage path={post.imagePath} alt="" className="size-full object-cover" /> : <Play className="absolute inset-0 m-auto size-8 text-muted-foreground" aria-hidden="true" />}
+            </Link>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+/** One open game room as a home card: blurred game art, the game tile, the host and the room title. */
+function RoomTile({ room }: { room: GameRoomView }) {
   const game = room.game as RoomGame;
   const host = room.profiles;
   return (
-    <Link to="/oyun-odalari" search={{ oyun: game }} data-testid="world-tile" className="grid w-56 shrink-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-2xl border border-white/20 bg-background/80 p-3">
-      <GameTile game={game} className="w-12" />
-      <span className="min-w-0">
-        <span className="block text-[11px] font-semibold text-primary">{ROOM_COPY[game].label}</span>
-        <span className="block truncate text-sm font-bold">{room.title}</span>
-        {host ? <span className="block truncate text-xs text-muted-foreground">{host.username}</span> : null}
+    <Link to="/oyun-odalari" search={{ oyun: game }} data-testid="world-tile" aria-label={`${room.title}, ${ROOM_COPY[game].label} odası`} className="relative block min-w-0">
+      <span className="block overflow-hidden rounded-lg bg-card">
+        <span className="relative isolate block h-24 overflow-hidden">
+          <GameTile game={game} className="absolute inset-0 -z-20 aspect-auto h-full w-full scale-150 object-cover blur-md" />
+          <span aria-hidden="true" className="absolute inset-0 -z-10 bg-background/45" />
+          <GameTile game={game} className="absolute right-2 top-2 w-10" />
+          {host ? (
+            <span className="absolute inset-x-2 bottom-1.5 flex min-w-0 items-center gap-2">
+              <UserAvatar person={host} className="size-10 shrink-0 text-xs" />
+              <span className="truncate text-sm font-bold">{host.username}</span>
+              <UserBadges userId={host.id} />
+            </span>
+          ) : null}
+        </span>
+        <span className="block px-2.5 py-2">
+          <span className="block truncate text-sm font-extrabold">{room.title}</span>
+          <span className="block truncate text-xs text-muted-foreground">{ROOM_COPY[game].label}</span>
+        </span>
       </span>
+      <span aria-hidden="true" className="absolute -right-1 -top-1 size-3 rounded-full bg-destructive" />
     </Link>
   );
 }
 
-/** The green band: multiplayer worlds (open game rooms) that can be joined now. */
-function Worlds() {
+/** Open game rooms, two per row, under the video strip. */
+function Rooms() {
   const rooms = useQuery(gameRoomsQuery);
   return (
-    <section aria-labelledby="dunyalar-baslik" className="-mx-4 space-y-3 bg-worlds px-4 py-4 lg:mx-0 lg:rounded-2xl">
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
-        <h2 id="dunyalar-baslik" className="truncate text-base font-extrabold">Çok Oyunculu Dünyalar</h2>
-        <Link to="/oyun-odalari" className="rounded-full bg-background/80 px-3 py-1 text-xs font-bold">Dünyanı aç</Link>
-      </div>
+    <section aria-labelledby="odalar-baslik" className="space-y-3">
+      <h2 id="odalar-baslik" className="sr-only">Oyun odaları</h2>
       {rooms.isPending ? (
-        <div className="h-[4.5rem] animate-pulse rounded-2xl bg-background/50" aria-hidden="true" />
+        <div className="h-36 animate-pulse rounded-lg bg-card" aria-hidden="true" />
       ) : rooms.isError ? (
-        <p className="text-sm">Dünyalar yüklenemedi.</p>
+        <p className="text-sm text-muted-foreground">Oyun odaları yüklenemedi.</p>
       ) : rooms.data.length === 0 ? (
-        <p className="rounded-2xl bg-background/70 px-4 py-4 text-sm text-foreground/85">Şu an açık dünya yok. Minecraft, Among Us veya Roblox dünyanı ilk sen aç.</p>
+        <p className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl bg-card px-4 py-3 text-sm text-muted-foreground">
+          <span>Şu an açık oyun odası yok.</span>
+          <Link to="/oyun-odalari" className="rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground">Oda aç</Link>
+        </p>
       ) : (
-        <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">{rooms.data.map((room) => <WorldTile key={room.id} room={room} />)}</div>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-4 pt-1">{rooms.data.slice(0, 8).map((room) => <RoomTile key={room.id} room={room} />)}</div>
       )}
     </section>
   );
@@ -139,7 +183,8 @@ export function HomeTop() {
       <NewYearBanner />
       <OnlinePlayers />
       <Greeting />
-      <Worlds />
+      <HomeVideos />
+      <Rooms />
     </div>
   );
 }

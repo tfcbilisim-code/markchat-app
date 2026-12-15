@@ -240,10 +240,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       {/* The + button opens the create menu; posts are written from it, not on the feed. */}
-      <CreateMenu open={creating} onOpenChange={setCreating} onPost={() => { setComposeMode("post"); setComposing(true); }} />
+      <CreateMenu open={creating} onOpenChange={setCreating} onPost={() => { setComposeMode("post"); setComposing(true); }} onVideo={() => { setComposeMode("video"); setComposing(true); }} />
       <Dialog open={composing} onOpenChange={setComposing}>
         <DialogContent aria-describedby={undefined} className="max-h-[90dvh] overflow-y-auto p-4 pt-10 sm:max-w-xl">
-          <DialogTitle className="sr-only">{composeMode === "minecraft" ? "Minecraft dünyası veya modu paylaş" : "Gönderi paylaş"}</DialogTitle>
+          <DialogTitle className="sr-only">{composeMode === "minecraft" ? "Minecraft dünyası veya modu paylaş" : composeMode === "video" ? "Akış videosu paylaş" : "Gönderi paylaş"}</DialogTitle>
           <Composer key={composeMode} mode={composeMode} onDone={() => setComposing(false)} />
         </DialogContent>
       </Dialog>
