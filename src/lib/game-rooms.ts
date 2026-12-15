@@ -175,6 +175,23 @@ export function minecraftJoinUrl(title: string, target: string): string {
   return `minecraft://?addExternalServer=${encodeURIComponent(title.replace(/\|/g, " "))}|${target}`;
 }
 
+/** App links that open an installed game on the phone (Steam for Counter-Strike 2). Games without a known link are left out. */
+const APP_LINKS: Partial<Record<RoomGame, string>> = {
+  brawl_stars: "brawlstars://",
+  clash_royale: "clashroyale://",
+  clash_of_clans: "clashofclans://",
+  cs2: "steam://rungameid/730",
+};
+
+/** What "Oyuna katıl" opens: the room's own link or address when it has one, the game itself otherwise; null when the game has no link to open. */
+export function gameLaunchUrl(room: { game: string; title: string; target: string }): string | null {
+  const game = ROOM_GAMES.find((g) => g === room.game);
+  if (!game) return null;
+  if (game === "minecraft") return room.target ? minecraftJoinUrl(room.title, room.target) : "minecraft://";
+  if (game === "roblox") return room.target ? robloxUrl(room.target) : "roblox://";
+  return (isInfoGame(game) ? roomInfoLink(room.target) : null) ?? APP_LINKS[game] ?? null;
+}
+
 /** Opens a stored Roblox target: a share link (share:code:type) or an older map id. */
 export function robloxUrl(target: string): string {
   const share = /^share:([A-Za-z0-9]{6,64}):([A-Za-z]{1,40})$/.exec(target);

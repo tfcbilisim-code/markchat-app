@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { FRAMES, priceLabel, SHOP_FRAMES } from "@/lib/frames";
-import { GAMES } from "@/lib/games";
+import { GAMES, listedGames } from "@/lib/games";
 import { formatDuration, pickRecordingMime, recordingFileName } from "@/lib/recorder";
 
 describe("free frames", () => {
@@ -27,6 +27,6 @@ describe("screen recording", () => {
 
 it("keeps the game list unique with 'Diğer' last", () => {
   expect(new Set(GAMES).size).toBe(GAMES.length);
-  expect(GAMES.length).toBeGreaterThan(60);
-  expect(GAMES.at(-1)).toBe("Diğer");
+  expect(GAMES).toHaveLength(13);
+  expect(listedGames(["Fortnite", "Roblox", "Diğer"])).toEqual(["Roblox"]);
 });

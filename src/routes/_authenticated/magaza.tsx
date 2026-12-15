@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { Check, Coins, Gift, Loader2, RefreshCw } from "lucide-react";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { ArrowLeft, Check, Gift, Loader2, Plus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -10,7 +10,7 @@ import { SidebarIcon } from "@/components/mc/sidebar-icon";
 import { Button } from "@/components/ui/button";
 import { buyFrame, claimDailyJetons, dailyJetonQuery, meQuery, updateProfile, walletQuery, type Wallet } from "@/lib/data";
 import { dailyRewardState } from "@/lib/daily-jetons";
-import { BadgeShop, BubbleShop, DecorationShop } from "@/components/mc/item-shop";
+import { BadgeShop, BubbleShop, DecorationShop, JetonIcon, MarketCard } from "@/components/mc/item-shop";
 import { MARKET_GRID } from "@/lib/market";
 import { canAfford, frameById, priceLabel, SHOP_FRAMES } from "@/lib/frames";
 import { cn } from "@/lib/utils";
@@ -40,7 +40,8 @@ export const Route = createFileRoute("/_authenticated/magaza")({
 function FrameShop() {
   const me = useMe();
   const queryClient = useQueryClient();
-  const { data: wallet, isFetching, refetch } = useSuspenseQuery(walletQuery(me.id));
+  const router = useRouter();
+  const { data: wallet } = useSuspenseQuery(walletQuery(me.id));
   const { data: daily } = useSuspenseQuery(dailyJetonQuery(me.id));
   const [now, setNow] = useState<number | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
@@ -105,17 +106,23 @@ function FrameShop() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Market</h1>
-        <div aria-label="Jeton bakiyesi" aria-live="polite" className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
-          <SidebarIcon name="coin" className="size-7" /><span className="font-bold tabular-nums">{balance.toLocaleString("tr-TR")} jeton</span>
-          <Button variant="ghost" size="icon" aria-label="Bakiyeyi yenile" title="Bakiyeyi yenile" disabled={isFetching || busy} onClick={() => void refetch()} className="size-7">
-            <RefreshCw className={cn("size-4", isFetching && "animate-spin")} />
-          </Button>
+      <header className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
+        <Button variant="ghost" size="icon" aria-label="Geri" className="size-10 [&_svg]:size-6" onClick={() => router.history.back()}><ArrowLeft /></Button>
+        <h1 className="truncate text-xl font-extrabold">Market</h1>
+        <div aria-label="Jeton bakiyesi" aria-live="polite" className="flex items-center gap-2 rounded-md bg-card pl-2.5 shadow-tile">
+          <JetonIcon className="size-6" /><span className="font-extrabold tabular-nums">{balance.toLocaleString("tr-TR")}<span className="sr-only"> jeton</span></span>
+          <a href="#gunluk-odul" aria-label="Jeton kazan" className="grid size-9 place-items-center rounded-md bg-primary text-primary-foreground"><Plus className="size-5" strokeWidth={3} /></a>
         </div>
       </header>
 
-      <section aria-label="Günlük jeton ödülü" className="flex flex-wrap items-center gap-4 rounded-lg border border-primary/40 bg-card p-4">
+      <nav aria-label="Market bölümü" className="-mx-4 flex gap-6 overflow-x-auto border-b border-border px-4 lg:mx-0 lg:px-0">
+        {SECTIONS.map(([key, label]) => (
+          <Link key={key} to="/magaza" search={{ bolum: key }} replace aria-current={section === key ? "page" : undefined}
+            className={cn("shrink-0 whitespace-nowrap border-b-2 py-3 text-sm font-extrabold uppercase", section === key ? "border-primary text-primary" : "border-transparent text-muted-foreground")}>{label}</Link>
+        ))}
+      </nav>
+
+      <section id="gunluk-odul" aria-label="Günlük jeton ödülü" className="flex scroll-mt-24 flex-wrap items-center gap-4 rounded-lg border border-primary/40 bg-card p-4">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary"><SidebarIcon name="gift" className="size-9" /></span>
         <div className="min-w-40 flex-1">
           <h2 className="font-bold">Günlük ödül · {daily.reward} jeton</h2>
@@ -127,15 +134,9 @@ function FrameShop() {
         </Button>
       </section>
 
-      <nav aria-label="Market bölümü" className="flex flex-wrap gap-1">
-        {SECTIONS.map(([key, label]) => (
-          <Button key={key} asChild variant={section === key ? "secondary" : "ghost"} className="min-w-0 px-3">
-            <Link to="/magaza" search={{ bolum: key }} replace aria-current={section === key ? "page" : undefined}>{label}</Link>
-          </Button>
-        ))}
-      </nav>
       {section === "rozetler" ? <BadgeShop /> : section === "balonlar" ? <BubbleShop /> : section === "dekorasyonlar" ? <DecorationShop /> : <>
-      <div className="flex items-center gap-1 border-b border-border pb-3" role="group" aria-label="Mağaza görünümü">
+      <h2 className="text-center text-xl font-extrabold">Çerçeveler</h2>
+      <div className="flex items-center justify-center gap-1" role="group" aria-label="Mağaza görünümü">
         <Button variant={collection ? "ghost" : "secondary"} aria-pressed={!collection} onClick={() => setCollection(false)}>Tüm çerçeveler</Button>
         <Button variant={collection ? "secondary" : "ghost"} aria-pressed={collection} onClick={() => setCollection(true)}>Koleksiyonum · {wallet.ownedFrames.length}</Button>
       </div>
@@ -146,10 +147,10 @@ function FrameShop() {
         <section aria-label="Seçilen çerçeve" className="flex flex-wrap items-center gap-5 border-b border-border px-3 pb-6 pt-4">
           <span style={MARKET_GRID} className="flex size-36 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border"><UserAvatar person={{ ...me, avatar_frame: selected.id }} className="size-14 ring-0" /></span>
           <div className="min-w-0 flex-1 space-y-2">
-            <h2 className="text-lg font-bold">{selected.name}</h2>
+            <h3 className="text-lg font-bold">{selected.name}</h3>
             <p className="text-sm text-muted-foreground">{owned ? (me.avatar_frame === selected.id ? "Takılı" : "Koleksiyonunda") : priceLabel(selected)}</p>
             <Button disabled={busy || (owned ? me.avatar_frame === selected.id : !canAfford(selected, balance))} onClick={() => owned ? equip.mutate(selected.id) : buy.mutate(selected.id)}>
-              {busy ? <Loader2 className="animate-spin" /> : owned ? <Check /> : <Coins />}
+              {busy ? <Loader2 className="animate-spin" /> : owned ? <Check /> : <JetonIcon />}
               {owned ? "Çerçeveyi tak" : selected.price === 0 ? "Ücretsiz al" : "Satın al"}
             </Button>
             {!owned && !canAfford(selected, balance) ? <p className="text-xs text-muted-foreground">{selected.price - balance} jeton daha gerekli</p> : null}
@@ -157,20 +158,12 @@ function FrameShop() {
         </section>
       ) : null}
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-        {frames.map((f) => {
-          const mine = wallet.ownedFrames.includes(f.id);
-          const active = me.avatar_frame === f.id;
-          return (
-            <Button key={f.id} variant="ghost" aria-label={f.name} aria-pressed={picked === f.id} disabled={busy} onClick={() => setPicked(f.id)} className={cn("h-auto min-w-0 flex-col gap-2 rounded-lg border bg-card p-2 pb-3", picked === f.id ? "border-primary bg-primary/10" : "border-border")}>
-              <span style={MARKET_GRID} className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-md"><UserAvatar person={{ ...me, avatar_frame: f.id }} className="size-14 ring-0" /></span>
-              <span className="max-w-full whitespace-normal text-center text-sm font-semibold">{f.name}</span>
-              <span className={cn("inline-flex items-center gap-1 text-xs tabular-nums", mine ? "text-primary" : "text-muted-foreground")}>
-                {mine ? <Check className="size-3.5" /> : <Coins className="size-3.5" />}{active ? "Takılı" : mine ? "Sende" : priceLabel(f)}
-              </span>
-            </Button>
-          );
-        })}
+      <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+        {frames.map((f) => (
+          <MarketCard key={f.id} name={f.name} picked={picked === f.id} disabled={busy} price={f.price} state={me.avatar_frame === f.id ? "worn" : wallet.ownedFrames.includes(f.id) ? "owned" : "shop"} onPick={() => setPicked(f.id)}>
+            <UserAvatar person={{ ...me, avatar_frame: f.id }} className="size-12 ring-0" />
+          </MarketCard>
+        ))}
       </div>
       {collection && frames.length === 0 ? <p className="py-8 text-center text-muted-foreground">Henüz çerçeven yok.</p> : null}
       {me.avatar_frame !== null ? <Button variant="secondary" disabled={busy} onClick={() => equip.mutate(null)}>Çerçeveyi çıkar</Button> : null}

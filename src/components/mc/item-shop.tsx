@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { Check, Coins, Loader2 } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
@@ -11,12 +11,36 @@ import { BADGE_PRICE, BUBBLE_PRICE, CHAT_BUBBLES, SHOP_BADGES } from "@/lib/shop
 import { cn } from "@/lib/utils";
 
 import { BubbleBox } from "./chat-bubble";
+import { SidebarIcon } from "./sidebar-icon";
 import { useMe } from "./use-me";
 
 type Item = { id: number; name: string; url: string };
 
+/** The jeton coin, sized like the text beside it. */
+export function JetonIcon({ className }: { className?: string }) {
+  return <SidebarIcon name="coin" className={cn("size-[1.15em]", className)} />;
+}
+
+/** One market item: artwork on the squared backdrop, its name, then the price with the coin or a tick once owned. */
+export function MarketCard({ name, picked, disabled, state, price, onPick, children }: { name: string; picked: boolean; disabled: boolean; state: "worn" | "owned" | "shop"; price: number; onPick: () => void; children: ReactNode }) {
+  return (
+    <button type="button" aria-label={name} aria-pressed={picked} disabled={disabled} onClick={onPick} style={MARKET_GRID} data-testid="market-card"
+      className={cn("flex min-w-0 flex-col items-center gap-1 rounded-lg border px-1.5 pb-3 pt-1.5 text-center text-white shadow-tile disabled:opacity-60", picked ? "border-primary" : "border-white/15")}>
+      <span className="flex aspect-square w-full items-center justify-center">{children}</span>
+      <span className="w-full truncate text-sm font-extrabold">{name}</span>
+      {state === "shop" ? (
+        <span className="inline-flex items-center gap-1 text-sm font-extrabold text-nav-profile"><JetonIcon />{price === 0 ? "Ücretsiz" : <>{price.toLocaleString("tr-TR")}<span className="sr-only"> jeton</span></>}</span>
+      ) : (
+        <span className="inline-flex h-5 items-center gap-1 rounded-full bg-black/60 px-3 text-xs font-bold text-primary"><Check className="size-3.5" aria-hidden="true" />{state === "worn" ? "Takılı" : "Sende"}</span>
+      )}
+    </button>
+  );
+}
+
 type ShopProps = {
   label: string;
+  /** Centred heading above the grid. */
+  title: string;
   /** Shown on the take-off button, e.g. "Rozeti çıkar". */
   removeLabel: string;
   note?: string;
@@ -30,7 +54,7 @@ type ShopProps = {
 };
 
 /** One market tab for fixed-price items that are bought with jetons and then worn. */
-function ItemShop({ label, removeLabel, note, items, price, owned, equipped, buy, equip, preview }: ShopProps) {
+function ItemShop({ label, title, removeLabel, note, items, price, owned, equipped, buy, equip, preview }: ShopProps) {
   const me = useMe();
   const client = useQueryClient();
   const { data: wallet } = useSuspenseQuery(walletQuery(me.id));
@@ -64,40 +88,29 @@ function ItemShop({ label, removeLabel, note, items, price, owned, equipped, buy
   const busy = purchase.isPending || wear.isPending;
   return (
     <section aria-label={label} className="space-y-5">
-      {note ? <p className="text-sm text-muted-foreground">{note}</p> : null}
+      <h2 className="text-center text-xl font-extrabold">{title}</h2>
+      {note ? <p className="text-center text-sm text-muted-foreground">{note}</p> : null}
       {selected ? (
         <div className="flex flex-wrap items-center gap-4 border-b border-border pb-5">
           <span style={MARKET_GRID} className="flex h-28 min-w-28 shrink-0 items-center justify-center rounded-lg border border-border px-3">
             {preview ? preview(selected) : <img src={selected.url} alt={selected.name} className="size-24 object-contain" />}
           </span>
           <div className="min-w-0">
-            <h2 className="font-bold">{selected.name}</h2>
+            <h3 className="font-bold">{selected.name}</h3>
             <p className="mb-3 text-sm text-muted-foreground">{mine ? (equipped === selected.id ? "Takılı" : "Sende") : `${price} jeton`}</p>
             <Button disabled={busy || (mine ? equipped === selected.id : balance < price)} onClick={() => (mine ? wear.mutate(selected.id) : purchase.mutate(selected.id))}>
-              {busy ? <Loader2 className="animate-spin" /> : mine ? <Check /> : <Coins />}
+              {busy ? <Loader2 className="animate-spin" /> : mine ? <Check /> : <JetonIcon />}
               {mine ? "Tak" : "Satın al"}
             </Button>
             {!mine && balance < price ? <p className="mt-2 text-xs text-muted-foreground">{price - balance} jeton daha gerekli</p> : null}
           </div>
         </div>
       ) : null}
-      <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+      <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
         {items.map((p) => (
-          <Button
-            key={p.id}
-            variant="ghost"
-            aria-label={p.name}
-            aria-pressed={picked === p.id}
-            disabled={busy}
-            onClick={() => setPicked(p.id)}
-            className={cn("h-auto min-w-0 flex-col gap-2 rounded-lg border p-1.5", picked === p.id ? "border-primary bg-primary/10" : "border-border bg-card")}
-          >
-            <span style={MARKET_GRID} className="flex aspect-square w-full items-center justify-center rounded-md">
-              <img src={p.url} alt="" loading="lazy" className="size-[88%] object-contain" />
-            </span>
-            <span className="w-full whitespace-normal text-center text-xs">{p.name}</span>
-            <span className="text-xs text-primary">{equipped === p.id ? "Takılı" : owned.includes(p.id) ? "Sende" : `${price} jeton`}</span>
-          </Button>
+          <MarketCard key={p.id} name={p.name} picked={picked === p.id} disabled={busy} price={price} state={equipped === p.id ? "worn" : owned.includes(p.id) ? "owned" : "shop"} onPick={() => setPicked(p.id)}>
+            <img src={p.url} alt="" loading="lazy" decoding="async" className="size-[80%] object-contain" />
+          </MarketCard>
         ))}
       </div>
       {equipped !== null ? <Button variant="secondary" disabled={busy} onClick={() => wear.mutate(null)}>{removeLabel}</Button> : null}
@@ -109,7 +122,7 @@ export function BadgeShop() {
   const me = useMe();
   const { data: wallet } = useSuspenseQuery(walletQuery(me.id));
   return (
-    <ItemShop label="Rozet marketi" removeLabel="Rozeti çıkar" note="Taktığın rozet profilinde adının yanında görünür." items={SHOP_BADGES} price={BADGE_PRICE} owned={wallet.ownedBadges ?? []} equipped={me.profile_badge} buy={(id) => buyItem("badge", id)} equip={(id) => updateProfile(me.id, { profile_badge: id })} />
+    <ItemShop label="Rozet marketi" title="Rozetler" removeLabel="Rozeti çıkar" note="Taktığın rozet profilinde adının yanında görünür." items={SHOP_BADGES} price={BADGE_PRICE} owned={wallet.ownedBadges ?? []} equipped={me.profile_badge} buy={(id) => buyItem("badge", id)} equip={(id) => updateProfile(me.id, { profile_badge: id })} />
   );
 }
 
@@ -119,6 +132,7 @@ export function BubbleShop() {
   return (
     <ItemShop
       label="Sohbet balonu marketi"
+      title="Sohbet balonları"
       removeLabel="Balonu çıkar"
       note="Taktığın balonu birebir mesajlarda, gruplarda ve topluluk sohbetlerinde herkes görür."
       items={CHAT_BUBBLES}
@@ -136,6 +150,6 @@ export function DecorationShop() {
   const me = useMe();
   const { data: wallet } = useSuspenseQuery(walletQuery(me.id));
   return (
-    <ItemShop label="Dekorasyon marketi" removeLabel="Dekorasyonu çıkar" note="Dekorasyon profil fotoğrafının sağ üst köşesinde, çerçeven varsa çerçevenin üstünde durur." items={DECORATIONS} price={DECORATION_PRICE} owned={wallet.ownedDecorations ?? []} equipped={me.profile_decoration} buy={buyDecoration} equip={(id) => updateProfile(me.id, { profile_decoration: id })} />
+    <ItemShop label="Dekorasyon marketi" title="Profil dekorasyonları" removeLabel="Dekorasyonu çıkar" note="Dekorasyon profil fotoğrafının sağ üst köşesinde, çerçeven varsa çerçevenin üstünde durur." items={DECORATIONS} price={DECORATION_PRICE} owned={wallet.ownedDecorations ?? []} equipped={me.profile_decoration} buy={buyDecoration} equip={(id) => updateProfile(me.id, { profile_decoration: id })} />
   );
 }

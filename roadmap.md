@@ -108,3 +108,5 @@
 - [ ] 10. Team search: free player count (typing 4 must stay 4)
 
 - [x] Oyunlar sekmesi (alt menüde Akış'ın sağında): oyun kartları (logo + blurlu logo arka planı), "Tümü" kartı (arka planda en popüler oda), oyuna özel liderlik tablosu (oda popülerliği), o oyun etiketiyle gönderi atanlar, oyuna özel genel sohbet.
+- [ ] Oyun listelerinde yalnızca sahibin verdiği 13 oyun kalsın; jeton logosu ve market gönderilen görsellerdeki gibi olsun; 2027 profil dekorasyonu düzeltilsin.
+- [ ] Profilde yakınlar/destekçiler şeridinde çerçeveler kesilmesin; oyun odasında "Oyuna katıl" tuşu oyunu açsın.

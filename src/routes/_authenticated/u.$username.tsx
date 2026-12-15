@@ -20,6 +20,7 @@ import { LevelBar } from "@/components/mc/level-bar";
 import { SidebarIcon } from "@/components/mc/sidebar-icon";
 import { Button } from "@/components/ui/button";
 import { userGameRoomsQuery, postsQuery, profilePageQuery, profileRelationQuery, supportersQuery, walletQuery, xpQuery } from "@/lib/data";
+import { listedGames } from "@/lib/games";
 import { isOnline } from "@/lib/presence";
 import { levelProgress, XP_RULES } from "@/lib/levels";
 import { cn } from "@/lib/utils";
@@ -240,7 +241,7 @@ function ProfilePage() {
           <ProfileRelations profileId={profile.id} isMe={isMe} />
           <ProfileCommunities profileId={profile.id} isMe={isMe} />
           <ProfileSocials links={profile.social_links} isMe={isMe} />
-          <ProfileGames profileId={profile.id} games={profile.favorite_games} isMe={isMe} />
+          <ProfileGames profileId={profile.id} games={listedGames(profile.favorite_games)} isMe={isMe} />
 
           {xp.data !== undefined ? (
             <section id="seviye" className="scroll-mt-20 rounded-2xl border border-border bg-card/90 p-4">

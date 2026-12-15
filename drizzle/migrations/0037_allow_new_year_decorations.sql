@@ -1,0 +1,2 @@
+ALTER TABLE public.decoration_purchases DROP CONSTRAINT decoration_purchases_decoration_check;
+ALTER TABLE public.decoration_purchases ADD CONSTRAINT decoration_purchases_decoration_check CHECK (decoration >= 1 AND decoration <= 26);

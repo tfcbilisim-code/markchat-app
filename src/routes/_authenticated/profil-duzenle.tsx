@@ -17,7 +17,7 @@ import { updateProfile, uploadImage, walletQuery } from "@/lib/data";
 import { DECORATIONS } from "@/lib/decorations";
 import { isValidUsername, normalizeUsername } from "@/lib/format";
 import { FRAMES } from "@/lib/frames";
-import { GAMES, PLATFORMS } from "@/lib/games";
+import { GAMES, listedGames, PLATFORMS } from "@/lib/games";
 import { pageHead } from "@/lib/head";
 import { MARKET_GRID } from "@/lib/market";
 import { DEVICES } from "@/lib/presence";
@@ -92,7 +92,7 @@ function EditProfilePage() {
   const [bio, setBio] = useState(me.bio);
   const [platform, setPlatform] = useState(me.platform ?? "");
   const [devices, setDevices] = useState<string[]>(me.devices);
-  const [games, setGames] = useState<string[]>(me.favorite_games);
+  const [games, setGames] = useState<string[]>(() => listedGames(me.favorite_games));
   const [avatar, setAvatar] = useState(me.avatar_url);
   const [cover, setCover] = useState(me.cover_url);
   const [about, setAbout] = useState(me.about_background_url);
@@ -135,7 +135,7 @@ function EditProfilePage() {
     else if (tab === "dekorasyon") setDecoration(null);
     else if (tab === "rozet") setBadge(null);
     else if (tab === "balon") setBubble(null);
-    else { setUsername(me.username); setBio(me.bio); setPlatform(me.platform ?? ""); setDevices(me.devices); setGames(me.favorite_games); setSocials(savedSocials()); }
+    else { setUsername(me.username); setBio(me.bio); setPlatform(me.platform ?? ""); setDevices(me.devices); setGames(listedGames(me.favorite_games)); setSocials(savedSocials()); }
   }
 
   const owned = wallet.data;
@@ -234,7 +234,7 @@ function EditProfilePage() {
             <fieldset className="space-y-2">
               <legend className="flex w-full items-center justify-between text-sm font-medium">Oynadığım oyunlar<span className="text-xs font-normal tabular-nums text-muted-foreground">{games.length}/{MAX_GAMES}</span></legend>
               <div className="flex flex-wrap gap-2">
-                {GAMES.filter((g) => g !== "Diğer").map((g) => {
+                {GAMES.map((g) => {
                   const active = games.includes(g);
                   return (
                     <button key={g} type="button" aria-pressed={active} disabled={!active && games.length >= MAX_GAMES} onClick={() => setGames(toggle(games, g, MAX_GAMES))}

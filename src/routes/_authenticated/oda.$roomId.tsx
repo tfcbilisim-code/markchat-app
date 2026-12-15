@@ -22,7 +22,7 @@ import {
   updateGameRoom, uploadImage, visitGameRoom, walletQuery, type GameRoomView, type RoomMessage,
 } from "@/lib/data";
 import { clockTime } from "@/lib/format";
-import { ROOM_BACKGROUNDS, ROOM_COPY, ROOM_MESSAGE_MAX, roomGiftProblem, type RoomGame } from "@/lib/game-rooms";
+import { gameLaunchUrl, ROOM_BACKGROUNDS, ROOM_COPY, ROOM_MESSAGE_MAX, roomGiftProblem, type RoomGame } from "@/lib/game-rooms";
 import { pageHead } from "@/lib/head";
 import { cn } from "@/lib/utils";
 
@@ -87,6 +87,14 @@ function Room({ room }: { room: GameRoomView }) {
     void visitGameRoom(room.id, me.id).then(() => client.invalidateQueries({ queryKey: ["game-rooms"] })).catch(() => undefined);
   }, [room.id, me.id, me.is_guest, isHost, client]);
 
+  /** Opens the game (or the room's own link) and shows the join details the host shared. */
+  function joinGame() {
+    const url = gameLaunchUrl(room);
+    if (url) window.open(url, "_blank", "noopener");
+    if (!url || roomHasJoin(room)) setJoinOpen(true);
+    else toast.info("Oyun açılıyor…");
+  }
+
   async function share() {
     const url = `${window.location.origin}/oda/${room.id}`;
     try {
@@ -120,7 +128,7 @@ function Room({ room }: { room: GameRoomView }) {
         <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 pb-3 pt-6">
           <GameTile game={game} className="w-9" />
           <RoomStats room={room} className="text-sm" />
-          {roomHasJoin(room) ? <Button size="sm" className="bg-success font-extrabold uppercase text-white hover:bg-success/90" onClick={() => setJoinOpen(true)}>Oyuna katıl</Button> : <span className="text-xs font-bold">{ROOM_COPY[game].label}</span>}
+          {game === "irl" && !roomHasJoin(room) ? <span className="text-xs font-bold">{ROOM_COPY[game].label}</span> : <Button size="sm" className="bg-success font-extrabold uppercase text-white hover:bg-success/90" onClick={joinGame}>Oyuna katıl</Button>}
         </div>
       </header>
 
@@ -145,6 +153,7 @@ function Room({ room }: { room: GameRoomView }) {
         <DialogContent>
           <DialogHeader><DialogTitle>{ROOM_COPY[game].label} oyununa katıl</DialogTitle><DialogDescription>Oda sahibinin paylaştığı bilgiyle oyunda ona katıl.</DialogDescription></DialogHeader>
           <RoomJoin room={room} />
+          {roomHasJoin(room) ? null : <p className="text-sm text-muted-foreground">Bu oyun buradan açılamıyor ve oda sahibi katılma bilgisi paylaşmadı. Oyunu kendin açıp sohbetten oda sahibine yaz.</p>}
         </DialogContent>
       </Dialog>
       <GiftDialog room={room} isHost={isHost} open={giftOpen} onOpenChange={setGiftOpen} />

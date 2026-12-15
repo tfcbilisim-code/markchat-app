@@ -19,7 +19,7 @@ import i16 from "@/assets/navigation/help.png.asset.json";
 import i17 from "@/assets/navigation/feed.png.asset.json";
 import i18 from "@/assets/navigation/logout.png.asset.json";
 import i19 from "@/assets/navigation/settings.png.asset.json";
-import i20 from "@/assets/navigation/coin.png.asset.json";
+import i20 from "@/assets/navigation/jeton.png.asset.json";
 import i21 from "@/assets/navigation/plus.png.asset.json";
 import i22 from "@/assets/navigation/shop.png.asset.json";
 import i23 from "@/assets/navigation/bottom-chat.png.asset.json";

@@ -79,11 +79,11 @@ export function ProfileSupporters({ profileId, isMe }: { profileId: string; isMe
       {list.length === 0 ? (
         <p className="text-sm text-muted-foreground">{isMe ? "Sana jeton gönderen oyuncular burada görünür." : "Henüz jeton gönderen olmadı."}</p>
       ) : (
-        <ul className="flex gap-3 overflow-x-auto pb-1">
+        <ul className="flex gap-3 overflow-x-auto px-2 pb-1 pt-5">
           {list.map((s, index) => (
-            <li key={s.id} className="w-16 shrink-0" data-testid="supporter">
-              <Link to="/u/$username" params={{ username: s.username }} search={{ tab: "hakkinda" }} className="flex flex-col items-center gap-1 text-center">
-                <span className="relative">
+            <li key={s.id} className="w-24 shrink-0" data-testid="supporter">
+              <Link to="/u/$username" params={{ username: s.username }} search={{ tab: "hakkinda" }} className="flex flex-col items-center text-center">
+                <span className="relative mb-5">
                   <UserAvatar person={s} className="size-14" />
                   {index < 3 ? <span className={cn("absolute -right-1 -top-1 grid size-5 place-items-center rounded-full text-[10px] font-extrabold text-background", index === 0 ? "bg-nav-profile" : index === 1 ? "bg-foreground/70" : "bg-primary")}>{index + 1}</span> : null}
                 </span>
@@ -116,15 +116,15 @@ export function ProfileRelations({ profileId, isMe }: { profileId: string; isMe:
       {list.length === 0 ? (
         <p className="text-sm text-muted-foreground">En iyi arkadaşını, can dostunu, kardeşini ya da moderatörünü buradan ekle.</p>
       ) : (
-        <ul className="flex gap-4 overflow-x-auto px-1 pb-1 pt-3">
+        <ul className="flex gap-3 overflow-x-auto px-2 pb-1 pt-5">
           {list.map((r) => (
-            <li key={r.person.id} data-testid="relation" className="relative w-20 shrink-0">
+            <li key={r.person.id} data-testid="relation" className="relative w-24 shrink-0">
               <Link to="/u/$username" params={{ username: r.person.username }} search={{ tab: "hakkinda" }} className="flex flex-col items-center text-center">
                 <UserAvatar person={r.person} className="size-14" />
-                <span className="mt-3 w-full truncate text-xs font-bold">{r.person.username}</span>
+                <span className="mt-5 w-full truncate text-xs font-bold">{r.person.username}</span>
                 <span className="w-full truncate text-[11px] font-semibold text-primary">{relationLabel(r.kind)}</span>
               </Link>
-              {isMe ? <button type="button" aria-label={`${r.person.username} oyuncusunu kaldır`} disabled={remove.isPending} onClick={() => remove.mutate(r.person.id)} className="absolute -top-2 right-0 z-20 grid size-6 place-items-center rounded-full bg-secondary text-muted-foreground shadow-tile"><X className="size-3.5" /></button> : null}
+              {isMe ? <button type="button" aria-label={`${r.person.username} oyuncusunu kaldır`} disabled={remove.isPending} onClick={() => remove.mutate(r.person.id)} className="absolute -top-4 right-0 z-20 grid size-6 place-items-center rounded-full bg-secondary text-muted-foreground shadow-tile"><X className="size-3.5" /></button> : null}
             </li>
           ))}
         </ul>

@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { gameAccountsQuery, meQuery, saveGameAccounts, updateProfile } from "@/lib/data";
-import { GAMES } from "@/lib/games";
+import { GAMES, listedGames } from "@/lib/games";
 import { pageHead } from "@/lib/head";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +29,7 @@ function MyGames() {
   const me = useMe();
   const client = useQueryClient();
   const { data: saved } = useSuspenseQuery(gameAccountsQuery(me.id));
-  const [selected, setSelected] = useState<string[]>(me.favorite_games);
+  const [selected, setSelected] = useState<string[]>(() => listedGames(me.favorite_games));
   const [accounts, setAccounts] = useState<Record<string, Account>>(() =>
     Object.fromEntries(saved.map((a) => [a.game, { name: a.game_name, uid: a.game_uid }])),
   );
