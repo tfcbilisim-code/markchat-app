@@ -71,5 +71,5 @@ use the editor.
 - Profile editing offers photo uploads only; preserve old avatars. Why: removing choices must not erase photos.
 - No floating bubble or settings switch. Why: owner removed it.
 - Installable through `public/manifest.webmanifest` and icons only; no service worker. Why: home-screen install without stale caches.
-- The username is the only name: sign-up sends it (and a preset avatar) as metadata that `handle_new_user` re-validates, and profile saves mirror it into `display_name`; UI never renders `display_name`. Why: one @handle system.
-- Worn market badges come from `wornBadgesQuery` and render inside `UserBadges`; DM photos are `messages.image_path` in the sender's media folder (database check). Why: every name shows the badge without prop plumbing, and nobody can attach another user's file.
+- Username is the only name: sign-up metadata is re-validated by `handle_new_user`; UI never renders `display_name`. Why: one @handle.
+- `UserBadges` also shows the worn market badge (`wornBadgesQuery`); DM photos are `messages.image_path` in the sender's folder. Why: badge everywhere, no foreign files.
