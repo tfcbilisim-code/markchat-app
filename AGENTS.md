@@ -73,4 +73,3 @@ use the editor.
 - Installable through `public/manifest.webmanifest` and icons only; no service worker. Why: home-screen install without stale caches.
 - Username is the only name: sign-up metadata is re-validated by `handle_new_user`; UI never renders `display_name`. Why: one @handle.
 - `UserBadges` also shows the worn market badge (`wornBadgesQuery`); DM photos are `messages.image_path` in the sender's folder. Why: badge everywhere, no foreign files.
-- Home order lives in `HomeTop` (banner, online players, greeting, feed-video strip, room grid); tabs and posts follow in `akis.tsx`. Feed videos are ordinary posts with a video, shared through Composer `video` mode. Why: one post model, one home layout.

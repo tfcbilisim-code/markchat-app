@@ -9,3 +9,5 @@
 - MobileFeedGestures owns phone-only feed pulls/swipes; thresholds live in mobile-gestures.ts, tabs stay in URL state, interactive/scrollable children are excluded. Why: touch scrolling must not accidentally activate controls or navigate.
 - MobileFeedGestures shows no visible text, only a spinner while pulling or refreshing (status text is screen-reader only). Why: the owner wants no refresh wording on the home screen.
 - Buying stays in the market; `OwnedItems` in the profile editor only wears or removes what is owned. Why: one place charges, the editor cannot grant items.
+
+- Home order lives in `HomeTop` (banner, online players, greeting, feed-video strip, room grid); tabs and posts follow in `akis.tsx`. Feed videos are ordinary posts with a video, shared through Composer `video` mode. Why: one post model, one home layout.
