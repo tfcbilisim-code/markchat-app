@@ -39,10 +39,11 @@ function CropDialog({ file, aspect, round, title, maxWidth, onDone, onCancel }: 
   useEffect(() => {
     const url = URL.createObjectURL(file);
     const img = new Image();
-    img.onload = () => setImage(img);
-    img.onerror = () => { toast.error("Görsel açılamadı"); onCancel(); };
+    let gone = false;
+    img.onload = () => { if (!gone) setImage(img); };
+    img.onerror = () => { if (gone) return; toast.error("Görsel açılamadı"); onCancel(); };
     img.src = url;
-    return () => URL.revokeObjectURL(url);
+    return () => { gone = true; URL.revokeObjectURL(url); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [file]);
 
@@ -131,7 +132,7 @@ export function CropPick({ aspect, round, title, label, maxWidth = 1280, disable
       ) : (
         <Button type="button" variant="secondary" disabled={disabled} className={cn("rounded-full", className)} onClick={() => input.current?.click()}><ImagePlus />{label}</Button>
       )}
-      {file ? <CropDialog file={file} aspect={aspect} round={round} title={title} maxWidth={maxWidth} onCancel={() => setFile(null)} onDone={async (cropped) => { await onCropped(cropped); setFile(null); }} /> : null}
+      {file ? <CropDialog file={file} aspect={aspect} round={round ?? false} title={title} maxWidth={maxWidth} onCancel={() => setFile(null)} onDone={async (cropped) => { await onCropped(cropped); setFile(null); }} /> : null}
     </>
   );
 }

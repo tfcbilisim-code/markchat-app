@@ -145,7 +145,7 @@ function EditProfilePage() {
           <Button disabled={!usernameOk || save.isPending} className="font-extrabold" onClick={() => save.mutate()}>{save.isPending ? <Loader2 className="animate-spin" /> : null}Kaydet</Button>
         </div>
         <div className="flex flex-col items-center px-4 pb-4 pt-4 text-center">
-          <UserAvatar person={{ username, avatar_url: avatar, avatar_frame: frame, profile_decoration: decoration }} className="size-28 text-3xl" />
+          <UserAvatar person={{ username, display_name: username, avatar_url: avatar, avatar_frame: frame, profile_decoration: decoration }} className="size-28 text-3xl" />
           <p className="mt-9 max-w-full truncate text-2xl font-extrabold">{username || me.username}</p>
         </div>
         <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 pb-4 pt-10">
@@ -191,7 +191,7 @@ function EditProfilePage() {
           </div>
         ) : tab === "cerceve" ? (
           <ItemGrid items={FRAMES.filter((f) => owned?.ownedFrames.includes(f.id))} worn={frame} loading={wallet.isPending} empty="Henüz çerçeven yok. Marketten aldıkların burada görünür." onPick={setFrame}
-            render={(item) => <UserAvatar person={{ username, avatar_url: avatar, avatar_frame: item.id }} className="size-3/5 ring-0" />} />
+            render={(item) => <UserAvatar person={{ username, display_name: username, avatar_url: avatar, avatar_frame: item.id }} className="size-3/5 ring-0" />} />
         ) : tab === "dekorasyon" ? (
           <ItemGrid items={DECORATIONS.filter((d) => owned?.ownedDecorations?.includes(d.id))} worn={decoration} loading={wallet.isPending} empty="Henüz dekorasyonun yok. Marketten aldıkların burada görünür." onPick={setDecoration} />
         ) : tab === "rozet" ? (
