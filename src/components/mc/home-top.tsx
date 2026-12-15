@@ -126,7 +126,7 @@ function HomeVideos() {
 }
 
 /** One open game room as a home card: its poster (or blurred game art), the game tile, the host, the title and its popularity. */
-function RoomTile({ room }: { room: GameRoomView }) {
+export function RoomTile({ room }: { room: GameRoomView }) {
   const game = room.game as RoomGame;
   const host = room.profiles;
   const poster = useMediaUrl(room.poster_path);

@@ -261,12 +261,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         <div className="grid grid-cols-5 items-center">
           <Link to="/akis" search={{ tab: "all", game: "" }} className={TAB} activeProps={TAB_ACTIVE}><Home className="size-6" aria-hidden="true" /><span className={TAB_LABEL}>Akış</span></Link>
-          <Link to="/topluluk" className={TAB} activeProps={TAB_ACTIVE}><Radio className="size-6" aria-hidden="true" /><span className={TAB_LABEL}>Topluluk</span></Link>
+          <Link to="/oyunlar" search={{ oyun: "tumu", sekme: "odalar" }} className={TAB} activeProps={TAB_ACTIVE}><Gamepad2 className="size-6" aria-hidden="true" /><span className={TAB_LABEL}>Oyunlar</span></Link>
           <button type="button" aria-label="Oluştur" className={TAB} onClick={() => setCreating(true)}>
             <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground"><Plus className="size-6" strokeWidth={3} aria-hidden="true" /></span>
             <span className={TAB_LABEL} aria-hidden="true">Oluştur</span>
           </button>
-          <Link to="/takim" search={{ game: "" }} className={TAB} activeProps={TAB_ACTIVE}><Gamepad2 className="size-6" aria-hidden="true" /><span className={TAB_LABEL}>Takım</span></Link>
+          <Link to="/topluluk" className={TAB} activeProps={TAB_ACTIVE}><Radio className="size-6" aria-hidden="true" /><span className={TAB_LABEL}>Topluluk</span></Link>
           <Link to="/mesajlar" className={TAB} activeProps={TAB_ACTIVE}>
             <span className="relative"><MessageCircle className="size-6" aria-hidden="true" /><UnreadBadge count={unread} /></span><span className={TAB_LABEL}>Mesajlar</span>
           </Link>

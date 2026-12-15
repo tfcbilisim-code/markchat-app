@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mixDiscover } from "@/lib/discover";
-import { isLocalAddress, minecraftJoinUrl, ROOM_GAMES, roomGiftProblem, roomInfoLink, roomPopularity, startsVoiceLink, VOICE_LIMIT, parseGamertag, parseRoomTarget, robloxUrl, roomShareSchema, xboxProfileUrl } from "@/lib/game-rooms";
+import { isLocalAddress, minecraftJoinUrl, ROOM_GAMES, roomGameTag, roomGiftProblem, roomInfoLink, roomPopularity, startsVoiceLink, topRoom, VOICE_LIMIT, parseGamertag, parseRoomTarget, robloxUrl, roomShareSchema, xboxProfileUrl } from "@/lib/game-rooms";
 
 describe("game rooms", () => {
   it("accepts a Minecraft server address and defaults the Bedrock port", () => {
@@ -45,6 +45,14 @@ describe("game rooms", () => {
     expect(roomGiftProblem(0, 100, false)).toBe("En az 1 jeton gönderebilirsin");
     expect(roomGiftProblem(101, 100, false)).toBe("Yeterli jetonun yok");
     expect(roomGiftProblem(100_001, 1_000_000, false)).toBe("Tek seferde en fazla 100.000 jeton gönderebilirsin");
+  });
+  it("tags posts with the game's full name and shows the most popular room behind Tümü", () => {
+    expect(roomGameTag("cs2")).toBe("Counter-Strike 2");
+    expect(roomGameTag("lol")).toBe("League of Legends");
+    expect(roomGameTag("minecraft")).toBe("Minecraft");
+    expect(topRoom([])).toBeNull();
+    const rooms = [{ id: "a", popularity: 100, created_at: "2026-12-15T10:00:00Z" }, { id: "b", popularity: 450, created_at: "2026-12-15T09:00:00Z" }, { id: "c", popularity: 450, created_at: "2026-12-15T11:00:00Z" }];
+    expect(topRoom(rooms)?.id).toBe("c");
   });
   it("requires a title and reports a wrong address", () => {
     expect(roomShareSchema.safeParse({ game: "among_us", title: " ", value: "ABCDEF" }).success).toBe(false);

@@ -782,6 +782,39 @@ export type Database = {
           },
         ]
       }
+      game_chat_messages: {
+        Row: {
+          content: string
+          created_at: string
+          game: string
+          id: string
+          sender_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content: string
+          created_at?: string
+          game: string
+          id?: string
+          sender_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          game?: string
+          id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_chat_messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       game_room_messages: {
         Row: {
           content: string
@@ -852,6 +885,36 @@ export type Database = {
           },
           {
             foreignKeyName: "game_room_moderators_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_room_scores: {
+        Row: {
+          game: string
+          points: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          game: string
+          points?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          game?: string
+          points?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_room_scores_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -1953,6 +2016,17 @@ export type Database = {
         }[]
       }
       frame_price: { Args: { _frame: number }; Returns: number }
+      game_leaderboard: {
+        Args: { _game: string; _limit: number }
+        Returns: {
+          avatar_frame: number
+          avatar_url: string
+          display_name: string
+          id: string
+          points: number
+          username: string
+        }[]
+      }
       gift_jetons: {
         Args: { _amount: number; _recipient: string }
         Returns: number

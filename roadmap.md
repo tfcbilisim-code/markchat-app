@@ -107,4 +107,4 @@
 - [ ] 9. Communities: Sohbet + Olaylar instead of Kanallar; chat backgrounds (photos too) visible to all members; worn chat bubbles visible in DMs, groups and communities
 - [ ] 10. Team search: free player count (typing 4 must stay 4)
 
-- [ ] Oyunlar sekmesi (alt menüde Akış'ın sağında): oyun kartları (logo + blurlu logo arka planı), "Tümü" kartı (arka planda en popüler oda), oyuna özel liderlik tablosu (oda popülerliği), o oyun etiketiyle gönderi atanlar, oyuna özel genel sohbet.
+- [x] Oyunlar sekmesi (alt menüde Akış'ın sağında): oyun kartları (logo + blurlu logo arka planı), "Tümü" kartı (arka planda en popüler oda), oyuna özel liderlik tablosu (oda popülerliği), o oyun etiketiyle gönderi atanlar, oyuna özel genel sohbet.

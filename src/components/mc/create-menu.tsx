@@ -17,7 +17,7 @@ export function CreateMenu({ open, onOpenChange, onPost, onVideo }: { open: bool
       <DialogContent aria-describedby={undefined} className="bottom-24 top-auto w-[calc(100%-2rem)] max-w-md translate-y-0 gap-4 rounded-3xl border-border p-5 pt-10 sm:rounded-3xl lg:bottom-auto lg:top-[50%] lg:translate-y-[-50%]">
         <DialogTitle className="sr-only">Oluştur</DialogTitle>
         <div className="grid grid-cols-3 gap-1">
-          <Link to="/oyun-odalari" onClick={close} className={ACTION}><Gamepad2 className={ICON} aria-hidden="true" />Oyunlar</Link>
+          <Link to="/oyunlar" search={{ oyun: "tumu", sekme: "odalar" }} onClick={close} className={ACTION}><Gamepad2 className={ICON} aria-hidden="true" />Oyunlar</Link>
           <Link to="/editor" onClick={close} className={ACTION}><Clapperboard className={ICON} aria-hidden="true" />Editör</Link>
           <button type="button" className={ACTION} onClick={() => { close(); onPost(); }}><Newspaper className={ICON} aria-hidden="true" />Gönderi</button>
           <button type="button" className={ACTION} onClick={() => { close(); onVideo(); }}><Video className={ICON} aria-hidden="true" />Akış Videosu</button>

@@ -192,3 +192,16 @@ export function parseGamertag(value: string): string | null {
 export function xboxProfileUrl(gamertag: string): string {
   return `https://www.xbox.com/play/user/${encodeURIComponent(gamertag)}`;
 }
+
+/** The games hub key for "every game". */
+export const ALL_GAMES = "tumu";
+
+/** The post tag (a name from the games list) that belongs to a room game. */
+export function roomGameTag(game: RoomGame): string {
+  return game === "cs2" ? "Counter-Strike 2" : game === "lol" ? "League of Legends" : ROOM_COPY[game].label;
+}
+
+/** The open room shown behind the "Tümü" header: the most popular one, the newest on a tie. */
+export function topRoom<T extends { popularity: number; created_at: string }>(rooms: T[]): T | null {
+  return rooms.reduce<T | null>((best, room) => (!best || room.popularity > best.popularity || (room.popularity === best.popularity && room.created_at > best.created_at) ? room : best), null);
+}

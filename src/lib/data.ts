@@ -1544,6 +1544,62 @@ export async function takeRoomSignals(roomId: string, meId: string): Promise<Roo
   return rows;
 }
 
+/* ---------- Games hub: per-game leaderboard, chat and counts ---------- */
+
+export type GameLeader = Author & { points: number };
+/** Players ranked by the popularity their rooms earned in one game ("" = every game). */
+export const gameLeaderboardQuery = (game: string) =>
+  queryOptions({
+    queryKey: ["game-leaderboard", game],
+    queryFn: async (): Promise<GameLeader[]> => {
+      const { data, error } = await supabase.rpc("game_leaderboard", { _game: game, _limit: 50 });
+      fail(error);
+      return data ?? [];
+    },
+    staleTime: 30_000,
+  });
+
+/** How many posts carry a game tag ("" = all posts). */
+export const gamePostCountQuery = (gameName: string) =>
+  queryOptions({
+    queryKey: ["posts", "count", gameName],
+    queryFn: async (): Promise<number> => {
+      let query = supabase.from("posts").select("id", { count: "exact", head: true });
+      if (gameName) query = query.eq("game", gameName);
+      const { count, error } = await query;
+      fail(error);
+      return count ?? 0;
+    },
+    staleTime: 60_000,
+  });
+
+export type GameChatMessage = Tables<"game_chat_messages"> & { author: (Author & { chat_bubble: number | null }) | null };
+/** The newest 100 messages of a game's public chat, oldest first. */
+export const gameChatQuery = (game: string) =>
+  queryOptions({
+    queryKey: ["game-chat", game],
+    queryFn: async (): Promise<GameChatMessage[]> => {
+      const { data, error } = await supabase
+        .from("game_chat_messages")
+        .select(`*, author:profiles!game_chat_messages_sender_id_fkey(${AUTHOR}, chat_bubble)`)
+        .eq("game", game)
+        .order("created_at", { ascending: false })
+        .order("id")
+        .limit(100);
+      fail(error);
+      return (data ?? []).reverse();
+    },
+    refetchInterval: 3000,
+  });
+export async function sendGameChat(game: string, meId: string, content: string): Promise<void> {
+  const { error } = await supabase.from("game_chat_messages").insert({ game, sender_id: meId, content: content.trim() });
+  fail(error);
+}
+export async function deleteGameChat(id: string): Promise<void> {
+  const { error } = await supabase.from("game_chat_messages").delete().eq("id", id);
+  fail(error);
+}
+
 /* ---------- Presence, supporters, relations, blocked list ---------- */
 
 /** Tells the database the signed-in player is here now; the database sets the time itself. */

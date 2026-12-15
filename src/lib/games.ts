@@ -67,6 +67,8 @@ export const GAMES = [
   "Escape from Tarkov",
   "The Finals",
   "Pokémon GO",
+  "Gacha Life",
+  "IRL",
   "Diğer",
 ] as const;
 
