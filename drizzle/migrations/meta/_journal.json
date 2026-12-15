@@ -232,6 +232,13 @@
       "when": 1797357049136,
       "tag": "0032_game_rooms_more_games",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1797357553370,
+      "tag": "0033_live_game_rooms",
+      "breakpoints": true
     }
   ]
 }

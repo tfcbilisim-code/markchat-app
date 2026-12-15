@@ -1370,7 +1370,7 @@ export type GameRoomView = Tables<"game_rooms"> & { profiles: Author | null };
 export const gameRoomsQuery = queryOptions({
   queryKey: ["game-rooms"],
   queryFn: async (): Promise<GameRoomView[]> => {
-    const { data, error } = await supabase.from("game_rooms").select(`*, profiles!game_rooms_host_id_fkey(${AUTHOR})`).gt("expires_at", new Date().toISOString()).order("created_at", { ascending: false }).limit(60);
+    const { data, error } = await supabase.from("game_rooms").select(`*, profiles!game_rooms_host_id_fkey(${AUTHOR})`).gt("expires_at", new Date().toISOString()).order("popularity", { ascending: false }).order("created_at", { ascending: false }).order("id").limit(60);
     fail(error);
     return data ?? [];
   }, staleTime: 30_000,
@@ -1385,18 +1385,163 @@ export const userGameRoomsQuery = (hostId: string) =>
       return data ?? [];
     }, staleTime: 30_000,
   });
-/** Opens (or replaces) the caller's room for one game; the listing lasts six hours. */
-export async function shareGameRoom(hostId: string, input: { game: string; title: string; value: string; gamertag?: string }) {
+/** Opens (or replaces) the caller's room for one game and returns its id; the listing lasts six hours. */
+export async function shareGameRoom(hostId: string, input: { game: string; title: string; value: string; gamertag?: string }): Promise<string> {
   const { roomShareSchema } = await import("./game-rooms");
   const room = roomShareSchema.parse(input);
   const { error: removeError } = await supabase.from("game_rooms").delete().eq("host_id", hostId).eq("game", room.game);
   fail(removeError);
-  const { error } = await supabase.from("game_rooms").insert({ host_id: hostId, ...room });
+  const { data, error } = await supabase.from("game_rooms").insert({ host_id: hostId, ...room }).select("id").single();
   fail(error);
+  if (!data) throw new Error("Oda açılamadı");
+  return data.id;
 }
 export async function removeGameRoom(id: string) {
   const { error } = await supabase.from("game_rooms").delete().eq("id", id);
   fail(error);
+}
+
+/* ---------- Inside a room: chat, gifts, moderators, voice seats ---------- */
+
+/** One open room, or null when it closed or cannot be seen. */
+export const gameRoomQuery = (roomId: string) =>
+  queryOptions({
+    queryKey: ["game-rooms", "one", roomId],
+    queryFn: async (): Promise<GameRoomView | null> => {
+      const { data, error } = await supabase.from("game_rooms").select(`*, profiles!game_rooms_host_id_fkey(${AUTHOR})`).eq("id", roomId).gt("expires_at", new Date().toISOString()).maybeSingle();
+      fail(error);
+      return data;
+    },
+    refetchInterval: 10_000,
+  });
+
+/** Counts the caller as a visitor once; the database raises the room's popularity. */
+export async function visitGameRoom(roomId: string, meId: string): Promise<void> {
+  const { error } = await supabase.from("game_room_visits").upsert({ room_id: roomId, user_id: meId }, { onConflict: "room_id,user_id", ignoreDuplicates: true });
+  fail(error);
+}
+
+/** Host only: the room poster and chat background. */
+export async function updateGameRoom(roomId: string, patch: { poster_path?: string | null; background?: string; background_path?: string | null }): Promise<void> {
+  const { error } = await supabase.from("game_rooms").update(patch).eq("id", roomId);
+  fail(error);
+}
+
+export type RoomMessage = Tables<"game_room_messages"> & { author: (Author & { chat_bubble: number | null }) | null };
+/** The newest 100 messages of a room, oldest first. */
+export const roomMessagesQuery = (roomId: string) =>
+  queryOptions({
+    queryKey: ["room-messages", roomId],
+    queryFn: async (): Promise<RoomMessage[]> => {
+      const { data, error } = await supabase
+        .from("game_room_messages")
+        .select(`*, author:profiles!game_room_messages_sender_id_fkey(${AUTHOR}, chat_bubble)`)
+        .eq("room_id", roomId)
+        .order("created_at", { ascending: false })
+        .order("id")
+        .limit(100);
+      fail(error);
+      return (data ?? []).reverse();
+    },
+    refetchInterval: 3000,
+  });
+export async function sendRoomMessage(roomId: string, meId: string, input: { content?: string; imagePath?: string }): Promise<void> {
+  const { error } = await supabase.from("game_room_messages").insert({ room_id: roomId, sender_id: meId, content: (input.content ?? "").trim(), image_path: input.imagePath ?? null });
+  fail(error);
+}
+export async function deleteRoomMessage(id: string): Promise<void> {
+  const { error } = await supabase.from("game_room_messages").delete().eq("id", id);
+  fail(error);
+}
+
+/** Ids of the room's moderators. */
+export const roomModeratorsQuery = (roomId: string) =>
+  queryOptions({
+    queryKey: ["room-moderators", roomId],
+    queryFn: async (): Promise<(Author & { id: string })[]> => {
+      const { data, error } = await supabase.from("game_room_moderators").select(`profiles!game_room_moderators_user_id_fkey(${AUTHOR})`).eq("room_id", roomId).order("created_at");
+      fail(error);
+      return (data ?? []).flatMap((row) => (row.profiles ? [row.profiles] : []));
+    },
+    refetchInterval: 15_000,
+  });
+export async function setRoomModerator(roomId: string, userId: string, on: boolean): Promise<void> {
+  const { error } = on
+    ? await supabase.from("game_room_moderators").upsert({ room_id: roomId, user_id: userId }, { onConflict: "room_id,user_id", ignoreDuplicates: true })
+    : await supabase.from("game_room_moderators").delete().eq("room_id", roomId).eq("user_id", userId);
+  fail(error);
+}
+
+export type RoomGift = { id: string; amount: number; created_at: string; sender: Author | null };
+/** Gifts sent in a room, newest first. */
+export const roomGiftsQuery = (roomId: string) =>
+  queryOptions({
+    queryKey: ["room-gifts", roomId],
+    queryFn: async (): Promise<RoomGift[]> => {
+      const { data, error } = await supabase.from("jeton_gifts").select(`id, amount, created_at, sender:profiles!jeton_gifts_sender_id_fkey(${AUTHOR})`).eq("room_id", roomId).order("created_at", { ascending: false }).order("id").limit(100);
+      fail(error);
+      return data ?? [];
+    },
+    refetchInterval: 5000,
+  });
+/** Sends jetons to the room's host; returns the sender's new balance. */
+export async function giftRoom(roomId: string, amount: number): Promise<number> {
+  const { data, error } = await supabase.rpc("gift_room", { _room: roomId, _amount: amount });
+  fail(error);
+  return data ?? 0;
+}
+
+export type RoomSpeaker = { user_id: string; joined_at: string; seen_at: string; profile: Author | null };
+/** Players holding a voice seat right now. */
+export const roomSpeakersQuery = (roomId: string) =>
+  queryOptions({
+    queryKey: ["room-speakers", roomId],
+    queryFn: async (): Promise<RoomSpeaker[]> => {
+      const { VOICE_SEAT_TTL } = await import("./game-rooms");
+      const { data, error } = await supabase
+        .from("game_room_speakers")
+        .select(`user_id, joined_at, seen_at, profile:profiles!game_room_speakers_user_id_fkey(${AUTHOR})`)
+        .eq("room_id", roomId)
+        .gt("seen_at", new Date(Date.now() - VOICE_SEAT_TTL).toISOString())
+        .order("joined_at")
+        .order("user_id");
+      fail(error);
+      return data ?? [];
+    },
+    refetchInterval: 3000,
+  });
+/** Takes a voice seat (the database refuses a sixth speaker) and clears connection details left from an earlier visit. */
+export async function joinRoomVoice(roomId: string, meId: string): Promise<void> {
+  await leaveRoomVoice(roomId, meId);
+  const { error } = await supabase.from("game_room_speakers").insert({ room_id: roomId, user_id: meId });
+  fail(error);
+}
+export async function leaveRoomVoice(roomId: string, userId: string): Promise<void> {
+  await supabase.from("game_room_signals").delete().eq("room_id", roomId).or(`to_id.eq.${userId},from_id.eq.${userId}`);
+  const { error } = await supabase.from("game_room_speakers").delete().eq("room_id", roomId).eq("user_id", userId);
+  fail(error);
+}
+/** Removes another speaker's seat; only the host and moderators may. */
+export async function removeRoomSpeaker(roomId: string, userId: string): Promise<void> {
+  const { error } = await supabase.from("game_room_speakers").delete().eq("room_id", roomId).eq("user_id", userId);
+  fail(error);
+}
+export async function keepRoomSeat(roomId: string, meId: string): Promise<void> {
+  const { error } = await supabase.from("game_room_speakers").update({ seen_at: new Date().toISOString() }).eq("room_id", roomId).eq("user_id", meId);
+  fail(error);
+}
+export type RoomSignal = Tables<"game_room_signals">;
+export async function sendRoomSignal(roomId: string, meId: string, toId: string, kind: "offer" | "answer", sdp: string): Promise<void> {
+  const { error } = await supabase.from("game_room_signals").insert({ room_id: roomId, from_id: meId, to_id: toId, kind, sdp });
+  fail(error);
+}
+/** Reads and removes the connection details waiting for the caller in a room. */
+export async function takeRoomSignals(roomId: string, meId: string): Promise<RoomSignal[]> {
+  const { data, error } = await supabase.from("game_room_signals").select("*").eq("room_id", roomId).eq("to_id", meId).order("created_at").order("id");
+  fail(error);
+  const rows = data ?? [];
+  if (rows.length) await supabase.from("game_room_signals").delete().in("id", rows.map((row) => row.id));
+  return rows;
 }
 
 /* ---------- Presence, supporters, relations, blocked list ---------- */

@@ -40,6 +40,7 @@ import { Route as AuthenticatedVideolarRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedGonderiPostIdRouteImport } from './routes/_authenticated/gonderi.$postId'
 import { Route as AuthenticatedMesajlarIndexRouteImport } from './routes/_authenticated/mesajlar.index'
 import { Route as AuthenticatedMesajlarUserIdRouteImport } from './routes/_authenticated/mesajlar.$userId'
+import { Route as AuthenticatedOdaRoomIdRouteImport } from './routes/_authenticated/oda.$roomId'
 import { Route as AuthenticatedTopluluklarCommunityIdRouteImport } from './routes/_authenticated/topluluklar.$communityId'
 import { Route as AuthenticatedUUsernameRouteImport } from './routes/_authenticated/u.$username'
 import { Route as AuthenticatedYayinUserIdRouteImport } from './routes/_authenticated/yayin.$userId'
@@ -207,6 +208,11 @@ const AuthenticatedMesajlarUserIdRoute =
     path: '/mesajlar/$userId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedOdaRoomIdRoute = AuthenticatedOdaRoomIdRouteImport.update({
+  id: '/oda/$roomId',
+  path: '/oda/$roomId',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedTopluluklarCommunityIdRoute =
   AuthenticatedTopluluklarCommunityIdRouteImport.update({
     id: '/topluluklar/$communityId',
@@ -255,6 +261,7 @@ export interface FileRoutesByFullPath {
   '/videolar': typeof AuthenticatedVideolarRoute
   '/gonderi/$postId': typeof AuthenticatedGonderiPostIdRoute
   '/mesajlar/$userId': typeof AuthenticatedMesajlarUserIdRoute
+  '/oda/$roomId': typeof AuthenticatedOdaRoomIdRoute
   '/topluluklar/$communityId': typeof AuthenticatedTopluluklarCommunityIdRoute
   '/u/$username': typeof AuthenticatedUUsernameRoute
   '/yayin/$userId': typeof AuthenticatedYayinUserIdRoute
@@ -290,6 +297,7 @@ export interface FileRoutesByTo {
   '/videolar': typeof AuthenticatedVideolarRoute
   '/gonderi/$postId': typeof AuthenticatedGonderiPostIdRoute
   '/mesajlar/$userId': typeof AuthenticatedMesajlarUserIdRoute
+  '/oda/$roomId': typeof AuthenticatedOdaRoomIdRoute
   '/topluluklar/$communityId': typeof AuthenticatedTopluluklarCommunityIdRoute
   '/u/$username': typeof AuthenticatedUUsernameRoute
   '/yayin/$userId': typeof AuthenticatedYayinUserIdRoute
@@ -327,6 +335,7 @@ export interface FileRoutesById {
   '/_authenticated/videolar': typeof AuthenticatedVideolarRoute
   '/_authenticated/gonderi/$postId': typeof AuthenticatedGonderiPostIdRoute
   '/_authenticated/mesajlar/$userId': typeof AuthenticatedMesajlarUserIdRoute
+  '/_authenticated/oda/$roomId': typeof AuthenticatedOdaRoomIdRoute
   '/_authenticated/topluluklar/$communityId': typeof AuthenticatedTopluluklarCommunityIdRoute
   '/_authenticated/u/$username': typeof AuthenticatedUUsernameRoute
   '/_authenticated/yayin/$userId': typeof AuthenticatedYayinUserIdRoute
@@ -364,6 +373,7 @@ export interface FileRouteTypes {
     | '/videolar'
     | '/gonderi/$postId'
     | '/mesajlar/$userId'
+    | '/oda/$roomId'
     | '/topluluklar/$communityId'
     | '/u/$username'
     | '/yayin/$userId'
@@ -399,6 +409,7 @@ export interface FileRouteTypes {
     | '/videolar'
     | '/gonderi/$postId'
     | '/mesajlar/$userId'
+    | '/oda/$roomId'
     | '/topluluklar/$communityId'
     | '/u/$username'
     | '/yayin/$userId'
@@ -435,6 +446,7 @@ export interface FileRouteTypes {
     | '/_authenticated/videolar'
     | '/_authenticated/gonderi/$postId'
     | '/_authenticated/mesajlar/$userId'
+    | '/_authenticated/oda/$roomId'
     | '/_authenticated/topluluklar/$communityId'
     | '/_authenticated/u/$username'
     | '/_authenticated/yayin/$userId'
@@ -666,6 +678,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMesajlarUserIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/oda/$roomId': {
+      id: '/_authenticated/oda/$roomId'
+      path: '/oda/$roomId'
+      fullPath: '/oda/$roomId'
+      preLoaderRoute: typeof AuthenticatedOdaRoomIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/topluluklar/$communityId': {
       id: '/_authenticated/topluluklar/$communityId'
       path: '/topluluklar/$communityId'
@@ -718,6 +737,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedVideolarRoute: typeof AuthenticatedVideolarRoute
   AuthenticatedGonderiPostIdRoute: typeof AuthenticatedGonderiPostIdRoute
   AuthenticatedMesajlarUserIdRoute: typeof AuthenticatedMesajlarUserIdRoute
+  AuthenticatedOdaRoomIdRoute: typeof AuthenticatedOdaRoomIdRoute
   AuthenticatedTopluluklarCommunityIdRoute: typeof AuthenticatedTopluluklarCommunityIdRoute
   AuthenticatedUUsernameRoute: typeof AuthenticatedUUsernameRoute
   AuthenticatedYayinUserIdRoute: typeof AuthenticatedYayinUserIdRoute
@@ -752,6 +772,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedVideolarRoute: AuthenticatedVideolarRoute,
   AuthenticatedGonderiPostIdRoute: AuthenticatedGonderiPostIdRoute,
   AuthenticatedMesajlarUserIdRoute: AuthenticatedMesajlarUserIdRoute,
+  AuthenticatedOdaRoomIdRoute: AuthenticatedOdaRoomIdRoute,
   AuthenticatedTopluluklarCommunityIdRoute:
     AuthenticatedTopluluklarCommunityIdRoute,
   AuthenticatedUUsernameRoute: AuthenticatedUUsernameRoute,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { mixDiscover } from "@/lib/discover";
-import { isLocalAddress, minecraftJoinUrl, ROOM_GAMES, roomInfoLink, parseGamertag, parseRoomTarget, robloxUrl, roomShareSchema, xboxProfileUrl } from "@/lib/game-rooms";
+import { isLocalAddress, minecraftJoinUrl, ROOM_GAMES, roomGiftProblem, roomInfoLink, roomPopularity, startsVoiceLink, VOICE_LIMIT, parseGamertag, parseRoomTarget, robloxUrl, roomShareSchema, xboxProfileUrl } from "@/lib/game-rooms";
 
 describe("game rooms", () => {
   it("accepts a Minecraft server address and defaults the Bedrock port", () => {
@@ -20,12 +20,31 @@ describe("game rooms", () => {
     expect(robloxUrl("920587237")).toBe("https://www.roblox.com/games/920587237");
   });
   it("lets the host pick any listed game and keeps its room info as one line", () => {
-    expect(ROOM_GAMES).toEqual(["minecraft", "brawl_stars", "cs2", "valorant", "lol", "roblox", "among_us", "pubg_mobile", "mobile_legends", "clash_royale"]);
+    expect(ROOM_GAMES).toEqual(["minecraft", "brawl_stars", "cs2", "valorant", "lol", "roblox", "among_us", "pubg_mobile", "mobile_legends", "clash_royale", "clash_of_clans", "gacha_life", "irl"]);
     expect(roomShareSchema.parse({ game: "valorant", title: "Dereceli", value: "  Mark   Chat#TR1 " })).toEqual({ game: "valorant", title: "Dereceli", target: "Mark Chat#TR1", gamertag: null });
     expect(parseRoomTarget("brawl_stars", "x".repeat(121))).toBeNull();
-    expect(parseRoomTarget("cs2", " ")).toBeNull();
+    expect(roomShareSchema.parse({ game: "irl", title: "Sohbet", value: " " })).toEqual({ game: "irl", title: "Sohbet", target: "", gamertag: null });
+    expect(roomShareSchema.safeParse({ game: "among_us", title: "Gel", value: "" }).success).toBe(false);
     expect(roomInfoLink("https://link.brawlstars.com/invite/gameroom/tr?tag=ABC")).toBe("https://link.brawlstars.com/invite/gameroom/tr?tag=ABC");
     for (const bad of ["http://x.test", "javascript:alert(1)", "Kod: https://x.test", "ABC123"]) expect(roomInfoLink(bad)).toBeNull();
+  });
+  it("seats five speakers and lets the smaller id start each voice link", () => {
+    expect(VOICE_LIMIT).toBe(5);
+    expect(startsVoiceLink("a", "b")).toBe(true);
+    expect(startsVoiceLink("b", "a")).toBe(false);
+  });
+  it("grows popularity with every visitor and gifted jeton", () => {
+    expect(roomPopularity(0, 0)).toBe(0);
+    expect(roomPopularity(33, 0)).toBe(3300);
+    expect(roomPopularity(34, 250)).toBeGreaterThan(roomPopularity(33, 250));
+    expect(roomPopularity(2, 250)).toBe(450);
+  });
+  it("lets anyone but the host gift what their balance covers", () => {
+    expect(roomGiftProblem(50, 100, false)).toBeNull();
+    expect(roomGiftProblem(50, 100, true)).toBe("Kendi odana hediye gönderemezsin");
+    expect(roomGiftProblem(0, 100, false)).toBe("En az 1 jeton gönderebilirsin");
+    expect(roomGiftProblem(101, 100, false)).toBe("Yeterli jetonun yok");
+    expect(roomGiftProblem(100_001, 1_000_000, false)).toBe("Tek seferde en fazla 100.000 jeton gönderebilirsin");
   });
   it("requires a title and reports a wrong address", () => {
     expect(roomShareSchema.safeParse({ game: "among_us", title: " ", value: "ABCDEF" }).success).toBe(false);

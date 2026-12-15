@@ -110,6 +110,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     return <div className="h-dvh bg-background">{children}</div>;
   }
 
+  // A game room fills the screen like a chat: poster, tabs, messages.
+  if (pathname.startsWith("/oda/")) {
+    return <div className="h-dvh bg-background">{children}</div>;
+  }
+
   // The swipe video viewer fills the screen.
   if (pathname.startsWith("/videolar")) {
     return <div className="h-dvh bg-black">{children}</div>;

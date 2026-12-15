@@ -12,7 +12,7 @@ import { ROOM_COPY, type RoomGame } from "@/lib/game-rooms";
 import { isOnline } from "@/lib/presence";
 import { shopBadgeById } from "@/lib/shop-items";
 
-import { GameTile } from "./game-rooms";
+import { GameTile, RoomStats } from "./game-rooms";
 import { SidebarIcon } from "./sidebar-icon";
 import { useMe } from "./use-me";
 import { MediaImage, useMediaUrl, UserAvatar } from "./user-avatar";
@@ -125,15 +125,16 @@ function HomeVideos() {
   );
 }
 
-/** One open game room as a home card: blurred game art, the game tile, the host and the room title. */
+/** One open game room as a home card: its poster (or blurred game art), the game tile, the host, the title and its popularity. */
 function RoomTile({ room }: { room: GameRoomView }) {
   const game = room.game as RoomGame;
   const host = room.profiles;
+  const poster = useMediaUrl(room.poster_path);
   return (
-    <Link to="/oyun-odalari" search={{ oyun: game }} data-testid="world-tile" aria-label={`${room.title}, ${ROOM_COPY[game].label} odası`} className="relative block min-w-0">
+    <Link to="/oda/$roomId" params={{ roomId: room.id }} search={{ sekme: "sohbet" }} data-testid="world-tile" aria-label={`${room.title}, ${ROOM_COPY[game].label} odası`} className="relative block min-w-0">
       <span className="block overflow-hidden rounded-lg bg-card">
         <span className="relative isolate block h-24 overflow-hidden">
-          <GameTile game={game} className="absolute inset-0 -z-20 aspect-auto h-full w-full scale-150 object-cover blur-md" />
+          {poster ? <img src={poster} alt="" loading="lazy" className="absolute inset-0 -z-20 size-full object-cover" /> : <GameTile game={game} className="absolute inset-0 -z-20 aspect-auto h-full w-full scale-150 object-cover blur-md" />}
           <span aria-hidden="true" className="absolute inset-0 -z-10 bg-background/45" />
           <GameTile game={game} className="absolute right-2 top-2 w-10" />
           {host ? (
@@ -146,7 +147,7 @@ function RoomTile({ room }: { room: GameRoomView }) {
         </span>
         <span className="block px-2.5 py-2">
           <span className="block truncate text-sm font-extrabold">{room.title}</span>
-          <span className="block truncate text-xs text-muted-foreground">{ROOM_COPY[game].label}</span>
+          <RoomStats room={room} className="mt-1 text-muted-foreground" />
         </span>
       </span>
       <span aria-hidden="true" className="absolute -right-1 -top-1 size-3 rounded-full bg-destructive" />

@@ -11,4 +11,5 @@
 - Buying stays in the market; `OwnedItems` in the profile editor only wears or removes what is owned. Why: one place charges, the editor cannot grant items.
 
 - Home order lives in `HomeTop` (banner, online players, greeting, feed-video strip, room grid); tabs and posts follow in `akis.tsx`. Feed videos are ordinary posts with a video, shared through Composer `video` mode. Why: one post model, one home layout.
-- Room games are the `ROOM_GAMES` list in `src/lib/game-rooms.ts` (logos in `src/assets/games/logo-*`, corners pre-rounded 10%%); games without a checked join format store free-text room info, and the `game_rooms` constraints must list the same games. Why: the database rejects a game or target the list does not know.
+- Room games are the `ROOM_GAMES` list in `src/lib/game-rooms.ts` (logos in `src/assets/games/logo-*`, corners pre-rounded 10%%); games without a checked join format store optional free-text room info, and the `game_rooms` constraints must list the same games. Why: the database rejects a game or target the list does not know.
+- `useRoomVoice` lives at room-page level and `RoomVoicePanel` only renders it. Why: switching room tabs must not hang up the voice chat.

@@ -782,37 +782,253 @@ export type Database = {
           },
         ]
       }
+      game_room_messages: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          image_path: string | null
+          room_id: string
+          sender_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          content?: string
+          created_at?: string
+          id?: string
+          image_path?: string | null
+          room_id: string
+          sender_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          image_path?: string | null
+          room_id?: string
+          sender_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_room_messages_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "game_rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "game_room_messages_sender_id_fkey"
+            columns: ["sender_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_room_moderators: {
+        Row: {
+          created_at: string
+          room_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          room_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          room_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_room_moderators_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "game_rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "game_room_moderators_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_room_signals: {
+        Row: {
+          created_at: string
+          from_id: string
+          id: string
+          kind: string
+          room_id: string
+          sdp: string
+          to_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          from_id: string
+          id?: string
+          kind: string
+          room_id: string
+          sdp: string
+          to_id: string
+        }
+        Update: {
+          created_at?: string
+          from_id?: string
+          id?: string
+          kind?: string
+          room_id?: string
+          sdp?: string
+          to_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_room_signals_from_id_fkey"
+            columns: ["from_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "game_room_signals_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "game_rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "game_room_signals_to_id_fkey"
+            columns: ["to_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_room_speakers: {
+        Row: {
+          joined_at: string
+          room_id: string
+          seen_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          joined_at?: string
+          room_id: string
+          seen_at?: string
+          user_id: string
+        }
+        Update: {
+          joined_at?: string
+          room_id?: string
+          seen_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_room_speakers_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "game_rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "game_room_speakers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      game_room_visits: {
+        Row: {
+          created_at: string
+          room_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          room_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          room_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "game_room_visits_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "game_rooms"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "game_room_visits_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       game_rooms: {
         Row: {
+          background: string
+          background_path: string | null
           created_at: string
           expires_at: string
           game: string
           gamertag: string | null
           host_id: string
           id: string
+          popularity: number
+          poster_path: string | null
           target: string
           title: string
+          visitors: number
         }
         ComputedFields: never
         Insert: {
+          background?: string
+          background_path?: string | null
           created_at?: string
           expires_at?: string
           game: string
           gamertag?: string | null
           host_id: string
           id?: string
+          popularity?: number
+          poster_path?: string | null
           target: string
           title: string
+          visitors?: number
         }
         Update: {
+          background?: string
+          background_path?: string | null
           created_at?: string
           expires_at?: string
           game?: string
           gamertag?: string | null
           host_id?: string
           id?: string
+          popularity?: number
+          poster_path?: string | null
           target?: string
           title?: string
+          visitors?: number
         }
         Relationships: [
           {
@@ -863,6 +1079,7 @@ export type Database = {
           created_at: string
           id: string
           recipient_id: string
+          room_id: string | null
           sender_id: string
         }
         ComputedFields: never
@@ -871,6 +1088,7 @@ export type Database = {
           created_at?: string
           id?: string
           recipient_id: string
+          room_id?: string | null
           sender_id: string
         }
         Update: {
@@ -878,6 +1096,7 @@ export type Database = {
           created_at?: string
           id?: string
           recipient_id?: string
+          room_id?: string | null
           sender_id?: string
         }
         Relationships: [
@@ -886,6 +1105,13 @@ export type Database = {
             columns: ["recipient_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jeton_gifts_room_id_fkey"
+            columns: ["room_id"]
+            isOneToOne: false
+            referencedRelation: "game_rooms"
             referencedColumns: ["id"]
           },
           {
@@ -1701,6 +1927,7 @@ export type Database = {
         Args: { _amount: number; _recipient: string }
         Returns: number
       }
+      gift_room: { Args: { _amount: number; _room: string }; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -1722,6 +1949,10 @@ export type Database = {
           username: string
           xp: number
         }[]
+      }
+      my_moderated_room_ids: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
       }
       open_level_gift: { Args: { _level: number }; Returns: number }
       profile_supporters: {

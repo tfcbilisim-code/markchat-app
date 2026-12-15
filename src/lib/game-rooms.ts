@@ -1,11 +1,11 @@
 import { z } from "zod";
 
 /** Games a player can open a shared room for. */
-export const ROOM_GAMES = ["minecraft", "brawl_stars", "cs2", "valorant", "lol", "roblox", "among_us", "pubg_mobile", "mobile_legends", "clash_royale"] as const;
+export const ROOM_GAMES = ["minecraft", "brawl_stars", "cs2", "valorant", "lol", "roblox", "among_us", "pubg_mobile", "mobile_legends", "clash_royale", "clash_of_clans", "gacha_life", "irl"] as const;
 export type RoomGame = (typeof ROOM_GAMES)[number];
 
 /** Games whose room is joined with free text the host writes (a lobby code, an invite link or an in-game name). */
-const INFO_HELP = "Oyunda lobini kur, sonra oda kodunu, davet bağlantını ya da oyun içi adını yaz. Arkadaşların bunu kopyalayıp oyunda sana katılır.";
+const INFO_HELP = "İstersen oda kodunu, davet bağlantını ya da oyun içi adını yaz; arkadaşların bunu kopyalayıp oyunda sana katılır. Boş bırakırsan oda yalnızca sohbet ve sesli sohbet için açılır.";
 function info(label: string, placeholder: string) {
   return { label, field: "Oda kodu, davet bağlantısı ya da oyun içi ad", placeholder, help: INFO_HELP };
 }
@@ -36,7 +36,42 @@ export const ROOM_COPY: Record<RoomGame, { label: string; field: string; placeho
   pubg_mobile: info("PUBG Mobile", "Oda kimliği ya da oyuncu kimliği"),
   mobile_legends: info("Mobile Legends", "Lobi bilgisi ya da oyuncu kimliği"),
   clash_royale: info("Clash Royale", "Davet bağlantısı ya da oyuncu etiketi"),
+  clash_of_clans: info("Clash of Clans", "Klan etiketi ya da davet bağlantısı"),
+  gacha_life: info("Gacha Life", "Oyun içi ad"),
+  irl: { ...info("IRL", "Konu ya da bağlantı"), help: "Oyun dışı sohbet odası: istersen bir konu ya da bağlantı yaz, boş da bırakabilirsin." },
 };
+
+/** Seats in a room's voice chat; the database enforces the same number. */
+export const VOICE_LIMIT = 5;
+/** A seat counts as taken while its speaker checked in within this many milliseconds. */
+export const VOICE_SEAT_TTL = 40_000;
+export const ROOM_MESSAGE_MAX = 500;
+
+/** Popularity a room earns: 100 per visiting player plus every jeton gifted in it. The database keeps the stored total. */
+export function roomPopularity(visitors: number, giftedJetons: number): number {
+  return Math.max(0, visitors) * 100 + Math.max(0, giftedJetons);
+}
+
+/** Of two speakers, the one with the smaller id starts the connection, so both never call at once. */
+export function startsVoiceLink(meId: string, otherId: string): boolean {
+  return meId < otherId;
+}
+
+/** Why a room gift cannot be sent, or null when it can; the database enforces the same rules. */
+export function roomGiftProblem(amount: number, balance: number, isHost: boolean): string | null {
+  if (isHost) return "Kendi odana hediye gönderemezsin";
+  if (!Number.isInteger(amount) || amount < 1) return "En az 1 jeton gönderebilirsin";
+  if (amount > 100_000) return "Tek seferde en fazla 100.000 jeton gönderebilirsin";
+  if (amount > balance) return "Yeterli jetonun yok";
+  return null;
+}
+
+export const ROOM_BACKGROUNDS = [
+  { id: "plain", label: "Düz", className: "bg-background" },
+  { id: "orange", label: "Turuncu", className: "bg-primary/10" },
+  { id: "forest", label: "Orman", className: "bg-success/10" },
+  { id: "ocean", label: "Okyanus", className: "bg-nav-discover/10" },
+] as const;
 
 /** True for the games that take free-text room info instead of a checked address, code or link. */
 export function isInfoGame(game: RoomGame): boolean {
@@ -111,6 +146,8 @@ export const roomShareSchema = z
     }
     // A Minecraft room may be joined through the host's Microsoft account alone.
     if (gamertag && !input.value.trim()) return { game: input.game, title: input.title, target: "", gamertag };
+    // Free-text games may open a chat-and-voice room with no join info.
+    if (isInfoGame(input.game) && !input.value.trim()) return { game: input.game, title: input.title, target: "", gamertag };
     const target = parseRoomTarget(input.game, input.value);
     if (!target) {
       ctx.addIssue({ code: "custom", message: ROOM_ERRORS[input.game] });
@@ -121,7 +158,7 @@ export const roomShareSchema = z
 
 const INFO_ERROR = "Oda bilgisini yaz (en fazla 120 karakter).";
 const ROOM_ERRORS: Record<RoomGame, string> = {
-  brawl_stars: INFO_ERROR, cs2: INFO_ERROR, valorant: INFO_ERROR, lol: INFO_ERROR, pubg_mobile: INFO_ERROR, mobile_legends: INFO_ERROR, clash_royale: INFO_ERROR,
+  brawl_stars: INFO_ERROR, cs2: INFO_ERROR, valorant: INFO_ERROR, lol: INFO_ERROR, pubg_mobile: INFO_ERROR, mobile_legends: INFO_ERROR, clash_royale: INFO_ERROR, irl: INFO_ERROR, gacha_life: INFO_ERROR, clash_of_clans: INFO_ERROR,
   minecraft: "Microsoft oyuncu etiketini ya da geçerli bir sunucu adresi yaz. Örnek: oyun.sunucum.com:19132",
   among_us: "Oda kodu 4 ya da 6 harf olmalı.",
   roblox: "Roblox’tan kopyaladığın paylaşım bağlantısını yapıştır (https://www.roblox.com/share?code=…).",
