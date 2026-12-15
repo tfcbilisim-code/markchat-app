@@ -1639,6 +1639,36 @@ export type Database = {
           },
         ]
       }
+      profile_photos: {
+        Row: {
+          created_at: string
+          id: string
+          path: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          path: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          path?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_photos_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profile_relations: {
         Row: {
           created_at: string
@@ -1955,6 +1985,17 @@ export type Database = {
         Returns: string[]
       }
       open_level_gift: { Args: { _level: number }; Returns: number }
+      profile_communities: {
+        Args: { _profile: string }
+        Returns: {
+          game: string
+          id: string
+          is_owner: boolean
+          kind: string
+          logo_path: string
+          name: string
+        }[]
+      }
       profile_supporters: {
         Args: { _limit?: number; _profile: string }
         Returns: {

@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { fallback, zodValidator } from "@tanstack/zod-adapter";
-import { Ban, CalendarDays, Flame, Gamepad2, MessageCircle, Monitor, Pencil, Star, UserX } from "lucide-react";
+import { Ban, CalendarDays, Flame, Gamepad2, MessageCircle, Monitor, Pencil, Smartphone, Star, UserX } from "lucide-react";
+import { useState } from "react";
 import { z } from "zod";
 
 import { AdminActions } from "@/components/mc/admin-actions";
@@ -11,13 +12,15 @@ import { GameRoomCard } from "@/components/mc/game-rooms";
 import { GiftJetons } from "@/components/mc/gift-jetons";
 import { UserBadges } from "@/components/mc/user-badges";
 import { PostCard } from "@/components/mc/post-card";
+import { ProfileAlbum, ProfileCommunities, ProfileGames, ProfileRelations, ProfileSupporters } from "@/components/mc/profile-about";
 import { useBlockToggle } from "@/components/mc/profile-menu";
 import { useMe } from "@/components/mc/use-me";
 import { useMediaUrl, UserAvatar } from "@/components/mc/user-avatar";
 import { LevelBar } from "@/components/mc/level-bar";
 import { SidebarIcon } from "@/components/mc/sidebar-icon";
 import { Button } from "@/components/ui/button";
-import { gameAccountsQuery, userGameRoomsQuery, postsQuery, profilePageQuery, profileRelationQuery, walletQuery, xpQuery } from "@/lib/data";
+import { userGameRoomsQuery, postsQuery, profilePageQuery, profileRelationQuery, supportersQuery, walletQuery, xpQuery } from "@/lib/data";
+import { isOnline } from "@/lib/presence";
 import { levelProgress, XP_RULES } from "@/lib/levels";
 import { cn } from "@/lib/utils";
 
@@ -38,11 +41,23 @@ export const Route = createFileRoute("/_authenticated/u/$username")({
   component: ProfilePage,
 });
 
+/** The bio as plain text on the About background; long ones open with "Daha fazlasını oku". */
+function Bio({ text }: { text: string }) {
+  const [open, setOpen] = useState(false);
+  const long = text.length > 220 || text.split("\n").length > 5;
+  return (
+    <>
+      <p className={cn("whitespace-pre-wrap break-words text-[15px] font-semibold leading-relaxed", long && !open && "line-clamp-5")}>{text}</p>
+      {long ? <button type="button" className="text-sm font-bold" onClick={() => setOpen(!open)}>{open ? "Daha az göster" : "… Daha fazlasını oku"}</button> : null}
+    </>
+  );
+}
+
 function Stat({ value, label }: { value: number; label: string }) {
   return (
     <div className="text-center">
-      <p className="text-lg font-bold leading-tight tabular-nums">{value.toLocaleString("tr-TR")}</p>
-      <p className="text-xs text-foreground/85">{label}</p>
+      <p className="text-xl font-extrabold leading-tight tabular-nums">{value.toLocaleString("tr-TR")}</p>
+      <p className="truncate text-xs font-semibold text-foreground/85">{label}</p>
     </div>
   );
 }
@@ -62,7 +77,7 @@ function ProfilePage() {
     enabled: Boolean(profileId),
   });
   const xp = useQuery({ ...xpQuery(profileId ?? ""), enabled: Boolean(profileId) });
-  const gameAccounts = useQuery({ ...gameAccountsQuery(profileId ?? ""), enabled: Boolean(profileId) });
+  const supporters = useQuery({ ...supportersQuery(profileId ?? ""), enabled: Boolean(profileId) });
   const rooms = useQuery({ ...userGameRoomsQuery(profileId ?? ""), enabled: Boolean(profileId) });
   const coverUrl = useMediaUrl(page.data?.profile.cover_url);
   const aboutUrl = useMediaUrl(page.data?.profile.about_background_url);
@@ -101,32 +116,44 @@ function ProfilePage() {
   const isMe = profile.id === me.id;
   const joined = new Date(profile.created_at).toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
   const progress = xp.data === undefined ? null : levelProgress(xp.data);
+  const online = isMe || isOnline(profile.last_seen_at, Date.now());
+  const topSupporters = (supporters.data ?? []).slice(0, 3);
 
   return (
     <div className="mx-auto w-full max-w-3xl pb-10">
       <section className="relative isolate overflow-hidden bg-secondary">
         {coverUrl ? <img src={coverUrl} alt="Profil arka planı" width={900} height={400} fetchPriority="high" className="absolute inset-0 -z-10 size-full object-cover" /> : null}
         <div className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-t from-background via-background/40 to-background/10" />
-        <div className="mx-auto flex w-full max-w-md flex-col items-center px-4 pb-5 pt-12 text-center">
-          <UserAvatar person={profile} className="size-24 text-3xl" />
-          <h1 className="mt-9 flex w-full flex-wrap items-center justify-center gap-1.5 text-2xl font-bold">
+        <div className="mx-auto flex w-full max-w-md flex-col items-center px-4 pb-5 pt-10 text-center">
+          <UserAvatar person={profile} className="size-28 text-3xl" />
+          <h1 className="mt-10 flex w-full flex-wrap items-center justify-center gap-1.5 text-2xl font-extrabold">
             <span className="min-w-0 break-words">{profile.username}</span>
             <UserBadges userId={profile.id} full />
+            {isMe ? <Link to="/profil-duzenle" search={{ sekme: "fotograf" }} aria-label="Profili düzenle" className="grid size-7 place-items-center rounded-full hover:bg-background/40"><Pencil className="size-4" /></Link> : null}
           </h1>
-          <p className="mt-0.5 text-sm text-foreground/75">@{profile.username}</p>
 
-          <div className="relative mt-7 w-full max-w-xs rounded-xl border border-border bg-background/75 backdrop-blur-sm">
+          <div className="relative mt-8 w-full rounded-xl border border-border bg-background/70 backdrop-blur-sm" data-testid="profile-stats">
             {progress ? (
-              <p className="absolute left-1/2 top-0 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-secondary px-3 py-0.5 text-xs font-bold">
-                <Star className="size-3.5 fill-current text-nav-profile" aria-hidden="true" />
+              <p className="absolute left-1/2 top-0 inline-flex -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-secondary px-3 py-0.5 text-sm font-bold">
+                <Star className="size-4 fill-current text-nav-profile" aria-hidden="true" />
                 <span><span className="sr-only">Seviye </span><span aria-hidden="true">LV. </span>{progress.level}</span>
               </p>
             ) : null}
-            <div className="grid grid-cols-3 gap-2 px-3 pb-2 pt-4">
+            <div className="grid grid-cols-4 gap-1 px-2 pb-3 pt-5">
               <Stat value={postCount} label="Gönderiler" />
               <Stat value={followers} label="Takipçiler" />
               <Stat value={following} label="Takip Edilen" />
+              <a href="#destekciler" className="min-w-0 text-center" aria-label={`Destekleyiciler: ${supporters.data?.length ?? 0}`}>
+                <span className="flex h-7 items-center justify-center">
+                  {topSupporters.length > 0 ? topSupporters.map((s, i) => <UserAvatar key={s.id} person={{ ...s, avatar_frame: null }} className={cn("size-6 text-[10px] ring-1", i > 0 && "-ml-2")} />) : <span className="text-xl font-extrabold leading-tight">0</span>}
+                </span>
+                <span className="block truncate text-xs font-semibold text-foreground/85">Destekleyiciler</span>
+              </a>
             </div>
+            <p className="flex items-center gap-2.5 border-t border-border px-4 py-2.5 text-left text-sm font-bold">
+              <span aria-hidden="true" className={cn("size-3 rounded-full", online ? "bg-success" : "bg-muted-foreground/60")} />
+              {online ? "Çevrim İçi" : "Çevrim Dışı"}
+            </p>
           </div>
 
           {isMe ? (
@@ -138,7 +165,7 @@ function ProfilePage() {
                 </Link>
               </Button>
               <Button asChild className="h-12 min-w-0 rounded-xl bg-primary text-base font-bold">
-                <Link to="/profil-duzenle"><Pencil /><span className="truncate">Profili Düzenle</span></Link>
+                <Link to="/profil-duzenle" search={{ sekme: "fotograf" }}><Pencil /><span className="truncate">Profili Düzenle</span></Link>
               </Button>
             </div>
           ) : blocked ? (
@@ -197,22 +224,22 @@ function ProfilePage() {
         <div className="relative isolate overflow-hidden">
           {aboutUrl ? <img src={aboutUrl} alt="Hakkında arka planı" width={900} height={400} loading="lazy" className="absolute inset-0 -z-10 size-full object-cover opacity-60" /> : null}
           <div className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-background/50 via-background/30 to-background" />
-        <div className="space-y-4 px-4 pb-8 pt-5">
-          <section className="rounded-2xl border border-border bg-card/80 p-4 backdrop-blur-sm">
-            <h2 className="text-base font-bold">Hakkında</h2>
-            {profile.bio ? (
-              <p className="mt-2 whitespace-pre-wrap break-words text-[15px] leading-relaxed">{profile.bio}</p>
-            ) : (
-              <p className="mt-2 text-sm text-muted-foreground">{isMe ? "Kendini tanıtan kısa bir yazı ekle." : "Bu oyuncu henüz kendini tanıtmadı."}</p>
-            )}
+        <div className="space-y-7 px-4 pb-8 pt-6">
+          <section className="space-y-2">
+            <h2 className="text-base font-bold text-foreground/70">Bilgi</h2>
+            {profile.bio ? <Bio text={profile.bio} /> : <p className="text-sm text-muted-foreground">{isMe ? "Kendini tanıtan kısa bir yazı ekle." : "Bu oyuncu henüz kendini tanıtmadı."}</p>}
+            <div className="flex flex-wrap gap-x-4 gap-y-1.5 pt-1 text-sm text-foreground/80">
+              {profile.platform ? <span className="inline-flex items-center gap-1.5"><Monitor className="size-4" /> {profile.platform}</span> : null}
+              {profile.devices.length > 0 ? <span className="inline-flex items-center gap-1.5"><Smartphone className="size-4" /> {profile.devices.join(", ")}</span> : null}
+              <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-4" /> {joined} tarihinde katıldı</span>
+            </div>
           </section>
 
-          <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-foreground/80">
-            {profile.platform ? (
-              <span className="inline-flex items-center gap-1.5"><Monitor className="size-4" /> {profile.platform}</span>
-            ) : null}
-            <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-4" /> {joined} tarihinde katıldı</span>
-          </div>
+          <ProfileAlbum profileId={profile.id} isMe={isMe} />
+          <ProfileSupporters profileId={profile.id} isMe={isMe} />
+          <ProfileRelations profileId={profile.id} isMe={isMe} />
+          <ProfileCommunities profileId={profile.id} isMe={isMe} />
+          <ProfileGames profileId={profile.id} games={profile.favorite_games} isMe={isMe} />
 
           {xp.data !== undefined ? (
             <section id="seviye" className="scroll-mt-20 rounded-2xl border border-border bg-card/80 p-4 backdrop-blur-sm">
@@ -246,29 +273,6 @@ function ProfilePage() {
             </Link>
           ) : null}
 
-          {profile.favorite_games.length > 0 ? (
-            <section>
-              <h2 className="flex items-center gap-2 text-base font-bold"><Gamepad2 className="size-5 text-primary" /> Oynadığı oyunlar</h2>
-              <ul className="mt-3 space-y-2">
-                {profile.favorite_games.map((g) => {
-                  const account = gameAccounts.data?.find((a) => a.game === g);
-                  return (
-                    <li key={g} className="rounded-xl border border-border bg-card/80 px-4 py-3 backdrop-blur-sm">
-                      <Link to="/akis" search={{ tab: "all", game: g }} className="font-semibold text-primary hover:underline">{g}</Link>
-                      {account ? (
-                        <dl className="mt-1.5 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-sm">
-                          {account.game_name ? (<><dt className="text-muted-foreground">Oyun içi ad</dt><dd className="select-all break-all font-medium">{account.game_name}</dd></>) : null}
-                          {account.game_uid ? (<><dt className="text-muted-foreground">ID</dt><dd className="select-all break-all font-medium">{account.game_uid}</dd></>) : null}
-                        </dl>
-                      ) : isMe ? (
-                        <Link to="/oyunlarim" className="mt-1 block text-xs text-muted-foreground hover:text-foreground">Oyun içi adını ve ID'ni ekle</Link>
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ) : null}
         </div>
         </div>
       )}

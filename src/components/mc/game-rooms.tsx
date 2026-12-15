@@ -26,6 +26,16 @@ import { UserAvatar } from "./user-avatar";
 
 const TILES: Record<RoomGame, { url: string }> = { minecraft, roblox, among_us: amongUs, brawl_stars: brawlStars, cs2, valorant, lol, pubg_mobile: pubgMobile, mobile_legends: mobileLegends, clash_royale: clashRoyale, clash_of_clans: clashOfClans, gacha_life: gachaLife, irl };
 
+const LOGO_BY_NAME: Record<string, RoomGame> = {
+  "Minecraft": "minecraft", "Brawl Stars": "brawl_stars", "Counter-Strike 2": "cs2", "Valorant": "valorant", "League of Legends": "lol", "Roblox": "roblox",
+  "Among Us": "among_us", "PUBG Mobile": "pubg_mobile", "Mobile Legends": "mobile_legends", "Clash Royale": "clash_royale", "Clash of Clans": "clash_of_clans",
+};
+/** The logo of a game from the games list, or null when the owner has not supplied one yet. */
+export function gameLogoUrl(name: string): string | null {
+  const game = LOGO_BY_NAME[name];
+  return game ? TILES[game].url : null;
+}
+
 export function GameTile({ game, className }: { game: RoomGame; className?: string }) {
   return <img src={TILES[game].url} alt="" aria-hidden="true" width={256} height={256} loading="lazy" className={cn("aspect-square w-20 shrink-0 object-contain", className)} />;
 }

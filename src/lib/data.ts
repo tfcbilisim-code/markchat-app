@@ -1612,6 +1612,56 @@ export async function setRelation(meId: string, otherId: string, kind: string | 
   fail(error);
 }
 
+/** People to pick from when adding someone to "Yakınlarım": name search, newest first. */
+export const peoplePickQuery = (meId: string, search: string) =>
+  queryOptions({
+    queryKey: ["players", "pick", meId, search],
+    queryFn: async (): Promise<Author[]> => {
+      const term = search.replace(/[,()%*\\"]/g, " ").trim();
+      if (term.length < 2) return [];
+      const { data, error } = await supabase.from("profiles").select(AUTHOR).neq("id", meId).eq("is_guest", false).ilike("username", `%${term}%`).order("username").limit(12);
+      fail(error);
+      return data ?? [];
+    },
+  });
+
+export const PROFILE_PHOTO_MAX = 4;
+export type ProfilePhoto = { id: string; path: string };
+/** A player's profile album, oldest first (at most four). */
+export const profilePhotosQuery = (profileId: string) =>
+  queryOptions({
+    queryKey: ["profile-photos", profileId],
+    queryFn: async (): Promise<ProfilePhoto[]> => {
+      const { data, error } = await supabase.from("profile_photos").select("id, path").eq("user_id", profileId).order("created_at").order("id").limit(PROFILE_PHOTO_MAX);
+      fail(error);
+      return data ?? [];
+    },
+  });
+export async function addProfilePhoto(meId: string, file: File): Promise<void> {
+  const path = await uploadImage(meId, file);
+  const { error } = await supabase.from("profile_photos").insert({ user_id: meId, path });
+  if (error) await supabase.storage.from("media").remove([path]);
+  fail(error);
+}
+export async function removeProfilePhoto(photo: ProfilePhoto): Promise<void> {
+  const { error } = await supabase.from("profile_photos").delete().eq("id", photo.id);
+  fail(error);
+  await supabase.storage.from("media").remove([photo.path]);
+}
+
+export type ProfileCommunity = { id: string; name: string; kind: string; game: string | null; logo_path: string | null; is_owner: boolean };
+/** Communities a player created or joined, own ones first. */
+export const profileCommunitiesQuery = (profileId: string) =>
+  queryOptions({
+    queryKey: ["profile-communities", profileId],
+    queryFn: async (): Promise<ProfileCommunity[]> => {
+      const { data, error } = await supabase.rpc("profile_communities", { _profile: profileId });
+      fail(error);
+      return data ?? [];
+    },
+    staleTime: 30_000,
+  });
+
 /** Everyone the signed-in player blocked, newest first. */
 export const blockedPlayersQuery = (meId: string) =>
   queryOptions({

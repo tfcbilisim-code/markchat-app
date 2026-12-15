@@ -239,6 +239,13 @@
       "when": 1797357553370,
       "tag": "0033_live_game_rooms",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797358606744,
+      "tag": "0034_profile_photos_and_profile_communities",
+      "breakpoints": true
     }
   ]
 }
