@@ -18,7 +18,7 @@ export const Route = createFileRoute("/_authenticated/topluluk")({
     const me = await context.queryClient.ensureQueryData(meQuery);
     await context.queryClient.ensureQueryData(communitiesQuery(me.id, ""));
   },
-  head: () => pageHead("Topluluklar", "Oyuncu topluluklarını keşfet, kanallı sunucunu kur ve birlikte sohbet et."),
+  head: () => pageHead("Topluluklar", "Oyuncu topluluklarını keşfet, topluluğunu kur ve birlikte sohbet et."),
   component: Communities,
 });
 
@@ -89,7 +89,7 @@ function Communities() {
               <Input id="community-banner" type="file" accept="image/*" onChange={(e) => setBanner(e.target.files?.[0] ?? null)} />
             </div>
           </div>
-          <p className="text-xs text-muted-foreground">Topluluğun “genel” kanalıyla açılır; sonra istediğin kadar kanal ekleyebilirsin.</p>
+          <p className="text-xs text-muted-foreground">Topluluğun tek bir büyük sohbetle açılır.</p>
           <Button disabled={create.isPending || name.trim().length < 2} type="submit">
             {create.isPending ? <Loader2 className="animate-spin" /> : null}Oluştur ve katıl
           </Button>

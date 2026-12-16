@@ -194,7 +194,7 @@ export function ProfileCommunities({ profileId, isMe }: { profileId: string; isM
 function CommunityCard({ community: c }: { community: ProfileCommunity }) {
   const banner = useMediaUrl(c.banner_path);
   return (
-    <Link to="/topluluklar/$communityId" params={{ communityId: c.id }} search={{ kanal: "", yonet: "" }} className="relative isolate flex h-32 items-end overflow-hidden rounded-2xl border border-border bg-card shadow-tile">
+    <Link to="/topluluklar/$communityId" params={{ communityId: c.id }} className="relative isolate flex h-32 items-end overflow-hidden rounded-2xl border border-border bg-card shadow-tile">
       {banner ? <img src={banner} alt="" loading="lazy" decoding="async" className="absolute inset-0 -z-20 size-full object-cover" /> : null}
       <span aria-hidden="true" className="absolute inset-0 -z-10 bg-linear-to-t from-background/90 via-background/45 to-background/10" />
       <span className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-3">

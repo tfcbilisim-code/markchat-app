@@ -205,7 +205,7 @@ function Stickers({ communityId }: { communityId: string }) {
         <Button type="submit" disabled={!name.trim() || !file || add.isPending}>{add.isPending ? <Loader2 className="animate-spin" /> : <Plus />}Ekle</Button>
       </form>
       {stickers.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Henüz sticker yok. Eklediğin stickerları üyeler kanallarda gönderebilir.</p>
+        <p className="text-sm text-muted-foreground">Henüz sticker yok. Eklediğin stickerları üyeler sohbette gönderebilir.</p>
       ) : (
         <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5">
           {stickers.map((s) => (

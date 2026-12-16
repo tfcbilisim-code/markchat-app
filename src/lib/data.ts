@@ -5,11 +5,26 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 
 import { normalizeDisplay, type DisplaySettings } from "./display";
+import type { Reaction, ReactionRow, ReactionScope } from "./reactions";
 
 export type Profile = Tables<"profiles">;
 export type Author = Pick<Profile, "id" | "username" | "display_name" | "avatar_url" | "avatar_frame">;
 
 const AUTHOR = "id, username, display_name, avatar_url, avatar_frame";
+
+/** Every message query embeds its reactions under this name. */
+const REACTED = "message_reactions(emoji, user_id)";
+type Reacted = { message_reactions: ReactionRow[] };
+const REACTION_COLUMN = { dm: "dm_id", community: "community_message_id", room: "room_message_id", game: "game_message_id" } as const satisfies Record<ReactionScope, string>;
+
+/** Adds or takes back the signed-in player's reaction on a message. */
+export async function toggleReaction(scope: ReactionScope, messageId: string, meId: string, emoji: Reaction, on: boolean): Promise<void> {
+  const column = REACTION_COLUMN[scope];
+  const { error } = on
+    ? await supabase.from("message_reactions").insert({ user_id: meId, emoji, [column]: messageId })
+    : await supabase.from("message_reactions").delete().eq("user_id", meId).eq("emoji", emoji).eq(column, messageId);
+  fail(error);
+}
 
 function fail(error: { message: string } | null): void {
   if (error) throw new Error(error.message);
@@ -559,10 +574,10 @@ export const conversationsQuery = (meId: string) =>
 export const threadQuery = (meId: string, otherId: string) =>
   queryOptions({
     queryKey: ["thread", meId, otherId],
-    queryFn: async (): Promise<Message[]> => {
+    queryFn: async (): Promise<(Message & Reacted)[]> => {
       const { data, error } = await supabase
         .from("messages")
-        .select("*")
+        .select(`*, ${REACTED}`)
         .or(
           `and(sender_id.eq.${meId},recipient_id.eq.${otherId}),and(sender_id.eq.${otherId},recipient_id.eq.${meId})`,
         )
@@ -697,15 +712,15 @@ export async function deleteChannel(id: string): Promise<void> {
   fail(error);
 }
 
-export const communityMessagesQuery = (communityId: string, channelId: string) =>
+/** The newest messages of a community, oldest first; channels are no longer shown, so every channel's messages are one chat. */
+export const communityMessagesQuery = (communityId: string) =>
   queryOptions({
-    queryKey: ["community-messages", communityId, channelId],
+    queryKey: ["community-messages", communityId],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("community_messages")
-        .select(`*, author:profiles!community_messages_sender_id_fkey(${AUTHOR}, chat_bubble)`)
+        .select(`*, author:profiles!community_messages_sender_id_fkey(${AUTHOR}, chat_bubble), ${REACTED}`)
         .eq("community_id", communityId)
-        .eq("channel_id", channelId)
         .order("created_at", { ascending: false })
         .limit(200);
       fail(error);
@@ -1427,7 +1442,7 @@ export async function updateGameRoom(roomId: string, patch: { poster_path?: stri
   fail(error);
 }
 
-export type RoomMessage = Tables<"game_room_messages"> & { author: (Author & { chat_bubble: number | null }) | null };
+export type RoomMessage = Tables<"game_room_messages"> & Reacted & { author: (Author & { chat_bubble: number | null }) | null };
 /** The newest 100 messages of a room, oldest first. */
 export const roomMessagesQuery = (roomId: string) =>
   queryOptions({
@@ -1435,7 +1450,7 @@ export const roomMessagesQuery = (roomId: string) =>
     queryFn: async (): Promise<RoomMessage[]> => {
       const { data, error } = await supabase
         .from("game_room_messages")
-        .select(`*, author:profiles!game_room_messages_sender_id_fkey(${AUTHOR}, chat_bubble)`)
+        .select(`*, author:profiles!game_room_messages_sender_id_fkey(${AUTHOR}, chat_bubble), ${REACTED}`)
         .eq("room_id", roomId)
         .order("created_at", { ascending: false })
         .order("id")
@@ -1587,7 +1602,7 @@ export const gamePlayerCountQuery = (gameName: string) =>
     staleTime: 60_000,
   });
 
-export type GameChatMessage = Tables<"game_chat_messages"> & { author: (Author & { chat_bubble: number | null }) | null };
+export type GameChatMessage = Tables<"game_chat_messages"> & Reacted & { author: (Author & { chat_bubble: number | null }) | null };
 /** The newest 100 messages of a game's public chat, oldest first. */
 export const gameChatQuery = (game: string) =>
   queryOptions({
@@ -1595,7 +1610,7 @@ export const gameChatQuery = (game: string) =>
     queryFn: async (): Promise<GameChatMessage[]> => {
       const { data, error } = await supabase
         .from("game_chat_messages")
-        .select(`*, author:profiles!game_chat_messages_sender_id_fkey(${AUTHOR}, chat_bubble)`)
+        .select(`*, author:profiles!game_chat_messages_sender_id_fkey(${AUTHOR}, chat_bubble), ${REACTED}`)
         .eq("game", game)
         .order("created_at", { ascending: false })
         .order("id")

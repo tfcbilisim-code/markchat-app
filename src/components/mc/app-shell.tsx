@@ -149,6 +149,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     return <div className="h-dvh bg-background">{children}</div>;
   }
 
+  // A community is its own full page; its chat tab fills the screen.
+  if (pathname.startsWith("/topluluklar/")) {
+    return <div className="min-h-dvh bg-background">{children}</div>;
+  }
+
   // The swipe video viewer fills the screen.
   if (pathname.startsWith("/videolar")) {
     return <div className="h-dvh bg-black">{children}</div>;

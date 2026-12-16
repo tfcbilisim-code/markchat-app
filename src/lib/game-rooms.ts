@@ -52,6 +52,13 @@ export function roomPopularity(visitors: number, giftedJetons: number): number {
   return Math.max(0, visitors) * 100 + Math.max(0, giftedJetons);
 }
 
+/** How long a room has been open, as hours:minutes,seconds (00:00,00). */
+export function roomClock(createdAt: string, now: number): string {
+  const total = Math.max(0, Math.floor((now - new Date(createdAt).getTime()) / 1000));
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${two(Math.floor(total / 3600))}:${two(Math.floor((total % 3600) / 60))},${two(total % 60)}`;
+}
+
 /** Of two speakers, the one with the smaller id starts the connection, so both never call at once. */
 export function startsVoiceLink(meId: string, otherId: string): boolean {
   return meId < otherId;

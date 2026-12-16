@@ -1336,6 +1336,76 @@ export type Database = {
           },
         ]
       }
+      message_reactions: {
+        Row: {
+          community_message_id: string | null
+          created_at: string
+          dm_id: string | null
+          emoji: string
+          game_message_id: string | null
+          id: string
+          room_message_id: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          community_message_id?: string | null
+          created_at?: string
+          dm_id?: string | null
+          emoji: string
+          game_message_id?: string | null
+          id?: string
+          room_message_id?: string | null
+          user_id: string
+        }
+        Update: {
+          community_message_id?: string | null
+          created_at?: string
+          dm_id?: string | null
+          emoji?: string
+          game_message_id?: string | null
+          id?: string
+          room_message_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "message_reactions_community_message_id_fkey"
+            columns: ["community_message_id"]
+            isOneToOne: false
+            referencedRelation: "community_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "message_reactions_dm_id_fkey"
+            columns: ["dm_id"]
+            isOneToOne: false
+            referencedRelation: "messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "message_reactions_game_message_id_fkey"
+            columns: ["game_message_id"]
+            isOneToOne: false
+            referencedRelation: "game_chat_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "message_reactions_room_message_id_fkey"
+            columns: ["room_message_id"]
+            isOneToOne: false
+            referencedRelation: "game_room_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "message_reactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       messages: {
         Row: {
           content: string

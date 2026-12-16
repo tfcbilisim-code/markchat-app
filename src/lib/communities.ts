@@ -4,7 +4,7 @@ export type RoleFlags = { manage_community: boolean; manage_channels: boolean; m
 
 export const PERMISSIONS = [
   { key: "manage_community", label: "Topluluğu düzenle", hint: "Ad, açıklama, logo ve banner" },
-  { key: "manage_channels", label: "Kanalları yönet", hint: "Kanal ekle, sil, kilitle, arka plan seç" },
+  { key: "manage_channels", label: "Sohbeti yönet", hint: "Sohbeti kilitle, arka plan seç" },
   { key: "manage_stickers", label: "Stickerları yönet", hint: "Sticker ekle ve sil" },
   { key: "manage_messages", label: "Mesajları sil", hint: "Başkalarının mesajlarını kaldır" },
 ] as const satisfies readonly { key: keyof RoleFlags; label: string; hint: string }[];
