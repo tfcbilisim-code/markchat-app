@@ -119,7 +119,7 @@ function Room() {
   const roleData = useQuery({ ...communityRolesQuery(id), enabled: joined });
   const stickers = useQuery({ ...stickersQuery(id), enabled: joined });
   const channel = channels.data?.find((c) => c.id === kanal) ?? channels.data?.[0];
-  const messages = useQuery({ ...communityMessagesQuery(id, channel?.id ?? ""), enabled: joined && Boolean(channel) });
+  const messages = useQuery({ ...communityMessagesQuery(id), enabled: joined && Boolean(channel) });
   const backgroundUrl = useMediaUrl(channel?.background_path);
   const [text, setText] = useState("");
   const [newChannel, setNewChannel] = useState("");

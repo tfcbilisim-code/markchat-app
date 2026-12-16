@@ -20,8 +20,9 @@ const REACTION_COLUMN = { dm: "dm_id", community: "community_message_id", room: 
 /** Adds or takes back the signed-in player's reaction on a message. */
 export async function toggleReaction(scope: ReactionScope, messageId: string, meId: string, emoji: Reaction, on: boolean): Promise<void> {
   const column = REACTION_COLUMN[scope];
+  const target = { dm_id: scope === "dm" ? messageId : null, community_message_id: scope === "community" ? messageId : null, room_message_id: scope === "room" ? messageId : null, game_message_id: scope === "game" ? messageId : null };
   const { error } = on
-    ? await supabase.from("message_reactions").insert({ user_id: meId, emoji, [column]: messageId })
+    ? await supabase.from("message_reactions").insert({ user_id: meId, emoji, ...target })
     : await supabase.from("message_reactions").delete().eq("user_id", meId).eq("emoji", emoji).eq(column, messageId);
   fail(error);
 }

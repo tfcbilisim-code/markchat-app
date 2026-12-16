@@ -110,3 +110,8 @@
 - [x] Oyunlar sekmesi (alt menüde Akış'ın sağında): oyun kartları (logo + blurlu logo arka planı), "Tümü" kartı (arka planda en popüler oda), oyuna özel liderlik tablosu (oda popülerliği), o oyun etiketiyle gönderi atanlar, oyuna özel genel sohbet.
 - [ ] Oyun listelerinde yalnızca sahibin verdiği 13 oyun kalsın; jeton logosu ve market gönderilen görsellerdeki gibi olsun; 2027 profil dekorasyonu düzeltilsin.
 - [ ] Profilde yakınlar/destekçiler şeridinde çerçeveler kesilmesin; oyun odasında "Oyuna katıl" tuşu oyunu açsın.
+
+- [ ] Topluluk sayfası görseldeki düzende (banner, kurucu, Katıldın, sekmeler: Gönderiler, Canlı, Sohbet, Üyeler), kanallar kalksın, Sohbet tam ekran açılsın; topluluğa özel gönderi paylaşımı (sahibi onayladı). Yapılan: sohbet artık tüm kanalların mesajlarını tek listede okuyor. Kalan: sayfa düzeni, tam ekran sohbet, gönderiler.
+- [ ] Tüm mesajlara ifade ekleme: veritabanı, kurallar ve `MessageReactions` bileşeni hazır; özel mesaj, topluluk, oda ve oyun sohbeti ekranlarına bağlanması kaldı.
+- [ ] Oyun odasında açık kalma süresi (00:00,00): `roomClock` kuralı ve testi hazır; oda ekranında gösterilmesi kaldı.
+- [ ] Akış videolarında paylaşan kişi ve açıklamanın bir kısmı görünsün (başlanmadı).
