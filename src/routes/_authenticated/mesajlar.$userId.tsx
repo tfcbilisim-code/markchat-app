@@ -163,7 +163,7 @@ function ThreadPage() {
                     {mine && m.read_at ? <CheckCheck className="size-3" aria-label="Okundu" /> : null}
                   </p>
                 </BubbleBox>
-                <MessageReactions scope="dm" messageId={m.id} rows={m.message_reactions} refreshKey={["thread", me.id, userId]} className={mine ? "justify-end" : undefined} />
+                <MessageReactions scope="dm" messageId={m.id} rows={m.message_reactions} refreshKey={["thread", me.id, userId]} className={mine ? "justify-end" : ""} />
                 </div>
               </div>
             );
