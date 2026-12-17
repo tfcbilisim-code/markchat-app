@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 
 import { BubbleBox } from "@/components/mc/chat-bubble";
+import { MessageReactions } from "@/components/mc/message-reactions";
 import { EmptyState, ListSkeleton, LoadError } from "@/components/mc/empty-state";
 import { GameTile } from "@/components/mc/game-rooms";
 import { RoomTile } from "@/components/mc/home-top";
@@ -181,6 +182,7 @@ function GameChat({ game, title }: { game: string; title: string }) {
             <div className="min-w-0">
               <p className="flex min-w-0 items-center gap-1.5 text-xs"><span className="truncate font-bold">{m.author.username}</span><UserBadges userId={m.author.id} /><time dateTime={m.created_at} className="shrink-0 text-[10px] text-muted-foreground">{clockTime(m.created_at)}</time></p>
               <div className="mt-1 flex"><BubbleBox bubbleId={m.author.chat_bubble} className="max-w-full rounded-tl-sm"><p className="whitespace-pre-wrap break-words">{m.content}</p></BubbleBox></div>
+              <MessageReactions scope="game" messageId={m.id} rows={m.message_reactions} refreshKey={["game-chat", game]} />
             </div>
             {m.sender_id === me.id ? <Button variant="ghost" size="icon" aria-label="Mesajı sil" className="size-8 text-muted-foreground" disabled={remove.isPending} onClick={() => remove.mutate(m.id)}><Trash2 /></Button> : <span />}
           </div>

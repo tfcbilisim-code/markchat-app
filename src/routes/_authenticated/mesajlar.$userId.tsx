@@ -10,6 +10,7 @@ import { UserAvatar } from "@/components/mc/user-avatar";
 import { z } from "zod";
 import { AudioCall } from "@/components/mc/audio-call";
 import { BubbleBox } from "@/components/mc/chat-bubble";
+import { MessageReactions } from "@/components/mc/message-reactions";
 import { ProfilePet } from "@/components/mc/profile-pet";
 import { PETS } from "@/lib/pets";
 import { MediaImage, useMediaUrl } from "@/components/mc/user-avatar";
@@ -162,6 +163,7 @@ function ThreadPage() {
                     {mine && m.read_at ? <CheckCheck className="size-3" aria-label="Okundu" /> : null}
                   </p>
                 </BubbleBox>
+                <MessageReactions scope="dm" messageId={m.id} rows={m.message_reactions} refreshKey={["thread", me.id, userId]} className={mine ? "justify-end" : undefined} />
                 </div>
               </div>
             );

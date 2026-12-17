@@ -44,3 +44,17 @@ export const CHANNEL_BACKGROUNDS = [
   { id: "forest", label: "Orman", className: "bg-success/10" },
   { id: "ocean", label: "Okyanus", className: "bg-nav-discover/10" },
 ] as const;
+
+/** The sections of a community page, in the order the tab bar shows them. */
+export const COMMUNITY_TABS = [
+  { id: "gonderiler", label: "Gönderiler" },
+  { id: "canli", label: "Canlı" },
+  { id: "sohbet", label: "Sohbet" },
+  { id: "uyeler", label: "Üyeler" },
+] as const;
+export type CommunityTab = (typeof COMMUNITY_TABS)[number]["id"];
+
+/** The tab a link asks for; anything unknown opens the posts. */
+export function communityTab(value: string | undefined): CommunityTab {
+  return COMMUNITY_TABS.find((t) => t.id === value)?.id ?? "gonderiler";
+}

@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound, useRouter } from "@tanstack/react-router";
-import { ArrowLeft, Gift, ImagePlus, Loader2, MoreVertical, Send, Settings, Share2, Shield, Trash2 } from "lucide-react";
+import { ArrowLeft, Clock, Gift, ImagePlus, Loader2, MoreVertical, Send, Settings, Share2, Shield, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 
 import { BubbleBox } from "@/components/mc/chat-bubble";
+import { MessageReactions } from "@/components/mc/message-reactions";
 import { GameTile, RoomJoin, roomHasJoin, RoomStats } from "@/components/mc/game-rooms";
 import { RoomVoicePanel, useRoomVoice } from "@/components/mc/room-voice";
 import { RouteError } from "@/components/mc/route-error";
@@ -22,7 +23,7 @@ import {
   updateGameRoom, uploadImage, visitGameRoom, walletQuery, type GameRoomView, type RoomMessage,
 } from "@/lib/data";
 import { clockTime } from "@/lib/format";
-import { gameLaunchUrl, ROOM_BACKGROUNDS, ROOM_COPY, ROOM_MESSAGE_MAX, roomGiftProblem, type RoomGame } from "@/lib/game-rooms";
+import { gameLaunchUrl, ROOM_BACKGROUNDS, ROOM_COPY, ROOM_MESSAGE_MAX, roomClock, roomGiftProblem, type RoomGame } from "@/lib/game-rooms";
 import { pageHead } from "@/lib/head";
 import { cn } from "@/lib/utils";
 
@@ -127,7 +128,7 @@ function Room({ room }: { room: GameRoomView }) {
         <h1 className="line-clamp-2 px-4 pt-3 text-xl font-extrabold leading-tight">{room.title}</h1>
         <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 pb-3 pt-6">
           <GameTile game={game} className="w-9" />
-          <RoomStats room={room} className="text-sm" />
+          <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1"><RoomStats room={room} className="text-sm" /><RoomClock createdAt={room.created_at} /></span>
           {game === "irl" && !roomHasJoin(room) ? <span className="text-xs font-bold">{ROOM_COPY[game].label}</span> : <Button size="sm" className="bg-success font-extrabold uppercase text-white hover:bg-success/90" onClick={joinGame}>Oyuna katıl</Button>}
         </div>
       </header>
@@ -160,6 +161,18 @@ function Room({ room }: { room: GameRoomView }) {
       {isHost ? <RoomSettings room={room} moderators={moderators.data ?? []} open={settingsOpen} onOpenChange={setSettingsOpen} /> : null}
     </div>
   );
+}
+
+/** How long the room has been open, ticking every second (00:00,00). */
+function RoomClock({ createdAt }: { createdAt: string }) {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    setNow(Date.now());
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  if (now === null) return null;
+  return <span role="timer" aria-label="Odanın açık kalma süresi" data-testid="room-clock" className="flex items-center gap-1 text-sm font-bold tabular-nums"><Clock className="size-4" aria-hidden="true" />{roomClock(createdAt, now)}</span>;
 }
 
 function RoomChat({ room, isHost, canModerate, modIds, onGift }: { room: GameRoomView; isHost: boolean; canModerate: boolean; modIds: Set<string>; onGift: () => void }) {
@@ -249,6 +262,7 @@ function ChatLine({ message, hostId, isMod, canDelete, canPromote, onDelete, onM
             <BubbleBox bubbleId={author.chat_bubble} className="max-w-full rounded-tl-sm"><p className="whitespace-pre-wrap break-words">{message.content}</p></BubbleBox>
           )}
         </div>
+        <MessageReactions scope="room" messageId={message.id} rows={message.message_reactions} refreshKey={["room-messages", message.room_id]} />
       </div>
       {canDelete || canPromote ? (
         <DropdownMenu>

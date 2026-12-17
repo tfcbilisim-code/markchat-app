@@ -1693,6 +1693,7 @@ export type Database = {
       posts: {
         Row: {
           author_id: string
+          community_id: string | null
           content: string
           created_at: string
           file_name: string | null
@@ -1706,6 +1707,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           author_id: string
+          community_id?: string | null
           content?: string
           created_at?: string
           file_name?: string | null
@@ -1718,6 +1720,7 @@ export type Database = {
         }
         Update: {
           author_id?: string
+          community_id?: string | null
           content?: string
           created_at?: string
           file_name?: string | null
@@ -1734,6 +1737,13 @@ export type Database = {
             columns: ["author_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "posts_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
             referencedColumns: ["id"]
           },
         ]
@@ -2075,6 +2085,13 @@ export type Database = {
       community_can: {
         Args: { _community: string; _perm: string }
         Returns: boolean
+      }
+      community_stats: {
+        Args: { _community: string }
+        Returns: {
+          members: number
+          posts: number
+        }[]
       }
       create_nft: {
         Args: { _description: string; _image_path: string; _name: string }

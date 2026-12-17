@@ -115,8 +115,15 @@ function HomeVideos() {
       ) : (
         <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-4 lg:mx-0 lg:px-0">
           {videos.data.slice(0, 12).map((post) => (
-            <Link key={post.id} to="/videolar" search={{ v: post.id }} aria-label={`${post.author.username} videosunu izle`} className="relative aspect-[2/3] w-[27%] min-w-24 max-w-40 shrink-0 overflow-hidden rounded-md bg-card shadow-tile">
-              {post.imagePath ? <MediaImage path={post.imagePath} alt="" className="size-full object-cover" /> : <Play className="absolute inset-0 m-auto size-8 text-muted-foreground" aria-hidden="true" />}
+            <Link key={post.id} to="/videolar" search={{ v: post.id }} aria-label={`${post.author.username} videosunu izle`} data-testid="home-video" className="block w-[30%] min-w-28 max-w-40 shrink-0">
+              <span className="relative isolate block aspect-[2/3] overflow-hidden rounded-xl bg-card shadow-tile">
+                {post.imagePath ? <MediaImage path={post.imagePath} alt="" className="size-full object-cover" /> : <Play className="absolute inset-0 m-auto size-8 text-muted-foreground" aria-hidden="true" />}
+                {post.content ? <span className="absolute inset-x-0 bottom-0 truncate bg-linear-to-t from-black/85 to-transparent px-2 pb-2 pt-8 text-sm font-extrabold text-white">{post.content}</span> : null}
+              </span>
+              <span className="mt-1.5 flex min-w-0 items-center gap-1.5">
+                <UserAvatar person={post.author} className="size-6 shrink-0 text-[10px]" />
+                <span className="truncate text-xs text-muted-foreground">@{post.author.username}</span>
+              </span>
             </Link>
           ))}
         </div>

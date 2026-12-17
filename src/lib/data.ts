@@ -240,7 +240,8 @@ export type PostView = {
   commentCount: number;
 };
 
-export type PostFilter = { scope: "all" | "following"; game: string; authorId?: string; filesOnly?: boolean };
+/** communityId narrows to one community's own posts; without it community posts are left out. */
+export type PostFilter = { scope: "all" | "following"; game: string; authorId?: string; filesOnly?: boolean; communityId?: string };
 
 async function fetchFollowingIds(meId: string): Promise<string[]> {
   const { data, error } = await supabase.from("follows").select("following_id").eq("follower_id", meId);
@@ -278,6 +279,7 @@ async function fetchPosts(meId: string, filter: PostFilter): Promise<PostView[]>
     .select(POST_SELECT)
     .order("created_at", { ascending: false })
     .limit(60);
+  query = filter.communityId ? query.eq("community_id", filter.communityId) : query.is("community_id", null);
   if (filter.game) query = query.eq("game", filter.game);
   if (filter.authorId) query = query.eq("author_id", filter.authorId);
   if (filter.filesOnly) query = query.not("file_path", "is", null);
@@ -304,7 +306,7 @@ export const postQuery = (meId: string, id: string) =>
 
 export const postsQuery = (meId: string, filter: PostFilter) =>
   queryOptions({
-    queryKey: ["posts", meId, filter.scope, filter.game, filter.authorId ?? "", filter.filesOnly ? "files" : ""],
+    queryKey: ["posts", meId, filter.scope, filter.game, filter.authorId ?? "", filter.filesOnly ? "files" : "", filter.communityId ?? ""],
     queryFn: () => fetchPosts(meId, filter),
   });
 
@@ -313,7 +315,7 @@ export const videoPostsQuery = (meId: string) =>
   queryOptions({
     queryKey: ["posts", meId, "videos"],
     queryFn: async (): Promise<PostView[]> => {
-      const { data, error } = await supabase.from("posts").select(POST_SELECT).not("video_url", "is", null).order("created_at", { ascending: false }).limit(40);
+      const { data, error } = await supabase.from("posts").select(POST_SELECT).is("community_id", null).not("video_url", "is", null).order("created_at", { ascending: false }).limit(40);
       fail(error);
       return (data ?? []).map((row) => toPostView(row, meId));
     },
@@ -326,9 +328,12 @@ export async function createPost(input: {
   videoPath?: string | null;
   file?: { path: string; name: string; size: number } | null;
   game: string | null;
+  /** Set for a post that belongs to one community and shows only there. */
+  communityId?: string;
 }): Promise<void> {
   const { error } = await supabase.from("posts").insert({
     author_id: input.authorId,
+    ...(input.communityId ? { community_id: input.communityId } : {}),
     content: input.content,
     image_url: input.imagePath,
     video_url: input.videoPath ?? null,
@@ -685,6 +690,17 @@ export const communityQuery = (id: string) =>
       const { data, error } = await supabase.from("communities").select("*").eq("id", id).maybeSingle();
       fail(error);
       return data;
+    },
+  });
+
+/** Member and post counts of a community; the database counts them so non-members see the numbers too. */
+export const communityStatsQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["community-stats", id],
+    queryFn: async (): Promise<{ members: number; posts: number }> => {
+      const { data, error } = await supabase.rpc("community_stats", { _community: id });
+      fail(error);
+      return data?.[0] ?? { members: 0, posts: 0 };
     },
   });
 
@@ -1580,7 +1596,7 @@ export const gamePostCountQuery = (gameName: string) =>
   queryOptions({
     queryKey: ["posts", "count", gameName],
     queryFn: async (): Promise<number> => {
-      let query = supabase.from("posts").select("id", { count: "exact", head: true });
+      let query = supabase.from("posts").select("id", { count: "exact", head: true }).is("community_id", null);
       if (gameName) query = query.eq("game", gameName);
       const { count, error } = await query;
       fail(error);
