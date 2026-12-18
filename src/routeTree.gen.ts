@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as SifreYenileRouteImport } from './routes/sifre-yenile'
 import { Route as AuthenticatedAkisRouteImport } from './routes/_authenticated/akis'
 import { Route as AuthenticatedAyarlarRouteImport } from './routes/_authenticated/ayarlar'
 import { Route as AuthenticatedBildirimlerRouteImport } from './routes/_authenticated/bildirimler'
@@ -58,6 +59,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SifreYenileRoute = SifreYenileRouteImport.update({
+  id: '/sifre-yenile',
+  path: '/sifre-yenile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAkisRoute = AuthenticatedAkisRouteImport.update({
@@ -240,6 +246,7 @@ const AuthenticatedYayinUserIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/sifre-yenile': typeof SifreYenileRoute
   '/akis': typeof AuthenticatedAkisRoute
   '/ayarlar': typeof AuthenticatedAyarlarRoute
   '/bildirimler': typeof AuthenticatedBildirimlerRoute
@@ -277,6 +284,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/sifre-yenile': typeof SifreYenileRoute
   '/akis': typeof AuthenticatedAkisRoute
   '/ayarlar': typeof AuthenticatedAyarlarRoute
   '/bildirimler': typeof AuthenticatedBildirimlerRoute
@@ -316,6 +324,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/sifre-yenile': typeof SifreYenileRoute
   '/_authenticated/akis': typeof AuthenticatedAkisRoute
   '/_authenticated/ayarlar': typeof AuthenticatedAyarlarRoute
   '/_authenticated/bildirimler': typeof AuthenticatedBildirimlerRoute
@@ -355,6 +364,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/sifre-yenile'
     | '/akis'
     | '/ayarlar'
     | '/bildirimler'
@@ -392,6 +402,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/sifre-yenile'
     | '/akis'
     | '/ayarlar'
     | '/bildirimler'
@@ -430,6 +441,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/sifre-yenile'
     | '/_authenticated/akis'
     | '/_authenticated/ayarlar'
     | '/_authenticated/bildirimler'
@@ -469,6 +481,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  SifreYenileRoute: typeof SifreYenileRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -492,6 +505,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sifre-yenile': {
+      id: '/sifre-yenile'
+      path: '/sifre-yenile'
+      fullPath: '/sifre-yenile'
+      preLoaderRoute: typeof SifreYenileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/akis': {
@@ -808,6 +828,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  SifreYenileRoute: SifreYenileRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

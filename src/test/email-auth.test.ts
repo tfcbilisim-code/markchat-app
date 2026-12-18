@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const auth = vi.hoisted(() => ({ signUp: vi.fn(), signInWithPassword: vi.fn() }));
+const auth = vi.hoisted(() => ({ signUp: vi.fn(), signInWithPassword: vi.fn(), resetPasswordForEmail: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth } }));
 
-import { signInWithEmail, signUpWithEmail } from "@/lib/data";
+import { requestPasswordReset, signInWithEmail, signUpWithEmail } from "@/lib/data";
 
 describe("Email accounts", () => {
   beforeEach(() => vi.clearAllMocks());
@@ -25,5 +25,11 @@ describe("Email accounts", () => {
     const result = await signInWithEmail(" player@example.com ", "existing-password");
     expect(auth.signInWithPassword).toHaveBeenCalledWith({ email: "player@example.com", password: "existing-password" });
     expect(result.error?.message).toBe("invalid_credentials");
+  });
+
+  it("sends the forgotten-password link to the new-password page", async () => {
+    auth.resetPasswordForEmail.mockResolvedValue({ data: {}, error: null });
+    await requestPasswordReset(" player@example.com ", "https://mark-chat.live");
+    expect(auth.resetPasswordForEmail).toHaveBeenCalledWith("player@example.com", { redirectTo: "https://mark-chat.live/sifre-yenile" });
   });
 });

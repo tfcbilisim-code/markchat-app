@@ -46,6 +46,11 @@ export async function signUpWithEmail(email: string, password: string, origin: s
   });
 }
 
+/** Sends a link that opens the new-password page; works for accounts that never had a password too. */
+export async function requestPasswordReset(email: string, origin: string) {
+  return supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${origin}/sifre-yenile` });
+}
+
 export async function usernameAvailable(username: string): Promise<boolean> {
   const { data, error } = await supabase.rpc("username_available", { _username: username });
   fail(error);

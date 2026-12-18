@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { signInAsGuest, signInWithEmail, signUpWithEmail, usernameAvailable } from "@/lib/data";
+import { requestPasswordReset, signInAsGuest, signInWithEmail, signUpWithEmail, usernameAvailable } from "@/lib/data";
 import { isValidUsername, normalizeUsername } from "@/lib/format";
 import { rememberInvite } from "@/lib/invites";
 import { PLAYER_AVATARS } from "@/lib/player-avatars";
@@ -33,7 +33,7 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
-  const [pending, setPending] = useState<"guest" | "password" | null>(null);
+  const [pending, setPending] = useState<"guest" | "password" | "reset" | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
@@ -106,6 +106,24 @@ function AuthPage() {
     }
   }
 
+  async function forgotPassword() {
+    if (pending !== null) return;
+    if (!email.trim()) {
+      toast.error("Önce e-posta adresini yaz, sonra Şifremi unuttum'a dokun.");
+      return;
+    }
+    setPending("reset");
+    try {
+      const { error } = await requestPasswordReset(email, window.location.origin);
+      if (error) toast.error("Bağlantı gönderilemedi. Biraz sonra tekrar dene.");
+      else toast.success("Bu e-postayla bir hesap varsa şifre yenileme bağlantısı gönderildi. Gelen kutunu kontrol et.");
+    } catch {
+      toast.error("Bağlantı kurulamadı. Lütfen tekrar dene.");
+    } finally {
+      setPending(null);
+    }
+  }
+
   const busy = pending !== null;
   return (
     <div className="relative isolate flex min-h-screen ambient-bg items-center justify-center overflow-hidden px-4 py-10">
@@ -159,6 +177,11 @@ function AuthPage() {
           <div className="space-y-1.5">
             <Label htmlFor="password">Şifre</Label>
             <Input id="password" type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength={mode === "signup" ? 6 : undefined} disabled={busy} value={password} onChange={(e) => setPassword(e.target.value)} required />
+            {mode === "login" ? (
+              <button type="button" disabled={busy} onClick={() => void forgotPassword()} className="text-xs font-semibold text-primary outline-hidden hover:underline focus-visible:underline disabled:opacity-60">
+                {pending === "reset" ? "Gönderiliyor…" : "Şifremi unuttum"}
+              </button>
+            ) : null}
           </div>
           <Button type="submit" disabled={busy} className="h-11 w-full rounded-full font-bold">
             {pending === "password" ? <Loader2 className="animate-spin" /> : null} {mode === "signup" ? "Kayıt ol" : "E-postayla giriş yap"}

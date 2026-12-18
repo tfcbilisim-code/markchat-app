@@ -47,9 +47,29 @@ function isH3SwallowedErrorBody(body: string): boolean {
 // Hosting compresses every response at the edge. Never compress a body (gzip, brotli,
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded
 // twice and renders garbled.
+// Bundled images live on the Lovable asset CDN under /__l5e/. Other hosts (the Cloudflare
+// deployment) do not have that path, so they fetch the file from the published Lovable app.
+const ASSET_ORIGIN = "https://markchat-app.lovable.app";
+
+async function proxyAsset(url: URL): Promise<Response> {
+  const upstream = await fetch(`${ASSET_ORIGIN}${url.pathname}`);
+  if (!upstream.ok) return new Response("Not found", { status: 404 });
+  return new Response(upstream.body, {
+    status: 200,
+    headers: {
+      "content-type": upstream.headers.get("content-type") ?? "application/octet-stream",
+      "cache-control": "public, max-age=31536000, immutable",
+    },
+  });
+}
+
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
+      const url = new URL(request.url);
+      if (request.method === "GET" && url.pathname.startsWith("/__l5e/") && !/\.lovable(project)?\.(app|com)$/.test(url.hostname)) {
+        return await proxyAsset(url);
+      }
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return await normalizeCatastrophicSsrResponse(response);
