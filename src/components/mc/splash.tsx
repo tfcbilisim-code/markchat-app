@@ -1,25 +1,33 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-import mark from "@/assets/brand/markchat-splash-mark.png.asset.json";
-import { cn } from "@/lib/utils";
+import opening from "@/assets/intro/markchat-opening.mp4.asset.json";
 
-/** The opening screen: the bubble mark and the name on the app colour, shown briefly each time the app starts. */
+/** Play once per app opening; failed playback must never block entry. */
 export function Splash() {
-  const [phase, setPhase] = useState<"show" | "fade" | "gone">("show");
+  const video = useRef<HTMLVideoElement>(null);
+  const [gone, setGone] = useState(false);
   useEffect(() => {
-    const fade = window.setTimeout(() => setPhase("fade"), 1300);
-    const gone = window.setTimeout(() => setPhase("gone"), 1700);
-    return () => { window.clearTimeout(fade); window.clearTimeout(gone); };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setGone(true);
+      return;
+    }
+    const fallback = window.setTimeout(() => setGone(true), 5000);
+    void video.current?.play().catch(() => setGone(true));
+    return () => window.clearTimeout(fallback);
   }, []);
-  if (phase === "gone") return null;
+  if (gone) return null;
   return (
     <div
-      aria-hidden="true"
       data-testid="splash"
-      className={cn("fixed inset-0 z-[100] flex flex-col items-center justify-center gap-10 bg-background transition-opacity duration-300", phase === "fade" && "pointer-events-none opacity-0")}
+      className="fixed inset-0 z-[100] bg-background"
     >
-      <img src={mark.url} alt="" width={176} height={176} fetchPriority="high" className="size-44 animate-splash-pop" />
-      <p className="animate-splash-rise text-5xl font-extrabold italic tracking-tight text-foreground">MARK<span className="text-primary">CHAT</span></p>
+      <video ref={video} src={opening.url} autoPlay muted playsInline preload="auto"
+        aria-label="MarkChat giriş animasyonu" width={1080} height={1920}
+        className="size-full object-contain" onEnded={() => setGone(true)} onError={() => setGone(true)} />
+      <button type="button" onClick={() => setGone(true)}
+        className="absolute right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] rounded-full bg-background/90 px-4 py-2 text-sm text-foreground">
+        Animasyonu atla
+      </button>
     </div>
   );
 }
