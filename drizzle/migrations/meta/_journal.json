@@ -281,6 +281,13 @@
       "when": 1797484998316,
       "tag": "0039_community_posts",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1797669979505,
+      "tag": "0040_interface_language_preference",
+      "breakpoints": true
     }
   ]
 }

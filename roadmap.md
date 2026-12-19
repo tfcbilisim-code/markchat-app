@@ -115,3 +115,8 @@
 - [ ] Tüm mesajlara ifade ekleme: veritabanı, kurallar ve `MessageReactions` bileşeni hazır; özel mesaj, topluluk, oda ve oyun sohbeti ekranlarına bağlanması kaldı.
 - [ ] Oyun odasında açık kalma süresi (00:00,00): `roomClock` kuralı ve testi hazır; oda ekranında gösterilmesi kaldı.
 - [ ] Akış videolarında paylaşan kişi ve açıklamanın bir kısmı görünsün (başlanmadı).
+
+## Interface languages and opening video
+- [ ] Remove opening skip button; retain completion, failure and reduced-motion entry safeguards.
+- [ ] Add Turkish/English selection on sign-in, sidebar and settings; persist account preference and translate core screens.
+- [ ] Check language switching, reload, navigation and opening video.

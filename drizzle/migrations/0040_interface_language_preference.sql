@@ -1,0 +1,2 @@
+ALTER TABLE public.notification_settings ADD COLUMN locale text CHECK (locale IN ('tr', 'en'));
+COMMENT ON COLUMN public.notification_settings.locale IS 'Preferred interface language; null keeps the device preference. User-generated content is not translated.';

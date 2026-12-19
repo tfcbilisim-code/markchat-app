@@ -1589,6 +1589,7 @@ export type Database = {
       }
       notification_settings: {
         Row: {
+          locale: string | null
           message_alerts: boolean
           message_sound: boolean
           notifications_seen_at: string | null
@@ -1599,6 +1600,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          locale?: string | null
           message_alerts?: boolean
           message_sound?: boolean
           notifications_seen_at?: string | null
@@ -1608,6 +1610,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          locale?: string | null
           message_alerts?: boolean
           message_sound?: boolean
           notifications_seen_at?: string | null
