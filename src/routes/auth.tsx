@@ -3,8 +3,9 @@ import { Loader2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import logo from "@/assets/brand/markchat-logo-2.png.asset.json";
-import { ApkDownload } from "@/components/mc/apk-download";
+import welcome from "@/assets/intro/markchat-welcome-complete.webp.asset.json";
+import { useI18n } from "@/lib/i18n";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,6 +34,8 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
+  const { t } = useI18n();
+  const [formOpen, setFormOpen] = useState(false);
   const [pending, setPending] = useState<"guest" | "password" | "reset" | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -126,14 +129,26 @@ function AuthPage() {
 
   const busy = pending !== null;
   return (
-    <div className="relative isolate flex min-h-screen ambient-bg items-center justify-center overflow-hidden px-4 py-10">
-      <main className="panel relative w-full max-w-md overflow-hidden p-7 sm:p-9">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-ember-gradient" />
-        <img src={logo.url} alt="MarkChat" width={112} height={112} fetchPriority="high" className="size-28 rounded-3xl" />
-        <h1 className="mt-6 text-3xl font-bold">Lobiye hoş geldin</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          E-postanla giriş yap, hesap oluştur ya da hesap açmadan misafir olarak göz at.
-        </p>
+    <div className="auth-welcome min-h-dvh bg-background text-foreground">
+      <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col items-center">
+        <img src={welcome.url} alt="MARK CHAT · ROOMS · GAMES · CHAT" width={671} height={729}
+          fetchPriority="high" className="auth-welcome-art w-full object-contain" />
+        <div className="auth-welcome-create text-center">
+          <p className="text-base font-semibold sm:text-lg">{t("Henüz Hesabın Yoksa")}</p>
+          <Button className="mt-3 h-auto px-3 py-1 text-2xl font-bold sm:text-3xl" disabled={busy}
+            onClick={() => { setMode("signup"); setFormOpen(true); }}>{t("Hesap oluştur")}</Button>
+        </div>
+        <div className="auth-welcome-actions grid w-full grid-cols-[2fr_1fr] gap-3">
+          <Button variant="secondary" disabled={busy} className="h-16 text-2xl font-semibold shadow-tile"
+            onClick={() => { setMode("login"); setFormOpen(true); }}>{t("Giriş yap")}</Button>
+          <Button variant="secondary" disabled={busy} className="h-16 text-2xl font-semibold shadow-tile"
+            onClick={() => void enterAsGuest()}>{pending === "guest" ? <Loader2 className="animate-spin" /> : null}{t("Misafir")}</Button>
+        </div>
+      </main>
+      <Dialog open={formOpen} onOpenChange={setFormOpen}>
+        <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-xl">
+          <DialogTitle>{t(mode === "signup" ? "Hesap oluştur" : "Giriş yap")}</DialogTitle>
+          <DialogDescription>{t("E-postanla giriş yap, hesap oluştur ya da hesap açmadan misafir olarak göz at.")}</DialogDescription>
         <form className="mt-6 space-y-3" onSubmit={(event) => void submitEmail(event)}>
           <div className="grid grid-cols-2 gap-2" aria-label="Hesap işlemi">
             <Button type="button" variant={mode === "login" ? "secondary" : "outline"} aria-pressed={mode === "login"} disabled={busy} onClick={() => setMode("login")}>Giriş yap</Button>
@@ -194,8 +209,8 @@ function AuthPage() {
           </Button>
           <p className="mt-2 text-xs text-muted-foreground">Misafirler yalnızca gezebilir; paylaşmak, mesajlaşmak ve takip etmek için hesap gerekir.</p>
         </div>
-        <ApkDownload />
-      </main>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
+import { normalizeLocale, type Locale } from "./i18n";
 import { alertedPosts } from "./notifications";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -1197,6 +1198,20 @@ export async function saveGameAccounts(meId: string, accounts: GameAccount[]): P
 }
 
 /* ---------- Display settings ---------- */
+
+export const languageSettingsQuery = (meId: string) => queryOptions({
+  queryKey: ["language-settings", meId],
+  queryFn: async (): Promise<Locale | null> => {
+    const { data, error } = await supabase.from("notification_settings").select("locale").eq("user_id", meId).maybeSingle();
+    fail(error);
+    return data?.locale ? normalizeLocale(data.locale) : null;
+  },
+});
+
+export async function saveLanguageSettings(meId: string, locale: Locale): Promise<void> {
+  const { error } = await supabase.from("notification_settings").upsert({ user_id: meId, locale, updated_at: new Date().toISOString() });
+  fail(error);
+}
 
 export const displaySettingsQuery = (meId: string) =>
   queryOptions({

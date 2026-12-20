@@ -117,6 +117,9 @@
 - [ ] Akış videolarında paylaşan kişi ve açıklamanın bir kısmı görünsün (başlanmadı).
 
 ## Interface languages and opening video
-- [ ] Remove opening skip button; retain completion, failure and reduced-motion entry safeguards.
+- [x] Replace opening video with supplied static picture, remove skip, and retain automatic/failure entry safeguards.
 - [ ] Add Turkish/English selection on sign-in, sidebar and settings; persist account preference and translate core screens.
 - [ ] Check language switching, reload, navigation and opening video.
+
+## Latest opening and design
+- [x] Static supplied opening picture without skip; reference welcome screen, login/signup dialogs, soft button corners and #232532 theme. Phone/desktop browser checks and 96 tests passed; actual guest sign-in and Cloudflare deployment not exercised.

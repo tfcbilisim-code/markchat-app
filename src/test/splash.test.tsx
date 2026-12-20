@@ -2,46 +2,25 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Splash } from "@/components/mc/splash";
 
-describe("Opening video", () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
-  });
-  afterEach(() => {
-    cleanup();
-    vi.restoreAllMocks();
-    vi.useRealTimers();
-  });
-
-  it("opens with the supplied video and leaves when it ends", () => {
+describe("Opening picture", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.useRealTimers(); });
+  it("shows the supplied picture without a skip button or video", () => {
     render(<Splash />);
-    const video = screen.getByLabelText("MarkChat giriş animasyonu");
-    expect(video.getAttribute("src")).toContain("markchat-opening.mp4");
-    fireEvent.ended(video);
+    expect(screen.getByRole("img", { name: "MarkChat açılış ekranı" }).getAttribute("src")).toContain("markchat-opening.png");
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getByTestId("splash").querySelector("video")).toBeNull();
+  });
+  it("automatically allows entry after three seconds", () => {
+    render(<Splash />);
+    act(() => vi.advanceTimersByTime(2999));
+    expect(screen.getByTestId("splash")).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(1));
     expect(screen.queryByTestId("splash")).not.toBeInTheDocument();
   });
-
-  it("allows skipping the opening", () => {
+  it("allows entry when the picture cannot load", () => {
     render(<Splash />);
-    fireEvent.click(screen.getByRole("button", { name: "Animasyonu atla" }));
-    expect(screen.queryByTestId("splash")).not.toBeInTheDocument();
-  });
-
-  it("does not block entry if the video fails", () => {
-    render(<Splash />);
-    fireEvent.error(screen.getByLabelText("MarkChat giriş animasyonu"));
-    expect(screen.queryByTestId("splash")).not.toBeInTheDocument();
-  });
-
-  it("does not block entry if the video stalls", () => {
-    render(<Splash />);
-    act(() => vi.advanceTimersByTime(5000));
-    expect(screen.queryByTestId("splash")).not.toBeInTheDocument();
-  });
-
-  it("skips motion when the device requests reduced motion", () => {
-    vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true } as MediaQueryList);
-    render(<Splash />);
+    fireEvent.error(screen.getByRole("img", { name: "MarkChat açılış ekranı" }));
     expect(screen.queryByTestId("splash")).not.toBeInTheDocument();
   });
 });

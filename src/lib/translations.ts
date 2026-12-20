@@ -1,5 +1,7 @@
 /** Interface copy only. Never translate player-authored content. */
 export const ENGLISH: Readonly<Record<string, string>> = {
+  "Henüz Hesabın Yoksa": "Don’t have an account yet?",
+  "Misafir": "Guest",
   "Giriş yap": "Sign in",
   "Hesap oluştur": "Create account",
   "Kullanıcı adı": "Username",
