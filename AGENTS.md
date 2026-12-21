@@ -66,7 +66,7 @@ use the editor.
 - Notifications are derived on read (`notificationsQuery`); only `notifications_seen_at` and `profile_alerts` (whose posts to notify) are stored. Why: no second copy of activity.
 - A single post opens at `/gonderi/$postId` in a bare AppShell branch using `PostCard expanded`. Why: one post component.
 - Bot accounts are rows in `bot_accounts` (no client access); `profile_xp` and `leaderboard` exclude them, and the `profiles_follow_official` trigger makes each new profile follow the official account. Why: bots must not earn anyone XP/jetons.
-- Moderation rules live in `src/lib/moderation.ts`; ban/delete run only in `account.functions.ts`; a ban with `until` is temporary. Every public table needs the restrictive "Banned accounts are blocked" policy. Why: a banned session must lose data access.
+- Moderation rules live in `src/lib/moderation.ts`; ban via `admin_set_ban` RPC, deletion in `account.functions.ts`; `until` = temporary. Every public table needs the "Banned accounts are blocked" policy. Why: a ban must cut data access.
 - Blocks (`user_blocks`, `blocked_with`) are enforced by RLS and a trigger that cuts follows. Why: the browser cannot enforce a block.
 - Profile editing offers photo uploads only; preserve old avatars. Why: removing choices must not erase photos.
 - No floating bubble or settings switch. Why: owner removed it.

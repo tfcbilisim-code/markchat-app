@@ -29,6 +29,9 @@ export function initials(name: string): string {
   return (first + second).toLocaleUpperCase("tr");
 }
 
+/** Dates follow the language the page is shown in (Turkish on the server and until a language is chosen). */
+const pageLocale = () => (typeof document === "undefined" ? "tr-TR" : document.documentElement.lang || "tr-TR");
+
 export function timeAgo(iso: string, now: Date = new Date()): string {
   const seconds = Math.max(0, Math.floor((now.getTime() - new Date(iso).getTime()) / 1000));
   if (seconds < 60) return "şimdi";
@@ -38,9 +41,9 @@ export function timeAgo(iso: string, now: Date = new Date()): string {
   if (hours < 24) return `${hours} sa`;
   const days = Math.floor(hours / 24);
   if (days < 7) return `${days} g`;
-  return new Date(iso).toLocaleDateString("tr-TR", { day: "numeric", month: "short" });
+  return new Date(iso).toLocaleDateString(pageLocale(), { day: "numeric", month: "short" });
 }
 
 export function clockTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+  return new Date(iso).toLocaleTimeString(pageLocale(), { hour: "2-digit", minute: "2-digit" });
 }

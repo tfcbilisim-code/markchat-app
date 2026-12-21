@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-import { isBanDuration, moderationProblem } from "./moderation";
+import { moderationProblem } from "./moderation";
 
 /** Permanently deletes the caller's own account, uploads included; profile rows cascade in the database. */
 export const deleteMyAccount = createServerFn({ method: "POST" })
@@ -26,17 +26,6 @@ async function requireModerator(context: Caller, targetId: string): Promise<void
   const problem = moderationProblem(caller.data === true, target.data === true, context.userId === targetId);
   if (problem) throw new Error(problem);
 }
-
-/** Admin only: bans an account for a set time or for good, or lifts the ban. */
-export const adminSetBan = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ userId: z.string().uuid(), banned: z.boolean(), hours: z.number().int().refine(isBanDuration, "Geçersiz ban süresi").nullable().default(null) }).parse(d))
-  .handler(async ({ context, data }) => {
-    await requireModerator(context, data.userId);
-    const { setAccountBan } = await import("./account.server");
-    await setAccountBan(data.userId, data.banned, context.userId, data.hours);
-    return { ok: true };
-  });
 
 /** Admin only: permanently deletes another player's account. */
 export const adminDeleteAccount = createServerFn({ method: "POST" })

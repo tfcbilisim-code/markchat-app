@@ -309,6 +309,13 @@
       "when": 1797869384129,
       "tag": "0043_more_interface_languages",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1797870090017,
+      "tag": "0044_admin_set_ban",
+      "breakpoints": true
     }
   ]
 }

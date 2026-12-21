@@ -2207,6 +2207,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_set_ban: {
+        Args: { _banned: boolean; _hours?: number; _user: string }
+        Returns: undefined
+      }
       admin_set_verified: {
         Args: { _user: string; _verified: boolean }
         Returns: undefined

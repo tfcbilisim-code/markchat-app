@@ -132,7 +132,11 @@
 - [x] Desktop top panel with the bottom-bar sections as text; Google sign-in removed (button and backend)
 - [x] Profile: supporters and relations as stacked grids, album 2x2
 - [x] Languages: Russian, Portuguese, Brazilian Portuguese, English, Indonesian for menus, sign-in, chats, groups, rooms, profile headings and settings
-- [ ] Translate the remaining long help texts and less-used screens into the five new languages (waits on: the owner saying which screens matter first)
+- [x] Translate the remaining long help texts and less-used screens into the five new languages (done with the full on-demand catalogs)
 - [x] Groups private and WhatsApp-like with group voice chat; only communities public (database rules checked; a real two-phone group call not exercised)
 - [x] Opening picture fades out smoothly; sign-in screen per the new reference (mushroom logo, also app icon)
 - [x] Temporary ban (TEMP picture) and permanent ban (LOCKED picture); markchat admin can do both (rule tests pass; not exercised on a real account)
+
+- [x] Ban from the Cloudflare-hosted site (mark-chat.live): ban/unban moved to a database function; database rules exercised, real ban on the live site not exercised
+- [x] Translate the screens that stay Turkish after switching language (about 1,150 strings per language, loaded on demand; 22 pages checked in Russian)
+- [ ] Account deletion (own and admin) fails on mark-chat.live: Cloudflare has no server key; waits on: user choosing how to handle it

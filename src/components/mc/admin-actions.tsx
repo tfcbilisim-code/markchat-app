@@ -17,8 +17,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { adminDeleteAccount, adminSetBan } from "@/lib/account.functions";
-import { badgesQuery, banQuery, setVerified, type Profile } from "@/lib/data";
+import { adminDeleteAccount } from "@/lib/account.functions";
+import { badgesQuery, banQuery, setBan, setVerified, type Profile } from "@/lib/data";
 import { BAN_DURATIONS, banKind, moderationProblem } from "@/lib/moderation";
 
 import { useMe } from "./use-me";
@@ -42,7 +42,6 @@ export function AdminActions({ profile }: { profile: Pick<Profile, "id" | "usern
   const targetBadges = badges.data?.get(profile.id) ?? [];
   const allowed = moderationProblem(isAdmin, targetBadges.includes("admin"), profile.id === me.id) === null;
   const ban = useQuery({ ...banQuery(profile.id), enabled: allowed });
-  const setBan = useServerFn(adminSetBan);
   const removeAccount = useServerFn(adminDeleteAccount);
   const verified = targetBadges.includes("verified");
   const kind = banKind(ban.data, Date.now());
@@ -58,7 +57,7 @@ export function AdminActions({ profile }: { profile: Pick<Profile, "id" | "usern
     onError: (e) => toast.error(message(e)),
   });
   const suspend = useMutation({
-    mutationFn: (next: { banned: boolean; hours: number | null }) => setBan({ data: { userId: profile.id, ...next } }),
+    mutationFn: (next: { banned: boolean; hours: number | null }) => setBan(profile.id, next.banned, next.hours),
     onSuccess: async (_, next) => {
       toast.success(!next.banned ? "Ban kaldırıldı" : next.hours ? "Hesap geçici olarak banlandı" : "Hesap kalıcı olarak banlandı");
       await queryClient.invalidateQueries({ queryKey: ["ban"] });

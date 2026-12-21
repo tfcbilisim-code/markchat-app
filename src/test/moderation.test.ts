@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc } }));
-import { setVerified } from "@/lib/data";
+import { setBan, setVerified } from "@/lib/data";
 import { banKind, canDeletePost, isBanDuration, moderationProblem } from "@/lib/moderation";
 
 beforeEach(() => rpc.mockReset());
@@ -40,4 +40,16 @@ it("grants and removes the blue tick through the database", async () => {
   expect(rpc).toHaveBeenCalledWith("admin_set_verified", { _user: "player", _verified: true });
   rpc.mockResolvedValue({ data: null, error: { message: "Bu işlem için yetkin yok" } });
   await expect(setVerified("player", false)).rejects.toThrow("Bu işlem için yetkin yok");
+});
+
+it("bans for a set time, for good, and lifts a ban through the database", async () => {
+  rpc.mockResolvedValue({ data: null, error: null });
+  await setBan("player", true, 72);
+  expect(rpc).toHaveBeenLastCalledWith("admin_set_ban", { _user: "player", _banned: true, _hours: 72 });
+  await setBan("player", true, null);
+  expect(rpc).toHaveBeenLastCalledWith("admin_set_ban", { _user: "player", _banned: true });
+  await setBan("player", false, null);
+  expect(rpc).toHaveBeenLastCalledWith("admin_set_ban", { _user: "player", _banned: false });
+  rpc.mockResolvedValue({ data: null, error: { message: "Yönetici hesaplarına işlem yapılamaz" } });
+  await expect(setBan("admin", true, null)).rejects.toThrow("Yönetici hesaplarına işlem yapılamaz");
 });

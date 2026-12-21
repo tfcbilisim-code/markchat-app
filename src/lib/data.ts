@@ -1475,6 +1475,12 @@ export const banStatesQuery = queryOptions({
   staleTime: 60_000,
 });
 
+/** Admin only: bans an account for a listed number of hours or for good (hours null), or lifts the ban. The database checks the caller. */
+export async function setBan(userId: string, banned: boolean, hours: number | null): Promise<void> {
+  const { error } = await supabase.rpc("admin_set_ban", hours === null ? { _user: userId, _banned: banned } : { _user: userId, _banned: banned, _hours: hours });
+  fail(error);
+}
+
 export async function setVerified(userId: string, verified: boolean): Promise<void> {
   const { error } = await supabase.rpc("admin_set_verified", { _user: userId, _verified: verified });
   fail(error);
