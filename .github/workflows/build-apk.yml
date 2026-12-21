@@ -24,27 +24,35 @@ jobs:
         with:
           packages: 'platforms;android-34 build-tools;34.0.0'
 
-      - name: Bubblewrap CLI Kur
-        run: npm install -g @bubblewrap/cli
+      - name: Bubblewrap CLI ve Core Kur
+        run: npm install -g @bubblewrap/cli @bubblewrap/core
 
-      - name: Proje ve Anahtar Oluştur
+      - name: İmza Anahtarı ve TWA Projesi Oluştur
         run: |
           keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass markchat123 -keypass markchat123 -dname "CN=MarkChat, OU=App, O=MarkChat, L=Izmir, S=Izmir, C=TR"
-          mkdir -p twa-project
-          cd twa-project
-          { printf "n\n%s\n" "$JAVA_HOME"; yes ""; } | bubblewrap init --manifest "https://mark-chat.live/manifest.webmanifest" --directory .
+          node -e '
+          const { TwaManifest, TwaGenerator, ConsoleLog } = require("@bubblewrap/core");
+          (async () => {
+            const twaManifest = await TwaManifest.fromWebManifest("https://mark-chat.live/manifest.webmanifest");
+            twaManifest.packageId = "live.markchat.app";
+            twaManifest.maskableIconUrl = "https://mark-chat.live/icon-512.png";
+            twaManifest.signingKey = { path: "../android.keystore", alias: "android" };
+            const generator = new TwaGenerator();
+            await generator.createTwaProject("twa-project", twaManifest, new ConsoleLog("gen"));
+            console.log("TWA Projesi basariyla olusturuldu!");
+          })();
+          '
 
-      - name: APK Derle
+      - name: APK Derle ve İmzala
         working-directory: twa-project
-        env:
-          BUBBLEWRAP_KEYSTORE_PASSWORD: markchat123
-          BUBBLEWRAP_KEY_PASSWORD: markchat123
         run: |
-          yes "" | bubblewrap build --skipPwaValidation || true
-          find . -name "*.apk"
+          chmod +x gradlew
+          ./gradlew assembleRelease
+          jarsigner -keystore ../android.keystore -storepass markchat123 -keypass markchat123 app/build/outputs/apk/release/app-release-unsigned.apk android
+          cp app/build/outputs/apk/release/app-release-unsigned.apk ../MarkChat.apk
 
       - name: APK Dosyasını Kaydet
         uses: actions/upload-artifact@v4
         with:
           name: MarkChat-APK
-          path: twa-project/**/*.apk
+          path: MarkChat.apk
