@@ -24,8 +24,8 @@ jobs:
         with:
           packages: 'platforms;android-34 build-tools;34.0.0'
 
-      - name: Bubblewrap CLI ve Core Kur
-        run: npm install -g @bubblewrap/cli @bubblewrap/core
+      - name: Bubblewrap Core Kur
+        run: npm install @bubblewrap/core
 
       - name: İmza Anahtarı ve TWA Projesi Oluştur
         run: |
@@ -48,8 +48,11 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease
-          jarsigner -keystore ../android.keystore -storepass markchat123 -keypass markchat123 app/build/outputs/apk/release/app-release-unsigned.apk android
-          cp app/build/outputs/apk/release/app-release-unsigned.apk ../MarkChat.apk
+          APK_PATH=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          echo "Derlenen APK: $APK_PATH"
+          jarsigner -keystore ../android.keystore -storepass markchat123 -keypass markchat123 "$APK_PATH" android
+          $ANDROID_HOME/build-tools/34.0.0/apksigner sign --ks ../android.keystore --ks-key-alias android --ks-pass pass:markchat123 --key-pass pass:markchat123 "$APK_PATH" || true
+          cp "$APK_PATH" ../MarkChat.apk
 
       - name: APK Dosyasını Kaydet
         uses: actions/upload-artifact@v4
