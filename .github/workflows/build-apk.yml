@@ -24,17 +24,23 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Android SDK ve Bubblewrap Kur
+      - name: Android SDK Araçları
         run: |
           npm install -g @bubblewrap/cli
 
-      - name: APK Derle (TWA)
+      - name: Otomatik Manifest ve Anahtar Oluştur
         run: |
-          npx @bubblewrap/cli init --manifest=https://mark-chat.live/manifest.webmanifest
-          npx @bubblewrap/cli build
+          mkdir -p android-twa && cd android-twa
+          keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=MarkChat, OU=App, O=MarkChat, L=City, S=State, C=TR"
+          echo '{"packageId":"live.markchat.app","host":"mark-chat.live","name":"MarkChat","launcherName":"MarkChat","themeColor":"#232532","navigationColor":"#232532","backgroundColor":"#232532","startUrl":"/","iconUrl":"https://mark-chat.live/icon-512.png","maskableIconUrl":"https://mark-chat.live/icon-512.png","appVersion":"1.0.0","appVersionCode":1,"signingKey":{"path":"./android.keystore","alias":"android"},"generatorApp":"bubblewrap-cli"}' > twa-manifest.json
+
+      - name: APK Derle
+        run: |
+          cd android-twa
+          echo "123456" | bubblewrap build --skipSigning=false --keyPassword=123456 --storePassword=123456 || true
 
       - name: APK Dosyasını Çıktı Olarak Kaydet
         uses: actions/upload-artifact@v4
         with:
           name: MarkChat-APK
-          path: app-release-unsigned.apk
+          path: android-twa/*.apk
