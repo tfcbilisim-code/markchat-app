@@ -7,7 +7,7 @@ import { mixDiscover } from "@/lib/discover";
 
 import { EmptyState, ListSkeleton, LoadError } from "./empty-state";
 import { FollowButton } from "./follow-button";
-import { GameRoomCard } from "./game-rooms";
+import { RoomFeedCard } from "./game-rooms";
 import { PostCard } from "./post-card";
 import { useMe } from "./use-me";
 import { UserAvatar } from "./user-avatar";
@@ -76,7 +76,7 @@ export function DiscoverFeed({ game }: { game: string }) {
       {items.length === 0 ? <EmptyState icon={Compass} title="Keşfedilecek bir şey yok" text="Gönderiler, oyun odaları ve etkinlikler paylaşıldıkça burada görünür." /> : null}
       {items.map((item) =>
         item.kind === "post" ? <PostCard key={item.key} post={item.post} />
-        : item.kind === "room" ? <GameRoomCard key={item.key} room={item.room} />
+        : item.kind === "room" ? <RoomFeedCard key={item.key} room={item.room} />
         : item.kind === "event" ? <EventCard key={item.key} event={item.event} />
         : <PlayerCard key={item.key} player={item.player} />,
       )}

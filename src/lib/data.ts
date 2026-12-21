@@ -255,6 +255,10 @@ async function fetchFollowingIds(meId: string): Promise<string[]> {
   return (data ?? []).map((r) => r.following_id);
 }
 
+/** Ids of the players the signed-in player follows; under the "players" key so a follow or unfollow refreshes it. */
+export const followingIdsQuery = (meId: string) =>
+  queryOptions({ queryKey: ["players", meId, "following-ids"], queryFn: () => fetchFollowingIds(meId), staleTime: 30_000 });
+
 const POST_SELECT = `id, content, image_url, video_url, file_path, file_name, file_size, game, created_at, author:profiles!posts_author_id_fkey(${AUTHOR}), post_likes(user_id), comments(count)` as const;
 
 type PostRow = {

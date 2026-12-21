@@ -2,7 +2,7 @@ import { BubbleBox } from "./chat-bubble";
 import { invalidateActivityRewards } from "@/lib/activity-rewards";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Download, Gamepad2, Heart, Loader2, Maximize2, MessageCircle, MoreHorizontal, Play, Send, Trash2 } from "lucide-react";
+import { Download, Gamepad2, Heart, Loader2, MessageCircle, MoreVertical, Play, Send, Share2, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils";
 import { canDeletePost } from "@/lib/moderation";
 
 import { useIsAdmin } from "./admin-actions";
+import { FEED_ACTION, FEED_PROMPT, FeedCardHead, ShareButton, shareLink } from "./feed-card";
 import { SidebarIcon } from "./sidebar-icon";
 import { useMe } from "./use-me";
 import { MediaImage, useMediaUrl, UserAvatar } from "./user-avatar";
@@ -89,67 +90,34 @@ export function PostCard({ post, expanded = false, onDeleted }: { post: PostView
   const liked = like.isPending ? (like.variables ?? post.likedByMe) : post.likedByMe;
   const likeCount = post.likeCount + (liked === post.likedByMe ? 0 : liked ? 1 : -1);
   const canDelete = canDeletePost(useIsAdmin(), post.author.id === me.id);
+  const sharePath = `/gonderi/${post.id}`;
+  const shareTitle = `${post.author.username} gönderisi`;
 
   return (
     <article className={expanded ? "overflow-hidden" : "panel lazy-paint overflow-hidden"}>
-      <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 pt-4 sm:px-5">
-        <Link to="/u/$username" params={{ username: post.author.username }} aria-label={`${post.author.username} profili`}>
-          <UserAvatar person={post.author} className="size-11" />
-        </Link>
-        <div className="min-w-0">
-          <Link
-            to="/u/$username"
-            params={{ username: post.author.username }}
-            className="flex min-w-0 items-center gap-1 font-semibold hover:text-primary"
-          >
-            <span className="truncate">{post.author.username}</span>
-            <UserBadges userId={post.author.id} />
-          </Link>
-          <p className="truncate text-xs text-muted-foreground">
-            @{post.author.username} · <time dateTime={post.createdAt}>{timeAgo(post.createdAt)}</time>
-          </p>
-        </div>
-        {canDelete ? (
+      <FeedCardHead
+        person={post.author}
+        subtitle={<time dateTime={post.createdAt}>{timeAgo(post.createdAt)}</time>}
+        menu={
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button type="button" variant="ghost" size="icon" className="rounded-full" aria-label="Gönderi seçenekleri">
-                <MoreHorizontal />
+                <MoreVertical />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem
-                className="text-destructive focus:text-destructive"
-                disabled={remove.isPending}
-                onSelect={() => remove.mutate()}
-              >
-                <Trash2 /> Gönderiyi sil
+              <DropdownMenuItem onSelect={() => void shareLink(shareTitle, sharePath)}>
+                <Share2 /> Paylaş
               </DropdownMenuItem>
+              {canDelete ? (
+                <DropdownMenuItem className="text-destructive focus:text-destructive" disabled={remove.isPending} onSelect={() => remove.mutate()}>
+                  <Trash2 /> Gönderiyi sil
+                </DropdownMenuItem>
+              ) : null}
             </DropdownMenuContent>
           </DropdownMenu>
-        ) : null}
-      </div>
-
-      {post.game ? (
-        <div className="px-4 pt-3 sm:px-5">
-          <Link
-            to="/akis"
-            search={{ game: post.game }}
-            className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/20"
-          >
-            <Gamepad2 className="size-3.5" /> {post.game}
-          </Link>
-        </div>
-      ) : null}
-
-      {post.content ? (
-        expanded ? (
-          <p className="whitespace-pre-wrap break-words px-4 pt-3 text-base leading-relaxed sm:px-5">{post.content}</p>
-        ) : (
-          <Link to="/gonderi/$postId" params={{ postId: post.id }} className="block whitespace-pre-wrap break-words px-4 pt-3 text-[15px] leading-relaxed sm:px-5">
-            {post.content}
-          </Link>
-        )
-      ) : null}
+        }
+      />
 
       {post.videoPath ? (
         expanded ? (
@@ -180,17 +148,43 @@ export function PostCard({ post, expanded = false, onDeleted }: { post: PostView
 
       {post.file ? <PostFile file={post.file} /> : null}
 
-      <div className="flex items-center gap-1 px-2 py-2 sm:px-3">
+      {post.content ? (
+        expanded ? (
+          <p className="whitespace-pre-wrap break-words px-4 pt-3 text-base leading-relaxed sm:px-5">{post.content}</p>
+        ) : (
+          <Link to="/gonderi/$postId" params={{ postId: post.id }} className="block whitespace-pre-wrap break-words px-4 pt-3 text-[15px] leading-relaxed sm:px-5">
+            {post.content}
+          </Link>
+        )
+      ) : null}
+
+      {post.game ? (
+        <div className="px-4 pt-3 sm:px-5">
+          <Link
+            to="/akis"
+            search={{ game: post.game }}
+            className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary hover:bg-primary/20"
+          >
+            <Gamepad2 className="size-3.5" /> {post.game}
+          </Link>
+        </div>
+      ) : null}
+
+      {showComments ? null : (
+        <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5 px-4 pt-3 sm:px-5">
+          <UserAvatar person={me} className="size-9 text-xs" />
+          <button type="button" onClick={() => setShowComments(true)} className={FEED_PROMPT}><span className="truncate">Yorum yaz…</span></button>
+        </div>
+      )}
+
+      <div className="mt-3 grid grid-cols-3 items-center border-t border-border px-2 py-1">
         <button
           type="button"
           aria-pressed={liked}
           aria-label={liked ? "Beğeniyi geri al" : "Beğen"}
           disabled={like.isPending}
           onClick={() => like.mutate(!liked)}
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold transition-colors hover:bg-primary/10",
-            liked ? "text-primary" : "text-muted-foreground",
-          )}
+          className={cn(FEED_ACTION, liked && "text-primary")}
         >
           <Heart className={cn("size-5 transition-transform", liked && "scale-110 fill-primary")} />
           <span>{likeCount}</span>
@@ -200,24 +194,12 @@ export function PostCard({ post, expanded = false, onDeleted }: { post: PostView
           aria-expanded={showComments}
           aria-label="Yorumlar"
           onClick={() => setShowComments((v) => !v)}
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-sm font-semibold transition-colors hover:bg-primary/10",
-            showComments ? "text-primary" : "text-muted-foreground",
-          )}
+          className={cn(FEED_ACTION, showComments && "text-primary")}
         >
           <MessageCircle className="size-5" />
           <span>{post.commentCount}</span>
         </button>
-        {expanded ? null : (
-          <Link
-            to="/gonderi/$postId"
-            params={{ postId: post.id }}
-            aria-label="Tam ekran aç"
-            className="ml-auto inline-flex items-center rounded-full px-3 py-2 text-muted-foreground transition-colors hover:bg-primary/10"
-          >
-            <Maximize2 className="size-5" />
-          </Link>
-        )}
+        <ShareButton title={shareTitle} path={sharePath} />
       </div>
 
       {showComments ? <Comments postId={post.id} /> : null}

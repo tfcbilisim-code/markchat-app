@@ -98,19 +98,19 @@
   --radius: 0.9rem;
   --background: oklch(0.2683367456 0.0243675925 277.8048807);
   --foreground: oklch(0.97 0 0);
-  --card: oklch(0.29 0 0);
+  --card: var(--background);
   --card-foreground: oklch(0.97 0 0);
-  --popover: oklch(0.30 0 0);
+  --popover: var(--background);
   --popover-foreground: oklch(0.97 0 0);
   --primary: #ff411d;
   --primary-foreground: oklch(1 0 0);
   --primary-glow: oklch(0.82 0.16 72);
   --ember: oklch(0.62 0.23 30);
-  --secondary: oklch(0.35 0 0);
+  --secondary: oklch(0.33 0.0244 277.8);
   --secondary-foreground: oklch(0.965 0.012 75);
-  --muted: oklch(0.33 0 0);
-  --muted-foreground: oklch(0.76 0 0);
-  --accent: oklch(0.39 0 0);
+  --muted: oklch(0.31 0.0244 277.8);
+  --muted-foreground: oklch(0.78 0.015 277.8);
+  --accent: oklch(0.37 0.0244 277.8);
   --accent-foreground: oklch(0.965 0.012 75);
   --destructive: oklch(0.64 0.22 25);
   --destructive-foreground: oklch(0.98 0.005 75);
@@ -121,16 +121,16 @@
   --nav-messages: oklch(0.78 0.15 355);
   --nav-profile: oklch(0.87 0.16 90);
   --nav-settings: oklch(0.78 0.12 275);
-  --border: oklch(0.38 0 0);
-  --input: oklch(0.42 0 0);
+  --border: oklch(0.36 0.0244 277.8);
+  --input: oklch(0.4 0.0244 277.8);
   --ring: #ff411d;
   --chart-1: #ff411d;
   --chart-2: oklch(0.82 0.16 72);
   --chart-3: oklch(0.62 0.23 30);
   --chart-4: oklch(0.76 0.16 150);
   --chart-5: oklch(0.7 0.12 250);
-  --sidebar: oklch(0.28 0 0);
-  --sidebar-cover: oklch(0.19 0 0);
+  --sidebar: var(--background);
+  --sidebar-cover: var(--background);
   --bubble: oklch(1 0 0);
   --bubble-foreground: var(--background);
   --verified: #ff411d;
@@ -140,9 +140,9 @@
   --sidebar-foreground: oklch(0.965 0.012 75);
   --sidebar-primary: #ff411d;
   --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.39 0 0);
+  --sidebar-accent: oklch(0.37 0.0244 277.8);
   --sidebar-accent-foreground: oklch(0.965 0.012 75);
-  --sidebar-border: oklch(0.38 0 0);
+  --sidebar-border: oklch(0.36 0.0244 277.8);
   --sidebar-ring: #ff411d;
   --gradient-ember: linear-gradient(135deg, var(--ember), var(--primary) 55%, var(--primary-glow));
   --shadow-glow: 0 0 44px -10px color-mix(in oklab, var(--primary) 70%, transparent);
@@ -152,7 +152,7 @@
   --gradient-showcase: linear-gradient(180deg, color-mix(in oklab, var(--background) 30%, transparent), color-mix(in oklab, var(--background) 55%, transparent) 50%, var(--background) 96%);
 }
 
-/* Themes picked in settings; "main" is the flat dark gray above. */
+/* Themes picked in settings; "main" above is #232532 on every surface (page, cards, menus, side panel), with lines and fields in lighter tints of it. */
 :root[data-theme="light"] {
   color-scheme: only light;
   --background: oklch(0.985 0.002 277);

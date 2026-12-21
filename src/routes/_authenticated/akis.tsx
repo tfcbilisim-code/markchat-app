@@ -9,10 +9,12 @@ import { HomeTop } from "@/components/mc/home-top";
 import { openComposer } from "@/lib/compose";
 import { EmptyState, ListSkeleton, LoadError } from "@/components/mc/empty-state";
 import { GameChips } from "@/components/mc/game-picker";
+import { RoomFeedCard } from "@/components/mc/game-rooms";
 import { PostCard } from "@/components/mc/post-card";
 import { MobileFeedGestures } from "@/components/mc/mobile-feed-gestures";
 import { useMe } from "@/components/mc/use-me";
-import { postsQuery } from "@/lib/data";
+import { gameRoomsQuery, postsQuery, type GameRoomView, type PostView } from "@/lib/data";
+import { mixDiscover } from "@/lib/discover";
 import { cn } from "@/lib/utils";
 import { hapticTap } from "@/lib/mobile-gestures";
 
@@ -36,6 +38,8 @@ export const Route = createFileRoute("/_authenticated/akis")({
   component: FeedPage,
 });
 
+type FeedItem = { key: string; post: PostView } | { key: string; room: GameRoomView };
+
 const TABS = [["all", "Herkes"], ["following", "Takip"], ["discover", "Keşfet"], ["minecraft", "Minecraft"]] as const;
 
 function FeedPage() {
@@ -47,6 +51,10 @@ function FeedPage() {
   const postScope = scope === "following" ? "following" : "all";
   const filesOnly = scope === "minecraft";
   const posts = useQuery({ ...postsQuery(me.id, filesOnly ? { scope: "all", game: "", filesOnly: true } : { scope: postScope, game }), enabled: scope !== "discover" });
+
+  // "Herkes" without a game filter also carries the live rooms, as cards between the posts.
+  const rooms = useQuery(gameRoomsQuery);
+  const liveRooms = scope === "all" && !game ? (rooms.data ?? []).slice(0, 6) : [];
 
   async function refreshFeed() {
     await queryClient.refetchQueries({
@@ -72,7 +80,7 @@ function FeedPage() {
     <ListSkeleton />
   ) : posts.isError ? (
     <LoadError onRetry={() => void posts.refetch()} />
-  ) : posts.data.length === 0 ? (
+  ) : posts.data.length === 0 && liveRooms.length === 0 ? (
     filesOnly ? (
       <EmptyState icon={Box} title="Henüz Minecraft paylaşımı yok" text="Dünyanı ya da modunu ilk sen paylaş; gönderi olarak akışta görünür.">
         <button type="button" onClick={() => openComposer("minecraft")} className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Dünya / mod paylaş</button>
@@ -94,9 +102,10 @@ function FeedPage() {
     )
   ) : (
     <div className="space-y-4">
-      {posts.data.map((post) => (
-        <PostCard key={post.id} post={post} />
-      ))}
+      {mixDiscover<FeedItem>(
+        posts.data.map((post) => ({ key: `p${post.id}`, post })),
+        [liveRooms.map((room) => ({ key: `r${room.id}`, room }))],
+      ).map((item) => ("post" in item ? <PostCard key={item.key} post={item.post} /> : <RoomFeedCard key={item.key} room={item.room} />))}
     </div>
   );
 
