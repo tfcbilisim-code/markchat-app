@@ -13,34 +13,57 @@ jobs:
       - name: Depoyu Klonla
         uses: actions/checkout@v4
 
-      - name: Node.js Kur
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-
-      - name: Java JDK 17 Kur
+      - name: Java Kur
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Android SDK Araçları
-        run: |
-          npm install -g @bubblewrap/cli
+      - name: Bubblewrap CLI Kur
+        run: npm install -g @bubblewrap/cli
 
-      - name: Otomatik Manifest ve Anahtar Oluştur
+      - name: Android SDK ve Yapılandırma Tanımla
         run: |
-          mkdir -p android-twa && cd android-twa
-          keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=MarkChat, OU=App, O=MarkChat, L=City, S=State, C=TR"
-          echo '{"packageId":"live.markchat.app","host":"mark-chat.live","name":"MarkChat","launcherName":"MarkChat","themeColor":"#232532","navigationColor":"#232532","backgroundColor":"#232532","startUrl":"/","iconUrl":"https://mark-chat.live/icon-512.png","maskableIconUrl":"https://mark-chat.live/icon-512.png","appVersion":"1.0.0","appVersionCode":1,"signingKey":{"path":"./android.keystore","alias":"android"},"generatorApp":"bubblewrap-cli"}' > twa-manifest.json
+          mkdir -p ~/.bubblewrap
+          cat <<EOF > ~/.bubblewrap/config.json
+          {
+            "jdkPath": "${JAVA_HOME}",
+            "androidSdkPath": "${ANDROID_HOME}"
+          }
+          EOF
+          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+
+      - name: İmza Anahtarı ve TWA Manifest Oluştur
+        run: |
+          keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass markchat123 -keypass markchat123 -dname "CN=MarkChat, OU=App, O=MarkChat, L=Izmir, S=Izmir, C=TR"
+          cat <<EOF > twa-manifest.json
+          {
+            "packageId": "live.markchat.app",
+            "host": "mark-chat.live",
+            "name": "MarkChat",
+            "launcherName": "MarkChat",
+            "themeColor": "#232532",
+            "navigationColor": "#232532",
+            "backgroundColor": "#232532",
+            "startUrl": "/",
+            "iconUrl": "https://mark-chat.live/icon-512.png",
+            "maskableIconUrl": "https://mark-chat.live/icon-512.png",
+            "appVersion": "1.0.0",
+            "appVersionCode": 1,
+            "signingKey": {
+              "path": "./android.keystore",
+              "alias": "android"
+            },
+            "generatorApp": "bubblewrap-cli"
+          }
+          EOF
 
       - name: APK Derle
         run: |
-          cd android-twa
-          echo "123456" | bubblewrap build --skipSigning=false --keyPassword=123456 --storePassword=123456 || true
+          echo "markchat123" | yes | bubblewrap build --skipSigning=false --keyPassword=markchat123 --storePassword=markchat123
 
-      - name: APK Dosyasını Çıktı Olarak Kaydet
+      - name: APK Dosyasını Yükle
         uses: actions/upload-artifact@v4
         with:
-          name: MarkChat-APK
-          path: android-twa/*.apk
+          name: MarkChat-Android-APK
+          path: "**/*.apk"
