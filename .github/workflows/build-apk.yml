@@ -1,1 +1,40 @@
+name: Android APK Derleyici
 
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Depoyu Klonla
+        uses: actions/checkout@v4
+
+      - name: Node.js Kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Java JDK 17 Kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Android SDK ve Bubblewrap Kur
+        run: |
+          npm install -g @bubblewrap/cli
+
+      - name: APK Derle (TWA)
+        run: |
+          npx @bubblewrap/cli init --manifest=https://mark-chat.live/manifest.webmanifest
+          npx @bubblewrap/cli build
+
+      - name: APK Dosyasını Çıktı Olarak Kaydet
+        uses: actions/upload-artifact@v4
+        with:
+          name: MarkChat-APK
+          path: app-release-unsigned.apk
