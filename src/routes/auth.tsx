@@ -131,7 +131,6 @@ function AuthPage() {
   const busy = pending !== null;
   return (
     <div className="auth-welcome relative min-h-dvh bg-background text-foreground">
-      <div className="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-10"><LanguagePicker /></div>
       <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col items-center">
         <img src={welcome.url} alt="MARK CHAT · ROOMS · GAMES · CHAT" width={710} height={760}
           fetchPriority="high" className="auth-welcome-art w-full object-contain" />
