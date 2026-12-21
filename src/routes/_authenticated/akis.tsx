@@ -1,22 +1,18 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { fallback, zodValidator } from "@tanstack/zod-adapter";
-import { Box, Compass, Flame } from "lucide-react";
+import { Box, Compass, Flame, X } from "lucide-react";
 import { z } from "zod";
 
-import { DiscoverFeed } from "@/components/mc/discover-feed";
 import { HomeTop } from "@/components/mc/home-top";
 import { openComposer } from "@/lib/compose";
 import { EmptyState, ListSkeleton, LoadError } from "@/components/mc/empty-state";
-import { GameChips } from "@/components/mc/game-picker";
 import { RoomFeedCard } from "@/components/mc/game-rooms";
 import { PostCard } from "@/components/mc/post-card";
 import { MobileFeedGestures } from "@/components/mc/mobile-feed-gestures";
 import { useMe } from "@/components/mc/use-me";
 import { gameRoomsQuery, postsQuery, type GameRoomView, type PostView } from "@/lib/data";
 import { mixDiscover } from "@/lib/discover";
-import { cn } from "@/lib/utils";
-import { hapticTap } from "@/lib/mobile-gestures";
 
 const searchSchema = z.object({
   tab: fallback(z.string(), "all").default("all"),
@@ -38,21 +34,25 @@ export const Route = createFileRoute("/_authenticated/akis")({
   component: FeedPage,
 });
 
+/** Home feed cards run edge to edge on phones, with a shadow under each one. */
+const BLEED = "-mx-4 shadow-feed lg:mx-0 [&>article]:rounded-none [&>article]:border-x-0 [&>article]:shadow-none lg:[&>article]:rounded-(--radius) lg:[&>article]:border-x";
+
 type FeedItem = { key: string; post: PostView } | { key: string; room: GameRoomView };
 
-const TABS = [["all", "Herkes"], ["following", "Takip"], ["discover", "Keşfet"], ["minecraft", "Minecraft"]] as const;
+/** The home screen shows no tabs; links from elsewhere can still narrow the feed, and the line above the feed says so. */
+const NARROWED: Record<string, string> = { following: "Takip ettiklerinin gönderileri", minecraft: "Minecraft dünya ve mod paylaşımları" };
 
 function FeedPage() {
   const me = useMe();
   const queryClient = useQueryClient();
   const navigate = Route.useNavigate();
   const { tab, game } = Route.useSearch();
-  const scope = TABS.find(([key]) => key === tab)?.[0] ?? "all";
+  const scope = tab === "following" || tab === "minecraft" ? tab : "all";
   const postScope = scope === "following" ? "following" : "all";
   const filesOnly = scope === "minecraft";
-  const posts = useQuery({ ...postsQuery(me.id, filesOnly ? { scope: "all", game: "", filesOnly: true } : { scope: postScope, game }), enabled: scope !== "discover" });
+  const posts = useQuery(postsQuery(me.id, filesOnly ? { scope: "all", game: "", filesOnly: true } : { scope: postScope, game }));
 
-  // "Herkes" without a game filter also carries the live rooms, as cards between the posts.
+  // The unfiltered home feed carries everything: posts, feed videos (posts with a video) and the live rooms between them.
   const rooms = useQuery(gameRoomsQuery);
   const liveRooms = scope === "all" && !game ? (rooms.data ?? []).slice(0, 6) : [];
 
@@ -62,19 +62,6 @@ function FeedPage() {
       predicate: (query) => ["posts", "game-rooms", "events", "players", "trending-games"].includes(String(query.queryKey[0])),
     }, { throwOnError: true });
   }
-
-  function swipeTab(step: number) {
-    const next = TABS[TABS.findIndex(([key]) => key === scope) + step];
-    if (!next) return;
-    hapticTap();
-    void navigate({ to: "/akis", search: (prev) => ({ ...prev, tab: next[0] }), replace: true });
-  }
-
-  const tabClass = (active: boolean) =>
-    cn(
-      "relative min-w-0 flex-1 py-3 text-center text-sm font-bold transition-colors",
-      active ? "text-primary" : "text-muted-foreground hover:text-foreground",
-    );
 
   const postList = posts.isPending ? (
     <ListSkeleton />
@@ -101,38 +88,29 @@ function FeedPage() {
       <EmptyState icon={Flame} title="Akış seni bekliyor" text="Henüz kimse paylaşım yapmadı. Alttaki + düğmesiyle ilk gönderiyi sen paylaş." />
     )
   ) : (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {mixDiscover<FeedItem>(
         posts.data.map((post) => ({ key: `p${post.id}`, post })),
         [liveRooms.map((room) => ({ key: `r${room.id}`, room }))],
-      ).map((item) => ("post" in item ? <PostCard key={item.key} post={item.post} /> : <RoomFeedCard key={item.key} room={item.room} />))}
+      ).map((item) => (
+        <div key={item.key} className={BLEED}>{"post" in item ? <PostCard post={item.post} /> : <RoomFeedCard room={item.room} />}</div>
+      ))}
     </div>
   );
 
+  const narrowed = game ? `${game} gönderileri` : NARROWED[scope];
   return (
-    <MobileFeedGestures onRefresh={refreshFeed} onSwipe={swipeTab}>
-    <div className="mx-auto max-w-2xl space-y-4">
+    <MobileFeedGestures onRefresh={refreshFeed} onSwipe={() => undefined}>
+    <div className="mx-auto max-w-2xl space-y-5">
       <h1 className="sr-only">Akış</h1>
       <HomeTop />
-
-      <div className="panel flex overflow-hidden shadow-tile" role="tablist" aria-label="Akış türü">
-        {TABS.map(([key, label]) => (
-          <Link key={key} to="/akis" search={(prev) => ({ ...prev, tab: key })} role="tab" aria-selected={scope === key} onClick={hapticTap} className={tabClass(scope === key)}>
-            {label}
-            {scope === key ? <span className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-primary" /> : null}
-          </Link>
-        ))}
-      </div>
-
-      {filesOnly ? null : <GameChips
-        active={game}
-        render={(g, className, label) => (
-          <Link key={label} to="/akis" search={(prev) => ({ ...prev, game: g })} className={className}>
-            {label}
-          </Link>
-        )}
-      />}
-      {scope === "discover" ? <DiscoverFeed game={game} /> : postList}
+      {narrowed ? (
+        <p className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-sm font-semibold">
+          <span className="truncate">{narrowed}</span>
+          <Link to="/akis" search={{ tab: "all", game: "" }} className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary"><X className="size-3.5" aria-hidden="true" />Tümünü göster</Link>
+        </p>
+      ) : null}
+      {postList}
     </div>
     </MobileFeedGestures>
   );

@@ -21,6 +21,7 @@ export const ENGLISH: Readonly<Record<string, string>> = {
   "En az 6 karakterli bir şifre belirle. E-posta onayı istenmez; hesabınla hemen giriş yaparsın.": "Choose a password with at least 6 characters. No email confirmation is needed; you can sign in right away.",
   "İlk kez geliyorsan Hesap oluştur'u seç.": "New here? Select Create account.",
   "Misafir olarak devam et": "Continue as guest",
+  "Google ile devam et": "Continue with Google",
   "Misafirler yalnızca gezebilir; paylaşmak, mesajlaşmak ve takip etmek için hesap gerekir.": "Guests can only browse. You need an account to post, message or follow.",
   "Misafir girişi yapılamadı. Lütfen tekrar dene.": "Couldn't sign in as a guest. Please try again.",
   "Bağlantı kurulamadı. Lütfen tekrar dene.": "Couldn't connect. Please try again.",

@@ -149,6 +149,7 @@
   --shadow-card: 0 18px 40px -24px oklch(0 0 0 / 0.8);
   --shadow-tile: 0 8px 18px -6px oklch(0 0 0 / 0.7);
   --shadow-nav: 0 -8px 20px -8px oklch(0 0 0 / 0.7);
+  --shadow-feed: 0 18px 26px -10px oklch(0 0 0 / 0.8), 0 -8px 18px -12px oklch(0 0 0 / 0.6);
   --gradient-showcase: linear-gradient(180deg, color-mix(in oklab, var(--background) 30%, transparent), color-mix(in oklab, var(--background) 55%, transparent) 50%, var(--background) 96%);
 }
 
@@ -193,6 +194,7 @@
   --shadow-card: 0 14px 30px -24px oklch(0 0 0 / 0.35);
   --shadow-tile: 0 6px 16px -8px oklch(0 0 0 / 0.3);
   --shadow-nav: 0 -6px 16px -10px oklch(0 0 0 / 0.3);
+  --shadow-feed: 0 14px 22px -12px oklch(0 0 0 / 0.3), 0 -6px 14px -12px oklch(0 0 0 / 0.2);
 }
 
 :root[data-theme="black"] {
@@ -260,6 +262,11 @@
 /* Raised home tiles and tab bars. */
 @utility shadow-tile {
   box-shadow: var(--shadow-tile);
+}
+
+/* Full-width home feed cards: a dark band above and below each one. */
+@utility shadow-feed {
+  box-shadow: var(--shadow-feed);
 }
 
 @utility shadow-nav {

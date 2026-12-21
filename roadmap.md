@@ -123,3 +123,5 @@
 
 ## Latest opening and design
 - [x] Static supplied opening picture without skip; reference welcome screen, login/signup dialogs, soft button corners and #232532 theme. Phone/desktop browser checks and 96 tests passed; actual guest sign-in and Cloudflare deployment not exercised.
+
+- [x] Home: remove the section marked in the owner screenshot, full-bleed shadowed feed cards (posts, live rooms, videos all in the home feed), Google sign-in on the sign-in screen.
