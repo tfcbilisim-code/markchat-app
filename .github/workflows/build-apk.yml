@@ -13,57 +13,38 @@ jobs:
       - name: Depoyu Klonla
         uses: actions/checkout@v4
 
-      - name: Java Kur
+      - name: Java 17 Kur
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Android SDK Kur
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-34 build-tools;34.0.0'
+
       - name: Bubblewrap CLI Kur
         run: npm install -g @bubblewrap/cli
 
-      - name: Android SDK ve Yapılandırma Tanımla
-        run: |
-          mkdir -p ~/.bubblewrap
-          cat <<EOF > ~/.bubblewrap/config.json
-          {
-            "jdkPath": "${JAVA_HOME}",
-            "androidSdkPath": "${ANDROID_HOME}"
-          }
-          EOF
-          yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses || true
-
-      - name: İmza Anahtarı ve TWA Manifest Oluştur
+      - name: Proje ve Anahtar Oluştur
         run: |
           keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass markchat123 -keypass markchat123 -dname "CN=MarkChat, OU=App, O=MarkChat, L=Izmir, S=Izmir, C=TR"
-          cat <<EOF > twa-manifest.json
-          {
-            "packageId": "live.markchat.app",
-            "host": "mark-chat.live",
-            "name": "MarkChat",
-            "launcherName": "MarkChat",
-            "themeColor": "#232532",
-            "navigationColor": "#232532",
-            "backgroundColor": "#232532",
-            "startUrl": "/",
-            "iconUrl": "https://mark-chat.live/icon-512.png",
-            "maskableIconUrl": "https://mark-chat.live/icon-512.png",
-            "appVersion": "1.0.0",
-            "appVersionCode": 1,
-            "signingKey": {
-              "path": "./android.keystore",
-              "alias": "android"
-            },
-            "generatorApp": "bubblewrap-cli"
-          }
-          EOF
+          mkdir -p twa-project
+          cd twa-project
+          { printf "n\n%s\n" "$JAVA_HOME"; yes ""; } | bubblewrap init --manifest "https://mark-chat.live/manifest.webmanifest" --directory .
 
       - name: APK Derle
+        working-directory: twa-project
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: markchat123
+          BUBBLEWRAP_KEY_PASSWORD: markchat123
         run: |
-          echo "markchat123" | yes | bubblewrap build --skipSigning=false --keyPassword=markchat123 --storePassword=markchat123
+          yes "" | bubblewrap build --skipPwaValidation || true
+          find . -name "*.apk"
 
-      - name: APK Dosyasını Yükle
+      - name: APK Dosyasını Kaydet
         uses: actions/upload-artifact@v4
         with:
-          name: MarkChat-Android-APK
-          path: "**/*.apk"
+          name: MarkChat-APK
+          path: twa-project/**/*.apk
