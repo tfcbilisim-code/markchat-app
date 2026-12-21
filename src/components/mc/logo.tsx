@@ -1,18 +1,24 @@
-import mark from "@/assets/brand/mushroom-mark.png.asset.json";
 import { cn } from "@/lib/utils";
 
-/** The mushroom-and-gamepad mark from the official logo. */
-export function LogoMark({ className }: { className?: string }) {
-  return <img src={mark.url} alt="" aria-hidden="true" className={cn("size-8 shrink-0 rounded-[22%] object-cover", className)} />;
-}
-
+/** Web üst menüsündeki logo (yazısız, sadece yüklediğin görsel) */
 export function Logo({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-2", className)}>
-      <LogoMark />
-      <span className="font-display text-xl font-bold tracking-tight">
-        Mark<span className="text-ember-gradient">Chat</span>
-      </span>
-    </span>
+    <img
+      src="/web-logo.png"
+      alt="MarkChat"
+      className={cn("h-9 w-auto max-w-[180px] shrink-0 object-contain", className)}
+    />
+  );
+}
+
+/** Diğer yerlerde kullanılan kare logo simgesi */
+export function LogoMark({ className }: { className?: string }) {
+  return (
+    <img
+      src="/web-logo.png"
+      alt=""
+      aria-hidden="true"
+      className={cn("size-8 shrink-0 rounded-lg object-contain", className)}
+    />
   );
 }
