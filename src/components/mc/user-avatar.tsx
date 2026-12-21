@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { mediaUrlQuery } from "@/lib/data";
+import locked from "@/assets/moderation/locked.png.asset.json";
+import temp from "@/assets/moderation/temp.png.asset.json";
+import { banStatesQuery, mediaUrlQuery } from "@/lib/data";
 import { playerAvatarUrl } from "@/lib/player-avatars";
 import { profileBackgroundUrl } from "@/lib/profile-backgrounds";
 import { decorationById } from "@/lib/decorations";
@@ -19,6 +21,8 @@ export function useMediaUrl(ref: string | null | undefined): string | null {
 }
 
 type AvatarPerson = {
+  /** With an id, a banned account shows the TEMP or LOCKED picture instead of its own. */
+  id?: string;
   display_name: string;
   username: string;
   avatar_url: string | null;
@@ -32,6 +36,15 @@ export function UserAvatar({ person, className }: { person: AvatarPerson; classN
   const label = person.username;
   const frame = frameById(person.avatar_frame);
   const decoration = decorationById(person.profile_decoration);
+  const bans = useQuery({ ...banStatesQuery, enabled: Boolean(person.id) });
+  const ban = person.id ? bans.data?.get(person.id) : undefined;
+  if (ban) {
+    return (
+      <span data-testid="banned-avatar" data-ban={ban} className={cn("relative inline-flex size-10 shrink-0 overflow-hidden rounded-full ring-2 ring-background", className)}>
+        <img src={(ban === "temp" ? temp : locked).url} alt={ban === "temp" ? "Geçici banlı hesap" : "Kalıcı banlı hesap"} className="size-full object-cover" />
+      </span>
+    );
+  }
   return (
     <span
       className={cn(

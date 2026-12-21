@@ -7,6 +7,7 @@ export const MAX_ZOOM = 4;
 /** Frame shapes used around the app (width / height). */
 export const CROP_SQUARE = 1;
 export const CROP_COVER = 4 / 3;
+export const CROP_POSTER = 16 / 9;
 
 /** The picture's size as seen after quarter turns. */
 export function turnedSize(image: Size, turns: number): Size {

@@ -21,10 +21,12 @@ import {
   deletePost,
   fileDownloadUrl,
   setLike,
+  votePoll,
   type PostView,
 } from "@/lib/data";
 import { timeAgo } from "@/lib/format";
 import { formatBytes, mcKindLabel } from "@/lib/mc-files";
+import { pollPercent } from "@/lib/post-kinds";
 import { cn } from "@/lib/utils";
 
 import { canDeletePost } from "@/lib/moderation";
@@ -61,6 +63,46 @@ function PostFile({ file }: { file: NonNullable<PostView["file"]> }) {
         {download.isPending ? <Loader2 className="animate-spin" /> : <Download />}İndir ve Minecraft’ta aç
       </Button>
       <p className="text-xs text-muted-foreground">İndirme bitince dosyaya dokun; telefonun “Minecraft ile aç” seçeneğini sunar ve oyun içe aktarır.</p>
+    </div>
+  );
+}
+
+/** A poll: tap an option to vote, tap it again to take the vote back; shares show once you have voted. */
+function PostPoll({ postId, poll }: { postId: string; poll: NonNullable<PostView["poll"]> }) {
+  const me = useMe();
+  const client = useQueryClient();
+  const vote = useMutation({
+    mutationFn: (choice: number | null) => votePoll(postId, me.id, choice),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["posts"] }),
+    onError: (e) => toast.error(e.message || "Oy kaydedilemedi"),
+  });
+  const voted = poll.myChoice !== null;
+  return (
+    <div className="space-y-2 px-4 pt-3 sm:px-5" data-testid="post-poll">
+      {poll.options.map((option, index) => {
+        const mine = poll.myChoice === index;
+        const percent = pollPercent(poll.counts[index] ?? 0, poll.total);
+        return (
+          <button key={index} type="button" aria-pressed={mine} disabled={vote.isPending} onClick={() => vote.mutate(mine ? null : index)}
+            className={cn("relative isolate grid w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-3 overflow-hidden rounded-lg border px-3 py-2.5 text-left text-sm font-semibold", mine ? "border-primary" : "border-border")}>
+            {voted ? <span aria-hidden="true" className={cn("absolute inset-y-0 left-0 -z-10", mine ? "bg-primary/30" : "bg-secondary")} style={{ width: `${percent}%` }} /> : null}
+            <span translate="no" className="min-w-0 break-words">{option}</span>
+            {voted ? <span className="tabular-nums text-muted-foreground">%{percent}</span> : <span />}
+          </button>
+        );
+      })}
+      <p className="text-xs text-muted-foreground">{poll.total.toLocaleString("tr-TR")} oy{voted ? " · Oyunu geri almak için seçtiğine dokun" : ""}</p>
+    </div>
+  );
+}
+
+/** Two to four photos of one post as a tight grid; three photos lead with a wide one. */
+function PostGallery({ paths, alt }: { paths: string[]; alt: string }) {
+  return (
+    <div className="grid grid-cols-2 gap-0.5" data-testid="post-gallery">
+      {paths.map((path, index) => (
+        <MediaImage key={path} path={path} alt={`${alt} (${index + 1}/${paths.length})`} className={cn("w-full object-cover", paths.length === 3 && index === 0 ? "col-span-2 aspect-video" : "aspect-square")} />
+      ))}
     </div>
   );
 }
@@ -130,6 +172,16 @@ export function PostCard({ post, expanded = false, onDeleted }: { post: PostView
             </span>
           </Link>
         )
+      ) : post.imagePath && post.images.length > 0 ? (
+        expanded ? (
+          <div className="mt-3 space-y-0.5 bg-muted">
+            {[post.imagePath, ...post.images].map((path, index) => <MediaImage key={path} path={path} alt={`${post.author.username} tarafından paylaşılan görsel (${index + 1})`} className="w-full object-contain" />)}
+          </div>
+        ) : (
+          <Link to="/gonderi/$postId" params={{ postId: post.id }} aria-label="Gönderiyi tam ekran aç" className="mt-3 block border-y border-border bg-muted">
+            <PostGallery paths={[post.imagePath, ...post.images]} alt={`${post.author.username} tarafından paylaşılan görsel`} />
+          </Link>
+        )
       ) : post.imagePath ? (
         expanded ? (
           <div className="mt-3 bg-muted">
@@ -148,15 +200,20 @@ export function PostCard({ post, expanded = false, onDeleted }: { post: PostView
 
       {post.file ? <PostFile file={post.file} /> : null}
 
+      {post.title ? <h3 translate="no" className="break-words px-4 pt-3 text-xl font-extrabold leading-snug sm:px-5">{post.title}</h3> : null}
+
       {post.content ? (
         expanded ? (
-          <p className="whitespace-pre-wrap break-words px-4 pt-3 text-base leading-relaxed sm:px-5">{post.content}</p>
+          <p translate="no" className={cn("whitespace-pre-wrap break-words px-4 pt-3 text-base leading-relaxed sm:px-5", post.poll && "font-bold")}>{post.content}</p>
         ) : (
-          <Link to="/gonderi/$postId" params={{ postId: post.id }} className="block whitespace-pre-wrap break-words px-4 pt-3 text-[15px] leading-relaxed sm:px-5">
-            {post.content}
+          <Link to="/gonderi/$postId" params={{ postId: post.id }} className="block px-4 pt-3 text-[15px] leading-relaxed sm:px-5">
+            <span translate="no" className={cn("block whitespace-pre-wrap break-words", post.kind === "article" && "line-clamp-4", post.poll && "font-bold")}>{post.content}</span>
+            {post.kind === "article" ? <span className="mt-1 block text-sm font-bold text-primary">Devamını oku</span> : null}
           </Link>
         )
       ) : null}
+
+      {post.poll ? <PostPoll postId={post.id} poll={post.poll} /> : null}
 
       {post.game ? (
         <div className="px-4 pt-3 sm:px-5">

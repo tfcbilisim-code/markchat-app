@@ -23,16 +23,16 @@ export async function removeAccount(userId: string): Promise<void> {
   }
 }
 
-/** Suspends or restores an account: the ban row blocks its data access, the auth ban blocks sign-in. */
-export async function setAccountBan(userId: string, banned: boolean, adminId: string): Promise<void> {
+/** Bans or restores an account (hours = temporary, none = permanent): the ban row blocks its data access, the auth ban blocks sign-in. */
+export async function setAccountBan(userId: string, banned: boolean, adminId: string, hours: number | null = null): Promise<void> {
   const row = banned
-    ? await supabaseAdmin.from("user_bans").upsert({ user_id: userId, banned_by: adminId })
+    ? await supabaseAdmin.from("user_bans").upsert({ user_id: userId, banned_by: adminId, until: hours ? new Date(Date.now() + hours * 3_600_000).toISOString() : null })
     : await supabaseAdmin.from("user_bans").delete().eq("user_id", userId);
   if (row.error) {
     console.error("setAccountBan", row.error.message);
     throw new Error("İşlem tamamlanamadı");
   }
-  const { error } = await supabaseAdmin.auth.admin.updateUserById(userId, { ban_duration: banned ? "876000h" : "none" });
+  const { error } = await supabaseAdmin.auth.admin.updateUserById(userId, { ban_duration: banned ? (hours ? `${hours}h` : "876000h") : "none" });
   if (error) {
     console.error("setAccountBan", error.message);
     throw new Error("İşlem tamamlanamadı");

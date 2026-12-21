@@ -1,9 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { MessageCircle, Users } from "lucide-react";
+import { MessageCircle, Plus, Users } from "lucide-react";
+import { useState } from "react";
 
 import { EmptyState, ListSkeleton, LoadError } from "@/components/mc/empty-state";
+import { NewGroupDialog } from "@/components/mc/group";
 import { useMe } from "@/components/mc/use-me";
+import { Button } from "@/components/ui/button";
 import { MediaImage, UserAvatar } from "@/components/mc/user-avatar";
 import { conversationsQuery, myRoomsQuery } from "@/lib/data";
 import { timeAgo } from "@/lib/format";
@@ -32,6 +35,7 @@ function InboxPage() {
   const kind: Kind = KINDS.find((k) => k.id === tur)?.id ?? "arkadaslar";
   const conversations = useQuery(conversationsQuery(me.id));
   const rooms = useQuery(myRoomsQuery(me.id));
+  const [newGroup, setNewGroup] = useState(false);
   const roomKind = kind === "gruplar" ? "group" : "community";
   const visibleRooms = (rooms.data ?? []).filter((r) => r.kind === roomKind);
 
@@ -52,6 +56,11 @@ function InboxPage() {
           </Link>
         ))}
       </nav>
+
+      {kind === "gruplar" && !me.is_guest ? (
+        <div className="flex justify-end"><Button size="sm" onClick={() => setNewGroup(true)}><Plus />Yeni grup</Button></div>
+      ) : null}
+      <NewGroupDialog open={newGroup} onOpenChange={setNewGroup} />
 
       {kind === "arkadaslar" ? (
         conversations.isPending ? (
@@ -94,9 +103,11 @@ function InboxPage() {
         <EmptyState
           icon={Users}
           title={kind === "gruplar" ? "Henüz bir grupta değilsin" : "Henüz bir toplulukta değilsin"}
-          text={kind === "gruplar" ? "Bir gruba katıl ya da kendi grubunu kur; sohbeti burada görünür." : "Bir topluluğa katıl ya da kendi topluluğunu kur; sohbeti burada görünür."}
+          text={kind === "gruplar" ? "Gruplar gizlidir. Kendi grubunu kur ya da bir arkadaşının seni eklemesini bekle." : "Bir topluluğa katıl ya da kendi topluluğunu kur; sohbeti burada görünür."}
         >
-          <Link to="/topluluk" className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">{kind === "gruplar" ? "Grup bul" : "Topluluk bul"}</Link>
+          {kind === "gruplar"
+            ? (me.is_guest ? null : <Button onClick={() => setNewGroup(true)}><Plus />Yeni grup</Button>)
+            : <Link to="/topluluk" className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Topluluk bul</Link>}
         </EmptyState>
       ) : (
         <ul className="panel divide-y divide-border overflow-hidden">
@@ -104,7 +115,7 @@ function InboxPage() {
             <li key={room.id}>
               <Link to="/topluluklar/$communityId" params={{ communityId: room.id }} className={ROW}>
                 {room.logo_path ? (
-                  <MediaImage path={room.logo_path} alt="" className="size-12 shrink-0 rounded-2xl object-cover" />
+                  <MediaImage path={room.logo_path} alt="" className={cn("size-12 shrink-0 object-cover", room.kind === "group" ? "rounded-full" : "rounded-2xl")} />
                 ) : (
                   <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-secondary text-primary"><Users className="size-6" aria-hidden="true" /></span>
                 )}

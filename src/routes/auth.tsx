@@ -3,14 +3,14 @@ import { Loader2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import welcome from "@/assets/intro/markchat-welcome-complete.webp.asset.json";
+import welcome from "@/assets/intro/mushroom-welcome.webp.asset.json";
+import { LanguagePicker } from "@/components/mc/language-picker";
 import { useI18n } from "@/lib/i18n";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 import { requestPasswordReset, signInAsGuest, signInWithEmail, signUpWithEmail, usernameAvailable } from "@/lib/data";
 import { isValidUsername, normalizeUsername } from "@/lib/format";
 import { rememberInvite } from "@/lib/invites";
@@ -37,7 +37,7 @@ function AuthPage() {
   const navigate = useNavigate();
   const { t } = useI18n();
   const [formOpen, setFormOpen] = useState(false);
-  const [pending, setPending] = useState<"guest" | "password" | "reset" | "google" | null>(null);
+  const [pending, setPending] = useState<"guest" | "password" | "reset" | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
@@ -63,24 +63,6 @@ function AuthPage() {
       const { data, error } = await signInAsGuest();
       if (error || !data.session) {
         toast.error("Misafir girişi yapılamadı. Lütfen tekrar dene.");
-        return;
-      }
-      await navigate({ to: "/akis", replace: true });
-    } catch {
-      toast.error("Bağlantı kurulamadı. Lütfen tekrar dene.");
-    } finally {
-      setPending(null);
-    }
-  }
-
-  async function enterWithGoogle() {
-    if (pending !== null) return;
-    setPending("google");
-    try {
-      const result = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
-      if (result.redirected) return;
-      if (result.error) {
-        toast.error("Google ile giriş yapılamadı. Lütfen tekrar dene.");
         return;
       }
       await navigate({ to: "/akis", replace: true });
@@ -148,16 +130,17 @@ function AuthPage() {
 
   const busy = pending !== null;
   return (
-    <div className="auth-welcome min-h-dvh bg-background text-foreground">
+    <div className="auth-welcome relative min-h-dvh bg-background text-foreground">
+      <div className="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-10"><LanguagePicker /></div>
       <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col items-center">
-        <img src={welcome.url} alt="MARK CHAT · ROOMS · GAMES · CHAT" width={671} height={729}
+        <img src={welcome.url} alt="MARK CHAT · ROOMS · GAMES · CHAT" width={710} height={760}
           fetchPriority="high" className="auth-welcome-art w-full object-contain" />
         <div className="auth-welcome-create text-center">
           <p className="text-base font-semibold sm:text-lg">{t("Henüz Hesabın Yoksa")}</p>
           <Button className="mt-3 h-auto px-3 py-1 text-2xl font-bold sm:text-3xl" disabled={busy}
             onClick={() => { setMode("signup"); setFormOpen(true); }}>{t("Hesap oluştur")}</Button>
         </div>
-        <div className="auth-welcome-actions grid w-full grid-cols-[2fr_1fr] gap-3">
+        <div className="auth-welcome-actions grid w-full grid-cols-[2.25fr_1fr] gap-4">
           <Button variant="secondary" disabled={busy} className="h-16 text-2xl font-semibold shadow-tile"
             onClick={() => { setMode("login"); setFormOpen(true); }}>{t("Giriş yap")}</Button>
           <Button variant="secondary" disabled={busy} className="h-16 text-2xl font-semibold shadow-tile"
@@ -223,9 +206,6 @@ function AuthPage() {
           <p className="text-xs text-muted-foreground">{mode === "signup" ? "En az 6 karakterli bir şifre belirle. E-posta onayı istenmez; hesabınla hemen giriş yaparsın." : "İlk kez geliyorsan Hesap oluştur'u seç."}</p>
         </form>
         <div className="mt-6 border-t border-border pt-6">
-          <Button type="button" variant="secondary" disabled={busy} onClick={() => void enterWithGoogle()} className="mb-3 h-11 w-full rounded-full font-semibold">
-            {pending === "google" ? <Loader2 className="animate-spin" /> : <GoogleMark />} {t("Google ile devam et")}
-          </Button>
           <Button type="button" variant="outline" disabled={busy} onClick={() => void enterAsGuest()} className="h-11 w-full rounded-full">
             {pending === "guest" ? <Loader2 className="animate-spin" /> : null} Misafir olarak devam et
           </Button>
@@ -234,17 +214,5 @@ function AuthPage() {
         </DialogContent>
       </Dialog>
     </div>
-  );
-}
-
-/** The Google "G" in its brand colours. */
-function GoogleMark() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5">
-      <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.27-4.74 3.27-8.1Z" />
-      <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23Z" />
-      <path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88l3.66-2.84Z" />
-      <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.3 9.14 5.38 12 5.38Z" />
-    </svg>
   );
 }

@@ -288,6 +288,27 @@
       "when": 1797669979505,
       "tag": "0040_interface_language_preference",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1797868794533,
+      "tag": "0041_posts_polls_private_groups_group_voice",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1797868884897,
+      "tag": "0042_temporary_bans",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1797869384129,
+      "tag": "0043_more_interface_languages",
+      "breakpoints": true
     }
   ]
 }

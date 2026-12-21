@@ -31,14 +31,13 @@ function Communities() {
   const [mine, setMine] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [kind, setKind] = useState<"group" | "community">("community");
   const [logo, setLogo] = useState<File | null>(null);
   const [banner, setBanner] = useState<File | null>(null);
   const { data: rooms } = useSuspenseQuery(communitiesQuery(me.id, search));
   const create = useMutation({
     mutationFn: async () => {
       const [logoPath, bannerPath] = await Promise.all([logo ? uploadImage(me.id, logo) : null, banner ? uploadImage(me.id, banner) : null]);
-      return createCommunity(me.id, { name: name.trim(), description: description.trim(), kind, logoPath, bannerPath });
+      return createCommunity(me.id, { name: name.trim(), description: description.trim(), kind: "community", logoPath, bannerPath });
     },
     onSuccess: async (id) => {
       await client.invalidateQueries({ queryKey: ["communities"] });
@@ -51,7 +50,9 @@ function Communities() {
     onSuccess: () => client.invalidateQueries({ queryKey: ["communities"] }),
     onError: (e) => toast.error(e.message),
   });
-  const visible = mine ? rooms.filter((r) => r.joined) : rooms;
+  // Groups are private chats and live under Sohbetler; only communities are listed here.
+  const communities = rooms.filter((r) => r.kind === "community");
+  const visible = mine ? communities.filter((r) => r.joined) : communities;
   return (
     <div className="mx-auto max-w-3xl space-y-5">
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
@@ -66,11 +67,7 @@ function Communities() {
             if (name.trim().length >= 2) create.mutate();
           }}
         >
-          <h2 className="font-bold">Yeni {kind === "group" ? "grup" : "topluluk"}</h2>
-          <div className="flex gap-2">
-            <Button type="button" variant={kind === "community" ? "secondary" : "ghost"} onClick={() => setKind("community")}>Topluluk</Button>
-            <Button type="button" variant={kind === "group" ? "secondary" : "ghost"} onClick={() => setKind("group")}>Grup</Button>
-          </div>
+          <h2 className="font-bold">Yeni topluluk</h2>
           <div className="space-y-2">
             <Label htmlFor="community-name">Ad</Label>
             <Input id="community-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} minLength={2} required />
@@ -89,7 +86,7 @@ function Communities() {
               <Input id="community-banner" type="file" accept="image/*" onChange={(e) => setBanner(e.target.files?.[0] ?? null)} />
             </div>
           </div>
-          <p className="text-xs text-muted-foreground">Topluluğun tek bir büyük sohbetle açılır.</p>
+          <p className="text-xs text-muted-foreground">Topluluklar herkese açıktır ve tek bir büyük sohbetle açılır. Gizli sohbet için Sohbetler → Gruplar bölümünden grup kur.</p>
           <Button disabled={create.isPending || name.trim().length < 2} type="submit">
             {create.isPending ? <Loader2 className="animate-spin" /> : null}Oluştur ve katıl
           </Button>
@@ -97,7 +94,7 @@ function Communities() {
       ) : null}
       <div className="relative">
         <Search className="absolute left-3 top-3 size-4 text-muted-foreground" />
-        <Input aria-label="Topluluk ara" placeholder="Topluluk veya grup ara…" className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <Input aria-label="Topluluk ara" placeholder="Topluluk ara…" className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} />
       </div>
       <div className="flex gap-2">
         <Button variant={mine ? "ghost" : "secondary"} onClick={() => setMine(false)}>Keşfet</Button>
@@ -118,7 +115,6 @@ function Communities() {
                 )}
                 <div className="min-w-0">
                   <h2 className="truncate font-bold">{r.name}</h2>
-                  <p className="text-xs text-primary">{r.kind === "group" ? "Grup" : "Topluluk"}</p>
                   {r.description ? <p className="mt-1 line-clamp-2 break-words text-sm text-muted-foreground">{r.description}</p> : null}
                 </div>
                 <div className="col-span-2 sm:col-span-1">

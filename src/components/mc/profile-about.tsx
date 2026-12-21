@@ -40,7 +40,7 @@ export function ProfileAlbum({ profileId, isMe }: { profileId: string; isMe: boo
   return (
     <section aria-labelledby="profil-album" className="space-y-3">
       <h2 id="profil-album" className={HEADING}>Fotoğraf albümü{isMe ? ` · ${list.length}/${PROFILE_PHOTO_MAX}` : ""}</h2>
-      <ul className="grid grid-cols-4 gap-2">
+      <ul className="grid grid-cols-2 gap-2">
         {list.map((photo) => (
           <li key={photo.id}>
             <button type="button" aria-label="Fotoğrafı büyüt" data-testid="album-photo" className="block aspect-square w-full overflow-hidden rounded-xl border border-border" onClick={() => setOpen(photo)}>
@@ -79,9 +79,9 @@ export function ProfileSupporters({ profileId, isMe }: { profileId: string; isMe
       {list.length === 0 ? (
         <p className="text-sm text-muted-foreground">{isMe ? "Sana jeton gönderen oyuncular burada görünür." : "Henüz jeton gönderen olmadı."}</p>
       ) : (
-        <ul className="flex gap-3 overflow-x-auto px-2 pb-1 pt-5">
+        <ul className="grid grid-cols-3 gap-x-3 gap-y-6 px-2 pb-1 pt-5">
           {list.map((s, index) => (
-            <li key={s.id} className="w-24 shrink-0" data-testid="supporter">
+            <li key={s.id} className="min-w-0" data-testid="supporter">
               <Link to="/u/$username" params={{ username: s.username }} search={{ tab: "hakkinda" }} className="flex flex-col items-center text-center">
                 <span className="relative mb-5">
                   <UserAvatar person={s} className="size-14" />
@@ -116,9 +116,9 @@ export function ProfileRelations({ profileId, isMe }: { profileId: string; isMe:
       {list.length === 0 ? (
         <p className="text-sm text-muted-foreground">En iyi arkadaşını, can dostunu, kardeşini ya da moderatörünü buradan ekle.</p>
       ) : (
-        <ul className="flex gap-3 overflow-x-auto px-2 pb-1 pt-5">
+        <ul className="grid grid-cols-3 gap-x-3 gap-y-8 px-2 pb-1 pt-5">
           {list.map((r) => (
-            <li key={r.person.id} data-testid="relation" className="relative w-24 shrink-0">
+            <li key={r.person.id} data-testid="relation" className="relative min-w-0">
               <Link to="/u/$username" params={{ username: r.person.username }} search={{ tab: "hakkinda" }} className="flex flex-col items-center text-center">
                 <UserAvatar person={r.person} className="size-14" />
                 <span className="mt-5 w-full truncate text-xs font-bold">{r.person.username}</span>

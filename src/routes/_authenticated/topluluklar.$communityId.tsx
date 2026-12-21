@@ -8,6 +8,7 @@ import { z } from "zod";
 
 import { BubbleBox } from "@/components/mc/chat-bubble";
 import { CommunityManage } from "@/components/mc/community-manage";
+import { GroupView } from "@/components/mc/group";
 import { RoomTile } from "@/components/mc/home-top";
 import { MessageReactions } from "@/components/mc/message-reactions";
 import { PostCard } from "@/components/mc/post-card";
@@ -207,6 +208,15 @@ function CommunityPage() {
   const logo = (className: string) => room.logo_path
     ? <MediaImage path={room.logo_path} alt={`${room.name} logosu`} className={cn("shrink-0 object-cover", className)} />
     : <span className={cn("flex shrink-0 items-center justify-center bg-secondary text-primary", className)}><Users className="size-1/2" aria-hidden="true" /></span>;
+
+  // A group is a private chat, laid out like a messenger: no banner, no tabs, with its own voice chat.
+  if (room.kind === "group") {
+    return (
+      <GroupView room={room}>
+        {channel ? <Chat communityId={id} channel={channel} canModerate={owner} canWrite rolesOf={() => []} /> : <p className="flex-1 py-10 text-center text-sm text-muted-foreground">{channels.isError ? "Sohbet yüklenemedi." : "Yükleniyor…"}</p>}
+      </GroupView>
+    );
+  }
 
   if (managing) {
     return (

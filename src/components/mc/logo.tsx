@@ -1,7 +1,7 @@
-import mark from "@/assets/brand/markchat-mark-2.png.asset.json";
+import mark from "@/assets/brand/mushroom-mark.png.asset.json";
 import { cn } from "@/lib/utils";
 
-/** The MarkChat speech-bubble mark from the official logo. */
+/** The mushroom-and-gamepad mark from the official logo. */
 export function LogoMark({ className }: { className?: string }) {
   return <img src={mark.url} alt="" aria-hidden="true" className={cn("size-8 shrink-0 rounded-[22%] object-cover", className)} />;
 }

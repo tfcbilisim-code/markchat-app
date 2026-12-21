@@ -1,20 +1,26 @@
 import { useEffect, useState } from "react";
 
-import opening from "@/assets/intro/markchat-opening.png.asset.json";
+import opening from "@/assets/intro/mushroom-opening.png.asset.json";
 
-/** Static opening picture: no autoplay dependency and no skip control. */
+/** When the opening picture starts to fade and when it is gone, in milliseconds. */
+export const SPLASH_FADE_AT = 2200;
+export const SPLASH_GONE_AT = 3000;
+
+/** Static opening picture: no skip control; it fades out smoothly instead of cutting away. */
 export function Splash() {
-  const [gone, setGone] = useState(false);
+  const [phase, setPhase] = useState<"shown" | "fading" | "gone">("shown");
   useEffect(() => {
-    const fallback = window.setTimeout(() => setGone(true), 3000);
-    return () => window.clearTimeout(fallback);
+    const fade = window.setTimeout(() => setPhase("fading"), SPLASH_FADE_AT);
+    const end = window.setTimeout(() => setPhase("gone"), SPLASH_GONE_AT);
+    return () => { window.clearTimeout(fade); window.clearTimeout(end); };
   }, []);
-  if (gone) return null;
+  if (phase === "gone") return null;
   return (
-    <div data-testid="splash" className="fixed inset-0 z-[100] flex items-center justify-center bg-background">
-      <img src={opening.url} alt="MarkChat açılış ekranı" width={768} height={768}
+    <div data-testid="splash" data-phase={phase} translate="no"
+      className={`fixed inset-0 z-[100] flex items-center justify-center bg-background transition-opacity duration-700 ease-out ${phase === "fading" ? "pointer-events-none opacity-0" : "opacity-100"}`}>
+      <img src={opening.url} alt="MarkChat açılış ekranı" width={1000} height={1000}
         fetchPriority="high" className="w-full max-w-[480px] object-contain"
-        onError={() => setGone(true)} />
+        onError={() => setPhase("gone")} />
     </div>
   );
 }

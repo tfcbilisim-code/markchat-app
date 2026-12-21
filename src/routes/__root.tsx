@@ -16,6 +16,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { applyDisplay, readStoredDisplay } from "@/lib/display";
 import { Splash } from "@/components/mc/splash";
+import { LanguageProvider } from "@/lib/i18n";
 
 function NotFoundComponent() {
   return (
@@ -153,9 +154,11 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Splash />
-      <Outlet />
-      <Toaster position="top-center" theme="dark" />
+      <LanguageProvider>
+        <Splash />
+        <Outlet />
+        <Toaster position="top-center" theme="dark" />
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }

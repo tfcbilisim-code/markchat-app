@@ -354,6 +354,9 @@
 .auth-welcome-create {
   margin-top: clamp(1rem, 4dvh, 2.5rem);
 }
+.auth-welcome-actions [data-slot="button"] {
+  border-radius: 0;
+}
 .auth-welcome-actions {
   margin-top: clamp(3rem, 9dvh, 6rem);
   margin-bottom: max(3rem, env(safe-area-inset-bottom));

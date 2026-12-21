@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Copy, DoorOpen, ExternalLink, Flame, MoreVertical, Share2, Trash2, User, UserPlus } from "lucide-react";
-import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import amongUs from "@/assets/games/logo-among-us.png.asset.json";
@@ -20,7 +19,7 @@ import valorant from "@/assets/games/logo-valorant.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { removeGameRoom, type GameRoomView } from "@/lib/data";
-import { isInfoGame, isLocalAddress, minecraftJoinUrl, robloxUrl, ROOM_COPY, roomClock, roomInfoLink, xboxProfileUrl, type RoomGame } from "@/lib/game-rooms";
+import { isInfoGame, isLocalAddress, minecraftJoinUrl, robloxUrl, ROOM_COPY, roomInfoLink, xboxProfileUrl, type RoomGame } from "@/lib/game-rooms";
 import { cn } from "@/lib/utils";
 
 import { FEED_ACTION, FEED_PROMPT, FeedCardHead, LiveBadge, ShareButton, shareLink } from "./feed-card";
@@ -141,18 +140,6 @@ export function GameRoomCard({ room }: { room: GameRoomView }) {
   );
 }
 
-/** How long a room has been open, ticking every second, for a room's picture. */
-export function RoomTimer({ createdAt, className }: { createdAt: string; className?: string }) {
-  const [now, setNow] = useState<number | null>(null);
-  useEffect(() => {
-    setNow(Date.now());
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => window.clearInterval(timer);
-  }, []);
-  if (now === null) return null;
-  return <span role="timer" aria-label="Odanın açık kalma süresi" className={cn("rounded bg-background/70 px-1.5 py-0.5 text-sm font-extrabold italic tabular-nums", className)}>{roomClock(createdAt, now)}</span>;
-}
-
 /** The picture of a room: its poster, or the blurred game logo with the logo on top. */
 export function RoomPicture({ room }: { room: GameRoomView }) {
   const game = room.game as RoomGame;
@@ -199,7 +186,6 @@ export function RoomFeedCard({ room }: { room: GameRoomView }) {
         <RoomPicture room={room} />
         {room.poster_path ? null : <GameTile game={game} className="w-24" />}
         <LiveBadge className="absolute left-3 top-3" />
-        <RoomTimer createdAt={room.created_at} className="absolute left-1/2 top-3 -translate-x-1/2" />
       </Link>
       <Link to="/oda/$roomId" params={{ roomId: room.id }} search={{ sekme: "sohbet" }} className="block break-words px-4 pt-3 text-[15px] font-semibold leading-relaxed sm:px-5">{room.title}</Link>
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5 px-4 pt-3 sm:px-5">

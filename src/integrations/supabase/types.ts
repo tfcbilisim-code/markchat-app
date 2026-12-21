@@ -477,6 +477,96 @@ export type Database = {
           },
         ]
       }
+      community_voice_members: {
+        Row: {
+          community_id: string
+          joined_at: string
+          seen_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          community_id: string
+          joined_at?: string
+          seen_at?: string
+          user_id: string
+        }
+        Update: {
+          community_id?: string
+          joined_at?: string
+          seen_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_voice_members_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_voice_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      community_voice_signals: {
+        Row: {
+          community_id: string
+          created_at: string
+          from_id: string
+          id: string
+          kind: string
+          sdp: string
+          to_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          community_id: string
+          created_at?: string
+          from_id: string
+          id?: string
+          kind: string
+          sdp: string
+          to_id: string
+        }
+        Update: {
+          community_id?: string
+          created_at?: string
+          from_id?: string
+          id?: string
+          kind?: string
+          sdp?: string
+          to_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "community_voice_signals_community_id_fkey"
+            columns: ["community_id"]
+            isOneToOne: false
+            referencedRelation: "communities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_voice_signals_from_id_fkey"
+            columns: ["from_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "community_voice_signals_to_id_fkey"
+            columns: ["to_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       coupon_redemptions: {
         Row: {
           code: string
@@ -1693,6 +1783,43 @@ export type Database = {
           },
         ]
       }
+      post_poll_votes: {
+        Row: {
+          choice: number
+          created_at: string
+          post_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          choice: number
+          created_at?: string
+          post_id: string
+          user_id: string
+        }
+        Update: {
+          choice?: number
+          created_at?: string
+          post_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_poll_votes_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "post_poll_votes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       posts: {
         Row: {
           author_id: string
@@ -1705,6 +1832,10 @@ export type Database = {
           game: string | null
           id: string
           image_url: string | null
+          image_urls: string[]
+          kind: string
+          poll_options: string[]
+          title: string | null
           video_url: string | null
         }
         ComputedFields: never
@@ -1719,6 +1850,10 @@ export type Database = {
           game?: string | null
           id?: string
           image_url?: string | null
+          image_urls?: string[]
+          kind?: string
+          poll_options?: string[]
+          title?: string | null
           video_url?: string | null
         }
         Update: {
@@ -1732,6 +1867,10 @@ export type Database = {
           game?: string | null
           id?: string
           image_url?: string | null
+          image_urls?: string[]
+          kind?: string
+          poll_options?: string[]
+          title?: string | null
           video_url?: string | null
         }
         Relationships: [
@@ -1977,17 +2116,20 @@ export type Database = {
         Row: {
           banned_by: string | null
           created_at: string
+          until: string | null
           user_id: string
         }
         ComputedFields: never
         Insert: {
           banned_by?: string | null
           created_at?: string
+          until?: string | null
           user_id: string
         }
         Update: {
           banned_by?: string | null
           created_at?: string
+          until?: string | null
           user_id?: string
         }
         Relationships: [
@@ -2068,6 +2210,13 @@ export type Database = {
       admin_set_verified: {
         Args: { _user: string; _verified: boolean }
         Returns: undefined
+      }
+      banned_accounts: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          kind: string
+          user_id: string
+        }[]
       }
       blocked_with: { Args: { _other: string }; Returns: boolean }
       buy_decoration: { Args: { _decoration: number }; Returns: number }

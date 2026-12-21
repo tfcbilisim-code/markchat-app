@@ -244,7 +244,14 @@ export type PostView = {
   likeCount: number;
   likedByMe: boolean;
   commentCount: number;
+  kind: PostKind;
+  /** Article headline. */
+  title: string | null;
+  /** Photos after the first one (imagePath). */
+  images: string[];
+  poll: { options: string[]; counts: number[]; total: number; myChoice: number | null } | null;
 };
+export type PostKind = "post" | "article" | "poll";
 
 /** communityId narrows to one community's own posts; without it community posts are left out. */
 export type PostFilter = { scope: "all" | "following"; game: string; authorId?: string; filesOnly?: boolean; communityId?: string };
@@ -259,11 +266,12 @@ async function fetchFollowingIds(meId: string): Promise<string[]> {
 export const followingIdsQuery = (meId: string) =>
   queryOptions({ queryKey: ["players", meId, "following-ids"], queryFn: () => fetchFollowingIds(meId), staleTime: 30_000 });
 
-const POST_SELECT = `id, content, image_url, video_url, file_path, file_name, file_size, game, created_at, author:profiles!posts_author_id_fkey(${AUTHOR}), post_likes(user_id), comments(count)` as const;
+const POST_SELECT = `id, content, image_url, video_url, file_path, file_name, file_size, game, created_at, kind, title, image_urls, poll_options, author:profiles!posts_author_id_fkey(${AUTHOR}), post_likes(user_id), comments(count), post_poll_votes(user_id, choice)` as const;
 
 type PostRow = {
   id: string; content: string; image_url: string | null; video_url: string | null; file_path: string | null; file_name: string | null; file_size: number | null;
   game: string | null; created_at: string; author: Author; post_likes: { user_id: string }[]; comments: { count: number }[];
+  kind: string; title: string | null; image_urls: string[]; poll_options: string[]; post_poll_votes: { user_id: string; choice: number }[];
 };
 
 /** The one mapping from a post row to what every post view shows. */
@@ -280,6 +288,15 @@ function toPostView(row: PostRow, meId: string): PostView {
     likeCount: row.post_likes.length,
     likedByMe: row.post_likes.some((l) => l.user_id === meId),
     commentCount: row.comments[0]?.count ?? 0,
+    kind: row.kind === "article" || row.kind === "poll" ? row.kind : "post",
+    title: row.title,
+    images: row.image_urls,
+    poll: row.kind === "poll" ? {
+      options: row.poll_options,
+      counts: row.poll_options.map((_, index) => row.post_poll_votes.filter((v) => v.choice === index).length),
+      total: row.post_poll_votes.length,
+      myChoice: row.post_poll_votes.find((v) => v.user_id === meId)?.choice ?? null,
+    } : null,
   };
 }
 
@@ -340,6 +357,11 @@ export async function createPost(input: {
   game: string | null;
   /** Set for a post that belongs to one community and shows only there. */
   communityId?: string;
+  kind?: PostKind;
+  title?: string;
+  /** Photos after the first one; at most three. */
+  extraImages?: string[];
+  pollOptions?: string[];
 }): Promise<void> {
   const { error } = await supabase.from("posts").insert({
     author_id: input.authorId,
@@ -348,8 +370,21 @@ export async function createPost(input: {
     image_url: input.imagePath,
     video_url: input.videoPath ?? null,
     game: input.game,
+    kind: input.kind ?? "post",
+    title: input.kind === "article" ? (input.title ?? "").trim() : null,
+    image_urls: input.extraImages ?? [],
+    poll_options: input.kind === "poll" ? (input.pollOptions ?? []) : [],
     ...(input.file ? { file_path: input.file.path, file_name: input.file.name, file_size: input.file.size } : {}),
   });
+  fail(error);
+}
+
+/** Casts, moves or (with null) takes back the caller's vote in a poll. */
+export async function votePoll(postId: string, meId: string, choice: number | null): Promise<void> {
+  const removed = await supabase.from("post_poll_votes").delete().eq("post_id", postId).eq("user_id", meId);
+  fail(removed.error);
+  if (choice === null) return;
+  const { error } = await supabase.from("post_poll_votes").insert({ post_id: postId, user_id: meId, choice });
   fail(error);
 }
 
@@ -690,6 +725,19 @@ export async function joinCommunity(userId: string, id: string, join: boolean): 
   const { error } = join
     ? await supabase.from("community_members").upsert({ user_id: userId, community_id: id })
     : await supabase.from("community_members").delete().eq("user_id", userId).eq("community_id", id);
+  fail(error);
+}
+
+/** Group owner only: adds players to a private group. */
+export async function addGroupMembers(communityId: string, userIds: string[]): Promise<void> {
+  if (userIds.length === 0) return;
+  const { error } = await supabase.from("community_members").upsert(userIds.map((user_id) => ({ community_id: communityId, user_id })), { onConflict: "community_id,user_id", ignoreDuplicates: true });
+  fail(error);
+}
+
+/** Group owner only: removes a member from a private group. */
+export async function removeGroupMember(communityId: string, userId: string): Promise<void> {
+  const { error } = await supabase.from("community_members").delete().eq("community_id", communityId).eq("user_id", userId);
   fail(error);
 }
 
@@ -1399,22 +1447,33 @@ export async function setProfileAlert(meId: string, targetId: string, on: boolea
 
 /* ---------- Admin moderation ---------- */
 
-/** Whether an account is suspended; only admins (and the account itself) can read this. */
+/** An account's ban row; only admins (and the account itself) can read it. `until` null means permanent. */
 export const banQuery = (userId: string) =>
   queryOptions({
     queryKey: ["ban", userId],
-    queryFn: async (): Promise<boolean> => {
-      const { data, error } = await supabase.from("user_bans").select("user_id").eq("user_id", userId).maybeSingle();
+    queryFn: async (): Promise<{ until: string | null } | null> => {
+      const { data, error } = await supabase.from("user_bans").select("until").eq("user_id", userId).maybeSingle();
       fail(error);
-      return Boolean(data);
+      return data;
     },
   });
 
-/** True when the signed-in account has been suspended. */
+/** True when the signed-in account is banned right now (an expired temporary ban no longer counts). */
 export async function amIBanned(userId: string): Promise<boolean> {
-  const { data } = await supabase.from("user_bans").select("user_id").eq("user_id", userId).maybeSingle();
-  return Boolean(data);
+  const { data } = await supabase.from("user_bans").select("until").eq("user_id", userId).maybeSingle();
+  return Boolean(data) && (data?.until == null || new Date(data.until).getTime() > Date.now());
 }
+
+/** Accounts banned right now, by id: "temp" or "locked"; profile pictures show it everywhere. */
+export const banStatesQuery = queryOptions({
+  queryKey: ["ban", "states"],
+  queryFn: async (): Promise<Map<string, "temp" | "locked">> => {
+    const { data, error } = await supabase.rpc("banned_accounts");
+    fail(error);
+    return new Map((data ?? []).map((row) => [row.user_id, row.kind === "temp" ? "temp" : "locked"]));
+  },
+  staleTime: 60_000,
+});
 
 export async function setVerified(userId: string, verified: boolean): Promise<void> {
   const { error } = await supabase.rpc("admin_set_verified", { _user: userId, _verified: verified });
@@ -1442,12 +1501,12 @@ export const userGameRoomsQuery = (hostId: string) =>
     }, staleTime: 30_000,
   });
 /** Opens (or replaces) the caller's room for one game and returns its id; the listing lasts six hours. */
-export async function shareGameRoom(hostId: string, input: { game: string; title: string; value: string; gamertag?: string }): Promise<string> {
+export async function shareGameRoom(hostId: string, input: { game: string; title: string; value: string; gamertag?: string; posterPath?: string | null }): Promise<string> {
   const { roomShareSchema } = await import("./game-rooms");
   const room = roomShareSchema.parse(input);
   const { error: removeError } = await supabase.from("game_rooms").delete().eq("host_id", hostId).eq("game", room.game);
   fail(removeError);
-  const { data, error } = await supabase.from("game_rooms").insert({ host_id: hostId, ...room }).select("id").single();
+  const { data, error } = await supabase.from("game_rooms").insert({ host_id: hostId, ...room, poster_path: input.posterPath ?? null }).select("id").single();
   fail(error);
   if (!data) throw new Error("Oda açılamadı");
   return data.id;
@@ -1597,6 +1656,57 @@ export async function takeRoomSignals(roomId: string, meId: string): Promise<Roo
   fail(error);
   const rows = data ?? [];
   if (rows.length) await supabase.from("game_room_signals").delete().in("id", rows.map((row) => row.id));
+  return rows;
+}
+
+/* ---------- Group voice chat (same seat and signalling shape as rooms) ---------- */
+
+export const communitySpeakersQuery = (communityId: string) =>
+  queryOptions({
+    queryKey: ["community-speakers", communityId],
+    queryFn: async (): Promise<RoomSpeaker[]> => {
+      const { VOICE_SEAT_TTL } = await import("./game-rooms");
+      const { data, error } = await supabase
+        .from("community_voice_members")
+        .select(`user_id, joined_at, seen_at, profile:profiles!community_voice_members_user_id_fkey(${AUTHOR})`)
+        .eq("community_id", communityId)
+        .gt("seen_at", new Date(Date.now() - VOICE_SEAT_TTL).toISOString())
+        .order("joined_at")
+        .order("user_id");
+      fail(error);
+      return data ?? [];
+    },
+    refetchInterval: 3000,
+  });
+export async function leaveCommunityVoice(communityId: string, userId: string): Promise<void> {
+  await supabase.from("community_voice_signals").delete().eq("community_id", communityId).or(`to_id.eq.${userId},from_id.eq.${userId}`);
+  const { error } = await supabase.from("community_voice_members").delete().eq("community_id", communityId).eq("user_id", userId);
+  fail(error);
+}
+/** Takes a seat in the group's voice chat; the database refuses a ninth speaker and non-members. */
+export async function joinCommunityVoice(communityId: string, meId: string): Promise<void> {
+  await leaveCommunityVoice(communityId, meId);
+  const { error } = await supabase.from("community_voice_members").insert({ community_id: communityId, user_id: meId });
+  fail(error);
+}
+/** Group owner only: removes another member's seat. */
+export async function removeCommunitySpeaker(communityId: string, userId: string): Promise<void> {
+  const { error } = await supabase.from("community_voice_members").delete().eq("community_id", communityId).eq("user_id", userId);
+  fail(error);
+}
+export async function keepCommunitySeat(communityId: string, meId: string): Promise<void> {
+  const { error } = await supabase.from("community_voice_members").update({ seen_at: new Date().toISOString() }).eq("community_id", communityId).eq("user_id", meId);
+  fail(error);
+}
+export async function sendCommunitySignal(communityId: string, meId: string, toId: string, kind: "offer" | "answer", sdp: string): Promise<void> {
+  const { error } = await supabase.from("community_voice_signals").insert({ community_id: communityId, from_id: meId, to_id: toId, kind, sdp });
+  fail(error);
+}
+export async function takeCommunitySignals(communityId: string, meId: string): Promise<Tables<"community_voice_signals">[]> {
+  const { data, error } = await supabase.from("community_voice_signals").select("*").eq("community_id", communityId).eq("to_id", meId).order("created_at").order("id");
+  fail(error);
+  const rows = data ?? [];
+  if (rows.length) await supabase.from("community_voice_signals").delete().in("id", rows.map((row) => row.id));
   return rows;
 }
 

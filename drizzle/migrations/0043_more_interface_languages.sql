@@ -1,0 +1,2 @@
+ALTER TABLE public.notification_settings DROP CONSTRAINT notification_settings_locale_check;
+ALTER TABLE public.notification_settings ADD CONSTRAINT notification_settings_locale_check CHECK (locale = ANY (ARRAY['tr'::text, 'en'::text, 'ru'::text, 'pt'::text, 'pt-BR'::text, 'id'::text]));

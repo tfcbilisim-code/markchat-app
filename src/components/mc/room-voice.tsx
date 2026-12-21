@@ -1,15 +1,30 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Mic, MicOff, PhoneOff, UserMinus } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { joinRoomVoice, keepRoomSeat, leaveRoomVoice, removeRoomSpeaker, roomSpeakersQuery, sendRoomSignal, takeRoomSignals, type RoomSignal, type RoomSpeaker } from "@/lib/data";
-import { startsVoiceLink, VOICE_LIMIT } from "@/lib/game-rooms";
+import {
+  communitySpeakersQuery, joinCommunityVoice, joinRoomVoice, keepCommunitySeat, keepRoomSeat, leaveCommunityVoice, leaveRoomVoice, removeCommunitySpeaker, removeRoomSpeaker,
+  roomSpeakersQuery, sendCommunitySignal, sendRoomSignal, takeCommunitySignals, takeRoomSignals, type RoomSpeaker,
+} from "@/lib/data";
+import { GROUP_VOICE_LIMIT, startsVoiceLink, VOICE_LIMIT } from "@/lib/game-rooms";
+import { cn } from "@/lib/utils";
 
 import { UserAvatar } from "./user-avatar";
 
 const ICE: RTCConfiguration = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
+type VoiceSignal = { from_id: string; kind: string; sdp: string };
+/** Where a voice chat keeps its seats and connection details: a game room or a group. */
+type VoiceApi = {
+  key: readonly unknown[];
+  speakers: ReturnType<typeof roomSpeakersQuery>;
+  join: () => Promise<void>;
+  leave: () => Promise<void>;
+  keep: () => Promise<void>;
+  send: (toId: string, kind: "offer" | "answer", sdp: string) => Promise<void>;
+  take: () => Promise<VoiceSignal[]>;
+};
 type Peer = { key: string; pc: RTCPeerConnection; audio: HTMLAudioElement; timer: number };
 
 /** Resolves once the connection has collected its addresses, so one message carries the whole description. */
@@ -31,10 +46,28 @@ async function completeIce(pc: RTCPeerConnection) {
   });
 }
 
-/** The room's voice chat for this tab: one direct audio link to every other speaker, microphone released on exit. */
+/** A game room's voice chat. */
 export function useRoomVoice(roomId: string, meId: string) {
+  return useVoice(useMemo((): VoiceApi => ({
+    key: ["room-speakers", roomId], speakers: roomSpeakersQuery(roomId),
+    join: () => joinRoomVoice(roomId, meId), leave: () => leaveRoomVoice(roomId, meId), keep: () => keepRoomSeat(roomId, meId),
+    send: (toId, kind, sdp) => sendRoomSignal(roomId, meId, toId, kind, sdp), take: () => takeRoomSignals(roomId, meId),
+  }), [roomId, meId]), meId);
+}
+
+/** A group's voice chat. */
+export function useCommunityVoice(communityId: string, meId: string) {
+  return useVoice(useMemo((): VoiceApi => ({
+    key: ["community-speakers", communityId], speakers: communitySpeakersQuery(communityId) as VoiceApi["speakers"],
+    join: () => joinCommunityVoice(communityId, meId), leave: () => leaveCommunityVoice(communityId, meId), keep: () => keepCommunitySeat(communityId, meId),
+    send: (toId, kind, sdp) => sendCommunitySignal(communityId, meId, toId, kind, sdp), take: () => takeCommunitySignals(communityId, meId),
+  }), [communityId, meId]), meId);
+}
+
+/** The voice chat for this tab: one direct audio link to every other speaker, microphone released on exit. */
+function useVoice(api: VoiceApi, meId: string) {
   const client = useQueryClient();
-  const speakers = useQuery(roomSpeakersQuery(roomId));
+  const speakers = useQuery(api.speakers);
   const [joined, setJoined] = useState(false);
   const [busy, setBusy] = useState(false);
   const [muted, setMuted] = useState(false);
@@ -97,14 +130,14 @@ export function useRoomVoice(roomId: string, meId: string) {
       await completeIce(pc);
       const sdp = pc.localDescription?.sdp;
       if (!sdp || peers.current.get(other.user_id)?.pc !== pc) return;
-      await sendRoomSignal(roomId, meId, other.user_id, "offer", sdp);
+      await api.send(other.user_id, "offer", sdp);
     } catch {
       retryAt.current.set(other.user_id, Date.now() + 8000);
       closePeer(other.user_id);
     }
-  }, [closePeer, meId, openPeer, roomId]);
+  }, [closePeer, api, openPeer]);
 
-  const receive = useCallback(async (signal: RoomSignal) => {
+  const receive = useCallback(async (signal: VoiceSignal) => {
     try {
       if (signal.kind === "answer") {
         const peer = peers.current.get(signal.from_id);
@@ -117,11 +150,11 @@ export function useRoomVoice(roomId: string, meId: string) {
       await completeIce(pc);
       const sdp = pc.localDescription?.sdp;
       if (!sdp || peers.current.get(signal.from_id)?.pc !== pc) return;
-      await sendRoomSignal(roomId, meId, signal.from_id, "answer", sdp);
+      await api.send(signal.from_id, "answer", sdp);
     } catch {
       closePeer(signal.from_id);
     }
-  }, [closePeer, meId, openPeer, roomId]);
+  }, [closePeer, api, openPeer]);
 
   // Keep one link per other speaker; the speaker with the smaller id starts it.
   const list = speakers.data;
@@ -152,32 +185,32 @@ export function useRoomVoice(roomId: string, meId: string) {
     const signals = window.setInterval(() => {
       if (reading) return;
       reading = true;
-      void takeRoomSignals(roomId, meId)
+      void api.take()
         .then(async (rows) => { for (const row of rows) if (live.current) await receive(row); })
         .catch(() => undefined)
         .finally(() => { reading = false; });
     }, 2000);
-    const seat = window.setInterval(() => void keepRoomSeat(roomId, meId).catch(() => undefined), 12_000);
+    const seat = window.setInterval(() => void api.keep().catch(() => undefined), 12_000);
     return () => { window.clearInterval(signals); window.clearInterval(seat); };
-  }, [joined, roomId, meId, receive]);
+  }, [joined, api, receive]);
 
   // Leaving the page hangs up and frees the seat.
   useEffect(() => () => {
     if (!live.current) return;
     stop();
-    void leaveRoomVoice(roomId, meId).catch(() => undefined);
-  }, [roomId, meId, stop]);
+    void api.leave().catch(() => undefined);
+  }, [api, stop]);
 
   async function join() {
     setBusy(true);
     try {
       const media = await navigator.mediaDevices.getUserMedia({ audio: true });
       stream.current = media;
-      await joinRoomVoice(roomId, meId);
+      await api.join();
       joinedAt.current = Date.now();
       live.current = true;
       setJoined(true);
-      await client.invalidateQueries({ queryKey: ["room-speakers", roomId] });
+      await client.invalidateQueries({ queryKey: api.key });
     } catch (error) {
       stream.current?.getTracks().forEach((track) => track.stop());
       stream.current = null;
@@ -188,8 +221,8 @@ export function useRoomVoice(roomId: string, meId: string) {
   }
   async function leave() {
     stop();
-    await leaveRoomVoice(roomId, meId).catch(() => undefined);
-    await client.invalidateQueries({ queryKey: ["room-speakers", roomId] });
+    await api.leave().catch(() => undefined);
+    await client.invalidateQueries({ queryKey: api.key });
   }
   function toggleMute() {
     const next = !muted;
@@ -203,21 +236,30 @@ export type RoomVoice = ReturnType<typeof useRoomVoice>;
 
 /** The five voice seats of a room with the join, mute and leave controls. */
 export function RoomVoicePanel({ voice, roomId, meId, canModerate }: { voice: RoomVoice; roomId: string; meId: string; canModerate: boolean }) {
+  return <VoicePanel voice={voice} meId={meId} canModerate={canModerate} limit={VOICE_LIMIT} speakersKey={["room-speakers", roomId]} onRemove={(userId) => removeRoomSpeaker(roomId, userId)} />;
+}
+
+/** The voice seats of a group. */
+export function CommunityVoicePanel({ voice, communityId, meId, canModerate }: { voice: RoomVoice; communityId: string; meId: string; canModerate: boolean }) {
+  return <VoicePanel voice={voice} meId={meId} canModerate={canModerate} limit={GROUP_VOICE_LIMIT} speakersKey={["community-speakers", communityId]} onRemove={(userId) => removeCommunitySpeaker(communityId, userId)} />;
+}
+
+function VoicePanel({ voice, meId, canModerate, limit, speakersKey, onRemove }: { voice: RoomVoice; meId: string; canModerate: boolean; limit: number; speakersKey: readonly unknown[]; onRemove: (userId: string) => Promise<void> }) {
   const client = useQueryClient();
-  const full = voice.speakers.length >= VOICE_LIMIT;
-  const seats = Array.from({ length: VOICE_LIMIT }, (_, index) => voice.speakers[index] ?? null);
+  const full = voice.speakers.length >= limit;
+  const seats = Array.from({ length: limit }, (_, index) => voice.speakers[index] ?? null);
   async function remove(userId: string) {
     try {
-      await removeRoomSpeaker(roomId, userId);
-      await client.invalidateQueries({ queryKey: ["room-speakers", roomId] });
+      await onRemove(userId);
+      await client.invalidateQueries({ queryKey: speakersKey });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Çıkarılamadı");
     }
   }
   return (
     <section aria-label="Sesli sohbet" className="space-y-4 p-4">
-      <p className="text-sm text-muted-foreground">Aynı anda en fazla {VOICE_LIMIT} kişi konuşur. Konuşanları duymak için sesli sohbete katıl; yer yoksa sohbetten yazabilirsin.</p>
-      <ul className="grid grid-cols-5 gap-2">
+      <p className="text-sm text-muted-foreground">Aynı anda en fazla {limit} kişi konuşur. Konuşanları duymak için sesli sohbete katıl; yer yoksa sohbetten yazabilirsin.</p>
+      <ul className={cn("grid gap-2", limit > 5 ? "grid-cols-4" : "grid-cols-5")}>
         {seats.map((speaker, index) => (
           <li key={speaker?.user_id ?? `empty-${index}`} data-testid="voice-seat" className="flex min-w-0 flex-col items-center gap-1 text-center">
             {speaker?.profile ? (

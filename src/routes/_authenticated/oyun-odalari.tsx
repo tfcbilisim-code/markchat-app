@@ -1,18 +1,20 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Gamepad2 } from "lucide-react";
-import { useState } from "react";
+import { Gamepad2, ImagePlus, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 
 import { EmptyState } from "@/components/mc/empty-state";
 import { GameRoomCard, GameTile } from "@/components/mc/game-rooms";
+import { CropPick } from "@/components/mc/image-cropper";
 import { RouteError, RouteNotFound } from "@/components/mc/route-error";
 import { useMe } from "@/components/mc/use-me";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { gameRoomsQuery, shareGameRoom } from "@/lib/data";
+import { CROP_POSTER } from "@/lib/crop";
+import { gameRoomsQuery, shareGameRoom, uploadImage } from "@/lib/data";
 import { isInfoGame, ROOM_COPY, ROOM_GAMES, roomShareSchema, type RoomGame } from "@/lib/game-rooms";
 import { pageHead } from "@/lib/head";
 import { cn } from "@/lib/utils";
@@ -37,13 +39,22 @@ function GameRoomsPage() {
   const [title, setTitle] = useState("");
   const [value, setValue] = useState("");
   const [gamertag, setGamertag] = useState("");
+  /** The poster is chosen (or skipped) before the room opens. */
+  const [poster, setPoster] = useState<File | null>(null);
+  const [posterUrl, setPosterUrl] = useState<string | null>(null);
+  useEffect(() => {
+    if (!poster) { setPosterUrl(null); return; }
+    const url = URL.createObjectURL(poster);
+    setPosterUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [poster]);
   const share = useMutation({
     mutationFn: async () => {
       const parsed = roomShareSchema.safeParse({ game, title, value, gamertag });
       if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Bilgileri kontrol et.");
-      return shareGameRoom(me.id, { game, title, value, gamertag });
+      return shareGameRoom(me.id, { game, title, value, gamertag, posterPath: poster ? await uploadImage(me.id, poster) : null });
     },
-    onSuccess: async (roomId) => { await client.invalidateQueries({ queryKey: ["game-rooms"] }); setTitle(""); setValue(""); setGamertag(""); toast.success("Odan açıldı."); await navigate({ to: "/oda/$roomId", params: { roomId }, search: { sekme: "sohbet" } }); },
+    onSuccess: async (roomId) => { await client.invalidateQueries({ queryKey: ["game-rooms"] }); setTitle(""); setValue(""); setGamertag(""); setPoster(null); toast.success("Odan açıldı."); await navigate({ to: "/oda/$roomId", params: { roomId }, search: { sekme: "sohbet" } }); },
     onError: (e) => toast.error(e.message),
   });
   return (
@@ -66,6 +77,20 @@ function GameRoomsPage() {
         <div className="space-y-2"><Label htmlFor="room-title">Oda başlığı</Label><Input id="room-title" value={title} maxLength={80} required disabled={share.isPending} onChange={(e) => setTitle(e.target.value)} placeholder="Gelecek gelsin!" /></div>
         {game === "minecraft" ? <div className="space-y-2"><Label htmlFor="room-gamertag">Microsoft (Xbox) oyuncu etiketin</Label><Input id="room-gamertag" value={gamertag} maxLength={24} disabled={share.isPending} onChange={(e) => setGamertag(e.target.value)} placeholder="OyuncuAdin" autoCapitalize="none" autoCorrect="off" /></div> : null}
         <div className="space-y-2"><Label htmlFor="room-value">{game === "minecraft" ? "Sunucu adresi (isteğe bağlı)" : isInfoGame(game) ? `${copy.field} (isteğe bağlı)` : copy.field}</Label><Input id="room-value" value={value} required={game === "among_us" || game === "roblox"} disabled={share.isPending} onChange={(e) => setValue(e.target.value)} placeholder={copy.placeholder} autoCapitalize="none" autoCorrect="off" /></div>
+        <div className="space-y-2" data-testid="room-poster-pick">
+          <p className="text-sm font-medium">Oda afişi</p>
+          {posterUrl ? (
+            <div className="relative overflow-hidden rounded-lg border border-border">
+              <img src={posterUrl} alt="Seçilen oda afişi" className="aspect-video w-full object-cover" />
+              <button type="button" aria-label="Afişi kaldır" disabled={share.isPending} onClick={() => setPoster(null)} className="absolute right-2 top-2 rounded-full bg-background/80 p-1.5"><X className="size-4" /></button>
+            </div>
+          ) : null}
+          <CropPick aspect={CROP_POSTER} title="Oda afişini kırp" label="Oda afişi seç" maxWidth={1280} disabled={share.isPending}
+            className="inline-flex h-9 items-center gap-2 rounded-lg bg-secondary px-3 text-sm font-semibold" onCropped={(file) => setPoster(file)}>
+            <ImagePlus className="size-4 text-primary" aria-hidden="true" />{poster ? "Afişi değiştir" : "Afiş seç"}
+          </CropPick>
+          <p className="text-xs text-muted-foreground">Afiş, odanın ana ekrandaki ve içindeki görselidir. Seçmezsen oyunun logosu görünür; odayı açtıktan sonra da değiştirebilirsin.</p>
+        </div>
         <Button type="submit" disabled={share.isPending}>{share.isPending ? "Açılıyor…" : "Odayı aç"}</Button>
         <p className="text-xs text-muted-foreground">Oda 6 saat açık kalır; içinde sohbet, 5 kişilik sesli sohbet ve hediye olur. Her oyun için tek odan olur, yenisi eskisinin yerine geçer.</p>
       </form>

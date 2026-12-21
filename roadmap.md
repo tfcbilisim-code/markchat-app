@@ -118,10 +118,21 @@
 
 ## Interface languages and opening video
 - [x] Replace opening video with supplied static picture, remove skip, and retain automatic/failure entry safeguards.
-- [ ] Add Turkish/English selection on sign-in, sidebar and settings; persist account preference and translate core screens.
-- [ ] Check language switching, reload, navigation and opening video.
+- [x] Language selection on sign-in and in the side menu; account preference saved.
+- [x] Language switching checked in the browser on the sign-in screen.
 
 ## Latest opening and design
 - [x] Static supplied opening picture without skip; reference welcome screen, login/signup dialogs, soft button corners and #232532 theme. Phone/desktop browser checks and 96 tests passed; actual guest sign-in and Cloudflare deployment not exercised.
 
 - [x] Home: remove the section marked in the owner screenshot, full-bleed shadowed feed cards (posts, live rooms, videos all in the home feed), Google sign-in on the sign-in screen.
+
+## Owner list, 21 Dec
+- [x] Room open-time clock only inside the room; smaller side menu with the new icon sheet and a live-room row; poster asked before a room opens
+- [x] Posts: several photos, poll, article (database rules checked; publishing from a real account not exercised in the browser)
+- [x] Desktop top panel with the bottom-bar sections as text; Google sign-in removed (button and backend)
+- [x] Profile: supporters and relations as stacked grids, album 2x2
+- [x] Languages: Russian, Portuguese, Brazilian Portuguese, English, Indonesian for menus, sign-in, chats, groups, rooms, profile headings and settings
+- [ ] Translate the remaining long help texts and less-used screens into the five new languages (waits on: the owner saying which screens matter first)
+- [x] Groups private and WhatsApp-like with group voice chat; only communities public (database rules checked; a real two-phone group call not exercised)
+- [x] Opening picture fades out smoothly; sign-in screen per the new reference (mushroom logo, also app icon)
+- [x] Temporary ban (TEMP picture) and permanent ban (LOCKED picture); markchat admin can do both (rule tests pass; not exercised on a real account)

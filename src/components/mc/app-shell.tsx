@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import { Composer } from "./composer";
 import { ApkDownload } from "./apk-download";
 import { CreateMenu } from "./create-menu";
+import { AccountLanguage } from "./language-picker";
 import { ProfileCall, ProfileMenu } from "./profile-menu";
 import { Logo } from "./logo";
 import { TrendingGames } from "./trending";
@@ -27,7 +28,6 @@ import { useMessageAlerts } from "./use-message-alerts";
 import { UserAvatar } from "./user-avatar";
 import { SidebarProfile } from "./sidebar-profile";
 import { SidebarMenu } from "./sidebar-menu";
-import { SidebarIcon } from "./sidebar-icon";
 import { useReferralClaim } from "./use-referral-claim";
 
 /** The profile's top bar: it lies over the cover with no bar behind it, and turns solid once the page is scrolled. */
@@ -64,6 +64,7 @@ function ProfileHeader({ username, isOwn, onShare }: { username: string; isOwn: 
 }
 
 const TAB = "relative flex h-[4.25rem] flex-col items-center justify-center gap-1 text-muted-foreground";
+const TOP_LINK = "rounded-lg px-4 py-2 text-[15px] font-bold text-muted-foreground hover:text-foreground";
 const TAB_LABEL = "text-[11px] font-semibold leading-none";
 const TAB_ACTIVE = { className: "text-primary" };
 
@@ -185,11 +186,11 @@ export function AppShell({ children }: { children: ReactNode }) {
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label="Yan paneli aç" className="size-11 [&_svg]:size-7"><Menu className="size-7 text-foreground" strokeWidth={2.5} /></Button>
               </SheetTrigger>
-              <SheetContent side="left" aria-describedby={undefined} className="flex w-[min(25rem,80vw)] max-w-none flex-col gap-0 overflow-y-auto border-0 bg-sidebar p-0 pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-none">
+              <SheetContent side="left" aria-describedby={undefined} className="flex w-[min(19rem,74vw)] max-w-none flex-col gap-0 overflow-y-auto border-0 bg-sidebar p-0 pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-none">
                 <SheetTitle className="sr-only">MarkChat menüsü</SheetTitle>
                 <SidebarProfile onOpen={() => setPanelOpen(false)} />
                 <ApkDownload />
-                <SidebarMenu unread={unread} onOpen={() => setPanelOpen(false)} onSignOut={() => { setPanelOpen(false); void handleSignOut(); }} />
+                <SidebarMenu onOpen={() => setPanelOpen(false)} onSignOut={() => { setPanelOpen(false); void handleSignOut(); }} />
               </SheetContent>
             </Sheet>
           </div>
@@ -216,18 +217,24 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-6 lg:px-6 xl:grid-cols-[18rem_minmax(0,1fr)_17rem]">
+      {/* Desktop top panel: the phone's bottom-bar sections, as plain text. */}
+      <header className="sticky top-0 z-40 hidden bg-background shadow-tile lg:block">
+        <nav aria-label="Üst menü" className="mx-auto flex h-14 w-full max-w-7xl items-center gap-1 px-6">
+          <Link to="/akis" search={{ tab: "all", game: "" }} aria-label="MarkChat akış" className="mr-6"><Logo /></Link>
+          <Link to="/akis" search={{ tab: "all", game: "" }} className={TOP_LINK} activeProps={TAB_ACTIVE}>Akış</Link>
+          <Link to="/oyunlar" search={{ oyun: "tumu", sekme: "odalar" }} className={TOP_LINK} activeProps={TAB_ACTIVE}>Oyunlar</Link>
+          <button type="button" className={TOP_LINK} onClick={() => setCreating(true)}>Oluştur</button>
+          <Link to="/topluluk" className={TOP_LINK} activeProps={TAB_ACTIVE}>Topluluk</Link>
+          <Link to="/mesajlar" className={TOP_LINK} activeProps={TAB_ACTIVE}><span className="relative">Mesajlar<UnreadBadge count={unread} /></span></Link>
+        </nav>
+      </header>
+
+      <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-6 lg:px-6 xl:grid-cols-[15rem_minmax(0,1fr)_17rem]">
         {/* Desktop sidebar */}
-        <aside className="sticky top-0 hidden h-screen flex-col overflow-y-auto bg-sidebar py-4 lg:flex">
-          <Link to="/akis" aria-label="MarkChat akış" className="px-5 pb-4">
-            <Logo />
-          </Link>
+        <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] flex-col overflow-y-auto bg-sidebar py-4 lg:flex">
           <SidebarProfile />
           <ApkDownload />
-          <div className="px-5 pt-4">
-            <Button className="w-full rounded-full font-bold" onClick={() => setCreating(true)}><Plus />Oluştur</Button>
-          </div>
-          <SidebarMenu main unread={unread} alerts={alerts} onSignOut={() => void handleSignOut()} />
+          <SidebarMenu main alerts={alerts} onSignOut={() => void handleSignOut()} />
         </aside>
 
         <main className="min-w-0 px-4 pb-28 pt-5 lg:px-0 lg:pb-10 lg:pt-6">
@@ -256,7 +263,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {children}
         </main>
 
-        <aside className="sticky top-0 hidden h-screen space-y-4 overflow-y-auto py-6 xl:block">
+        <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] space-y-4 overflow-y-auto py-6 xl:block">
           <TrendingGames />
           <section className="panel p-5 text-sm">
             <h2 className="text-base font-bold">MarkChat'e hoş geldin</h2>
@@ -267,6 +274,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </aside>
       </div>
 
+      {me.is_guest ? null : <AccountLanguage userId={me.id} />}
       {/* The + button opens the create menu; posts are written from it, not on the feed. */}
       <CreateMenu open={creating} onOpenChange={setCreating} onPost={() => { setComposeMode("post"); setComposing(true); }} onVideo={() => { setComposeMode("video"); setComposing(true); }} />
       <Dialog open={composing} onOpenChange={setComposing}>

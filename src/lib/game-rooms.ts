@@ -43,6 +43,8 @@ export const ROOM_COPY: Record<RoomGame, { label: string; field: string; placeho
 
 /** Seats in a room's voice chat; the database enforces the same number. */
 export const VOICE_LIMIT = 5;
+/** Speakers in a group voice chat at once; the database enforces the same cap. */
+export const GROUP_VOICE_LIMIT = 8;
 /** A seat counts as taken while its speaker checked in within this many milliseconds. */
 export const VOICE_SEAT_TTL = 40_000;
 export const ROOM_MESSAGE_MAX = 500;
