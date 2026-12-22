@@ -45,12 +45,30 @@ sed -i "s|    <uses-permission android:name=\"android.permission.INTERNET\" />|&
 sed -i 's|android:name=".MainActivity"|android:name=".MainActivity"\n            android:screenOrientation="portrait"|' "$MANIFEST"
 grep -q RECORD_AUDIO "$MANIFEST" && grep -q screenOrientation "$MANIFEST"
 
-# App icon: the site's own icon in every density; drop the template's adaptive icon.
-rm -rf "$RES/mipmap-anydpi-v26"
+# App icon: the site's icon for old phones, and a padded, centred copy that newer
+# phones may cut into a circle or rounded square without clipping the mark.
+ICON_BG="#FF5833"
 for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
   rm -f "$RES/mipmap-$d/ic_launcher_foreground.png"
   cp "$REPO/public/icon-192.png" "$RES/mipmap-$d/ic_launcher.png"
   cp "$REPO/public/icon-192.png" "$RES/mipmap-$d/ic_launcher_round.png"
+done
+rm -f "$RES/drawable-v24/ic_launcher_foreground.xml" "$RES/drawable/ic_launcher_background.xml"
+cp "$REPO/android-app/icon-foreground.png" "$RES/mipmap-xxxhdpi/ic_launcher_foreground.png"
+cat > "$RES/values/ic_launcher_background.xml" <<XML
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">$ICON_BG</color>
+</resources>
+XML
+for n in ic_launcher ic_launcher_round; do
+cat > "$RES/mipmap-anydpi-v26/$n.xml" <<XML
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background"/>
+    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+</adaptive-icon>
+XML
 done
 
 # Opening screen and system bars in the app colour instead of the template splash.
