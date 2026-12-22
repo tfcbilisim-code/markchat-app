@@ -12,6 +12,12 @@ describe("APK download visibility", () => {
   it("hides it in an Android app wrapper", () => {
     expect(isInstalledApp(false, false, "android-app://live.markchat.app/")).toBe(true);
   });
+  it("hides it inside the MarkChat Android app", () => {
+    expect(isInstalledApp(false, false, "", "Mozilla/5.0 (Linux; Android 14) Chrome/130 Mobile MarkChatApp")).toBe(true);
+  });
+  it("keeps it for an ordinary Android browser", () => {
+    expect(isInstalledApp(false, false, "", "Mozilla/5.0 (Linux; Android 14) Chrome/130 Mobile")).toBe(false);
+  });
   it("hides it in an iOS home-screen app", () => {
     expect(isInstalledApp(false, true, "")).toBe(true);
   });

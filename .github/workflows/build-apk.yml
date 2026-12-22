@@ -1,62 +1,49 @@
 name: Android APK Derleyici
 
 on:
+  workflow_dispatch:
   push:
     branches: [ main ]
-  workflow_dispatch:
+    paths:
+      - 'android-app/**'
+      - '.github/workflows/build-apk.yml'
+      - 'public/icon-192.png'
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Depoyu Klonla
         uses: actions/checkout@v4
 
-      - name: Java 17 Kur
+      - name: Node Kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Java 21 Kur
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Android SDK Kur
         uses: android-actions/setup-android@v3
         with:
-          packages: 'platforms;android-34 build-tools;34.0.0'
+          packages: 'platforms;android-35 build-tools;35.0.0'
 
-      - name: İmza Anahtarı ve TWA Projesi Oluştur
-        run: |
-          keytool -genkeypair -v -keystore android.keystore -alias android -keyalg RSA -keysize 2048 -validity 10000 -storepass markchat123 -keypass markchat123 -dname "CN=MarkChat, OU=App, O=MarkChat, L=Izmir, S=Izmir, C=TR"
-          mkdir -p /tmp/twa-tools
-          cd /tmp/twa-tools
-          npm init -y
-          npm install @bubblewrap/core
-          node -e '
-          const { TwaManifest, TwaGenerator, ConsoleLog } = require("@bubblewrap/core");
-          (async () => {
-            const twaManifest = await TwaManifest.fromWebManifest("https://mark-chat.live/manifest.webmanifest");
-            twaManifest.packageId = "live.markchat.app";
-            twaManifest.maskableIconUrl = "https://mark-chat.live/icon-512.png";
-            twaManifest.signingKey = { path: "'"$GITHUB_WORKSPACE"'/android.keystore", alias: "android" };
-            const generator = new TwaGenerator();
-            await generator.createTwaProject("'"$GITHUB_WORKSPACE"'/twa-project", twaManifest, new ConsoleLog("gen"));
-            console.log("TWA Projesi basariyla olusturuldu!");
-          })();
-          '
-
-      - name: APK Derle ve İmzala
-        working-directory: twa-project
-        run: |
-          chmod +x gradlew
-          ./gradlew assembleRelease
-          APK_PATH=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
-          echo "Derlenen APK: $APK_PATH"
-          jarsigner -keystore ../android.keystore -storepass markchat123 -keypass markchat123 "$APK_PATH" android
-          $ANDROID_HOME/build-tools/34.0.0/apksigner sign --ks ../android.keystore --ks-key-alias android --ks-pass pass:markchat123 --key-pass pass:markchat123 "$APK_PATH" || true
-          cp "$APK_PATH" ../MarkChat.apk
+      - name: Uygulamayı Derle ve İmzala
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: bash android-app/build.sh
 
       - name: APK Dosyasını Kaydet
         uses: actions/upload-artifact@v4
         with:
           name: MarkChat-APK
           path: MarkChat.apk
+          if-no-files-found: error

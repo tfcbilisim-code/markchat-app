@@ -13,7 +13,7 @@ export function ApkDownload() {
 
   useEffect(() => {
     const mode = window.matchMedia("(display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui)");
-    const update = () => setVisible(!isInstalledApp(mode.matches, Reflect.get(navigator, "standalone") === true, document.referrer));
+    const update = () => setVisible(!isInstalledApp(mode.matches, Reflect.get(navigator, "standalone") === true, document.referrer, navigator.userAgent));
     update();
     mode.addEventListener("change", update);
     return () => mode.removeEventListener("change", update);

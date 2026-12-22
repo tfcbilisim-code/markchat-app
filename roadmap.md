@@ -3,6 +3,7 @@
 - [x] Remove the floating bubble, its settings switch and all ready-made profile-photo choices; preserve photo uploads and existing avatars.
 - [x] Phone gestures: pull-to-refresh, horizontal feed-tab swipes and supported-device touch feedback; two threshold tests and mobile browser checks passed. Real phone vibration not tested.
 - [x] User-supplied Android APK: public download with official logo on sign-in and side panels, hidden in installed app windows; real Android installation not tested.
+- [ ] Real Android app (own window, no browser bar) built by the GitHub "Android APK Derleyici" job from android-app/build.sh; waits on: first successful run on GitHub and a test on a real phone.
 - [x] Broadcasting removed (Ortak Yayın, Canlı tab, + menu entry; old links redirect); screen recording now survives navigation, the bubble starts/stops it, desktop always-on-top control window, on-device video editor (trim, speed, filter, caption, mute).
 - [x] Installable web app: manifest, home-screen icons and head tags (no offline mode); install on a real phone not exercised.
 - [x] LIVE logo on the sidebar Ortak Yayın row; + menu (Yayın, Ekran Kaydı, Gönderi, Minecraft, Roblox, Among Us); game rooms sharing a Minecraft address, Among Us code or Roblox map link; home tabs Herkes / Takip / Keşfet (mixed) / Canlı. A real LAN tunnel stays blocked (see the Bedrock bridge item).
