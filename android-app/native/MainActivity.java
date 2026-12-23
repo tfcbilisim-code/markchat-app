@@ -1,4 +1,4 @@
- package live.markchat.app;
+package live.markchat.app;
 
 import android.app.AlertDialog;
 import android.content.Intent;
@@ -27,7 +27,7 @@ public class MainActivity extends BridgeActivity {
         control.setMinimumWidth(0);
         control.setMinHeight(0);
         control.setMinimumHeight(0);
-        control.setAlpha(0.82f);
+        control.setAlpha(0.75f);
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(Color.rgb(255, 65, 29));
         bg.setCornerRadius(dp(99));
@@ -40,7 +40,7 @@ public class MainActivity extends BridgeActivity {
         addContentView(control, params);
         control.setOnClickListener(v -> new AlertDialog.Builder(this)
             .setTitle("Yüzen baloncuk")
-            .setMessage("MarkChat sohbet panelini oyunların ve ana ekranın üzerinde aç. Baloncuk sadece uygulamadan çıktığında görünür. İzin ekranından döndükten sonra Başlat'a tekrar dokun.")
+            .setMessage("MarkChat sohbet panelini oyunların ve ana ekranın üzerinde aç. Baloncuk sadece uygulamadan çıktığında görünür.")
             .setPositiveButton("Başlat", (d, w) -> startBubble())
             .setNeutralButton("Durdur", (d, w) -> stopService(new Intent(this, FloatingBubbleService.class)))
             .setNegativeButton("Vazgeç", null).show());
