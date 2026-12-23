@@ -10,6 +10,10 @@ export const SPLASH_GONE_AT = 3000;
 export function Splash() {
   const [phase, setPhase] = useState<"shown" | "fading" | "gone">("shown");
   useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("baloncuk") === "1") {
+      setPhase("gone");
+      return;
+    }
     const fade = window.setTimeout(() => setPhase("fading"), SPLASH_FADE_AT);
     const end = window.setTimeout(() => setPhase("gone"), SPLASH_GONE_AT);
     return () => { window.clearTimeout(fade); window.clearTimeout(end); };
