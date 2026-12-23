@@ -9,8 +9,6 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.hardware.display.DisplayManager;
 import android.hardware.display.VirtualDisplay;
-import android.media.Image;
-import android.media.ImageReader;
 import android.media.MediaRecorder;
 import android.media.projection.MediaProjection;
 import android.media.projection.MediaProjectionManager;
@@ -26,11 +24,10 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.OutputStream;
 import java.lang.ref.WeakReference;
-import java.nio.ByteBuffer;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
-/** User-started overlay with floating circular icon tabs, translucent card, screenshot and screen recording. */
+/** User-started overlay with floating circular icon tabs, translucent card and screen video recording. */
 public class FloatingBubbleService extends Service {
     private static final String CHANNEL = "markchat_bubble";
     private static final int NOTICE = 71;
@@ -53,7 +50,7 @@ public class FloatingBubbleService extends Service {
     private WindowManager.LayoutParams bubbleParams;
     private WindowManager.LayoutParams panelParams;
     private final int orange = Color.rgb(255, 65, 29);
-    private final int circleDark = 0xd6262a3a;
+    private final int circleDark = 0xcc1e2230;
     private final int recRed = Color.rgb(220, 38, 38);
     private String currentPath = "/mesajlar";
     private final List<CircleTab> circleTabs = new ArrayList<>();
@@ -61,7 +58,6 @@ public class FloatingBubbleService extends Service {
     private MediaProjection projection;
     private VirtualDisplay virtualDisplay;
     private MediaRecorder recorder;
-    private ImageReader imageReader;
     private File pendingVideoFile;
     private boolean recording = false;
     private ImageView recordButton;
@@ -99,8 +95,8 @@ public class FloatingBubbleService extends Service {
             Intent data = Build.VERSION.SDK_INT >= 33
                     ? intent.getParcelableExtra("data", Intent.class)
                     : intent.getParcelableExtra("data");
-            if (data != null) {
-                startCapture(mode, code, data);
+            if (data != null && "record".equals(mode)) {
+                startCapture(code, data);
             }
         }
         return START_NOT_STICKY;
@@ -277,25 +273,11 @@ public class FloatingBubbleService extends Service {
             Rect b = getBounds();
             float w = b.width(), h = b.height();
             float sw = Math.max(2f, w * 0.09f);
-            p.setColor(Color.argb(235, 255, 255, 255));
+            p.setColor(Color.argb(238, 255, 255, 255));
             p.setStrokeCap(Paint.Cap.ROUND);
             p.setStrokeJoin(Paint.Join.ROUND);
 
             switch (kind) {
-                case "settings": {
-                    p.setStyle(Paint.Style.STROKE);
-                    p.setStrokeWidth(sw);
-                    c.drawCircle(w * 0.5f, h * 0.5f, w * 0.24f, p);
-                    for (int i = 0; i < 8; i++) {
-                        double a = i * Math.PI / 4.0;
-                        float x1 = (float) (w * 0.5f + Math.cos(a) * w * 0.30f);
-                        float y1 = (float) (h * 0.5f + Math.sin(a) * h * 0.30f);
-                        float x2 = (float) (w * 0.5f + Math.cos(a) * w * 0.43f);
-                        float y2 = (float) (h * 0.5f + Math.sin(a) * h * 0.43f);
-                        c.drawLine(x1, y1, x2, y2, p);
-                    }
-                    break;
-                }
                 case "record": {
                     p.setStyle(Paint.Style.FILL);
                     c.drawRoundRect(new RectF(w * 0.10f, h * 0.26f, w * 0.66f, h * 0.74f), w * 0.12f, h * 0.12f, p);
@@ -306,15 +288,6 @@ public class FloatingBubbleService extends Service {
                     tri.lineTo(w * 0.68f, h * 0.58f);
                     tri.close();
                     c.drawPath(tri, p);
-                    break;
-                }
-                case "screenshot": {
-                    p.setStyle(Paint.Style.STROKE);
-                    p.setStrokeWidth(sw);
-                    c.drawRoundRect(new RectF(w * 0.10f, h * 0.26f, w * 0.90f, h * 0.78f), w * 0.12f, h * 0.12f, p);
-                    c.drawCircle(w * 0.50f, h * 0.52f, w * 0.14f, p);
-                    p.setStyle(Paint.Style.FILL);
-                    c.drawRoundRect(new RectF(w * 0.34f, h * 0.17f, w * 0.66f, h * 0.27f), w * 0.05f, h * 0.05f, p);
                     break;
                 }
                 case "rooms": {
@@ -386,10 +359,18 @@ public class FloatingBubbleService extends Service {
     private void injectOverlayCss(WebView view) {
         String js = "(function(){var id='mc-overlay-css';if(!document.getElementById(id)){"
                 + "var s=document.createElement('style');s.id=id;"
-                + "s.textContent='[data-testid=\"splash\"],header,nav[aria-label=\"Alt menü\"],nav[aria-label=\"Üst menü\"],aside{display:none!important;}"
-                + "html,body,main,#root,[data-radix-popper-content-wrapper]{background:transparent!important;background-color:transparent!important;}"
+                + "s.textContent=':root,html,body,main,#root,[data-theme],[data-radix-popper-content-wrapper]{'
+                + "--background:transparent!important;"
+                + "--card:rgba(20,23,34,0.34)!important;"
+                + "--secondary:rgba(255,255,255,0.12)!important;"
+                + "--muted:rgba(255,255,255,0.08)!important;"
+                + "--popover:rgba(20,23,34,0.82)!important;"
+                + "--sidebar:transparent!important;"
+                + "background:transparent!important;"
+                + "background-color:transparent!important;}"
+                + "[data-testid=\"splash\"],header,nav[aria-label=\"Alt menü\"],nav[aria-label=\"Üst menü\"],aside{display:none!important;}"
                 + "body{padding-top:0!important;padding-bottom:6px!important;}"
-                + "main{padding-top:4px!important;padding-bottom:8px!important;}';"
+                + "main{padding-top:4px!important;padding-bottom:8px!important;background:transparent!important;}';"
                 + "document.head.appendChild(s);}})();";
         view.evaluateJavascript(js, null);
     }
@@ -406,7 +387,7 @@ public class FloatingBubbleService extends Service {
 
         // Boş alana dokununca panel kapanır
         panelRoot = new FrameLayout(this);
-        panelRoot.setBackgroundColor(0x22000000);
+        panelRoot.setBackgroundColor(0x14000000);
         panelRoot.setOnClickListener(v -> closePanel());
 
         int totalW = Math.max(dp(300), width() - dp(20));
@@ -417,7 +398,7 @@ public class FloatingBubbleService extends Service {
         container.setGravity(Gravity.CENTER_HORIZONTAL);
         container.setOnClickListener(v -> {});
 
-        // Üstte yüzen ayrı yuvarlak ikonlar (2. fotoğraftaki düzen)
+        // Üstte 6 yuvarlak ikon: Ekran kaydı + 5 sekme (Ayarlar ve ekran fotoğrafı kaldırıldı)
         HorizontalScrollView topScroll = new HorizontalScrollView(this);
         topScroll.setHorizontalScrollBarEnabled(false);
         LinearLayout topRow = new LinearLayout(this);
@@ -425,20 +406,12 @@ public class FloatingBubbleService extends Service {
         topRow.setGravity(Gravity.CENTER_VERTICAL);
         topRow.setPadding(dp(4), dp(2), dp(4), dp(2));
 
-        addCircleTab(topRow, "Ayarlar", "settings", "/ayarlar");
-
         recordButton = makeCircleButton(recording ? "Kaydı durdur" : "Ekran kaydı", "record", this::toggleRecording);
         LinearLayout.LayoutParams recLp = new LinearLayout.LayoutParams(dp(42), dp(42));
         recLp.leftMargin = dp(4);
         recLp.rightMargin = dp(4);
         topRow.addView(recordButton, recLp);
         updateRecordButton();
-
-        ImageView shotButton = makeCircleButton("Ekran fotoğrafı", "screenshot", () -> requestCapture("screenshot"));
-        LinearLayout.LayoutParams shotLp = new LinearLayout.LayoutParams(dp(42), dp(42));
-        shotLp.leftMargin = dp(4);
-        shotLp.rightMargin = dp(4);
-        topRow.addView(shotButton, shotLp);
 
         addCircleTab(topRow, "Canlı oyun odaları", "rooms", "/oyun-odalari");
         addCircleTab(topRow, "Oyun sohbeti", "gamechat", "/oyunlar?sekme=sohbet");
@@ -451,13 +424,14 @@ public class FloatingBubbleService extends Service {
         topLp.bottomMargin = dp(8);
         container.addView(topScroll, topLp);
 
-        // Tek, köşeleri yuvarlak ve yarı saydam kart (– ve × tuşları yok)
+        // Tek, köşeleri yuvarlak ve şeffaf kart
         FrameLayout card = new FrameLayout(this);
-        card.setBackground(cardSurface(0x88181b26, 20, 0x2bffffff));
+        card.setBackground(cardSurface(0x55181b26, 20, 0x33ffffff));
         card.setClipToOutline(true);
 
         web = new WebView(this);
         web.setBackgroundColor(Color.TRANSPARENT);
+        web.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         WebSettings settings = web.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -510,19 +484,15 @@ public class FloatingBubbleService extends Service {
         if (recording) {
             stopRecording();
         } else {
-            requestCapture("record");
+            closePanel();
+            Intent i = new Intent(this, CapturePermissionActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            i.putExtra("mode", "record");
+            startActivity(i);
         }
     }
 
-    private void requestCapture(String mode) {
-        closePanel();
-        Intent i = new Intent(this, CapturePermissionActivity.class);
-        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        i.putExtra("mode", mode);
-        startActivity(i);
-    }
-
-    private void startCapture(String mode, int resultCode, Intent data) {
+    private void startCapture(int resultCode, Intent data) {
         ensureForeground(true);
         MediaProjectionManager mpm = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
         if (mpm == null) return;
@@ -537,12 +507,7 @@ public class FloatingBubbleService extends Service {
                 });
             }
         }, MAIN);
-
-        if ("record".equals(mode)) {
-            MAIN.postDelayed(this::beginVideoRecording, 250);
-        } else {
-            MAIN.postDelayed(this::takeScreenshot, 250);
-        }
+        MAIN.postDelayed(this::beginVideoRecording, 250);
     }
 
     private void beginVideoRecording() {
@@ -634,80 +599,8 @@ public class FloatingBubbleService extends Service {
         }).start();
     }
 
-    private void takeScreenshot() {
-        try {
-            DisplayMetrics dm = getResources().getDisplayMetrics();
-            int w = width();
-            int h = height();
-            imageReader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2);
-            virtualDisplay = projection.createVirtualDisplay(
-                    "MarkChatShot", w, h, dm.densityDpi,
-                    DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
-                    imageReader.getSurface(), null, MAIN);
-            imageReader.setOnImageAvailableListener(reader -> {
-                Image img = null;
-                try {
-                    img = reader.acquireLatestImage();
-                    if (img == null) return;
-                    reader.setOnImageAvailableListener(null, null);
-                    Image.Plane plane = img.getPlanes()[0];
-                    ByteBuffer buffer = plane.getBuffer();
-                    int pixelStride = plane.getPixelStride();
-                    int rowStride = plane.getRowStride();
-                    int rowPadding = rowStride - pixelStride * w;
-                    Bitmap full = Bitmap.createBitmap(w + rowPadding / pixelStride, h, Bitmap.Config.ARGB_8888);
-                    full.copyPixelsFromBuffer(buffer);
-                    Bitmap cropped = Bitmap.createBitmap(full, 0, 0, w, h);
-                    full.recycle();
-                    saveImageToGallery(cropped);
-                } catch (Exception e) {
-                    Toast.makeText(this, "Ekran fotoğrafı alınamadı.", Toast.LENGTH_SHORT).show();
-                } finally {
-                    if (img != null) img.close();
-                    releaseProjection();
-                    ensureForeground(false);
-                }
-            }, MAIN);
-        } catch (Exception e) {
-            Toast.makeText(this, "Ekran fotoğrafı alınamadı.", Toast.LENGTH_SHORT).show();
-            releaseProjection();
-            ensureForeground(false);
-        }
-    }
-
-    private void saveImageToGallery(Bitmap bmp) {
-        new Thread(() -> {
-            try {
-                String name = "MarkChat_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".png";
-                ContentValues values = new ContentValues();
-                values.put(MediaStore.Images.Media.DISPLAY_NAME, name);
-                values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
-                if (Build.VERSION.SDK_INT >= 29) {
-                    values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/MarkChat");
-                    values.put(MediaStore.Images.Media.IS_PENDING, 1);
-                }
-                Uri uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
-                if (uri == null) return;
-                try (OutputStream out = getContentResolver().openOutputStream(uri)) {
-                    bmp.compress(Bitmap.CompressFormat.PNG, 100, out);
-                }
-                if (Build.VERSION.SDK_INT >= 29) {
-                    values.clear();
-                    values.put(MediaStore.Images.Media.IS_PENDING, 0);
-                    getContentResolver().update(uri, values, null, null);
-                }
-                MAIN.post(() -> Toast.makeText(this, "Ekran fotoğrafı galeriye kaydedildi.", Toast.LENGTH_SHORT).show());
-            } catch (Exception e) {
-                MAIN.post(() -> Toast.makeText(this, "Fotoğraf kaydedilemedi.", Toast.LENGTH_SHORT).show());
-            } finally {
-                bmp.recycle();
-            }
-        }).start();
-    }
-
     private void releaseProjection() {
         if (virtualDisplay != null) { virtualDisplay.release(); virtualDisplay = null; }
-        if (imageReader != null) { imageReader.close(); imageReader = null; }
         if (projection != null) { projection.stop(); projection = null; }
     }
 
