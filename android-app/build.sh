@@ -62,6 +62,42 @@ ET.register_namespace('android', ns)
 path = Path('android/app/src/main/AndroidManifest.xml')
 tree = ET.parse(path)
 root = tree.getroot()
+for permission in ('SYSTEM_ALERT_WINDOW', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_SPECIAL_USE', 'FOREGROUND_SERVICE_MEDIA_PROJECTION'):
+    ET.SubElement(root, 'uses-permission', {f'{{{ns}}}name': 'android.permission.' + permission})
+ET.SubElement(root, 'uses-permission', {f'{{{ns}}}name': 'android.permission.WRITE_EXTERNAL_STORAGE', f'{{{ns}}}maxSdkVersion': '28'})
+app = root.find('application')
+service = ET.SubElement(app, 'service', {
+    f'{{{ns}}}name': '.FloatingBubbleService', f'{{{ns}}}exported': 'false',
+    f'{{{ns}}}foregroundServiceType': 'specialUse|mediaProjection'})
+ET.SubElement(service, 'property', {f'{{{ns}}}name': 'android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE',
+    f'{{{ns}}}value': 'User-started draggable overlay providing MarkChat chats and screen capture over games; stopped by the user from panel or notification'})
+ET.SubElement(app, 'activity', {
+    f'{{{ns}}}name': '.CapturePermissionActivity',
+    f'{{{ns}}}exported': 'false',
+    f'{{{ns}}}theme': '@android:style/Theme.Translucent.NoTitleBar',
+    f'{{{ns}}}excludeFromRecents': 'true'})
+tree.write(path, encoding='utf-8', xml_declaration=True)
+gradle = Path('android/app/build.gradle')
+with gradle.open('a') as f:
+    f.write('\nandroid { buildFeatures { buildConfig true }\n defaultConfig { buildConfigField "String", "MARKCHAT_SITE_URL", \'"' + url + '"\' } }\n')
+PY
+
+mkdir -p android/app/src/main/java/live/markchat/app
+cp "$REPO"/android-app/native/*.java android/app/src/main/java/live/markchat/app/
+export SITE_URL
+python3 - <<'PY'
+import os
+import xml.etree.ElementTree as ET
+from pathlib import Path
+from urllib.parse import urlparse
+url = os.environ['SITE_URL'].rstrip('/')
+if urlparse(url).scheme != 'https' or not urlparse(url).netloc or '"' in url or '\\' in url:
+    raise SystemExit('SITE_URL must be a safe https origin')
+ns = 'http://schemas.android.com/apk/res/android'
+ET.register_namespace('android', ns)
+path = Path('android/app/src/main/AndroidManifest.xml')
+tree = ET.parse(path)
+root = tree.getroot()
 for permission in ('SYSTEM_ALERT_WINDOW', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_SPECIAL_USE'):
     ET.SubElement(root, 'uses-permission', {f'{{{ns}}}name': 'android.permission.' + permission})
 service = ET.SubElement(root.find('application'), 'service', {
