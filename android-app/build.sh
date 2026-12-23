@@ -81,10 +81,6 @@ gradle = Path('android/app/build.gradle')
 with gradle.open('a') as f:
     f.write('\nandroid { buildFeatures { buildConfig true }\n defaultConfig { buildConfigField "String", "MARKCHAT_SITE_URL", \'"' + url + '"\' } }\n')
 
-PY mkdir -p android/app/src/main/java/live/markchat/app
-gradle = Path('android/app/build.gradle')
-with gradle.open('a') as f:
-    f.write('\nandroid { buildFeatures { buildConfig true }\n defaultConfig { buildConfigField "String", "MARKCHAT_SITE_URL", \'"' + url + '"\' } }\n')
 PY
 
 mkdir -p "$RES/drawable"
