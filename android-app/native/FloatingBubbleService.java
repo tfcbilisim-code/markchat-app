@@ -31,7 +31,7 @@ import java.nio.ByteBuffer;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
-/** User-started overlay with 3-part translucent layout, working screenshot and screen recording. */
+/** User-started overlay with left tools, translucent center panel, screenshot and screen recording. */
 public class FloatingBubbleService extends Service {
     private static final String CHANNEL = "markchat_bubble";
     private static final int NOTICE = 71;
@@ -284,34 +284,6 @@ public class FloatingBubbleService extends Service {
         return item;
     }
 
-    private View makeRightItem(String label, Runnable action) {
-        LinearLayout item = new LinearLayout(this);
-        item.setOrientation(LinearLayout.VERTICAL);
-        item.setGravity(Gravity.CENTER_HORIZONTAL);
-        item.setPadding(dp(4), dp(6), dp(4), dp(6));
-
-        ImageView iv = new ImageView(this);
-        iv.setImageResource(R.mipmap.ic_launcher);
-        iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        iv.setBackground(surface(orange, 100));
-        iv.setClipToOutline(true);
-        item.addView(iv, new LinearLayout.LayoutParams(dp(40), dp(40)));
-
-        TextView tv = new TextView(this);
-        tv.setText(label);
-        tv.setTextSize(10);
-        tv.setTextColor(Color.WHITE);
-        tv.setSingleLine(true);
-        tv.setEllipsize(TextUtils.TruncateAt.END);
-        tv.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, -2);
-        tp.topMargin = dp(3);
-        item.addView(tv, tp);
-
-        item.setOnClickListener(v -> action.run());
-        return item;
-    }
-
     private Drawable roomIcon() {
         return new Drawable() {
             final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -401,7 +373,7 @@ public class FloatingBubbleService extends Service {
         bubble.setVisibility(View.GONE);
         tabItems.clear();
 
-        // Fullscreen transparent scrim: tapping empty area outside the 3 floating cards closes panel
+        // Boş alana dokununca panel kapanır
         panelRoot = new FrameLayout(this);
         panelRoot.setBackgroundColor(0x33000000);
         panelRoot.setOnClickListener(v -> closePanel());
@@ -412,9 +384,9 @@ public class FloatingBubbleService extends Service {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setOnClickListener(v -> {}); // keep clicks inside the panel open
+        row.setOnClickListener(v -> {});
 
-        // 1) Left separate translucent pill bar
+        // Sol araç çubuğu
         ScrollView leftScroll = new ScrollView(this);
         leftScroll.setVerticalScrollBarEnabled(false);
         leftScroll.setBackground(surface(0xd91e2130, 18));
@@ -430,7 +402,7 @@ public class FloatingBubbleService extends Service {
         leftLp.rightMargin = dp(8);
         row.addView(leftScroll, leftLp);
 
-        // 2) Center separate translucent rounded card (NO – or × buttons)
+        // Orta yarı saydam panel (– ve × tuşları yok)
         LinearLayout center = new LinearLayout(this);
         center.setOrientation(LinearLayout.VERTICAL);
         center.setBackground(surface(0xb81e2130, 18));
@@ -477,30 +449,6 @@ public class FloatingBubbleService extends Service {
         });
         center.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
         row.addView(center, new LinearLayout.LayoutParams(0, -1, 1));
-
-        // 3) Right separate translucent pill bar (shuffled shortcuts)
-        ScrollView rightScroll = new ScrollView(this);
-        rightScroll.setVerticalScrollBarEnabled(false);
-        rightScroll.setBackground(surface(0xd91e2130, 18));
-        LinearLayout right = new LinearLayout(this);
-        right.setOrientation(LinearLayout.VERTICAL);
-        right.setGravity(Gravity.CENTER_HORIZONTAL);
-        right.setPadding(dp(2), dp(8), dp(2), dp(8));
-
-        List<String[]> shortcuts = new ArrayList<>();
-        shortcuts.add(new String[]{"Sohbet", "/mesajlar?tur=arkadaslar"});
-        shortcuts.add(new String[]{"Topluluk", "/mesajlar?tur=topluluklar"});
-        shortcuts.add(new String[]{"Grup", "/mesajlar?tur=gruplar"});
-        shortcuts.add(new String[]{"Oyun", "/oyunlar?sekme=sohbet"});
-        Collections.shuffle(shortcuts);
-        for (String[] sc : shortcuts) {
-            final String path = sc[1];
-            right.addView(makeRightItem(sc[0], () -> load(path)));
-        }
-        rightScroll.addView(right);
-        LinearLayout.LayoutParams rightLp = new LinearLayout.LayoutParams(dp(64), -1);
-        rightLp.leftMargin = dp(8);
-        row.addView(rightScroll, rightLp);
 
         FrameLayout.LayoutParams rowLp = new FrameLayout.LayoutParams(totalW, totalH, Gravity.CENTER);
         panelRoot.addView(row, rowLp);
