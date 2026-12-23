@@ -18,7 +18,6 @@ import android.net.Uri;
 import android.os.*;
 import android.provider.MediaStore;
 import android.provider.Settings;
-import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.view.*;
 import android.webkit.*;
@@ -31,7 +30,7 @@ import java.nio.ByteBuffer;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
-/** User-started overlay with left tools, translucent center panel, screenshot and screen recording. */
+/** User-started overlay with floating circular icon tabs, translucent card, screenshot and screen recording. */
 public class FloatingBubbleService extends Service {
     private static final String CHANNEL = "markchat_bubble";
     private static final int NOTICE = 71;
@@ -54,8 +53,10 @@ public class FloatingBubbleService extends Service {
     private WindowManager.LayoutParams bubbleParams;
     private WindowManager.LayoutParams panelParams;
     private final int orange = Color.rgb(255, 65, 29);
-    private String currentPath = "/oyun-odalari";
-    private final List<TabItem> tabItems = new ArrayList<>();
+    private final int circleDark = 0xd6262a3a;
+    private final int recRed = Color.rgb(220, 38, 38);
+    private String currentPath = "/mesajlar";
+    private final List<CircleTab> circleTabs = new ArrayList<>();
 
     private MediaProjection projection;
     private VirtualDisplay virtualDisplay;
@@ -63,14 +64,14 @@ public class FloatingBubbleService extends Service {
     private ImageReader imageReader;
     private File pendingVideoFile;
     private boolean recording = false;
-    private TextView recordLabel;
+    private ImageView recordButton;
 
-    private static class TabItem {
+    private static class CircleTab {
         final String path;
-        final TextView label;
-        final View underline;
-        TabItem(String path, TextView label, View underline) {
-            this.path = path; this.label = label; this.underline = underline;
+        final ImageView button;
+        CircleTab(String path, ImageView button) {
+            this.path = path;
+            this.button = button;
         }
     }
 
@@ -169,6 +170,14 @@ public class FloatingBubbleService extends Service {
         return d;
     }
 
+    private GradientDrawable cardSurface(int color, int radius, int strokeColor) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(dp(radius));
+        d.setStroke(dp(1), strokeColor);
+        return d;
+    }
+
     private WindowManager.LayoutParams layout(int w, int h, int flags) {
         int type = Build.VERSION.SDK_INT >= 26
                 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
@@ -186,9 +195,9 @@ public class FloatingBubbleService extends Service {
         bubble.setContentDescription("MarkChat panelini aç");
         bubble.setBackground(surface(orange, 100));
         bubble.setClipToOutline(true);
-        bubble.setAlpha(0.78f);
+        bubble.setAlpha(0.82f);
         if (appVisible) bubble.setVisibility(View.GONE);
-        int size = dp(52);
+        int size = dp(50);
         bubbleParams = layout(size, size, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
         bubbleParams.x = OverlayPosition.edge(width(), width(), size);
         bubbleParams.y = OverlayPosition.clamp(dp(160), height(), size);
@@ -225,200 +234,227 @@ public class FloatingBubbleService extends Service {
         windows.addView(bubble, bubbleParams);
     }
 
-    private View makeTopTab(String title, String path) {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setGravity(Gravity.CENTER_HORIZONTAL);
-        box.setPadding(dp(10), dp(6), dp(10), dp(2));
+    private ImageView makeCircleButton(String description, String iconKind, Runnable onClick) {
+        ImageView iv = new ImageView(this);
+        iv.setContentDescription(description);
+        iv.setBackground(surface(circleDark, 100));
+        iv.setImageDrawable(new VectorIcon(iconKind));
+        int pad = dp(10);
+        iv.setPadding(pad, pad, pad, pad);
+        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        iv.setOnClickListener(v -> onClick.run());
+        return iv;
+    }
 
-        TextView tv = new TextView(this);
-        tv.setText(title);
-        tv.setTextSize(13);
-        tv.setTypeface(null, Typeface.BOLD);
-        tv.setSingleLine(true);
-        tv.setTextColor(Color.argb(200, 255, 255, 255));
-        box.addView(tv);
-
-        View line = new View(this);
-        line.setBackground(surface(orange, 2));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, dp(3));
-        lp.topMargin = dp(4);
-        box.addView(line, lp);
-
-        tabItems.add(new TabItem(path, tv, line));
-        box.setOnClickListener(v -> load(path));
-        return box;
+    private void addCircleTab(LinearLayout row, String description, String iconKind, String path) {
+        ImageView btn = makeCircleButton(description, iconKind, () -> load(path));
+        circleTabs.add(new CircleTab(path, btn));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(42), dp(42));
+        lp.leftMargin = dp(4);
+        lp.rightMargin = dp(4);
+        row.addView(btn, lp);
     }
 
     private void updateActiveTab() {
-        for (TabItem t : tabItems) {
+        for (CircleTab t : circleTabs) {
             boolean activeTab = t.path.equals(currentPath);
-            t.label.setTextColor(activeTab ? Color.WHITE : Color.argb(175, 255, 255, 255));
-            t.underline.setVisibility(activeTab ? View.VISIBLE : View.INVISIBLE);
+            t.button.setBackground(activeTab ? cardSurface(orange, 100, 0x88ffffff) : surface(circleDark, 100));
         }
     }
 
-    private View makeActionIcon(String label, Drawable icon, boolean isRecord, Runnable action) {
-        LinearLayout item = new LinearLayout(this);
-        item.setOrientation(LinearLayout.VERTICAL);
-        item.setGravity(Gravity.CENTER_HORIZONTAL);
-        item.setPadding(dp(4), dp(8), dp(4), dp(8));
-
-        ImageView iv = new ImageView(this);
-        iv.setImageDrawable(icon);
-        item.addView(iv, new LinearLayout.LayoutParams(dp(40), dp(40)));
-
-        TextView tv = new TextView(this);
-        tv.setText(label);
-        tv.setTextSize(10);
-        tv.setTextColor(Color.WHITE);
-        tv.setSingleLine(true);
-        tv.setEllipsize(TextUtils.TruncateAt.END);
-        tv.setGravity(Gravity.CENTER);
-        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, -2);
-        tp.topMargin = dp(3);
-        item.addView(tv, tp);
-        if (isRecord) recordLabel = tv;
-
-        item.setOnClickListener(v -> action.run());
-        return item;
+    private void updateRecordButton() {
+        if (recordButton != null) {
+            recordButton.setBackground(surface(recording ? recRed : circleDark, 100));
+        }
     }
 
-    private Drawable roomIcon() {
-        return new Drawable() {
-            final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-            @Override public void draw(Canvas c) {
-                Rect b = getBounds();
-                float w = b.width(), h = b.height();
-                p.setStyle(Paint.Style.FILL);
-                p.setColor(Color.rgb(92, 42, 168));
-                c.drawRoundRect(new RectF(w * 0.08f, h * 0.14f, w * 0.92f, h * 0.86f), w * 0.24f, h * 0.24f, p);
-                p.setStyle(Paint.Style.STROKE);
-                p.setStrokeWidth(w * 0.06f);
-                p.setColor(Color.rgb(255, 86, 56));
-                c.drawArc(new RectF(w * 0.14f, h * 0.08f, w * 0.86f, h * 0.84f), 180, 180, false, p);
-                p.setStyle(Paint.Style.FILL);
-                p.setColor(Color.WHITE);
-                c.drawRoundRect(new RectF(w * 0.26f, h * 0.42f, w * 0.74f, h * 0.70f), w * 0.12f, h * 0.12f, p);
-                p.setColor(Color.rgb(92, 42, 168));
-                c.drawCircle(w * 0.41f, h * 0.56f, w * 0.06f, p);
-                c.drawCircle(w * 0.59f, h * 0.56f, w * 0.06f, p);
-            }
-            @Override public void setAlpha(int a) {}
-            @Override public void setColorFilter(ColorFilter cf) {}
-            @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
-        };
-    }
+    private class VectorIcon extends Drawable {
+        final String kind;
+        final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+        VectorIcon(String kind) { this.kind = kind; }
 
-    private Drawable recordIcon() {
-        return new Drawable() {
-            final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-            @Override public void draw(Canvas c) {
-                Rect b = getBounds();
-                float w = b.width(), h = b.height();
-                p.setStyle(Paint.Style.FILL);
-                p.setColor(Color.rgb(218, 36, 36));
-                c.drawRoundRect(new RectF(w * 0.10f, h * 0.20f, w * 0.70f, h * 0.80f), w * 0.16f, h * 0.16f, p);
-                Path tri = new Path();
-                tri.moveTo(w * 0.68f, h * 0.40f);
-                tri.lineTo(w * 0.92f, h * 0.26f);
-                tri.lineTo(w * 0.92f, h * 0.74f);
-                tri.lineTo(w * 0.68f, h * 0.60f);
-                tri.close();
-                c.drawPath(tri, p);
-                p.setColor(Color.WHITE);
-                c.drawCircle(w * 0.40f, h * 0.50f, w * 0.12f, p);
-            }
-            @Override public void setAlpha(int a) {}
-            @Override public void setColorFilter(ColorFilter cf) {}
-            @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
-        };
-    }
+        @Override public void draw(Canvas c) {
+            Rect b = getBounds();
+            float w = b.width(), h = b.height();
+            float sw = Math.max(2f, w * 0.09f);
+            p.setColor(Color.argb(235, 255, 255, 255));
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setStrokeJoin(Paint.Join.ROUND);
 
-    private Drawable screenshotIcon() {
-        return new Drawable() {
-            final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-            @Override public void draw(Canvas c) {
-                Rect b = getBounds();
-                float w = b.width(), h = b.height();
-                p.setStyle(Paint.Style.FILL);
-                p.setColor(Color.rgb(235, 238, 244));
-                c.drawRoundRect(new RectF(w * 0.08f, h * 0.16f, w * 0.92f, h * 0.82f), w * 0.14f, h * 0.14f, p);
-                p.setColor(Color.rgb(92, 98, 114));
-                c.drawRoundRect(new RectF(w * 0.16f, h * 0.26f, w * 0.84f, h * 0.72f), w * 0.08f, h * 0.08f, p);
-                p.setColor(Color.rgb(225, 48, 48));
-                c.drawCircle(w * 0.72f, h * 0.72f, w * 0.16f, p);
-                p.setColor(Color.WHITE);
-                c.drawCircle(w * 0.72f, h * 0.72f, w * 0.06f, p);
+            switch (kind) {
+                case "settings": {
+                    p.setStyle(Paint.Style.STROKE);
+                    p.setStrokeWidth(sw);
+                    c.drawCircle(w * 0.5f, h * 0.5f, w * 0.24f, p);
+                    for (int i = 0; i < 8; i++) {
+                        double a = i * Math.PI / 4.0;
+                        float x1 = (float) (w * 0.5f + Math.cos(a) * w * 0.30f);
+                        float y1 = (float) (h * 0.5f + Math.sin(a) * h * 0.30f);
+                        float x2 = (float) (w * 0.5f + Math.cos(a) * w * 0.43f);
+                        float y2 = (float) (h * 0.5f + Math.sin(a) * h * 0.43f);
+                        c.drawLine(x1, y1, x2, y2, p);
+                    }
+                    break;
+                }
+                case "record": {
+                    p.setStyle(Paint.Style.FILL);
+                    c.drawRoundRect(new RectF(w * 0.10f, h * 0.26f, w * 0.66f, h * 0.74f), w * 0.12f, h * 0.12f, p);
+                    Path tri = new Path();
+                    tri.moveTo(w * 0.68f, h * 0.42f);
+                    tri.lineTo(w * 0.90f, h * 0.28f);
+                    tri.lineTo(w * 0.90f, h * 0.72f);
+                    tri.lineTo(w * 0.68f, h * 0.58f);
+                    tri.close();
+                    c.drawPath(tri, p);
+                    break;
+                }
+                case "screenshot": {
+                    p.setStyle(Paint.Style.STROKE);
+                    p.setStrokeWidth(sw);
+                    c.drawRoundRect(new RectF(w * 0.10f, h * 0.26f, w * 0.90f, h * 0.78f), w * 0.12f, h * 0.12f, p);
+                    c.drawCircle(w * 0.50f, h * 0.52f, w * 0.14f, p);
+                    p.setStyle(Paint.Style.FILL);
+                    c.drawRoundRect(new RectF(w * 0.34f, h * 0.17f, w * 0.66f, h * 0.27f), w * 0.05f, h * 0.05f, p);
+                    break;
+                }
+                case "rooms": {
+                    p.setStyle(Paint.Style.STROKE);
+                    p.setStrokeWidth(sw);
+                    c.drawRoundRect(new RectF(w * 0.12f, h * 0.28f, w * 0.88f, h * 0.74f), w * 0.22f, h * 0.22f, p);
+                    c.drawLine(w * 0.28f, h * 0.51f, w * 0.44f, h * 0.51f, p);
+                    c.drawLine(w * 0.36f, h * 0.43f, w * 0.36f, h * 0.59f, p);
+                    p.setStyle(Paint.Style.FILL);
+                    c.drawCircle(w * 0.64f, h * 0.47f, w * 0.05f, p);
+                    c.drawCircle(w * 0.72f, h * 0.55f, w * 0.05f, p);
+                    break;
+                }
+                case "gamechat": {
+                    p.setStyle(Paint.Style.STROKE);
+                    p.setStrokeWidth(sw);
+                    c.drawRoundRect(new RectF(w * 0.10f, h * 0.18f, w * 0.70f, h * 0.60f), w * 0.12f, h * 0.12f, p);
+                    c.drawRoundRect(new RectF(w * 0.30f, h * 0.44f, w * 0.90f, h * 0.82f), w * 0.12f, h * 0.12f, p);
+                    break;
+                }
+                case "chat": {
+                    p.setStyle(Paint.Style.FILL);
+                    c.drawRoundRect(new RectF(w * 0.12f, h * 0.18f, w * 0.88f, h * 0.70f), w * 0.16f, h * 0.16f, p);
+                    Path tail = new Path();
+                    tail.moveTo(w * 0.28f, h * 0.68f);
+                    tail.lineTo(w * 0.22f, h * 0.88f);
+                    tail.lineTo(w * 0.48f, h * 0.68f);
+                    tail.close();
+                    c.drawPath(tail, p);
+                    p.setColor(circleDark);
+                    c.drawCircle(w * 0.35f, h * 0.44f, w * 0.05f, p);
+                    c.drawCircle(w * 0.50f, h * 0.44f, w * 0.05f, p);
+                    c.drawCircle(w * 0.65f, h * 0.44f, w * 0.05f, p);
+                    break;
+                }
+                case "bell": {
+                    p.setStyle(Paint.Style.STROKE);
+                    p.setStrokeWidth(sw);
+                    Path bell = new Path();
+                    bell.moveTo(w * 0.22f, h * 0.66f);
+                    bell.lineTo(w * 0.26f, h * 0.42f);
+                    bell.quadTo(w * 0.50f, h * 0.10f, w * 0.74f, h * 0.42f);
+                    bell.lineTo(w * 0.78f, h * 0.66f);
+                    bell.close();
+                    c.drawPath(bell, p);
+                    c.drawLine(w * 0.16f, h * 0.66f, w * 0.84f, h * 0.66f, p);
+                    p.setStyle(Paint.Style.FILL);
+                    c.drawCircle(w * 0.50f, h * 0.79f, w * 0.08f, p);
+                    break;
+                }
+                case "minecraft": {
+                    p.setStyle(Paint.Style.FILL);
+                    c.drawRect(w * 0.18f, h * 0.18f, w * 0.82f, h * 0.82f, p);
+                    p.setColor(circleDark);
+                    c.drawRect(w * 0.28f, h * 0.30f, w * 0.43f, h * 0.45f, p);
+                    c.drawRect(w * 0.57f, h * 0.30f, w * 0.72f, h * 0.45f, p);
+                    c.drawRect(w * 0.42f, h * 0.46f, w * 0.58f, h * 0.66f, p);
+                    c.drawRect(w * 0.34f, h * 0.56f, w * 0.42f, h * 0.74f, p);
+                    c.drawRect(w * 0.58f, h * 0.56f, w * 0.66f, h * 0.74f, p);
+                    break;
+                }
             }
-            @Override public void setAlpha(int a) {}
-            @Override public void setColorFilter(ColorFilter cf) {}
-            @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
-        };
+        }
+        @Override public void setAlpha(int a) {}
+        @Override public void setColorFilter(ColorFilter cf) {}
+        @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
     }
 
     private void injectOverlayCss(WebView view) {
         String js = "(function(){var id='mc-overlay-css';if(!document.getElementById(id)){"
                 + "var s=document.createElement('style');s.id=id;"
-                + "s.textContent='header,nav[aria-label=\"Alt menü\"],nav[aria-label=\"Üst menü\"],aside{display:none!important;}"
+                + "s.textContent='[data-testid=\"splash\"],header,nav[aria-label=\"Alt menü\"],nav[aria-label=\"Üst menü\"],aside{display:none!important;}"
                 + "html,body,main,#root,[data-radix-popper-content-wrapper]{background:transparent!important;background-color:transparent!important;}"
-                + "body{padding-top:0!important;padding-bottom:8px!important;}"
-                + "main{padding-top:4px!important;padding-bottom:10px!important;}';"
+                + "body{padding-top:0!important;padding-bottom:6px!important;}"
+                + "main{padding-top:4px!important;padding-bottom:8px!important;}';"
                 + "document.head.appendChild(s);}})();";
         view.evaluateJavascript(js, null);
+    }
+
+    private String withBubbleParam(String path) {
+        if (path.contains("baloncuk=1")) return path;
+        return path + (path.contains("?") ? "&" : "?") + "baloncuk=1";
     }
 
     private void openPanel() {
         if (panelRoot != null || appVisible) return;
         bubble.setVisibility(View.GONE);
-        tabItems.clear();
+        circleTabs.clear();
 
         // Boş alana dokununca panel kapanır
         panelRoot = new FrameLayout(this);
-        panelRoot.setBackgroundColor(0x33000000);
+        panelRoot.setBackgroundColor(0x22000000);
         panelRoot.setOnClickListener(v -> closePanel());
 
-        int totalW = Math.max(dp(300), width() - dp(16));
-        int totalH = Math.max(dp(230), (int) (height() * 0.76));
+        int totalW = Math.max(dp(300), width() - dp(20));
+        int totalH = Math.max(dp(260), (int) (height() * 0.76));
 
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setOnClickListener(v -> {});
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setGravity(Gravity.CENTER_HORIZONTAL);
+        container.setOnClickListener(v -> {});
 
-        // Sol araç çubuğu
-        ScrollView leftScroll = new ScrollView(this);
-        leftScroll.setVerticalScrollBarEnabled(false);
-        leftScroll.setBackground(surface(0xd91e2130, 18));
-        LinearLayout left = new LinearLayout(this);
-        left.setOrientation(LinearLayout.VERTICAL);
-        left.setGravity(Gravity.CENTER_HORIZONTAL);
-        left.setPadding(dp(2), dp(8), dp(2), dp(8));
-        left.addView(makeActionIcon("Canlı O..", roomIcon(), false, () -> load("/oyun-odalari")));
-        left.addView(makeActionIcon(recording ? "Durdur" : "Ekran K..", recordIcon(), true, this::toggleRecording));
-        left.addView(makeActionIcon("Ekran F..", screenshotIcon(), false, () -> requestCapture("screenshot")));
-        leftScroll.addView(left);
-        LinearLayout.LayoutParams leftLp = new LinearLayout.LayoutParams(dp(64), -1);
-        leftLp.rightMargin = dp(8);
-        row.addView(leftScroll, leftLp);
+        // Üstte yüzen ayrı yuvarlak ikonlar (2. fotoğraftaki düzen)
+        HorizontalScrollView topScroll = new HorizontalScrollView(this);
+        topScroll.setHorizontalScrollBarEnabled(false);
+        LinearLayout topRow = new LinearLayout(this);
+        topRow.setOrientation(LinearLayout.HORIZONTAL);
+        topRow.setGravity(Gravity.CENTER_VERTICAL);
+        topRow.setPadding(dp(4), dp(2), dp(4), dp(2));
 
-        // Orta yarı saydam panel (– ve × tuşları yok)
-        LinearLayout center = new LinearLayout(this);
-        center.setOrientation(LinearLayout.VERTICAL);
-        center.setBackground(surface(0xb81e2130, 18));
-        center.setPadding(dp(6), dp(4), dp(6), dp(6));
+        addCircleTab(topRow, "Ayarlar", "settings", "/ayarlar");
 
-        HorizontalScrollView scroll = new HorizontalScrollView(this);
-        scroll.setHorizontalScrollBarEnabled(false);
-        LinearLayout tabs = new LinearLayout(this);
-        tabs.setOrientation(LinearLayout.HORIZONTAL);
-        tabs.setGravity(Gravity.CENTER_VERTICAL);
-        tabs.addView(makeTopTab("Canlı Oyun Odaları", "/oyun-odalari"));
-        tabs.addView(makeTopTab("Oyun Sohbeti", "/oyunlar?sekme=sohbet"));
-        tabs.addView(makeTopTab("Bildirimler", "/bildirimler"));
-        tabs.addView(makeTopTab("Minecraft", "/oyunlar?oyun=minecraft&sekme=sohbet"));
-        scroll.addView(tabs);
-        center.addView(scroll, new LinearLayout.LayoutParams(-1, dp(40)));
+        recordButton = makeCircleButton(recording ? "Kaydı durdur" : "Ekran kaydı", "record", this::toggleRecording);
+        LinearLayout.LayoutParams recLp = new LinearLayout.LayoutParams(dp(42), dp(42));
+        recLp.leftMargin = dp(4);
+        recLp.rightMargin = dp(4);
+        topRow.addView(recordButton, recLp);
+        updateRecordButton();
+
+        ImageView shotButton = makeCircleButton("Ekran fotoğrafı", "screenshot", () -> requestCapture("screenshot"));
+        LinearLayout.LayoutParams shotLp = new LinearLayout.LayoutParams(dp(42), dp(42));
+        shotLp.leftMargin = dp(4);
+        shotLp.rightMargin = dp(4);
+        topRow.addView(shotButton, shotLp);
+
+        addCircleTab(topRow, "Canlı oyun odaları", "rooms", "/oyun-odalari");
+        addCircleTab(topRow, "Oyun sohbeti", "gamechat", "/oyunlar?sekme=sohbet");
+        addCircleTab(topRow, "Sohbet", "chat", "/mesajlar");
+        addCircleTab(topRow, "Bildirimler", "bell", "/bildirimler");
+        addCircleTab(topRow, "Minecraft", "minecraft", "/oyunlar?oyun=minecraft&sekme=sohbet");
+
+        topScroll.addView(topRow);
+        LinearLayout.LayoutParams topLp = new LinearLayout.LayoutParams(-2, dp(48));
+        topLp.bottomMargin = dp(8);
+        container.addView(topScroll, topLp);
+
+        // Tek, köşeleri yuvarlak ve yarı saydam kart (– ve × tuşları yok)
+        FrameLayout card = new FrameLayout(this);
+        card.setBackground(cardSurface(0x88181b26, 20, 0x2bffffff));
+        card.setClipToOutline(true);
 
         web = new WebView(this);
         web.setBackgroundColor(Color.TRANSPARENT);
@@ -436,22 +472,25 @@ public class FloatingBubbleService extends Service {
                 Uri site = Uri.parse(BuildConfig.MARKCHAT_SITE_URL);
                 return !"https".equals(uri.getScheme()) || !site.getHost().equals(uri.getHost()) || site.getPort() != uri.getPort();
             }
+            @Override public void onPageCommitVisible(WebView view, String url) {
+                injectOverlayCss(view);
+            }
             @Override public void onPageFinished(WebView view, String url) {
                 injectOverlayCss(view);
                 MAIN.postDelayed(() -> {
                     if (web != null) injectOverlayCss(web);
-                }, 400);
+                }, 350);
             }
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request.isForMainFrame())
                     Toast.makeText(FloatingBubbleService.this, "Panel yüklenemedi. İnternet bağlantını kontrol et.", Toast.LENGTH_LONG).show();
             }
         });
-        center.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
-        row.addView(center, new LinearLayout.LayoutParams(0, -1, 1));
+        card.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        container.addView(card, new LinearLayout.LayoutParams(-1, 0, 1));
 
-        FrameLayout.LayoutParams rowLp = new FrameLayout.LayoutParams(totalW, totalH, Gravity.CENTER);
-        panelRoot.addView(row, rowLp);
+        FrameLayout.LayoutParams containerLp = new FrameLayout.LayoutParams(totalW, totalH, Gravity.CENTER);
+        panelRoot.addView(container, containerLp);
 
         panelParams = layout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT, 0);
         panelParams.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
@@ -534,7 +573,7 @@ public class FloatingBubbleService extends Service {
                     recorder.getSurface(), null, MAIN);
             recorder.start();
             recording = true;
-            if (recordLabel != null) recordLabel.setText("Durdur");
+            updateRecordButton();
             ensureForeground(true);
             Toast.makeText(this, "Ekran kaydı başladı.", Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
@@ -546,7 +585,7 @@ public class FloatingBubbleService extends Service {
     private void stopRecording() {
         if (!recording && recorder == null) return;
         recording = false;
-        if (recordLabel != null) recordLabel.setText("Ekran K..");
+        updateRecordButton();
         File file = pendingVideoFile;
         pendingVideoFile = null;
         try {
@@ -675,7 +714,7 @@ public class FloatingBubbleService extends Service {
     private void load(String path) {
         currentPath = path;
         updateActiveTab();
-        if (web != null) web.loadUrl(BuildConfig.MARKCHAT_SITE_URL + path);
+        if (web != null) web.loadUrl(BuildConfig.MARKCHAT_SITE_URL + withBubbleParam(path));
     }
 
     private void update(View view, WindowManager.LayoutParams p) {
@@ -706,7 +745,7 @@ public class FloatingBubbleService extends Service {
         boolean reopen = panelRoot != null;
         closePanel();
         if (bubble != null) {
-            int size = dp(52);
+            int size = dp(50);
             bubbleParams.x = OverlayPosition.edge(bubbleParams.x, width(), size);
             bubbleParams.y = OverlayPosition.clamp(bubbleParams.y, height(), size);
             update(bubble, bubbleParams);
