@@ -2,23 +2,36 @@ package live.markchat.app;
 
 import android.app.*;
 import android.content.*;
+import android.content.pm.ServiceInfo;
 import android.content.res.Configuration;
 import android.graphics.*;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
-import android.os.Handler;
-import android.os.IBinder;
-import android.os.Looper;
+import android.hardware.display.DisplayManager;
+import android.hardware.display.VirtualDisplay;
+import android.media.Image;
+import android.media.ImageReader;
+import android.media.MediaRecorder;
+import android.media.projection.MediaProjection;
+import android.media.projection.MediaProjectionManager;
+import android.net.Uri;
+import android.os.*;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import android.text.TextUtils;
+import android.util.DisplayMetrics;
 import android.view.*;
 import android.webkit.*;
 import android.widget.*;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.OutputStream;
 import java.lang.ref.WeakReference;
-import java.util.ArrayList;
-import java.util.List;
+import java.nio.ByteBuffer;
+import java.text.SimpleDateFormat;
+import java.util.*;
 
-/** User-started overlay; private to this APK, no token/JavaScript bridge. */
+/** User-started overlay with 3-part translucent layout, working screenshot and screen recording. */
 public class FloatingBubbleService extends Service {
     private static final String CHANNEL = "markchat_bubble";
     private static final int NOTICE = 71;
@@ -36,14 +49,21 @@ public class FloatingBubbleService extends Service {
 
     private WindowManager windows;
     private ImageView bubble;
-    private LinearLayout panel;
+    private FrameLayout panelRoot;
     private WebView web;
     private WindowManager.LayoutParams bubbleParams;
     private WindowManager.LayoutParams panelParams;
-    private final int base = Color.rgb(35, 37, 50);
     private final int orange = Color.rgb(255, 65, 29);
     private String currentPath = "/oyun-odalari";
     private final List<TabItem> tabItems = new ArrayList<>();
+
+    private MediaProjection projection;
+    private VirtualDisplay virtualDisplay;
+    private MediaRecorder recorder;
+    private ImageReader imageReader;
+    private File pendingVideoFile;
+    private boolean recording = false;
+    private TextView recordLabel;
 
     private static class TabItem {
         final String path;
@@ -57,41 +77,73 @@ public class FloatingBubbleService extends Service {
     @Override public IBinder onBind(Intent intent) { return null; }
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
-        if (intent != null && "stop".equals(intent.getAction())) { stopSelf(); return START_NOT_STICKY; }
-        if (!Settings.canDrawOverlays(this)) { stopSelf(); return START_NOT_STICKY; }
+        if (intent != null && "stop".equals(intent.getAction())) {
+            stopRecording();
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        if (!Settings.canDrawOverlays(this)) {
+            stopSelf();
+            return START_NOT_STICKY;
+        }
         active = new WeakReference<>(this);
+        ensureForeground(false);
+
+        if (bubble == null) createBubble();
+        syncVisibility();
+
+        if (intent != null && "capture_granted".equals(intent.getAction())) {
+            String mode = intent.getStringExtra("mode");
+            int code = intent.getIntExtra("resultCode", Activity.RESULT_CANCELED);
+            Intent data = Build.VERSION.SDK_INT >= 33
+                    ? intent.getParcelableExtra("data", Intent.class)
+                    : intent.getParcelableExtra("data");
+            if (data != null) {
+                startCapture(mode, code, data);
+            }
+        }
+        return START_NOT_STICKY;
+    }
+
+    private void ensureForeground(boolean withProjection) {
         NotificationManager manager = getSystemService(NotificationManager.class);
-        if (android.os.Build.VERSION.SDK_INT >= 26)
+        if (Build.VERSION.SDK_INT >= 26) {
             manager.createNotificationChannel(new NotificationChannel(CHANNEL, "Yüzen baloncuk", NotificationManager.IMPORTANCE_LOW));
+        }
         PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         PendingIntent stop = PendingIntent.getService(this, 1, new Intent(this, FloatingBubbleService.class).setAction("stop"),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        Notification.Builder builder = android.os.Build.VERSION.SDK_INT >= 26
+        Notification.Builder builder = Build.VERSION.SDK_INT >= 26
                 ? new Notification.Builder(this, CHANNEL) : new Notification.Builder(this);
         Notification notification = builder
                 .setSmallIcon(R.drawable.bubble_notification)
-                .setContentTitle("MarkChat baloncuk açık")
-                .setContentText("Uygulamadan çıkınca logoya dokunarak sohbeti aç.")
+                .setContentTitle(recording ? "Ekran kaydediliyor..." : "MarkChat baloncuk açık")
+                .setContentText(recording ? "Durdurmak için paneli aç veya Kapat'a bas." : "Uygulamadan çıkınca logoya dokunarak aç.")
                 .setContentIntent(open)
                 .setOngoing(true)
                 .addAction(new Notification.Action.Builder(null, "Kapat", stop).build())
                 .build();
         try {
-            if (android.os.Build.VERSION.SDK_INT >= 34)
-                startForeground(NOTICE, notification, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
-            else startForeground(NOTICE, notification);
-            if (bubble == null) createBubble();
-            syncVisibility();
-        } catch (RuntimeException e) { stopSelf(); }
-        return START_NOT_STICKY;
+            if (Build.VERSION.SDK_INT >= 34) {
+                int type = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+                        | (withProjection ? ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION : 0);
+                startForeground(NOTICE, notification, type);
+            } else if (Build.VERSION.SDK_INT >= 29 && withProjection) {
+                startForeground(NOTICE, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
+            } else {
+                startForeground(NOTICE, notification);
+            }
+        } catch (RuntimeException e) {
+            stopSelf();
+        }
     }
 
     private void syncVisibility() {
         if (appVisible) {
             closePanel();
             if (bubble != null) bubble.setVisibility(View.GONE);
-        } else if (bubble != null && panel == null) {
+        } else if (bubble != null && panelRoot == null) {
             bubble.setVisibility(View.VISIBLE);
         }
     }
@@ -99,13 +151,13 @@ public class FloatingBubbleService extends Service {
     private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
 
     private int width() {
-        return android.os.Build.VERSION.SDK_INT >= 30
+        return Build.VERSION.SDK_INT >= 30
                 ? windows.getCurrentWindowMetrics().getBounds().width()
                 : getResources().getDisplayMetrics().widthPixels;
     }
 
     private int height() {
-        return android.os.Build.VERSION.SDK_INT >= 30
+        return Build.VERSION.SDK_INT >= 30
                 ? windows.getCurrentWindowMetrics().getBounds().height()
                 : getResources().getDisplayMetrics().heightPixels;
     }
@@ -118,7 +170,7 @@ public class FloatingBubbleService extends Service {
     }
 
     private WindowManager.LayoutParams layout(int w, int h, int flags) {
-        int type = android.os.Build.VERSION.SDK_INT >= 26
+        int type = Build.VERSION.SDK_INT >= 26
                 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
                 : WindowManager.LayoutParams.TYPE_PHONE;
         WindowManager.LayoutParams p = new WindowManager.LayoutParams(w, h, type, flags, PixelFormat.TRANSLUCENT);
@@ -131,12 +183,12 @@ public class FloatingBubbleService extends Service {
         bubble = new ImageView(this);
         bubble.setImageResource(R.mipmap.ic_launcher);
         bubble.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        bubble.setContentDescription("MarkChat sohbet panelini aç");
+        bubble.setContentDescription("MarkChat panelini aç");
         bubble.setBackground(surface(orange, 100));
         bubble.setClipToOutline(true);
-        bubble.setAlpha(0.75f);
+        bubble.setAlpha(0.78f);
         if (appVisible) bubble.setVisibility(View.GONE);
-        int size = dp(56);
+        int size = dp(52);
         bubbleParams = layout(size, size, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
         bubbleParams.x = OverlayPosition.edge(width(), width(), size);
         bubbleParams.y = OverlayPosition.clamp(dp(160), height(), size);
@@ -177,7 +229,7 @@ public class FloatingBubbleService extends Service {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER_HORIZONTAL);
-        box.setPadding(dp(10), dp(4), dp(10), dp(2));
+        box.setPadding(dp(10), dp(6), dp(10), dp(2));
 
         TextView tv = new TextView(this);
         tv.setText(title);
@@ -206,7 +258,7 @@ public class FloatingBubbleService extends Service {
         }
     }
 
-    private View makeActionIcon(String label, Drawable icon, Runnable action) {
+    private View makeActionIcon(String label, Drawable icon, boolean isRecord, Runnable action) {
         LinearLayout item = new LinearLayout(this);
         item.setOrientation(LinearLayout.VERTICAL);
         item.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -214,8 +266,7 @@ public class FloatingBubbleService extends Service {
 
         ImageView iv = new ImageView(this);
         iv.setImageDrawable(icon);
-        LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(42), dp(42));
-        item.addView(iv, ip);
+        item.addView(iv, new LinearLayout.LayoutParams(dp(40), dp(40)));
 
         TextView tv = new TextView(this);
         tv.setText(label);
@@ -227,12 +278,13 @@ public class FloatingBubbleService extends Service {
         LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, -2);
         tp.topMargin = dp(3);
         item.addView(tv, tp);
+        if (isRecord) recordLabel = tv;
 
         item.setOnClickListener(v -> action.run());
         return item;
     }
 
-    private View makeRightLogoItem(String label, Runnable action) {
+    private View makeRightItem(String label, Runnable action) {
         LinearLayout item = new LinearLayout(this);
         item.setOrientation(LinearLayout.VERTICAL);
         item.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -243,8 +295,7 @@ public class FloatingBubbleService extends Service {
         iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
         iv.setBackground(surface(orange, 100));
         iv.setClipToOutline(true);
-        LinearLayout.LayoutParams ip = new LinearLayout.LayoutParams(dp(42), dp(42));
-        item.addView(iv, ip);
+        item.addView(iv, new LinearLayout.LayoutParams(dp(40), dp(40)));
 
         TextView tv = new TextView(this);
         tv.setText(label);
@@ -259,19 +310,6 @@ public class FloatingBubbleService extends Service {
 
         item.setOnClickListener(v -> action.run());
         return item;
-    }
-
-    private TextView makeSmallControl(String symbol, String desc, Runnable action) {
-        TextView tv = new TextView(this);
-        tv.setText(symbol);
-        tv.setTextSize(18);
-        tv.setTypeface(null, Typeface.BOLD);
-        tv.setTextColor(Color.WHITE);
-        tv.setGravity(Gravity.CENTER);
-        tv.setContentDescription(desc);
-        tv.setPadding(dp(10), 0, dp(10), 0);
-        tv.setOnClickListener(v -> action.run());
-        return tv;
     }
 
     private Drawable roomIcon() {
@@ -350,59 +388,65 @@ public class FloatingBubbleService extends Service {
     private void injectOverlayCss(WebView view) {
         String js = "(function(){var id='mc-overlay-css';if(!document.getElementById(id)){"
                 + "var s=document.createElement('style');s.id=id;"
-                + "s.textContent='header,nav[aria-label=\"Alt menü\"],nav[aria-label=\"Üst menü\"]{display:none!important;}"
-                + "html,body{background:transparent!important;padding-top:0!important;padding-bottom:8px!important;}"
-                + "main{padding-top:4px!important;padding-bottom:12px!important;}';"
+                + "s.textContent='header,nav[aria-label=\"Alt menü\"],nav[aria-label=\"Üst menü\"],aside{display:none!important;}"
+                + "html,body,main,#root,[data-radix-popper-content-wrapper]{background:transparent!important;background-color:transparent!important;}"
+                + "body{padding-top:0!important;padding-bottom:8px!important;}"
+                + "main{padding-top:4px!important;padding-bottom:10px!important;}';"
                 + "document.head.appendChild(s);}})();";
         view.evaluateJavascript(js, null);
     }
 
     private void openPanel() {
-        if (panel != null || appVisible) return;
+        if (panelRoot != null || appVisible) return;
         bubble.setVisibility(View.GONE);
         tabItems.clear();
 
-        panel = new LinearLayout(this);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(dp(6), dp(6), dp(6), dp(6));
-        panel.setBackground(surface(0xc91e2130, 18));
+        // Fullscreen transparent scrim: tapping empty area outside the 3 floating cards closes panel
+        panelRoot = new FrameLayout(this);
+        panelRoot.setBackgroundColor(0x33000000);
+        panelRoot.setOnClickListener(v -> closePanel());
 
-        // Top bar with underlined tabs
-        LinearLayout topRow = new LinearLayout(this);
-        topRow.setOrientation(LinearLayout.HORIZONTAL);
-        topRow.setGravity(Gravity.CENTER_VERTICAL);
+        int totalW = Math.max(dp(300), width() - dp(16));
+        int totalH = Math.max(dp(230), (int) (height() * 0.76));
+
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setOnClickListener(v -> {}); // keep clicks inside the panel open
+
+        // 1) Left separate translucent pill bar
+        ScrollView leftScroll = new ScrollView(this);
+        leftScroll.setVerticalScrollBarEnabled(false);
+        leftScroll.setBackground(surface(0xd91e2130, 18));
+        LinearLayout left = new LinearLayout(this);
+        left.setOrientation(LinearLayout.VERTICAL);
+        left.setGravity(Gravity.CENTER_HORIZONTAL);
+        left.setPadding(dp(2), dp(8), dp(2), dp(8));
+        left.addView(makeActionIcon("Canlı O..", roomIcon(), false, () -> load("/oyun-odalari")));
+        left.addView(makeActionIcon(recording ? "Durdur" : "Ekran K..", recordIcon(), true, this::toggleRecording));
+        left.addView(makeActionIcon("Ekran F..", screenshotIcon(), false, () -> requestCapture("screenshot")));
+        leftScroll.addView(left);
+        LinearLayout.LayoutParams leftLp = new LinearLayout.LayoutParams(dp(64), -1);
+        leftLp.rightMargin = dp(8);
+        row.addView(leftScroll, leftLp);
+
+        // 2) Center separate translucent rounded card (NO – or × buttons)
+        LinearLayout center = new LinearLayout(this);
+        center.setOrientation(LinearLayout.VERTICAL);
+        center.setBackground(surface(0xb81e2130, 18));
+        center.setPadding(dp(6), dp(4), dp(6), dp(6));
 
         HorizontalScrollView scroll = new HorizontalScrollView(this);
         scroll.setHorizontalScrollBarEnabled(false);
         LinearLayout tabs = new LinearLayout(this);
         tabs.setOrientation(LinearLayout.HORIZONTAL);
+        tabs.setGravity(Gravity.CENTER_VERTICAL);
         tabs.addView(makeTopTab("Canlı Oyun Odaları", "/oyun-odalari"));
         tabs.addView(makeTopTab("Oyun Sohbeti", "/oyunlar?sekme=sohbet"));
-        tabs.addView(makeTopTab("Sohbet", "/mesajlar?tur=arkadaslar"));
         tabs.addView(makeTopTab("Bildirimler", "/bildirimler"));
         tabs.addView(makeTopTab("Minecraft", "/oyunlar?oyun=minecraft&sekme=sohbet"));
         scroll.addView(tabs);
-        topRow.addView(scroll, new LinearLayout.LayoutParams(0, -2, 1));
-        topRow.addView(makeSmallControl("–", "Küçült", this::closePanel));
-        topRow.addView(makeSmallControl("×", "Kapat", this::stopSelf));
-        panel.addView(topRow, new LinearLayout.LayoutParams(-1, dp(42)));
-
-        // Main body: left icons | center clean content | right MarkChat logos
-        LinearLayout body = new LinearLayout(this);
-        body.setOrientation(LinearLayout.HORIZONTAL);
-
-        ScrollView leftScroll = new ScrollView(this);
-        leftScroll.setVerticalScrollBarEnabled(false);
-        LinearLayout left = new LinearLayout(this);
-        left.setOrientation(LinearLayout.VERTICAL);
-        left.setGravity(Gravity.CENTER_HORIZONTAL);
-        left.addView(makeActionIcon("Canlı O..", roomIcon(), () -> load("/oyun-odalari")));
-        left.addView(makeActionIcon("Ekran K..", recordIcon(), () ->
-                Toast.makeText(this, "Ekran kaydı sonraki adımda eklenecek.", Toast.LENGTH_SHORT).show()));
-        left.addView(makeActionIcon("Ekran F..", screenshotIcon(), () ->
-                Toast.makeText(this, "Ekran fotoğrafı sonraki adımda eklenecek.", Toast.LENGTH_SHORT).show()));
-        leftScroll.addView(left);
-        body.addView(leftScroll, new LinearLayout.LayoutParams(dp(64), -1));
+        center.addView(scroll, new LinearLayout.LayoutParams(-1, dp(40)));
 
         web = new WebView(this);
         web.setBackgroundColor(Color.TRANSPARENT);
@@ -416,8 +460,8 @@ public class FloatingBubbleService extends Service {
         CookieManager.getInstance().setAcceptCookie(true);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                android.net.Uri uri = request.getUrl();
-                android.net.Uri site = android.net.Uri.parse(BuildConfig.MARKCHAT_SITE_URL);
+                Uri uri = request.getUrl();
+                Uri site = Uri.parse(BuildConfig.MARKCHAT_SITE_URL);
                 return !"https".equals(uri.getScheme()) || !site.getHost().equals(uri.getHost()) || site.getPort() != uri.getPort();
             }
             @Override public void onPageFinished(WebView view, String url) {
@@ -431,38 +475,253 @@ public class FloatingBubbleService extends Service {
                     Toast.makeText(FloatingBubbleService.this, "Panel yüklenemedi. İnternet bağlantını kontrol et.", Toast.LENGTH_LONG).show();
             }
         });
-        body.addView(web, new LinearLayout.LayoutParams(0, -1, 1));
+        center.addView(web, new LinearLayout.LayoutParams(-1, 0, 1));
+        row.addView(center, new LinearLayout.LayoutParams(0, -1, 1));
 
+        // 3) Right separate translucent pill bar (shuffled shortcuts)
         ScrollView rightScroll = new ScrollView(this);
         rightScroll.setVerticalScrollBarEnabled(false);
+        rightScroll.setBackground(surface(0xd91e2130, 18));
         LinearLayout right = new LinearLayout(this);
         right.setOrientation(LinearLayout.VERTICAL);
         right.setGravity(Gravity.CENTER_HORIZONTAL);
-        right.addView(makeRightLogoItem("Kişisel", () -> load("/mesajlar?tur=arkadaslar")));
-        right.addView(makeRightLogoItem("Topluluk", () -> load("/mesajlar?tur=topluluklar")));
-        right.addView(makeRightLogoItem("Gruplar", () -> load("/mesajlar?tur=gruplar")));
-        right.addView(makeRightLogoItem("MarkChat", this::openApp));
+        right.setPadding(dp(2), dp(8), dp(2), dp(8));
+
+        List<String[]> shortcuts = new ArrayList<>();
+        shortcuts.add(new String[]{"Sohbet", "/mesajlar?tur=arkadaslar"});
+        shortcuts.add(new String[]{"Topluluk", "/mesajlar?tur=topluluklar"});
+        shortcuts.add(new String[]{"Grup", "/mesajlar?tur=gruplar"});
+        shortcuts.add(new String[]{"Oyun", "/oyunlar?sekme=sohbet"});
+        Collections.shuffle(shortcuts);
+        for (String[] sc : shortcuts) {
+            final String path = sc[1];
+            right.addView(makeRightItem(sc[0], () -> load(path)));
+        }
         rightScroll.addView(right);
-        body.addView(rightScroll, new LinearLayout.LayoutParams(dp(64), -1));
+        LinearLayout.LayoutParams rightLp = new LinearLayout.LayoutParams(dp(64), -1);
+        rightLp.leftMargin = dp(8);
+        row.addView(rightScroll, rightLp);
 
-        panel.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
+        FrameLayout.LayoutParams rowLp = new FrameLayout.LayoutParams(totalW, totalH, Gravity.CENTER);
+        panelRoot.addView(row, rowLp);
 
-        int pw = Math.max(dp(280), width() - dp(20));
-        int ph = Math.max(dp(240), (int) (height() * 0.78));
-        panelParams = layout(Math.min(pw, width()), Math.min(ph, height()), 0);
-        panelParams.x = (width() - panelParams.width) / 2;
-        panelParams.y = (height() - panelParams.height) / 2;
+        panelParams = layout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT, 0);
         panelParams.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
-        windows.addView(panel, panelParams);
+        windows.addView(panelRoot, panelParams);
 
         load(currentPath);
-        panel.setFocusableInTouchMode(true);
-        panel.setOnKeyListener((v, keyCode, event) -> {
+        panelRoot.setFocusableInTouchMode(true);
+        panelRoot.setOnKeyListener((v, keyCode, event) -> {
             if (keyCode != KeyEvent.KEYCODE_BACK) return false;
             if (event.getAction() == KeyEvent.ACTION_UP) closePanel();
             return true;
         });
-        panel.requestFocus();
+        panelRoot.requestFocus();
+    }
+
+    private void toggleRecording() {
+        if (recording) {
+            stopRecording();
+        } else {
+            requestCapture("record");
+        }
+    }
+
+    private void requestCapture(String mode) {
+        closePanel();
+        Intent i = new Intent(this, CapturePermissionActivity.class);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        i.putExtra("mode", mode);
+        startActivity(i);
+    }
+
+    private void startCapture(String mode, int resultCode, Intent data) {
+        ensureForeground(true);
+        MediaProjectionManager mpm = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
+        if (mpm == null) return;
+        releaseProjection();
+        projection = mpm.getMediaProjection(resultCode, data);
+        if (projection == null) return;
+        projection.registerCallback(new MediaProjection.Callback() {
+            @Override public void onStop() {
+                MAIN.post(() -> {
+                    if (recording) stopRecording();
+                    else releaseProjection();
+                });
+            }
+        }, MAIN);
+
+        if ("record".equals(mode)) {
+            MAIN.postDelayed(this::beginVideoRecording, 250);
+        } else {
+            MAIN.postDelayed(this::takeScreenshot, 250);
+        }
+    }
+
+    private void beginVideoRecording() {
+        try {
+            DisplayMetrics dm = getResources().getDisplayMetrics();
+            int w = width() & ~1;
+            int h = height() & ~1;
+            if (w <= 0 || h <= 0) return;
+
+            File dir = new File(getCacheDir(), "recordings");
+            if (!dir.exists()) dir.mkdirs();
+            String name = "MarkChat_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".mp4";
+            pendingVideoFile = new File(dir, name);
+
+            recorder = Build.VERSION.SDK_INT >= 31 ? new MediaRecorder(this) : new MediaRecorder();
+            recorder.setVideoSource(MediaRecorder.VideoSource.SURFACE);
+            recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
+            recorder.setVideoEncoder(MediaRecorder.VideoEncoder.H264);
+            recorder.setVideoEncodingBitRate(6 * 1000 * 1000);
+            recorder.setVideoFrameRate(30);
+            recorder.setVideoSize(w, h);
+            recorder.setOutputFile(pendingVideoFile.getAbsolutePath());
+            recorder.prepare();
+
+            virtualDisplay = projection.createVirtualDisplay(
+                    "MarkChatRecord", w, h, dm.densityDpi,
+                    DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+                    recorder.getSurface(), null, MAIN);
+            recorder.start();
+            recording = true;
+            if (recordLabel != null) recordLabel.setText("Durdur");
+            ensureForeground(true);
+            Toast.makeText(this, "Ekran kaydı başladı.", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            Toast.makeText(this, "Kayıt başlatılamadı.", Toast.LENGTH_SHORT).show();
+            stopRecording();
+        }
+    }
+
+    private void stopRecording() {
+        if (!recording && recorder == null) return;
+        recording = false;
+        if (recordLabel != null) recordLabel.setText("Ekran K..");
+        File file = pendingVideoFile;
+        pendingVideoFile = null;
+        try {
+            if (recorder != null) {
+                recorder.stop();
+                recorder.release();
+            }
+        } catch (RuntimeException ignored) {}
+        recorder = null;
+        releaseProjection();
+        ensureForeground(false);
+
+        if (file != null && file.exists() && file.length() > 0) {
+            saveVideoToGallery(file);
+        }
+    }
+
+    private void saveVideoToGallery(File file) {
+        new Thread(() -> {
+            try {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Video.Media.DISPLAY_NAME, file.getName());
+                values.put(MediaStore.Video.Media.MIME_TYPE, "video/mp4");
+                if (Build.VERSION.SDK_INT >= 29) {
+                    values.put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/MarkChat");
+                    values.put(MediaStore.Video.Media.IS_PENDING, 1);
+                }
+                Uri uri = getContentResolver().insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) return;
+                try (FileInputStream in = new FileInputStream(file);
+                     OutputStream out = getContentResolver().openOutputStream(uri)) {
+                    byte[] buf = new byte[16384];
+                    int n;
+                    while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+                }
+                if (Build.VERSION.SDK_INT >= 29) {
+                    values.clear();
+                    values.put(MediaStore.Video.Media.IS_PENDING, 0);
+                    getContentResolver().update(uri, values, null, null);
+                }
+                file.delete();
+                MAIN.post(() -> Toast.makeText(this, "Video galeriye kaydedildi.", Toast.LENGTH_SHORT).show());
+            } catch (Exception e) {
+                MAIN.post(() -> Toast.makeText(this, "Video kaydedilemedi.", Toast.LENGTH_SHORT).show());
+            }
+        }).start();
+    }
+
+    private void takeScreenshot() {
+        try {
+            DisplayMetrics dm = getResources().getDisplayMetrics();
+            int w = width();
+            int h = height();
+            imageReader = ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 2);
+            virtualDisplay = projection.createVirtualDisplay(
+                    "MarkChatShot", w, h, dm.densityDpi,
+                    DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
+                    imageReader.getSurface(), null, MAIN);
+            imageReader.setOnImageAvailableListener(reader -> {
+                Image img = null;
+                try {
+                    img = reader.acquireLatestImage();
+                    if (img == null) return;
+                    reader.setOnImageAvailableListener(null, null);
+                    Image.Plane plane = img.getPlanes()[0];
+                    ByteBuffer buffer = plane.getBuffer();
+                    int pixelStride = plane.getPixelStride();
+                    int rowStride = plane.getRowStride();
+                    int rowPadding = rowStride - pixelStride * w;
+                    Bitmap full = Bitmap.createBitmap(w + rowPadding / pixelStride, h, Bitmap.Config.ARGB_8888);
+                    full.copyPixelsFromBuffer(buffer);
+                    Bitmap cropped = Bitmap.createBitmap(full, 0, 0, w, h);
+                    full.recycle();
+                    saveImageToGallery(cropped);
+                } catch (Exception e) {
+                    Toast.makeText(this, "Ekran fotoğrafı alınamadı.", Toast.LENGTH_SHORT).show();
+                } finally {
+                    if (img != null) img.close();
+                    releaseProjection();
+                    ensureForeground(false);
+                }
+            }, MAIN);
+        } catch (Exception e) {
+            Toast.makeText(this, "Ekran fotoğrafı alınamadı.", Toast.LENGTH_SHORT).show();
+            releaseProjection();
+            ensureForeground(false);
+        }
+    }
+
+    private void saveImageToGallery(Bitmap bmp) {
+        new Thread(() -> {
+            try {
+                String name = "MarkChat_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".png";
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Images.Media.DISPLAY_NAME, name);
+                values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                if (Build.VERSION.SDK_INT >= 29) {
+                    values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/MarkChat");
+                    values.put(MediaStore.Images.Media.IS_PENDING, 1);
+                }
+                Uri uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) return;
+                try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                    bmp.compress(Bitmap.CompressFormat.PNG, 100, out);
+                }
+                if (Build.VERSION.SDK_INT >= 29) {
+                    values.clear();
+                    values.put(MediaStore.Images.Media.IS_PENDING, 0);
+                    getContentResolver().update(uri, values, null, null);
+                }
+                MAIN.post(() -> Toast.makeText(this, "Ekran fotoğrafı galeriye kaydedildi.", Toast.LENGTH_SHORT).show());
+            } catch (Exception e) {
+                MAIN.post(() -> Toast.makeText(this, "Fotoğraf kaydedilemedi.", Toast.LENGTH_SHORT).show());
+            } finally {
+                bmp.recycle();
+            }
+        }).start();
+    }
+
+    private void releaseProjection() {
+        if (virtualDisplay != null) { virtualDisplay.release(); virtualDisplay = null; }
+        if (imageReader != null) { imageReader.close(); imageReader = null; }
+        if (projection != null) { projection.stop(); projection = null; }
     }
 
     private void load(String path) {
@@ -471,18 +730,12 @@ public class FloatingBubbleService extends Service {
         if (web != null) web.loadUrl(BuildConfig.MARKCHAT_SITE_URL + path);
     }
 
-    private void openApp() {
-        startActivity(new Intent(this, MainActivity.class)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT));
-        closePanel();
-    }
-
     private void update(View view, WindowManager.LayoutParams p) {
         try { windows.updateViewLayout(view, p); } catch (RuntimeException e) { stopSelf(); }
     }
 
     private void closePanel() {
-        if (panel == null) return;
+        if (panelRoot == null) return;
         if (web != null) {
             web.stopLoading();
             if (web.getParent() instanceof ViewGroup) ((ViewGroup) web.getParent()).removeView(web);
@@ -490,8 +743,8 @@ public class FloatingBubbleService extends Service {
             web.destroy();
             web = null;
         }
-        remove(panel);
-        panel = null;
+        remove(panelRoot);
+        panelRoot = null;
         if (bubble != null && !appVisible) bubble.setVisibility(View.VISIBLE);
     }
 
@@ -502,10 +755,10 @@ public class FloatingBubbleService extends Service {
 
     @Override public void onConfigurationChanged(Configuration config) {
         super.onConfigurationChanged(config);
-        boolean reopen = panel != null;
+        boolean reopen = panelRoot != null;
         closePanel();
         if (bubble != null) {
-            int size = dp(56);
+            int size = dp(52);
             bubbleParams.x = OverlayPosition.edge(bubbleParams.x, width(), size);
             bubbleParams.y = OverlayPosition.clamp(bubbleParams.y, height(), size);
             update(bubble, bubbleParams);
@@ -515,6 +768,8 @@ public class FloatingBubbleService extends Service {
 
     @Override public void onDestroy() {
         if (active.get() == this) active = new WeakReference<>(null);
+        stopRecording();
+        releaseProjection();
         closePanel();
         remove(bubble);
         bubble = null;
