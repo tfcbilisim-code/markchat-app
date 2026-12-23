@@ -1,4 +1,5 @@
 # Roadmap
+- [ ] Native Android floating bubble + real-chat panel implemented in the same APK; seven geometry checks and initial APK compilation passed. Final APK verification in progress; actual dragging, game overlay, shared sign-in and keyboard await phone testing. Game detection and capture are later stages.
 - [x] Apply exact #232532 main background and #E75E43 accents, matching manifest/head colours, automatic-dark-mode protection and requested mobile zoom restrictions; manual themes, scrolling and selectable text sizes preserved. Nine tests and mobile browser checks passed; physical Android night filters and actual pinch-zoom overrides not tested.
 - [x] Remove the floating bubble, its settings switch and all ready-made profile-photo choices; preserve photo uploads and existing avatars.
 - [x] Phone gestures: pull-to-refresh, horizontal feed-tab swipes and supported-device touch feedback; two threshold tests and mobile browser checks passed. Real phone vibration not tested.
@@ -82,7 +83,7 @@
 - [x] Profile: About tab on the profile background, slimmer stats bar; 5 free ring frames in the market
 - [x] In-app floating message bubble (draggable, can be hidden in settings) and screen recording page (desktop browsers)
 - [x] More games in the game lists
-- [ ] Floating bubble over other apps / the phone home screen; blocked by: needs a native Android app with "display over other apps" permission (not possible for a website, not allowed on iPhone)
+- [ ] Floating bubble over other apps / the phone home screen: native Android service added; awaits a real-phone test. Not available on the website or iPhone.
 - [x] Multi-stream page with authenticated caller-only LiveKit rooms, private credentials, provider destination validation, camera preparation and stop controls; real LiveKit connection/camera/room cleanup checked
 - [x] External RTMP delivery verification retired: user chose embedded YouTube/Twitch broadcasts instead.
 
