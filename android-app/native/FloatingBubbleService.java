@@ -359,7 +359,7 @@ public class FloatingBubbleService extends Service {
     private void injectOverlayCss(WebView view) {
         String js = "(function(){var id='mc-overlay-css';if(!document.getElementById(id)){"
                 + "var s=document.createElement('style');s.id=id;"
-                + "s.textContent=':root,html,body,main,#root,[data-theme],[data-radix-popper-content-wrapper]{'
+                + "s.textContent=':root,html,body,main,#root,[data-theme],[data-radix-popper-content-wrapper]{"
                 + "--background:transparent!important;"
                 + "--card:rgba(20,23,34,0.34)!important;"
                 + "--secondary:rgba(255,255,255,0.12)!important;"
