@@ -80,36 +80,13 @@ tree.write(path, encoding='utf-8', xml_declaration=True)
 gradle = Path('android/app/build.gradle')
 with gradle.open('a') as f:
     f.write('\nandroid { buildFeatures { buildConfig true }\n defaultConfig { buildConfigField "String", "MARKCHAT_SITE_URL", \'"' + url + '"\' } }\n')
-PY
 
-mkdir -p android/app/src/main/java/live/markchat/app
-cp "$REPO"/android-app/native/*.java android/app/src/main/java/live/markchat/app/
-export SITE_URL
-python3 - <<'PY'
-import os
-import xml.etree.ElementTree as ET
-from pathlib import Path
-from urllib.parse import urlparse
-url = os.environ['SITE_URL'].rstrip('/')
-if urlparse(url).scheme != 'https' or not urlparse(url).netloc or '"' in url or '\\' in url:
-    raise SystemExit('SITE_URL must be a safe https origin')
-ns = 'http://schemas.android.com/apk/res/android'
-ET.register_namespace('android', ns)
-path = Path('android/app/src/main/AndroidManifest.xml')
-tree = ET.parse(path)
-root = tree.getroot()
-for permission in ('SYSTEM_ALERT_WINDOW', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_SPECIAL_USE'):
-    ET.SubElement(root, 'uses-permission', {f'{{{ns}}}name': 'android.permission.' + permission})
-service = ET.SubElement(root.find('application'), 'service', {
-    f'{{{ns}}}name': '.FloatingBubbleService', f'{{{ns}}}exported': 'false',
-    f'{{{ns}}}foregroundServiceType': 'specialUse'})
-ET.SubElement(service, 'property', {f'{{{ns}}}name': 'android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE',
-    f'{{{ns}}}value': 'User-started draggable overlay providing MarkChat chats over games; stopped by the user from panel or notification'})
-tree.write(path, encoding='utf-8', xml_declaration=True)
+PY mkdir -p android/app/src/main/java/live/markchat/app
 gradle = Path('android/app/build.gradle')
 with gradle.open('a') as f:
     f.write('\nandroid { buildFeatures { buildConfig true }\n defaultConfig { buildConfigField "String", "MARKCHAT_SITE_URL", \'"' + url + '"\' } }\n')
 PY
+
 mkdir -p "$RES/drawable"
 cat > "$RES/drawable/bubble_notification.xml" <<'XML'
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
