@@ -76,7 +76,7 @@ ET.SubElement(app, 'activity', {
     f'{{{ns}}}exported': 'false',
     f'{{{ns}}}theme': '@android:style/Theme.Translucent.NoTitleBar',
     f'{{{ns}}}excludeFromRecents': 'true'})
-    ET.SubElement(app, 'activity', {
+ET.SubElement(app, 'activity', {
     f'{{{ns}}}name': '.BubbleFilePickerActivity',
     f'{{{ns}}}exported': 'false',
     f'{{{ns}}}theme': '@android:style/Theme.Translucent.NoTitleBar',
