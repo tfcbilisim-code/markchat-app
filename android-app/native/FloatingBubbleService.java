@@ -1,3 +1,4 @@
+
 package live.markchat.app;
 
 import android.app.*;
@@ -30,15 +31,19 @@ import java.lang.ref.WeakReference;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
-/** User-started overlay with floating circular icon tabs, foreground game detection, translucent card and screen video recording. */
+/** User-started overlay with circular icon tabs, foreground game detection, game banner, 50% gray card and screen video recording. */
 public class FloatingBubbleService extends Service {
     private static final String CHANNEL = "markchat_bubble";
     private static final int NOTICE = 71;
+    private static final long GAME_POLL_MS = 2000L;
+    private static final long BANNER_SHOW_MS = 3500L;
+    private static final Locale TR = new Locale("tr", "TR");
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static WeakReference<FloatingBubbleService> active = new WeakReference<>(null);
     private static volatile boolean appVisible = false;
 
     private static final Map<String, String> PACKAGE_GAMES = new HashMap<>();
+    private static final Map<String, String> GAME_LABELS = new HashMap<>();
     static {
         PACKAGE_GAMES.put("com.mojang.minecraftpe", "minecraft");
         PACKAGE_GAMES.put("com.mojang.minecrafttrialpe", "minecraft");
@@ -55,6 +60,16 @@ public class FloatingBubbleService extends Service {
         PACKAGE_GAMES.put("com.supercell.clashofclans", "clash_of_clans");
         PACKAGE_GAMES.put("air.com.lunime.gachalife", "gacha_life");
         PACKAGE_GAMES.put("air.com.lunime.gachalife2", "gacha_life");
+
+        GAME_LABELS.put("minecraft", "Minecraft");
+        GAME_LABELS.put("brawl_stars", "Brawl Stars");
+        GAME_LABELS.put("roblox", "Roblox");
+        GAME_LABELS.put("among_us", "Among Us");
+        GAME_LABELS.put("pubg_mobile", "PUBG Mobile");
+        GAME_LABELS.put("mobile_legends", "Mobile Legends");
+        GAME_LABELS.put("clash_royale", "Clash Royale");
+        GAME_LABELS.put("clash_of_clans", "Clash of Clans");
+        GAME_LABELS.put("gacha_life", "Gacha Life");
     }
 
     public static void setAppVisible(boolean visible) {
@@ -68,13 +83,17 @@ public class FloatingBubbleService extends Service {
     private WindowManager windows;
     private ImageView bubble;
     private FrameLayout panelRoot;
+    private LinearLayout gameBanner;
     private WebView web;
     private WindowManager.LayoutParams bubbleParams;
     private WindowManager.LayoutParams panelParams;
     private final int orange = Color.rgb(255, 65, 29);
-    private final int circleDark = 0xcc1e2230;
+    private final int brandGray = Color.rgb(35, 37, 50); // #232532
+    private final int cardGray50 = 0x80232532;           // #232532 @ %50
+    private final int circleDark = 0xcc232532;
     private final int recRed = Color.rgb(220, 38, 38);
     private String currentPath = "/mesajlar";
+    private String lastAnnouncedPackage = null;
     private final List<CircleTab> circleTabs = new ArrayList<>();
 
     private MediaProjection projection;
@@ -83,6 +102,16 @@ public class FloatingBubbleService extends Service {
     private File pendingVideoFile;
     private boolean recording = false;
     private ImageView recordButton;
+
+    private final Runnable hideBannerTask = this::removeBanner;
+    private final Runnable gamePollTask = new Runnable() {
+        @Override public void run() {
+            if (!appVisible && active.get() == FloatingBubbleService.this) {
+                checkForegroundGameAndNotify();
+                MAIN.postDelayed(this, GAME_POLL_MS);
+            }
+        }
+    };
 
     private static class CircleTab {
         final String key;
@@ -164,11 +193,15 @@ public class FloatingBubbleService extends Service {
     }
 
     private void syncVisibility() {
+        MAIN.removeCallbacks(gamePollTask);
         if (appVisible) {
             closePanel();
+            removeBanner();
+            lastAnnouncedPackage = null;
             if (bubble != null) bubble.setVisibility(View.GONE);
-        } else if (bubble != null && panelRoot == null) {
-            bubble.setVisibility(View.VISIBLE);
+        } else {
+            if (bubble != null && panelRoot == null) bubble.setVisibility(View.VISIBLE);
+            MAIN.post(gamePollTask);
         }
     }
 
@@ -176,25 +209,28 @@ public class FloatingBubbleService extends Service {
         AppOpsManager appOps = (AppOpsManager) getSystemService(APP_OPS_SERVICE);
         if (appOps == null) return false;
         int mode = Build.VERSION.SDK_INT >= 29
-                            ? appOps.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), getPackageName())
+                ? appOps.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), getPackageName())
                 : appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, android.os.Process.myUid(), getPackageName());
         return mode == AppOpsManager.MODE_ALLOWED;
     }
 
-    private String detectForegroundGame() {
-        if (!hasUsageAccess()) return "tumu";
+    private String detectForegroundPackage() {
+        if (!hasUsageAccess()) return null;
         UsageStatsManager usm = (UsageStatsManager) getSystemService(USAGE_STATS_SERVICE);
-        if (usm == null) return "tumu";
+        if (usm == null) return null;
         long now = System.currentTimeMillis();
         String lastPackage = null;
         long lastTime = 0L;
         String myPkg = getPackageName();
+        int moveEvent = Build.VERSION.SDK_INT >= 29
+                ? UsageEvents.Event.ACTIVITY_RESUMED
+                : UsageEvents.Event.MOVE_TO_FOREGROUND;
         try {
             UsageEvents events = usm.queryEvents(now - 60L * 60L * 1000L, now);
             UsageEvents.Event event = new UsageEvents.Event();
             while (events != null && events.hasNextEvent()) {
                 events.getNextEvent(event);
-                if (event.getEventType() == UsageEvents.Event.MOVE_TO_FOREGROUND) {
+                if (event.getEventType() == moveEvent) {
                     String pkg = event.getPackageName();
                     if (pkg != null && !pkg.equals(myPkg) && event.getTimeStamp() >= lastTime) {
                         lastTime = event.getTimeStamp();
@@ -215,10 +251,98 @@ public class FloatingBubbleService extends Service {
                 }
             }
         } catch (RuntimeException ignored) {
-            return "tumu";
+            return null;
         }
-        String game = lastPackage != null ? PACKAGE_GAMES.get(lastPackage) : null;
+        return lastPackage;
+    }
+
+    private String detectForegroundGame() {
+        String pkg = detectForegroundPackage();
+        String game = pkg != null ? PACKAGE_GAMES.get(pkg) : null;
         return game != null ? game : "tumu";
+    }
+
+    private void checkForegroundGameAndNotify() {
+        String pkg = detectForegroundPackage();
+        if (pkg == null) return;
+        String gameKey = PACKAGE_GAMES.get(pkg);
+        if (gameKey == null) {
+            lastAnnouncedPackage = pkg;
+            return;
+        }
+        if (pkg.equals(lastAnnouncedPackage)) return;
+        lastAnnouncedPackage = pkg;
+        String label = GAME_LABELS.get(gameKey);
+        if (label != null && panelRoot == null) {
+            showGameBanner(label.toUpperCase(TR) + " OYNANIYOR");
+        }
+    }
+
+    private void showGameBanner(String titleText) {
+        if (windows == null || appVisible) return;
+        removeBanner();
+
+        LinearLayout banner = new LinearLayout(this);
+        banner.setOrientation(LinearLayout.HORIZONTAL);
+        banner.setGravity(Gravity.CENTER_VERTICAL);
+        banner.setPadding(dp(14), dp(10), dp(16), dp(10));
+        banner.setBackground(cardSurface(0xe6232532, 999, 0xccff411d));
+
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(R.mipmap.ic_launcher);
+        icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        icon.setBackground(surface(orange, 100));
+        icon.setClipToOutline(true);
+        LinearLayout.LayoutParams iconLp = new LinearLayout.LayoutParams(dp(34), dp(34));
+        iconLp.rightMargin = dp(10);
+        banner.addView(icon, iconLp);
+
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+
+        TextView title = new TextView(this);
+        title.setText(titleText);
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(13f);
+        title.setTypeface(Typeface.DEFAULT_BOLD);
+        texts.addView(title);
+
+        TextView sub = new TextView(this);
+        sub.setText("MarkChat · sohbet için baloncuğa dokun");
+        sub.setTextColor(Color.rgb(203, 210, 225));
+        sub.setTextSize(11f);
+        texts.addView(sub);
+
+        banner.addView(texts);
+
+        int maxW = Math.min(width() - dp(32), dp(340));
+        WindowManager.LayoutParams bp = layout(maxW, WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE);
+        bp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        bp.y = dp(18);
+        if (Build.VERSION.SDK_INT >= 28) {
+            bp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        }
+
+        banner.setAlpha(0f);
+        banner.setTranslationY(-dp(16));
+        try {
+            windows.addView(banner, bp);
+            gameBanner = banner;
+            banner.animate().alpha(1f).translationY(0f).setDuration(240).start();
+            MAIN.removeCallbacks(hideBannerTask);
+            MAIN.postDelayed(hideBannerTask, BANNER_SHOW_MS);
+        } catch (RuntimeException ignored) {
+            gameBanner = null;
+        }
+    }
+
+    private void removeBanner() {
+        MAIN.removeCallbacks(hideBannerTask);
+        if (gameBanner == null) return;
+        final View view = gameBanner;
+        gameBanner = null;
+        view.animate().alpha(0f).translationY(-dp(16)).setDuration(200).withEndAction(() -> remove(view)).start();
     }
 
     private String gameChatPath() {
@@ -286,7 +410,7 @@ public class FloatingBubbleService extends Service {
         bubble.setContentDescription("MarkChat panelini aç");
         bubble.setBackground(surface(orange, 100));
         bubble.setClipToOutline(true);
-        bubble.setAlpha(0.82f);
+        bubble.setAlpha(0.86f);
         if (appVisible) bubble.setVisibility(View.GONE);
         int size = dp(50);
         bubbleParams = layout(size, size, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
@@ -325,25 +449,25 @@ public class FloatingBubbleService extends Service {
         windows.addView(bubble, bubbleParams);
     }
 
-    private ImageView makeCircleButton(String description, String iconKind, Runnable onClick) {
+    private ImageView makeCircleButton(String description, String iconKind, int sizeDp, Runnable onClick) {
         ImageView iv = new ImageView(this);
         iv.setContentDescription(description);
         iv.setBackground(surface(circleDark, 100));
         iv.setImageDrawable(new VectorIcon(iconKind));
-        int pad = dp(10);
+        int pad = dp(sizeDp >= 42 ? 10 : 8);
         iv.setPadding(pad, pad, pad, pad);
         iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
         iv.setOnClickListener(v -> onClick.run());
         return iv;
     }
 
-    private void addCircleTab(LinearLayout row, String key, String description, String iconKind, String path) {
-        ImageView btn = makeCircleButton(description, iconKind, () -> {
+    private void addCircleTab(LinearLayout row, String key, String description, String iconKind, String path, int sizeDp) {
+        ImageView btn = makeCircleButton(description, iconKind, sizeDp, () -> {
             if ("gamechat".equals(key)) load(gameChatPath());
             else load(path);
         });
         circleTabs.add(new CircleTab(key, path, btn));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(42), dp(42));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(sizeDp), dp(sizeDp));
         lp.leftMargin = dp(4);
         lp.rightMargin = dp(4);
         row.addView(btn, lp);
@@ -417,7 +541,7 @@ public class FloatingBubbleService extends Service {
                     tail.lineTo(w * 0.48f, h * 0.68f);
                     tail.close();
                     c.drawPath(tail, p);
-                    p.setColor(circleDark);
+                    p.setColor(brandGray);
                     c.drawCircle(w * 0.35f, h * 0.44f, w * 0.05f, p);
                     c.drawCircle(w * 0.50f, h * 0.44f, w * 0.05f, p);
                     c.drawCircle(w * 0.65f, h * 0.44f, w * 0.05f, p);
@@ -453,16 +577,16 @@ public class FloatingBubbleService extends Service {
                 + "s.textContent=':root,html,body,main,#root,[data-theme],[data-radix-popper-content-wrapper]{"
                 + "--background:transparent!important;"
                 + "--foreground:#f5f6fa!important;"
-                + "--card:rgba(20,23,34,0.42)!important;"
+                + "--card:rgba(35,37,50,0.50)!important;"
                 + "--card-foreground:#f5f6fa!important;"
                 + "--secondary:rgba(255,255,255,0.14)!important;"
                 + "--secondary-foreground:#f5f6fa!important;"
-                + "--muted:rgba(255,255,255,0.10)!important;"
+                + "--muted:rgba(35,37,50,0.40)!important;"
                 + "--muted-foreground:#cbd2e1!important;"
-                + "--popover:rgba(20,23,34,0.92)!important;"
+                + "--popover:rgba(35,37,50,0.92)!important;"
                 + "--popover-foreground:#f5f6fa!important;"
                 + "--bubble:rgba(255,255,255,0.92)!important;"
-                + "--bubble-foreground:#1e2230!important;"
+                + "--bubble-foreground:#232532!important;"
                 + "--bubble-art:#ffffff!important;"
                 + "--sidebar:transparent!important;"
                 + "background:transparent!important;"
@@ -505,16 +629,21 @@ public class FloatingBubbleService extends Service {
 
     private void openPanel() {
         if (panelRoot != null || appVisible) return;
+        removeBanner();
         bubble.setVisibility(View.GONE);
         circleTabs.clear();
 
         // Boş alana dokununca panel kapanır
         panelRoot = new FrameLayout(this);
-        panelRoot.setBackgroundColor(0x14000000);
+        panelRoot.setBackgroundColor(0x18000000);
         panelRoot.setOnClickListener(v -> closePanel());
 
-        int totalW = Math.max(dp(300), width() - dp(20));
-        int totalH = Math.max(dp(260), (int) (height() * 0.76));
+        int screenW = width();
+        int screenH = height();
+        boolean landscape = screenW > screenH;
+        int totalW = landscape ? Math.max(dp(360), (int) (screenW * 0.94)) : Math.max(dp(300), screenW - dp(20));
+        int totalH = landscape ? Math.max(dp(240), screenH - dp(16)) : Math.max(dp(260), (int) (screenH * 0.78));
+        int btnDp = landscape ? 38 : 42;
 
         LinearLayout container = new LinearLayout(this);
         container.setOrientation(LinearLayout.VERTICAL);
@@ -529,26 +658,26 @@ public class FloatingBubbleService extends Service {
         topRow.setGravity(Gravity.CENTER_VERTICAL);
         topRow.setPadding(dp(4), dp(2), dp(4), dp(2));
 
-        recordButton = makeCircleButton(recording ? "Video kaydını durdur" : "Ekran videosu kaydet", "record", this::toggleRecording);
-        LinearLayout.LayoutParams recLp = new LinearLayout.LayoutParams(dp(42), dp(42));
+        recordButton = makeCircleButton(recording ? "Video kaydını durdur" : "Ekran videosu kaydet", "record", btnDp, this::toggleRecording);
+        LinearLayout.LayoutParams recLp = new LinearLayout.LayoutParams(dp(btnDp), dp(btnDp));
         recLp.leftMargin = dp(4);
         recLp.rightMargin = dp(4);
         topRow.addView(recordButton, recLp);
         updateRecordButton();
 
-        addCircleTab(topRow, "rooms", "Canlı oyun odaları", "rooms", "/oyun-odalari");
-        addCircleTab(topRow, "gamechat", "Oyun sohbeti", "gamechat", "/oyunlar?sekme=sohbet");
-        addCircleTab(topRow, "chat", "Sohbet", "chat", "/mesajlar");
-        addCircleTab(topRow, "bell", "Bildirimler", "bell", "/bildirimler");
+        addCircleTab(topRow, "rooms", "Canlı oyun odaları", "rooms", "/oyun-odalari", btnDp);
+        addCircleTab(topRow, "gamechat", "Oyun sohbeti", "gamechat", "/oyunlar?sekme=sohbet", btnDp);
+        addCircleTab(topRow, "chat", "Sohbet", "chat", "/mesajlar", btnDp);
+        addCircleTab(topRow, "bell", "Bildirimler", "bell", "/bildirimler", btnDp);
 
         topScroll.addView(topRow);
-        LinearLayout.LayoutParams topLp = new LinearLayout.LayoutParams(-2, dp(48));
-        topLp.bottomMargin = dp(8);
+        LinearLayout.LayoutParams topLp = new LinearLayout.LayoutParams(-2, dp(btnDp + 6));
+        topLp.bottomMargin = dp(landscape ? 4 : 8);
         container.addView(topScroll, topLp);
 
-        // Tek, köşeleri yuvarlak ve şeffaf kart
+        // Tek, köşeleri yuvarlak ve %50 şeffaf #232532 kart
         FrameLayout card = new FrameLayout(this);
-        card.setBackground(cardSurface(0x66181b26, 20, 0x33ffffff));
+        card.setBackground(cardSurface(cardGray50, 20, 0x44ffffff));
         card.setClipToOutline(true);
 
         web = new WebView(this);
@@ -588,6 +717,9 @@ public class FloatingBubbleService extends Service {
 
         panelParams = layout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT, 0);
         panelParams.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
+        if (Build.VERSION.SDK_INT >= 28) {
+            panelParams.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        }
         windows.addView(panelRoot, panelParams);
 
         if (currentPath.startsWith("/oyunlar")) load(gameChatPath());
@@ -766,21 +898,27 @@ public class FloatingBubbleService extends Service {
 
     @Override public void onConfigurationChanged(Configuration config) {
         super.onConfigurationChanged(config);
-        boolean reopen = panelRoot != null;
+        final boolean reopen = panelRoot != null;
         closePanel();
-        if (bubble != null) {
-            int size = dp(50);
-            bubbleParams.x = OverlayPosition.edge(bubbleParams.x, width(), size);
-            bubbleParams.y = OverlayPosition.clamp(bubbleParams.y, height(), size);
-            update(bubble, bubbleParams);
-        }
-        if (reopen && !appVisible) openPanel();
+        removeBanner();
+        MAIN.postDelayed(() -> {
+            if (bubble != null && windows != null) {
+                int size = dp(50);
+                bubbleParams.x = OverlayPosition.edge(bubbleParams.x, width(), size);
+                bubbleParams.y = OverlayPosition.clamp(bubbleParams.y, height(), size);
+                update(bubble, bubbleParams);
+            }
+            if (reopen && !appVisible) openPanel();
+        }, 120);
     }
 
     @Override public void onDestroy() {
         if (active.get() == this) active = new WeakReference<>(null);
+        MAIN.removeCallbacks(gamePollTask);
+        MAIN.removeCallbacks(hideBannerTask);
         stopRecording();
         releaseProjection();
+        removeBanner();
         closePanel();
         remove(bubble);
         bubble = null;
