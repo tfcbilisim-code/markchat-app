@@ -47,6 +47,18 @@ public class MainActivity extends BridgeActivity {
 
     private void confirmAction(String action) {
         if ("izin".equals(action)) {
+                    } else if ("kullanim-izin".equals(action)) {
+            new AlertDialog.Builder(this).setTitle("Oyun algılama izni")
+                .setMessage("Baloncuğun girdiğin oyunu tanıyıp doğrudan o oyunun sohbetini açabilmesi için Kullanım erişimi iznini ver.")
+                .setPositiveButton("İzin ayarlarını aç", (d, w) -> {
+                    try {
+                        startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));
+                    } catch (RuntimeException e) {
+                        showMessage("Ayarlar açılamadı. Telefon ayarlarından Kullanım erişimi bölümünden MarkChat'e izin ver.");
+                    }
+                })
+                .setNegativeButton("Vazgeç", null).show();
+
             new AlertDialog.Builder(this).setTitle("Baloncuk izni")
                 .setMessage("MarkChat için diğer uygulamaların üzerinde göster iznini yönet.")
                 .setPositiveButton("İzin ayarlarını aç", (d, w) -> openPermission(false))
