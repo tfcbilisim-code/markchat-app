@@ -84,12 +84,14 @@ public class FloatingBubbleService extends Service {
             return START_NOT_STICKY;
         }
         active = new WeakReference<>(this);
-        ensureForeground(false);
+
+        boolean captureGranted = intent != null && "capture_granted".equals(intent.getAction());
+        ensureForeground(captureGranted);
 
         if (bubble == null) createBubble();
         syncVisibility();
 
-        if (intent != null && "capture_granted".equals(intent.getAction())) {
+        if (captureGranted) {
             String mode = intent.getStringExtra("mode");
             int code = intent.getIntExtra("resultCode", Activity.RESULT_CANCELED);
             Intent data = Build.VERSION.SDK_INT >= 33
@@ -115,8 +117,8 @@ public class FloatingBubbleService extends Service {
                 ? new Notification.Builder(this, CHANNEL) : new Notification.Builder(this);
         Notification notification = builder
                 .setSmallIcon(R.drawable.bubble_notification)
-                .setContentTitle(recording ? "Ekran kaydediliyor..." : "MarkChat baloncuk açık")
-                .setContentText(recording ? "Durdurmak için paneli aç veya Kapat'a bas." : "Uygulamadan çıkınca logoya dokunarak aç.")
+                .setContentTitle(recording ? "Ekran videosu kaydediliyor..." : "MarkChat baloncuk açık")
+                .setContentText(recording ? "Durdurup galeriye kaydetmek için Kapat'a veya kayıt tuşuna bas." : "Uygulamadan çıkınca logoya dokunarak aç.")
                 .setContentIntent(open)
                 .setOngoing(true)
                 .addAction(new Notification.Action.Builder(null, "Kapat", stop).build())
@@ -132,6 +134,7 @@ public class FloatingBubbleService extends Service {
                 startForeground(NOTICE, notification);
             }
         } catch (RuntimeException e) {
+            Toast.makeText(this, "Ön plan izni hatası: " + e.getMessage(), Toast.LENGTH_LONG).show();
             stopSelf();
         }
     }
@@ -361,15 +364,23 @@ public class FloatingBubbleService extends Service {
                 + "var s=document.createElement('style');s.id=id;"
                 + "s.textContent=':root,html,body,main,#root,[data-theme],[data-radix-popper-content-wrapper]{"
                 + "--background:transparent!important;"
-                + "--card:rgba(20,23,34,0.34)!important;"
-                + "--secondary:rgba(255,255,255,0.12)!important;"
-                + "--muted:rgba(255,255,255,0.08)!important;"
-                + "--popover:rgba(20,23,34,0.82)!important;"
+                + "--foreground:#f5f6fa!important;"
+                + "--card:rgba(20,23,34,0.42)!important;"
+                + "--card-foreground:#f5f6fa!important;"
+                + "--secondary:rgba(255,255,255,0.14)!important;"
+                + "--secondary-foreground:#f5f6fa!important;"
+                + "--muted:rgba(255,255,255,0.10)!important;"
+                + "--muted-foreground:#cbd2e1!important;"
+                + "--popover:rgba(20,23,34,0.92)!important;"
+                + "--popover-foreground:#f5f6fa!important;"
+                + "--bubble:rgba(255,255,255,0.92)!important;"
+                + "--bubble-foreground:#1e2230!important;"
+                + "--bubble-art:#ffffff!important;"
                 + "--sidebar:transparent!important;"
                 + "background:transparent!important;"
                 + "background-color:transparent!important;}"
-                + "[data-testid=\"splash\"],header,nav[aria-label=\"Alt menü\"],nav[aria-label=\"Üst menü\"],aside{display:none!important;}"
-                + "body{padding-top:0!important;padding-bottom:6px!important;}"
+                + "[data-testid=\"splash\"],header.sticky,nav[aria-label=\"Alt menü\"],nav[aria-label=\"Üst menü\"],aside{display:none!important;}"
+                + "body{padding-top:0!important;padding-bottom:6px!important;color:#f5f6fa!important;}"
                 + "main{padding-top:4px!important;padding-bottom:8px!important;background:transparent!important;}';"
                 + "document.head.appendChild(s);}})();";
         view.evaluateJavascript(js, null);
@@ -398,7 +409,7 @@ public class FloatingBubbleService extends Service {
         container.setGravity(Gravity.CENTER_HORIZONTAL);
         container.setOnClickListener(v -> {});
 
-        // Üstte 6 yuvarlak ikon: Ekran kaydı + 5 sekme (Ayarlar ve ekran fotoğrafı kaldırıldı)
+        // Üstte 6 yuvarlak ikon: Ekran videosu + 5 sekme
         HorizontalScrollView topScroll = new HorizontalScrollView(this);
         topScroll.setHorizontalScrollBarEnabled(false);
         LinearLayout topRow = new LinearLayout(this);
@@ -406,7 +417,7 @@ public class FloatingBubbleService extends Service {
         topRow.setGravity(Gravity.CENTER_VERTICAL);
         topRow.setPadding(dp(4), dp(2), dp(4), dp(2));
 
-        recordButton = makeCircleButton(recording ? "Kaydı durdur" : "Ekran kaydı", "record", this::toggleRecording);
+        recordButton = makeCircleButton(recording ? "Video kaydını durdur" : "Ekran videosu kaydet", "record", this::toggleRecording);
         LinearLayout.LayoutParams recLp = new LinearLayout.LayoutParams(dp(42), dp(42));
         recLp.leftMargin = dp(4);
         recLp.rightMargin = dp(4);
@@ -417,7 +428,7 @@ public class FloatingBubbleService extends Service {
         addCircleTab(topRow, "Oyun sohbeti", "gamechat", "/oyunlar?sekme=sohbet");
         addCircleTab(topRow, "Sohbet", "chat", "/mesajlar");
         addCircleTab(topRow, "Bildirimler", "bell", "/bildirimler");
-        addCircleTab(topRow, "Minecraft", "minecraft", "/oyunlar?oyun=minecraft&sekme=sohbet");
+        addCircleTab(topRow, "Minecraft haritaları ve modları", "minecraft", "/akis?tab=minecraft");
 
         topScroll.addView(topRow);
         LinearLayout.LayoutParams topLp = new LinearLayout.LayoutParams(-2, dp(48));
@@ -426,7 +437,7 @@ public class FloatingBubbleService extends Service {
 
         // Tek, köşeleri yuvarlak ve şeffaf kart
         FrameLayout card = new FrameLayout(this);
-        card.setBackground(cardSurface(0x55181b26, 20, 0x33ffffff));
+        card.setBackground(cardSurface(0x66181b26, 20, 0x33ffffff));
         card.setClipToOutline(true);
 
         web = new WebView(this);
@@ -493,11 +504,15 @@ public class FloatingBubbleService extends Service {
     }
 
     private void startCapture(int resultCode, Intent data) {
-        ensureForeground(true);
         MediaProjectionManager mpm = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
         if (mpm == null) return;
         releaseProjection();
-        projection = mpm.getMediaProjection(resultCode, data);
+        try {
+            projection = mpm.getMediaProjection(resultCode, data);
+        } catch (RuntimeException e) {
+            Toast.makeText(this, "Ekran kaydı izni alınamadı: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            return;
+        }
         if (projection == null) return;
         projection.registerCallback(new MediaProjection.Callback() {
             @Override public void onStop() {
@@ -513,9 +528,14 @@ public class FloatingBubbleService extends Service {
     private void beginVideoRecording() {
         try {
             DisplayMetrics dm = getResources().getDisplayMetrics();
-            int w = width() & ~1;
-            int h = height() & ~1;
-            if (w <= 0 || h <= 0) return;
+            int rawW = width();
+            int rawH = height();
+            if (rawW <= 0 || rawH <= 0) return;
+
+            float maxSide = 1280f;
+            float scale = Math.min(1f, maxSide / Math.max(rawW, rawH));
+            int w = Math.max(2, Math.round(rawW * scale) & ~1);
+            int h = Math.max(2, Math.round(rawH * scale) & ~1);
 
             File dir = new File(getCacheDir(), "recordings");
             if (!dir.exists()) dir.mkdirs();
@@ -526,7 +546,7 @@ public class FloatingBubbleService extends Service {
             recorder.setVideoSource(MediaRecorder.VideoSource.SURFACE);
             recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
             recorder.setVideoEncoder(MediaRecorder.VideoEncoder.H264);
-            recorder.setVideoEncodingBitRate(6 * 1000 * 1000);
+            recorder.setVideoEncodingBitRate(4 * 1000 * 1000);
             recorder.setVideoFrameRate(30);
             recorder.setVideoSize(w, h);
             recorder.setOutputFile(pendingVideoFile.getAbsolutePath());
@@ -542,7 +562,7 @@ public class FloatingBubbleService extends Service {
             ensureForeground(true);
             Toast.makeText(this, "Ekran kaydı başladı.", Toast.LENGTH_SHORT).show();
         } catch (Exception e) {
-            Toast.makeText(this, "Kayıt başlatılamadı.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Kayıt başlatılamadı: " + e.getMessage(), Toast.LENGTH_LONG).show();
             stopRecording();
         }
     }
@@ -592,9 +612,9 @@ public class FloatingBubbleService extends Service {
                     getContentResolver().update(uri, values, null, null);
                 }
                 file.delete();
-                MAIN.post(() -> Toast.makeText(this, "Video galeriye kaydedildi.", Toast.LENGTH_SHORT).show());
+                MAIN.post(() -> Toast.makeText(this, "Ekran videosu galeriye kaydedildi.", Toast.LENGTH_SHORT).show());
             } catch (Exception e) {
-                MAIN.post(() -> Toast.makeText(this, "Video kaydedilemedi.", Toast.LENGTH_SHORT).show());
+                MAIN.post(() -> Toast.makeText(this, "Video kaydedilemedi: " + e.getMessage(), Toast.LENGTH_LONG).show());
             }
         }).start();
     }
