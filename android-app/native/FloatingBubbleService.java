@@ -417,7 +417,7 @@ public class FloatingBubbleService extends Service {
         if (p.equals("/mesajlar") || p.startsWith("/mesajlar/")) return true;
         if (p.equals("/oyun-odalari") || p.startsWith("/oda/")) return true;
         if (p.equals("/oyunlar") || p.equals("/bildirimler")) return true;
-        if (p.equals("/topluluk") || p.startsWith("/topluluk/") || p.equals("/topluluklar")) return true;
+        if (p.equals("/topluluk") || p.startsWith("/topluluk/") || p.equals("/topluluklar") || p.startsWith("/topluluklar/")) return true;
         return false;
     }
 
@@ -633,7 +633,7 @@ public class FloatingBubbleService extends Service {
                 + "var ok=(p==='/mesajlar'||p.indexOf('/mesajlar/')===0)"
                 + "||(p==='/oyun-odalari'||p.indexOf('/oda/')===0)"
                 + "||(p==='/oyunlar'||p==='/bildirimler')"
-                + "||(p==='/topluluk'||p.indexOf('/topluluk/')===0||p==='/topluluklar');"
+                + "||(p==='/topluluk'||p.indexOf('/topluluk/')===0||p==='/topluluklar'||p.indexOf('/topluluklar/')===0);"
                 + "if(!ok){e.preventDefault();e.stopPropagation();}"
                 + "}catch(err){}"
                 + "},true);}"
