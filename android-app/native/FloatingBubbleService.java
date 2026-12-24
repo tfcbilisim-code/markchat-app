@@ -27,7 +27,7 @@ import java.lang.ref.WeakReference;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
-/** User-started overlay with floating circular icon tabs, translucent card and screen video recording. */
+/** User-started overlay with floating circular icon tabs, translucent card, navigation lock and screen video recording. */
 public class FloatingBubbleService extends Service {
     private static final String CHANNEL = "markchat_bubble";
     private static final int NOTICE = 71;
@@ -184,6 +184,23 @@ public class FloatingBubbleService extends Service {
         WindowManager.LayoutParams p = new WindowManager.LayoutParams(w, h, type, flags, PixelFormat.TRANSLUCENT);
         p.gravity = Gravity.TOP | Gravity.LEFT;
         return p;
+    }
+
+    private boolean isAllowedInBubble(Uri uri) {
+        if (uri == null) return false;
+        Uri site = Uri.parse(BuildConfig.MARKCHAT_SITE_URL);
+        if (!"https".equals(uri.getScheme()) || !site.getHost().equals(uri.getHost()) || site.getPort() != uri.getPort()) {
+            return false;
+        }
+        String p = uri.getPath();
+        if (p == null) return false;
+        String q = uri.getQuery();
+        if (p.equals("/mesajlar") || p.startsWith("/mesajlar/")) return true;
+        if (p.equals("/oyun-odalari") || p.startsWith("/oda/")) return true;
+        if (p.equals("/oyunlar") || p.equals("/bildirimler")) return true;
+        if (p.equals("/topluluk") || p.startsWith("/topluluk/") || p.equals("/topluluklar")) return true;
+        if (p.equals("/akis") && q != null && q.contains("tab=minecraft")) return true;
+        return false;
     }
 
     private void createBubble() {
@@ -360,7 +377,9 @@ public class FloatingBubbleService extends Service {
     }
 
     private void injectOverlayCss(WebView view) {
-        String js = "(function(){var id='mc-overlay-css';if(!document.getElementById(id)){"
+        String js = "(function(){"
+                + "var id='mc-overlay-css';"
+                + "if(!document.getElementById(id)){"
                 + "var s=document.createElement('style');s.id=id;"
                 + "s.textContent=':root,html,body,main,#root,[data-theme],[data-radix-popper-content-wrapper]{"
                 + "--background:transparent!important;"
@@ -382,7 +401,27 @@ public class FloatingBubbleService extends Service {
                 + "[data-testid=\"splash\"],header.sticky,nav[aria-label=\"Alt menü\"],nav[aria-label=\"Üst menü\"],aside{display:none!important;}"
                 + "body{padding-top:0!important;padding-bottom:6px!important;color:#f5f6fa!important;}"
                 + "main{padding-top:4px!important;padding-bottom:8px!important;background:transparent!important;}';"
-                + "document.head.appendChild(s);}})();";
+                + "document.head.appendChild(s);}"
+                + "if(!window.__mcBubbleGuard){"
+                + "window.__mcBubbleGuard=true;"
+                + "document.addEventListener('click',function(e){"
+                + "var t=e.target;"
+                + "var a=t&&t.closest?t.closest('a[href]'):null;"
+                + "if(!a)return;"
+                + "try{"
+                + "var u=new URL(a.getAttribute('href'),location.origin);"
+                + "if(u.origin!==location.origin){e.preventDefault();e.stopPropagation();return;}"
+                + "var p=u.pathname||'';"
+                + "var q=u.search||'';"
+                + "var ok=(p==='/mesajlar'||p.indexOf('/mesajlar/')===0)"
+                + "||(p==='/oyun-odalari'||p.indexOf('/oda/')===0)"
+                + "||(p==='/oyunlar'||p==='/bildirimler')"
+                + "||(p==='/topluluk'||p.indexOf('/topluluk/')===0||p==='/topluluklar')"
+                + "||(p==='/akis'&&q.indexOf('tab=minecraft')!==-1);"
+                + "if(!ok){e.preventDefault();e.stopPropagation();}"
+                + "}catch(err){}"
+                + "},true);}"
+                + "})();";
         view.evaluateJavascript(js, null);
     }
 
@@ -453,9 +492,7 @@ public class FloatingBubbleService extends Service {
         CookieManager.getInstance().setAcceptCookie(true);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                Uri uri = request.getUrl();
-                Uri site = Uri.parse(BuildConfig.MARKCHAT_SITE_URL);
-                return !"https".equals(uri.getScheme()) || !site.getHost().equals(uri.getHost()) || site.getPort() != uri.getPort();
+                return !isAllowedInBubble(request.getUrl());
             }
             @Override public void onPageCommitVisible(WebView view, String url) {
                 injectOverlayCss(view);
