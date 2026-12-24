@@ -726,6 +726,8 @@ public class FloatingBubbleService extends Service {
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request.isForMainFrame())
                     Toast.makeText(FloatingBubbleService.this, "Panel yüklenemedi. İnternet bağlantını kontrol et.", Toast.LENGTH_LONG).show();
+            }
+        });
 
         web.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -750,9 +752,6 @@ public class FloatingBubbleService extends Service {
                     Toast.makeText(FloatingBubbleService.this, "Galeri açılamadı.", Toast.LENGTH_SHORT).show();
                     return true;
                 }
-            }
-        });
-
             }
         });
         card.addView(web, new FrameLayout.LayoutParams(-1, -1));
