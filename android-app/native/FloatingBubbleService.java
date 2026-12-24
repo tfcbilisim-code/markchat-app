@@ -1,6 +1,9 @@
 package live.markchat.app;
 
 import android.app.*;
+import android.app.usage.UsageEvents;
+import android.app.usage.UsageStats;
+import android.app.usage.UsageStatsManager;
 import android.content.*;
 import android.content.pm.ServiceInfo;
 import android.content.res.Configuration;
@@ -27,13 +30,32 @@ import java.lang.ref.WeakReference;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
-/** User-started overlay with floating circular icon tabs, translucent card, navigation lock and screen video recording. */
+/** User-started overlay with floating circular icon tabs, foreground game detection, translucent card and screen video recording. */
 public class FloatingBubbleService extends Service {
     private static final String CHANNEL = "markchat_bubble";
     private static final int NOTICE = 71;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static WeakReference<FloatingBubbleService> active = new WeakReference<>(null);
     private static volatile boolean appVisible = false;
+
+    private static final Map<String, String> PACKAGE_GAMES = new HashMap<>();
+    static {
+        PACKAGE_GAMES.put("com.mojang.minecraftpe", "minecraft");
+        PACKAGE_GAMES.put("com.mojang.minecrafttrialpe", "minecraft");
+        PACKAGE_GAMES.put("com.supercell.brawlstars", "brawl_stars");
+        PACKAGE_GAMES.put("com.roblox.client", "roblox");
+        PACKAGE_GAMES.put("com.innersloth.spacemafia", "among_us");
+        PACKAGE_GAMES.put("com.tencent.ig", "pubg_mobile");
+        PACKAGE_GAMES.put("com.pubg.imobile", "pubg_mobile");
+        PACKAGE_GAMES.put("com.pubg.krmobile", "pubg_mobile");
+        PACKAGE_GAMES.put("com.rekoo.pubgm", "pubg_mobile");
+        PACKAGE_GAMES.put("com.vng.pubgmobile", "pubg_mobile");
+        PACKAGE_GAMES.put("com.mobile.legends", "mobile_legends");
+        PACKAGE_GAMES.put("com.supercell.clashroyale", "clash_royale");
+        PACKAGE_GAMES.put("com.supercell.clashofclans", "clash_of_clans");
+        PACKAGE_GAMES.put("air.com.lunime.gachalife", "gacha_life");
+        PACKAGE_GAMES.put("air.com.lunime.gachalife2", "gacha_life");
+    }
 
     public static void setAppVisible(boolean visible) {
         appVisible = visible;
@@ -63,9 +85,11 @@ public class FloatingBubbleService extends Service {
     private ImageView recordButton;
 
     private static class CircleTab {
+        final String key;
         final String path;
         final ImageView button;
-        CircleTab(String path, ImageView button) {
+        CircleTab(String key, String path, ImageView button) {
+            this.key = key;
             this.path = path;
             this.button = button;
         }
@@ -148,6 +172,59 @@ public class FloatingBubbleService extends Service {
         }
     }
 
+    private boolean hasUsageAccess() {
+        AppOpsManager appOps = (AppOpsManager) getSystemService(APP_OPS_SERVICE);
+        if (appOps == null) return false;
+        int mode = Build.VERSION.SDK_INT >= 29
+                ? appOps.unsafeCheckOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), getPackageName())
+                : appOps.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), getPackageName());
+        return mode == AppOpsManager.MODE_ALLOWED;
+    }
+
+    private String detectForegroundGame() {
+        if (!hasUsageAccess()) return "tumu";
+        UsageStatsManager usm = (UsageStatsManager) getSystemService(USAGE_STATS_SERVICE);
+        if (usm == null) return "tumu";
+        long now = System.currentTimeMillis();
+        String lastPackage = null;
+        long lastTime = 0L;
+        String myPkg = getPackageName();
+        try {
+            UsageEvents events = usm.queryEvents(now - 60L * 60L * 1000L, now);
+            UsageEvents.Event event = new UsageEvents.Event();
+            while (events != null && events.hasNextEvent()) {
+                events.getNextEvent(event);
+                if (event.getEventType() == UsageEvents.Event.MOVE_TO_FOREGROUND) {
+                    String pkg = event.getPackageName();
+                    if (pkg != null && !pkg.equals(myPkg) && event.getTimeStamp() >= lastTime) {
+                        lastTime = event.getTimeStamp();
+                        lastPackage = pkg;
+                    }
+                }
+            }
+            if (lastPackage == null) {
+                List<UsageStats> stats = usm.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, now - 24L * 60L * 60L * 1000L, now);
+                if (stats != null) {
+                    for (UsageStats s : stats) {
+                        String pkg = s.getPackageName();
+                        if (pkg != null && !pkg.equals(myPkg) && s.getLastTimeUsed() >= lastTime) {
+                            lastTime = s.getLastTimeUsed();
+                            lastPackage = pkg;
+                        }
+                    }
+                }
+            }
+        } catch (RuntimeException ignored) {
+            return "tumu";
+        }
+        String game = lastPackage != null ? PACKAGE_GAMES.get(lastPackage) : null;
+        return game != null ? game : "tumu";
+    }
+
+    private String gameChatPath() {
+        return "/oyunlar?oyun=" + detectForegroundGame() + "&sekme=sohbet";
+    }
+
     private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
 
     private int width() {
@@ -194,12 +271,10 @@ public class FloatingBubbleService extends Service {
         }
         String p = uri.getPath();
         if (p == null) return false;
-        String q = uri.getQuery();
         if (p.equals("/mesajlar") || p.startsWith("/mesajlar/")) return true;
         if (p.equals("/oyun-odalari") || p.startsWith("/oda/")) return true;
         if (p.equals("/oyunlar") || p.equals("/bildirimler")) return true;
         if (p.equals("/topluluk") || p.startsWith("/topluluk/") || p.equals("/topluluklar")) return true;
-        if (p.equals("/akis") && q != null && q.contains("tab=minecraft")) return true;
         return false;
     }
 
@@ -262,9 +337,12 @@ public class FloatingBubbleService extends Service {
         return iv;
     }
 
-    private void addCircleTab(LinearLayout row, String description, String iconKind, String path) {
-        ImageView btn = makeCircleButton(description, iconKind, () -> load(path));
-        circleTabs.add(new CircleTab(path, btn));
+    private void addCircleTab(LinearLayout row, String key, String description, String iconKind, String path) {
+        ImageView btn = makeCircleButton(description, iconKind, () -> {
+            if ("gamechat".equals(key)) load(gameChatPath());
+            else load(path);
+        });
+        circleTabs.add(new CircleTab(key, path, btn));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(42), dp(42));
         lp.leftMargin = dp(4);
         lp.rightMargin = dp(4);
@@ -273,7 +351,9 @@ public class FloatingBubbleService extends Service {
 
     private void updateActiveTab() {
         for (CircleTab t : circleTabs) {
-            boolean activeTab = t.path.equals(currentPath);
+            boolean activeTab = "gamechat".equals(t.key)
+                    ? currentPath.startsWith("/oyunlar")
+                    : t.path.equals(currentPath);
             t.button.setBackground(activeTab ? cardSurface(orange, 100, 0x88ffffff) : surface(circleDark, 100));
         }
     }
@@ -358,17 +438,6 @@ public class FloatingBubbleService extends Service {
                     c.drawCircle(w * 0.50f, h * 0.79f, w * 0.08f, p);
                     break;
                 }
-                case "minecraft": {
-                    p.setStyle(Paint.Style.FILL);
-                    c.drawRect(w * 0.18f, h * 0.18f, w * 0.82f, h * 0.82f, p);
-                    p.setColor(circleDark);
-                    c.drawRect(w * 0.28f, h * 0.30f, w * 0.43f, h * 0.45f, p);
-                    c.drawRect(w * 0.57f, h * 0.30f, w * 0.72f, h * 0.45f, p);
-                    c.drawRect(w * 0.42f, h * 0.46f, w * 0.58f, h * 0.66f, p);
-                    c.drawRect(w * 0.34f, h * 0.56f, w * 0.42f, h * 0.74f, p);
-                    c.drawRect(w * 0.58f, h * 0.56f, w * 0.66f, h * 0.74f, p);
-                    break;
-                }
             }
         }
         @Override public void setAlpha(int a) {}
@@ -400,7 +469,13 @@ public class FloatingBubbleService extends Service {
                 + "background-color:transparent!important;}"
                 + "[data-testid=\"splash\"],header.sticky,nav[aria-label=\"Alt menü\"],nav[aria-label=\"Üst menü\"],aside{display:none!important;}"
                 + "body{padding-top:0!important;padding-bottom:6px!important;color:#f5f6fa!important;}"
-                + "main{padding-top:4px!important;padding-bottom:8px!important;background:transparent!important;}';"
+                + "main{padding-top:4px!important;padding-bottom:8px!important;background:transparent!important;}"
+                + "nav[aria-label=\"Oyun bölümleri\"],ul[aria-label=\"Oyunlar\"]{display:none!important;}"
+                + "header[data-testid=\"game-header\"]{margin-bottom:8px!important;}"
+                + "header[data-testid=\"game-header\"]>div{display:flex!important;align-items:center!important;gap:12px!important;padding:12px!important;}"
+                + "header[data-testid=\"game-header\"]>div>img,header[data-testid=\"game-header\"]>div>span[aria-hidden=\"true\"]{width:44px!important;height:44px!important;flex-shrink:0!important;}"
+                + "header[data-testid=\"game-header\"] h1{margin:0!important;font-size:20px!important;line-height:1.2!important;}"
+                + "header[data-testid=\"game-header\"]>div>a,header[data-testid=\"game-header\"]>div>div{display:none!important;}';"
                 + "document.head.appendChild(s);}"
                 + "if(!window.__mcBubbleGuard){"
                 + "window.__mcBubbleGuard=true;"
@@ -412,12 +487,10 @@ public class FloatingBubbleService extends Service {
                 + "var u=new URL(a.getAttribute('href'),location.origin);"
                 + "if(u.origin!==location.origin){e.preventDefault();e.stopPropagation();return;}"
                 + "var p=u.pathname||'';"
-                + "var q=u.search||'';"
                 + "var ok=(p==='/mesajlar'||p.indexOf('/mesajlar/')===0)"
                 + "||(p==='/oyun-odalari'||p.indexOf('/oda/')===0)"
                 + "||(p==='/oyunlar'||p==='/bildirimler')"
-                + "||(p==='/topluluk'||p.indexOf('/topluluk/')===0||p==='/topluluklar')"
-                + "||(p==='/akis'&&q.indexOf('tab=minecraft')!==-1);"
+                + "||(p==='/topluluk'||p.indexOf('/topluluk/')===0||p==='/topluluklar');"
                 + "if(!ok){e.preventDefault();e.stopPropagation();}"
                 + "}catch(err){}"
                 + "},true);}"
@@ -448,7 +521,7 @@ public class FloatingBubbleService extends Service {
         container.setGravity(Gravity.CENTER_HORIZONTAL);
         container.setOnClickListener(v -> {});
 
-        // Üstte 6 yuvarlak ikon: Ekran videosu + 5 sekme
+        // Üstte 5 yuvarlak ikon: Ekran videosu + 4 sekme
         HorizontalScrollView topScroll = new HorizontalScrollView(this);
         topScroll.setHorizontalScrollBarEnabled(false);
         LinearLayout topRow = new LinearLayout(this);
@@ -463,11 +536,10 @@ public class FloatingBubbleService extends Service {
         topRow.addView(recordButton, recLp);
         updateRecordButton();
 
-        addCircleTab(topRow, "Canlı oyun odaları", "rooms", "/oyun-odalari");
-        addCircleTab(topRow, "Oyun sohbeti", "gamechat", "/oyunlar?sekme=sohbet");
-        addCircleTab(topRow, "Sohbet", "chat", "/mesajlar");
-        addCircleTab(topRow, "Bildirimler", "bell", "/bildirimler");
-        addCircleTab(topRow, "Minecraft haritaları ve modları", "minecraft", "/akis?tab=minecraft");
+        addCircleTab(topRow, "rooms", "Canlı oyun odaları", "rooms", "/oyun-odalari");
+        addCircleTab(topRow, "gamechat", "Oyun sohbeti", "gamechat", "/oyunlar?sekme=sohbet");
+        addCircleTab(topRow, "chat", "Sohbet", "chat", "/mesajlar");
+        addCircleTab(topRow, "bell", "Bildirimler", "bell", "/bildirimler");
 
         topScroll.addView(topRow);
         LinearLayout.LayoutParams topLp = new LinearLayout.LayoutParams(-2, dp(48));
@@ -518,7 +590,9 @@ public class FloatingBubbleService extends Service {
         panelParams.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE;
         windows.addView(panelRoot, panelParams);
 
-        load(currentPath);
+        if (currentPath.startsWith("/oyunlar")) load(gameChatPath());
+        else load(currentPath);
+
         panelRoot.setFocusableInTouchMode(true);
         panelRoot.setOnKeyListener((v, keyCode, event) -> {
             if (keyCode != KeyEvent.KEYCODE_BACK) return false;
