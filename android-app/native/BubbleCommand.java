@@ -21,6 +21,7 @@ public final class BubbleCommand {
             if ("islem=aktiflestir".equals(query)) return "aktiflestir";
             if ("islem=kapat".equals(query)) return "kapat";
             if ("islem=izin".equals(query)) return "izin";
+                        if ("islem=kullanim-izin".equals(query)) return "kullanim-izin";
         } catch (Exception ignored) {
             // Malformed or non-HTTPS URLs can never invoke a native action.
         }
