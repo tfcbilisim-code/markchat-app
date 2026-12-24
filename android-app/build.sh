@@ -45,7 +45,7 @@ sed -i "s|    <uses-permission android:name=\"android.permission.INTERNET\" />|&
 sed -i 's|android:name=".MainActivity"|android:name=".MainActivity"\n            android:screenOrientation="portrait"|' "$MANIFEST"
 grep -q RECORD_AUDIO "$MANIFEST" && grep -q screenOrientation "$MANIFEST"
 
-# Native user-started overlay. No exported service, no boot receiver, no web bridge.
+# Native settings-page controls. No exported service, boot receiver or JS bridge.
 mkdir -p android/app/src/main/java/live/markchat/app
 cp "$REPO"/android-app/native/*.java android/app/src/main/java/live/markchat/app/
 export SITE_URL
@@ -94,6 +94,8 @@ XML
 mkdir -p "$WORK/test-classes"
 javac -d "$WORK/test-classes" "$REPO/android-app/native/OverlayPosition.java" "$REPO/android-app/test/OverlayPositionTest.java"
 java -cp "$WORK/test-classes" live.markchat.app.OverlayPositionTest
+javac -d "$WORK/test-classes" "$REPO/android-app/native/BubbleCommand.java" "$REPO/android-app/test/BubbleCommandTest.java"
+java -cp "$WORK/test-classes" live.markchat.app.BubbleCommandTest
 
 # App icon: the site's icon for old phones, and a padded, centred copy that newer
 # phones may cut into a circle or rounded square without clipping the mark.

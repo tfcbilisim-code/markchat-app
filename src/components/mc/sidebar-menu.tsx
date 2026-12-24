@@ -63,6 +63,11 @@ export function SidebarMenu({ alerts = 0, main = false, onOpen, onSignOut }: { a
         ))}
       </div>
       <div className="mt-3 border-t border-border pt-3">
+        <Button asChild variant="ghost" className={ROW}>
+          <Link to="/yuzen-baloncuk" onClick={onOpen} activeProps={{ className: "text-primary" }}>
+            Yüzen Baloncuk
+          </Link>
+        </Button>
         <Button asChild variant="ghost" className="h-auto w-full justify-start rounded-none px-1 py-3 text-left hover:bg-sidebar-accent">
           <Link to="/ayarlar" onClick={onOpen}>
             <span className="min-w-0 flex-1">

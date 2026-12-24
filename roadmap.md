@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Move bubble controls to an iconless Yüzen Baloncuk sidebar entry below the divider and above Settings; desktop/mobile navigation and Android-only controls checked, 17 native command tests passed, Android debug APK compiled. Physical activation/permission checks need the updated APK on a phone.
 - [ ] Native Android floating bubble + real-chat panel implemented in the same APK; seven geometry checks and initial APK compilation passed. Final APK verification in progress; actual dragging, game overlay, shared sign-in and keyboard await phone testing. Game detection and capture are later stages.
 - [x] Apply exact #232532 main background and #E75E43 accents, matching manifest/head colours, automatic-dark-mode protection and requested mobile zoom restrictions; manual themes, scrolling and selectable text sizes preserved. Nine tests and mobile browser checks passed; physical Android night filters and actual pinch-zoom overrides not tested.
 - [x] Remove the floating bubble, its settings switch and all ready-made profile-photo choices; preserve photo uploads and existing avatars.

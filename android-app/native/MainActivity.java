@@ -2,53 +2,42 @@ package live.markchat.app;
 
 import android.app.AlertDialog;
 import android.content.Intent;
-import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
-import android.view.Gravity;
-import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.FrameLayout;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
+import com.getcapacitor.BridgeWebViewClient;
 
-/** Native entry control: never grants overlay permission from website JavaScript. */
+/** Only settings-page taps open native controls; no JavaScript privilege bridge. */
 public class MainActivity extends BridgeActivity {
+    private boolean pendingEnable;
+
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        Button control = new Button(this);
-        control.setText("Baloncuk");
-        control.setTextSize(11);
-        control.setAllCaps(false);
-        control.setTextColor(Color.WHITE);
-        control.setPadding(dp(12), dp(6), dp(12), dp(6));
-        control.setMinWidth(0);
-        control.setMinimumWidth(0);
-        control.setMinHeight(0);
-        control.setMinimumHeight(0);
-        control.setAlpha(0.75f);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.rgb(255, 65, 29));
-        bg.setCornerRadius(dp(99));
-        control.setBackground(bg);
-        control.setContentDescription("Yüzen baloncuk kontrolleri");
-        FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.END | Gravity.CENTER_VERTICAL);
-        params.rightMargin = dp(8);
-        addContentView(control, params);
-        control.setOnClickListener(v -> new AlertDialog.Builder(this)
-            .setTitle("Yüzen baloncuk")
-            .setMessage("MarkChat sohbet panelini oyunların ve ana ekranın üzerinde aç. Baloncuk sadece uygulamadan çıktığında görünür.")
-            .setPositiveButton("Başlat", (d, w) -> startBubble())
-            .setNeutralButton("Durdur", (d, w) -> stopService(new Intent(this, FloatingBubbleService.class)))
-            .setNegativeButton("Vazgeç", null).show());
+        bridge.setWebViewClient(new BridgeWebViewClient(bridge) {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                String action = BubbleCommand.action(BuildConfig.MARKCHAT_SITE_URL,
+                    view.getUrl(), request.getUrl().toString(), request.isForMainFrame(),
+                    request.hasGesture(), request.isRedirect());
+                if (action != null) {
+                    confirmAction(action);
+                    return true;
+                }
+                return super.shouldOverrideUrlLoading(view, request);
+            }
+        });
     }
 
     @Override public void onResume() {
         super.onResume();
         FloatingBubbleService.setAppVisible(true);
+        if (pendingEnable) {
+            pendingEnable = false;
+            if (Settings.canDrawOverlays(this)) startBubble();
+            else showMessage("İzin verilmedi. Baloncuğu açmak için diğer uygulamaların üzerinde göster iznini ver.");
+        }
     }
 
     @Override public void onPause() {
@@ -56,12 +45,46 @@ public class MainActivity extends BridgeActivity {
         super.onPause();
     }
 
-    private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
+    private void confirmAction(String action) {
+        if ("izin".equals(action)) {
+            new AlertDialog.Builder(this).setTitle("Baloncuk izni")
+                .setMessage("MarkChat için diğer uygulamaların üzerinde göster iznini yönet.")
+                .setPositiveButton("İzin ayarlarını aç", (d, w) -> openPermission(false))
+                .setNegativeButton("Vazgeç", null).show();
+        } else if ("kapat".equals(action)) {
+            new AlertDialog.Builder(this).setTitle("Yüzen Baloncuk")
+                .setMessage("Baloncuk kapatılacak. Devam eden ekran kaydı varsa durdurulup kaydedilecek.")
+                .setPositiveButton("Kapat", (d, w) -> {
+                    pendingEnable = false;
+                    stopService(new Intent(this, FloatingBubbleService.class));
+                    showMessage("Baloncuk kapatıldı.");
+                }).setNegativeButton("Vazgeç", null).show();
+        } else {
+            new AlertDialog.Builder(this).setTitle("Yüzen Baloncuk")
+                .setMessage("Baloncuk yalnızca MarkChat’ten çıktığında, oyunun veya ana ekranın üzerinde görünecek.")
+                .setPositiveButton("Aktifleştir", (d, w) -> startBubble())
+                .setNegativeButton("Vazgeç", null).show();
+        }
+    }
+
+    private void openPermission(boolean enableAfter) {
+        pendingEnable = enableAfter;
+        try {
+            startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:" + getPackageName())));
+        } catch (RuntimeException e) {
+            pendingEnable = false;
+            showMessage("İzin ayarları açılamadı. Telefon ayarlarından MarkChat için diğer uygulamaların üzerinde göster iznini kontrol et.");
+        }
+    }
+
+    private void showMessage(String message) {
+        new AlertDialog.Builder(this).setMessage(message).setPositiveButton("Tamam", null).show();
+    }
 
     private void startBubble() {
         if (!Settings.canDrawOverlays(this)) {
-            startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                Uri.parse("package:" + getPackageName())));
+            openPermission(true);
             return;
         }
         try {
