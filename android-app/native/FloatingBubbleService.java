@@ -89,7 +89,7 @@ public class FloatingBubbleService extends Service {
     private WindowManager.LayoutParams panelParams;
     private final int orange = Color.rgb(255, 65, 29);
     private final int brandGray = Color.rgb(35, 37, 50); // #232532
-    private final int cardGray50 = 0x80232532;           // #232532 @ %50
+    private final int cardGray75 = 0xBF232532;           // #232532 @ %75
     private final int circleDark = 0xcc232532;
     private final int recRed = Color.rgb(220, 38, 38);
     private String currentPath = "/mesajlar";
