@@ -76,6 +76,11 @@ ET.SubElement(app, 'activity', {
     f'{{{ns}}}exported': 'false',
     f'{{{ns}}}theme': '@android:style/Theme.Translucent.NoTitleBar',
     f'{{{ns}}}excludeFromRecents': 'true'})
+    ET.SubElement(app, 'activity', {
+    f'{{{ns}}}name': '.BubbleFilePickerActivity',
+    f'{{{ns}}}exported': 'false',
+    f'{{{ns}}}theme': '@android:style/Theme.Translucent.NoTitleBar',
+    f'{{{ns}}}excludeFromRecents': 'true'})
 tree.write(path, encoding='utf-8', xml_declaration=True)
 gradle = Path('android/app/build.gradle')
 with gradle.open('a') as f:
