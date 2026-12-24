@@ -15,7 +15,7 @@ public final class BubbleCommand {
             URI destination = new URI(target);
             if (!sameOrigin(trusted, source) || !sameOrigin(trusted, destination)
                     || !"/yuzen-baloncuk".equals(source.getRawPath())
-                        for (String action : new String[] {"aktiflestir", "kapat", "izin", "kullanim-izin"}) {
+                                    || !"/yuzen-baloncuk".equals(destination.getRawPath())
                     || destination.getRawFragment() != null) return null;
             String query = destination.getRawQuery();
             if ("islem=aktiflestir".equals(query)) return "aktiflestir";
