@@ -7,7 +7,7 @@ import { pageHead } from "@/lib/head";
 export const Route = createFileRoute("/_authenticated/yuzen-baloncuk")({
   validateSearch: (search: Record<string, unknown>): { islem?: string } =>
     typeof search["islem"] === "string" ? { islem: search["islem"] } : {},
-  head: () => pageHead("Yüzen Baloncuk", "Android oyun içi sohbet baloncuğunu aktifleştir, kapat ve gerekli izni yönet."),
+  head: () => pageHead("Yüzen Baloncuk", "Android oyun içi sohbet baloncuğunu aktifleştir, kapat ve gerekli izinleri yönet."),
   component: BubbleSettings,
 });
 
@@ -41,6 +41,11 @@ function BubbleSettings() {
         <h2 className="text-lg font-semibold">Diğer uygulamaların üzerinde göster</h2>
         <p className="text-sm text-muted-foreground">İlk kullanımda Android’in istediği izni ver. İzni vermeden baloncuk açılamaz.</p>
         {androidApp ? <Button asChild variant="outline"><Link to="/yuzen-baloncuk" search={{ islem: "izin" }} reloadDocument>İzin ayarlarını aç</Link></Button> : null}
+      </section>
+      <section aria-label="Oyun algılama izni" className="space-y-3 rounded-2xl border border-border bg-card p-5">
+        <h2 className="text-lg font-semibold">Oyun algılama izni</h2>
+        <p className="text-sm text-muted-foreground">Girdiğin oyunu algılayıp üstte bildirim göstermesi ve doğru oyun sohbetini açması için Kullanım erişimi iznini ver.</p>
+        {androidApp ? <Button asChild variant="outline"><Link to="/yuzen-baloncuk" search={{ islem: "kullanim-izin" }} reloadDocument>Oyun algılama iznini aç</Link></Button> : null}
       </section>
       <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
         <h2 className="text-lg font-semibold">Nasıl kullanılır?</h2>
