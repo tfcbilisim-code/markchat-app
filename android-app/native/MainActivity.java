@@ -45,9 +45,13 @@ public class MainActivity extends BridgeActivity {
         super.onPause();
     }
 
-    private void confirmAction(String action) {
+       private void confirmAction(String action) {
         if ("izin".equals(action)) {
-                    } else if ("kullanim-izin".equals(action)) {
+            new AlertDialog.Builder(this).setTitle("Baloncuk izni")
+                .setMessage("MarkChat için diğer uygulamaların üzerinde göster iznini yönet.")
+                .setPositiveButton("İzin ayarlarını aç", (d, w) -> openPermission(false))
+                .setNegativeButton("Vazgeç", null).show();
+        } else if ("kullanim-izin".equals(action)) {
             new AlertDialog.Builder(this).setTitle("Oyun algılama izni")
                 .setMessage("Baloncuğun girdiğin oyunu tanıyıp doğrudan o oyunun sohbetini açabilmesi için Kullanım erişimi iznini ver.")
                 .setPositiveButton("İzin ayarlarını aç", (d, w) -> {
@@ -58,12 +62,8 @@ public class MainActivity extends BridgeActivity {
                     }
                 })
                 .setNegativeButton("Vazgeç", null).show();
-
-            new AlertDialog.Builder(this).setTitle("Baloncuk izni")
-                .setMessage("MarkChat için diğer uygulamaların üzerinde göster iznini yönet.")
-                .setPositiveButton("İzin ayarlarını aç", (d, w) -> openPermission(false))
-                .setNegativeButton("Vazgeç", null).show();
         } else if ("kapat".equals(action)) {
+
             new AlertDialog.Builder(this).setTitle("Yüzen Baloncuk")
                 .setMessage("Baloncuk kapatılacak. Devam eden ekran kaydı varsa durdurulup kaydedilecek.")
                 .setPositiveButton("Kapat", (d, w) -> {
