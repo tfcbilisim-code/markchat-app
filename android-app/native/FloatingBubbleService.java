@@ -79,6 +79,24 @@ public class FloatingBubbleService extends Service {
             if (svc != null) svc.syncVisibility();
         });
     }
+        public static void deliverFileChooserResult(Uri[] uris) {
+        MAIN.post(() -> {
+            FloatingBubbleService svc = active.get();
+            if (svc != null) svc.finishFileChooser(uris);
+        });
+    }
+
+    private void finishFileChooser(Uri[] uris) {
+        if (panelRoot != null) {
+            panelRoot.setVisibility(View.VISIBLE);
+            panelRoot.requestFocus();
+        }
+        if (fileChooserCallback != null) {
+            ValueCallback<Uri[]> cb = fileChooserCallback;
+            fileChooserCallback = null;
+            cb.onReceiveValue(uris);
+        }
+    }
 
     private WindowManager windows;
     private ImageView bubble;
@@ -102,6 +120,7 @@ public class FloatingBubbleService extends Service {
     private File pendingVideoFile;
     private boolean recording = false;
     private ImageView recordButton;
+    private ValueCallback<Uri[]> fileChooserCallback;
 
     private final Runnable hideBannerTask = this::removeBanner;
     private final Runnable gamePollTask = new Runnable() {
@@ -577,11 +596,11 @@ public class FloatingBubbleService extends Service {
                 + "s.textContent=':root,html,body,main,#root,[data-theme],[data-radix-popper-content-wrapper]{"
                 + "--background:transparent!important;"
                 + "--foreground:#f5f6fa!important;"
-                + "--card:rgba(35,37,50,0.50)!important;"
+                + "--card:rgba(35,37,50,0.75)!important;"
                 + "--card-foreground:#f5f6fa!important;"
                 + "--secondary:rgba(255,255,255,0.14)!important;"
                 + "--secondary-foreground:#f5f6fa!important;"
-                + "--muted:rgba(35,37,50,0.40)!important;"
+                + "--muted:rgba(35,37,50,0.65)!important;"
                 + "--muted-foreground:#cbd2e1!important;"
                 + "--popover:rgba(35,37,50,0.92)!important;"
                 + "--popover-foreground:#f5f6fa!important;"
@@ -675,9 +694,9 @@ public class FloatingBubbleService extends Service {
         topLp.bottomMargin = dp(landscape ? 4 : 8);
         container.addView(topScroll, topLp);
 
-        // Tek, köşeleri yuvarlak ve %50 şeffaf #232532 kart
+                // Tek, köşeleri yuvarlak ve %75 koyu #232532 kart
         FrameLayout card = new FrameLayout(this);
-        card.setBackground(cardSurface(cardGray50, 20, 0x44ffffff));
+        card.setBackground(cardSurface(cardGray75, 20, 0x44ffffff));
         card.setClipToOutline(true);
 
         web = new WebView(this);
@@ -687,7 +706,7 @@ public class FloatingBubbleService extends Service {
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
-        settings.setAllowContentAccess(false);
+        settings.setAllowContentAccess(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setUserAgentString(settings.getUserAgentString() + " MarkChatApp");
         CookieManager.getInstance().setAcceptCookie(true);
@@ -707,6 +726,33 @@ public class FloatingBubbleService extends Service {
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request.isForMainFrame())
                     Toast.makeText(FloatingBubbleService.this, "Panel yüklenemedi. İnternet bağlantını kontrol et.", Toast.LENGTH_LONG).show();
+
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> callback, FileChooserParams params) {
+                if (fileChooserCallback != null) {
+                    fileChooserCallback.onReceiveValue(null);
+                    fileChooserCallback = null;
+                }
+                fileChooserCallback = callback;
+                if (panelRoot != null) panelRoot.setVisibility(View.GONE);
+                try {
+                    Intent i = new Intent(FloatingBubbleService.this, BubbleFilePickerActivity.class);
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    if (params != null) {
+                        i.putExtra("acceptTypes", params.getAcceptTypes());
+                        i.putExtra("allowMultiple", params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
+                    }
+                    startActivity(i);
+                    return true;
+                } catch (RuntimeException e) {
+                    finishFileChooser(null);
+                    Toast.makeText(FloatingBubbleService.this, "Galeri açılamadı.", Toast.LENGTH_SHORT).show();
+                    return true;
+                }
+            }
+        });
+
             }
         });
         card.addView(web, new FrameLayout.LayoutParams(-1, -1));
@@ -879,6 +925,11 @@ public class FloatingBubbleService extends Service {
 
     private void closePanel() {
         if (panelRoot == null) return;
+        if (fileChooserCallback != null) {
+            ValueCallback<Uri[]> cb = fileChooserCallback;
+            fileChooserCallback = null;
+            cb.onReceiveValue(null);
+        }
         if (web != null) {
             web.stopLoading();
             if (web.getParent() instanceof ViewGroup) ((ViewGroup) web.getParent()).removeView(web);
