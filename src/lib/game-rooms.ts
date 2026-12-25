@@ -231,3 +231,17 @@ export function roomGameTag(game: RoomGame): string {
 export function topRoom<T extends { popularity: number; created_at: string }>(rooms: T[]): T | null {
   return rooms.reduce<T | null>((best, room) => (!best || room.popularity > best.popularity || (room.popularity === best.popularity && room.created_at > best.created_at) ? room : best), null);
 }
+export interface DynamicGame {
+  slug: string;
+  label: string;
+  package_name: string | null;
+  icon_path: string | null;
+}
+
+export function isValidGameSlug(value: string): boolean {
+  return /^[a-z0-9][a-z0-9_]{1,59}$/.test(value);
+}
+
+export function isBuiltInGame(value: string): value is RoomGame {
+  return (ROOM_GAMES as readonly string[]).includes(value);
+}
