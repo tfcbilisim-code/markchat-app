@@ -433,10 +433,16 @@ public class FloatingBubbleService extends Service {
         final View view = gameBanner;
         gameBanner = null;
         view.animate().alpha(0f).translationY(-dp(16)).setDuration(200).withEndAction(() -> remove(view)).start();
-    }
 
+    }
     private String gameChatPath() {
-        return "/oyunlar?oyun=" + detectForegroundGame() + "&sekme=sohbet";
+        String pkg = detectForegroundPackage();
+        DetectedGame g = inspectGamePackage(pkg);
+        if (g == null) return "/oyunlar?oyun=tumu&sekme=sohbet";
+        return "/oyunlar?oyun=" + Uri.encode(g.slug)
+                + "&ad=" + Uri.encode(g.label)
+                + "&paket=" + Uri.encode(g.packageName)
+                + "&sekme=sohbet";
     }
 
     private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
