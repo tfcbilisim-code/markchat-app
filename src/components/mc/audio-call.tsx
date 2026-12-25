@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { audioCallsQuery, createAudioCall, updateAudioCall } from "@/lib/data";
+import { setCallBubbleState } from "@/lib/call-bubble";
 
 async function completeIce(pc: RTCPeerConnection) {
  if(pc.iceGatheringState === "complete") return;
@@ -19,6 +20,7 @@ export function AudioCall({meId,otherId,autoStart=false,onAutoStarted}:{meId:str
  function cleanup(){peer.current?.close();peer.current=null;stream.current?.getTracks().forEach(t=>t.stop());stream.current=null;setMuted(false);}
  useEffect(()=>()=>{peer.current?.close();stream.current?.getTracks().forEach(t=>t.stop());},[]);
  useEffect(()=>{if(!call){cleanup();setState("");return;}if(call.answer&&peer.current&&!peer.current.remoteDescription){void peer.current.setRemoteDescription({type:"answer",sdp:call.answer}).catch(()=>{cleanup();setState("Bağlantı kurulamadı");});}},[call?.id,call?.answer,call?.status]);
+ useEffect(()=>{const active=Boolean(call&&(call.status==="ringing"||call.status==="accepted"));setCallBubbleState(active,`/mesajlar/${otherId}`);return()=>{setCallBubbleState(false);};},[call?.id,call?.status,otherId]);
  async function prepare(){
  cleanup();const media=await navigator.mediaDevices.getUserMedia({audio:true});stream.current=media;
  const pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});peer.current=pc;
