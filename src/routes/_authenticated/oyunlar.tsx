@@ -32,18 +32,31 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 export const Route = createFileRoute("/_authenticated/oyunlar")({
-  validateSearch: z.object({ oyun: z.string().optional(), sekme: z.string().optional() }),
-  head: () => pageHead("Oyunlar", "Her oyunun odaları, gönderileri, liderlik tablosu ve genel sohbeti."),
-  loader: ({ context }) => context.queryClient.ensureQueryData(gameRoomsQuery),
-  errorComponent: RouteError,
-  notFoundComponent: RouteNotFound,
-  component: GamesPage,
-});
+    validateSearch: z.object({
+    oyun: z.string().optional(),
+    sekme: z.string().optional(),
+    ad: z.string().optional(),
+    paket: z.string().optional(),
+  }),
 
 /** The "Tümü" tile: the accent square with a gamepad. */
 function AllTile({ className }: { className?: string }) {
-  return <span aria-hidden="true" className={cn("grid aspect-square place-items-center rounded-[10%] bg-primary text-primary-foreground", className)}><Gamepad2 className="size-1/2" /></span>;
-}
+  const queryClient = useQueryClient();
+  const { oyun, sekme, ad, paket } = Route.useSearch();
+  const dynamicGames = useQuery(dynamicGamesQuery);
+
+  useEffect(() => {
+    if (!oyun || !ad || isBuiltInGame(oyun) || !isValidGameSlug(oyun)) return;
+    const exists = (dynamicGames.data ?? []).some((g) => g.slug === oyun);
+    if (exists) return;
+    void registerDetectedGame({
+      slug: oyun,
+      label: ad,
+      ...(paket ? { packageName: paket } : {}),
+    }).then(() => {
+      void queryClient.invalidateQueries({ queryKey: ["dynamic-games"] });
+    });
+  }, [oyun, ad, paket, dynamicGames.data, queryClient]);
 
 function GamesPage() {
   const { oyun, sekme } = Route.useSearch();
