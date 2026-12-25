@@ -17,9 +17,9 @@ import { useMe } from "@/components/mc/use-me";
 import { useMediaUrl, UserAvatar } from "@/components/mc/user-avatar";
 import { UserBadges } from "@/components/mc/user-badges";
 import { Button } from "@/components/ui/button";
-import { deleteGameChat, gameChatQuery, gameLeaderboardQuery, gamePlayerCountQuery, gamePostCountQuery, gameRoomsQuery, postsQuery, sendGameChat } from "@/lib/data";
+import { deleteGameChat, dynamicGamesQuery, gameChatQuery, gameLeaderboardQuery, gamePlayerCountQuery, gamePostCountQuery, gameRoomsQuery, postsQuery, registerDetectedGame, sendGameChat } from "@/lib/data";
 import { clockTime } from "@/lib/format";
-import { ALL_GAMES, ROOM_COPY, ROOM_GAMES, ROOM_MESSAGE_MAX, roomGameTag, topRoom, type RoomGame } from "@/lib/game-rooms";
+import { ALL_GAMES, isBuiltInGame, isValidGameSlug, ROOM_COPY, ROOM_GAMES, ROOM_MESSAGE_MAX, roomGameTag, topRoom, type RoomGame } from "@/lib/game-rooms";
 import { pageHead } from "@/lib/head";
 import { cn } from "@/lib/utils";
 
