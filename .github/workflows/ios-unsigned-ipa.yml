@@ -41,7 +41,7 @@ jobs:
 
       - name: Setup Capacitor iOS
         run: |
-          npm install @capacitor/core @capacitor/cli @capacitor/ios --legacy-peer-deps
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/ios@7 --legacy-peer-deps
 
           FOUND_INDEX=$(find . -maxdepth 4 -not -path '*/node_modules*' -not -path '*/.git*' -name "index.html" | head -n 1)
 
