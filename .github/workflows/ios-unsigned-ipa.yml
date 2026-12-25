@@ -2,6 +2,11 @@ name: Build Unsigned iOS IPA (Capacitor)
 
 on:
   workflow_dispatch:
+    inputs:
+      web_url:
+        description: 'SSR ise yayindaki web URL (opsiyonel)'
+        required: false
+        default: ''
 
 jobs:
   build-ios:
@@ -20,14 +25,59 @@ jobs:
         run: npm install --legacy-peer-deps
 
       - name: Build web app
-        run: npm run build
+        run: |
+          npm run build
+          echo "--- Build ciktilari ---"
+          find . -maxdepth 3 -not -path '*/node_modules*' -not -path '*/.git*'
 
       - name: Setup Capacitor iOS
         run: |
           npm install @capacitor/core @capacitor/cli @capacitor/ios --legacy-peer-deps
-          WEB_DIR="dist"
-          if [ -d "dist/client" ]; then WEB_DIR="dist/client"; elif [ -d "build" ]; then WEB_DIR="build"; fi
-          npx cap init "MarkChat" "com.markchat.app" --web-dir="$WEB_DIR"
+
+          FOUND_INDEX=$(find . -maxdepth 4 -not -path '*/node_modules*' -not -path '*/.git*' -name "index.html" | head -n 1)
+
+          if [ -n "$FOUND_INDEX" ]; then
+            WEB_DIR=$(dirname "$FOUND_INDEX")
+            WEB_DIR=${WEB_DIR#./}
+            cat > capacitor.config.json <<EOF
+          {
+            "appId": "com.markchat.app",
+            "appName": "MarkChat",
+            "webDir": "$WEB_DIR"
+          }
+          EOF
+          else
+            mkdir -p cap-web
+            cat > cap-web/index.html <<'EOF'
+          <!doctype html>
+          <html>
+            <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+            <body><p>MarkChat yukleniyor...</p></body>
+          </html>
+          EOF
+            if [ -n "${{ inputs.web_url }}" ]; then
+              cat > capacitor.config.json <<EOF
+          {
+            "appId": "com.markchat.app",
+            "appName": "MarkChat",
+            "webDir": "cap-web",
+            "server": {
+              "url": "${{ inputs.web_url }}",
+              "cleartext": true
+            }
+          }
+          EOF
+            else
+              cat > capacitor.config.json <<EOF
+          {
+            "appId": "com.markchat.app",
+            "appName": "MarkChat",
+            "webDir": "cap-web"
+          }
+          EOF
+            fi
+          fi
+
           npx cap add ios
           npx cap sync ios
 
@@ -41,7 +91,7 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
+            CODE_SIGNING_IDENTITY=""
 
       - name: Package .ipa
         run: |
