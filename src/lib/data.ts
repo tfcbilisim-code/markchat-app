@@ -1786,6 +1786,32 @@ export async function deleteGameChat(id: string): Promise<void> {
   fail(error);
 }
 
+export const dynamicGamesQuery = queryOptions({
+  queryKey: ["dynamic-games"],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("games")
+      .select("slug, label, package_name, icon_path")
+      .order("label", { ascending: true });
+    if (error) throw error;
+    return data ?? [];
+  },
+});
+
+export async function registerDetectedGame(input: {
+  slug: string;
+  label: string;
+  packageName?: string;
+}) {
+  const { data, error } = await supabase.rpc("register_detected_game", {
+    _slug: input.slug,
+    _label: input.label,
+    _package_name: input.packageName ?? null,
+  });
+  if (error) throw error;
+  return data;
+}
+
 /* ---------- Presence, supporters, relations, blocked list ---------- */
 
 /** Tells the database the signed-in player is here now; the database sets the time itself. */
