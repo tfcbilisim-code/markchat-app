@@ -47,9 +47,6 @@ function AllTile({ className }: { className?: string }) {
 
 function GamesPage() {
   const { oyun, sekme } = Route.useSearch();
-
-function GamesPage() {
-  const { oyun, sekme } = Route.useSearch();
   const game: RoomGame | null = ROOM_GAMES.find((g) => g === oyun) ?? null;
   const key = game ?? ALL_GAMES;
   const tab: TabId = TABS.find((t) => t.id === sekme)?.id ?? "odalar";
