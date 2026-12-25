@@ -12,6 +12,7 @@ import { GROUP_VOICE_LIMIT, startsVoiceLink, VOICE_LIMIT } from "@/lib/game-room
 import { cn } from "@/lib/utils";
 
 import { UserAvatar } from "./user-avatar";
+import { setCallBubbleState } from "@/lib/call-bubble";
 
 const ICE: RTCConfiguration = { iceServers: [{ urls: "stun:stun.l.google.com:19302" }] };
 type VoiceSignal = { from_id: string; kind: string; sdp: string };
@@ -193,6 +194,10 @@ function useVoice(api: VoiceApi, meId: string) {
     const seat = window.setInterval(() => void api.keep().catch(() => undefined), 12_000);
     return () => { window.clearInterval(signals); window.clearInterval(seat); };
   }, [joined, api, receive]);
+  useEffect(() => {
+    setCallBubbleState(joined);
+    return () => { setCallBubbleState(false); };
+  }, [joined]);
 
   // Leaving the page hangs up and frees the seat.
   useEffect(() => () => {
