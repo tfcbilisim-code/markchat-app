@@ -344,26 +344,27 @@ public class FloatingBubbleService extends Service {
         bmp.recycle();
         return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
     }
-
     private String detectForegroundGame() {
         String pkg = detectForegroundPackage();
-        String game = pkg != null ? PACKAGE_GAMES.get(pkg) : null;
-        return game != null ? game : "tumu";
+        DetectedGame g = inspectGamePackage(pkg);
+        return g != null ? g.slug : "tumu";
     }
 
     private void checkForegroundGameAndNotify() {
         String pkg = detectForegroundPackage();
         if (pkg == null) return;
-        String gameKey = PACKAGE_GAMES.get(pkg);
-        if (gameKey == null) {
+        DetectedGame g = inspectGamePackage(pkg);
+        if (g == null) {
             lastAnnouncedPackage = pkg;
             return;
         }
         if (pkg.equals(lastAnnouncedPackage)) return;
         lastAnnouncedPackage = pkg;
-        String label = GAME_LABELS.get(gameKey);
-        if (label != null && panelRoot == null) {
-            showGameBanner(label.toUpperCase(TR) + " OYNANIYOR");
+        if (panelRoot == null) {
+            showGameBanner(g.label.toUpperCase(TR) + " OYNANIYOR");
+        }
+    }
+
         }
     }
 
