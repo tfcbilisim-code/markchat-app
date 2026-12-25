@@ -232,7 +232,7 @@ function CommunityPage() {
     return (
       <div className="mx-auto flex h-dvh w-full max-w-3xl flex-col overflow-hidden bg-background pb-[env(safe-area-inset-bottom)]" data-testid="community-chat">
         <header className="grid shrink-0 grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-3 px-2 py-2">
-          <Link to="/topluluklar/$communityId" params={{ communityId: id }} search={{ sekme: "gonderiler", yonet: "" }} aria-label="Topluluk sayfasına dön" className="flex size-10 items-center justify-center rounded-full"><ArrowLeft className="size-6" /></Link>
+          <Link to="/mesajlar" search={{ tur: "topluluklar" }} aria-label="Topluluk sohbetlerine dön" className="flex size-10 items-center justify-center rounded-full"><ArrowLeft className="size-6" /></Link>
           {logo("size-10 rounded-full")}
           <div className="min-w-0">
             <h1 className="truncate font-sans text-base font-extrabold">{room.name}</h1>
