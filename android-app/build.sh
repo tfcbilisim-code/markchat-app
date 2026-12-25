@@ -62,7 +62,7 @@ ET.register_namespace('android', ns)
 path = Path('android/app/src/main/AndroidManifest.xml')
 tree = ET.parse(path)
 root = tree.getroot()
-for permission in ('SYSTEM_ALERT_WINDOW', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_SPECIAL_USE', 'FOREGROUND_SERVICE_MEDIA_PROJECTION', 'PACKAGE_USAGE_STATS'):
+for permission in ('SYSTEM_ALERT_WINDOW', 'FOREGROUND_SERVICE', 'FOREGROUND_SERVICE_SPECIAL_USE', 'FOREGROUND_SERVICE_MEDIA_PROJECTION', 'PACKAGE_USAGE_STATS', 'QUERY_ALL_PACKAGES'):
     ET.SubElement(root, 'uses-permission', {f'{{{ns}}}name': 'android.permission.' + permission})
 ET.SubElement(root, 'uses-permission', {f'{{{ns}}}name': 'android.permission.WRITE_EXTERNAL_STORAGE', f'{{{ns}}}maxSdkVersion': '28'})
 app = root.find('application')
