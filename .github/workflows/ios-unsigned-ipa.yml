@@ -90,22 +90,41 @@ jobs:
           npx cap add ios
           npx cap sync ios
 
+          echo "--- ios/App icerigi ---"
+          ls -la ios/App
+          if [ -f "ios/App/Podfile" ]; then
+            (cd ios/App && pod install) || true
+          fi
+
       - name: Build Unsigned .app
         run: |
           cd ios/App
-          xcodebuild -workspace App.xcworkspace \
-            -scheme App \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_IDENTITY=""
+          if [ -d "App.xcworkspace" ]; then
+            xcodebuild -workspace App.xcworkspace \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGNING_IDENTITY=""
+          else
+            xcodebuild -project App.xcodeproj \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGNING_IDENTITY=""
+          fi
 
       - name: Package .ipa
         run: |
           mkdir -p Payload
           APP_PATH=$(find ios/App/build/Build/Products/Release-iphoneos -name "*.app" -maxdepth 1 | head -n 1)
+          echo "Bulunan APP_PATH: $APP_PATH"
+          test -n "$APP_PATH"
           cp -r "$APP_PATH" Payload/
           zip -r markchat-unsigned.ipa Payload
 
