@@ -113,7 +113,12 @@ function InboxPage() {
         <ul className="panel divide-y divide-border overflow-hidden">
           {visibleRooms.map((room) => (
             <li key={room.id}>
-              <Link to="/topluluklar/$communityId" params={{ communityId: room.id }} className={ROW}>
+          <Link
+                to="/topluluklar/$communityId"
+                params={{ communityId: room.id }}
+                search={room.kind === "community" ? { sekme: "sohbet", yonet: "" } : { sekme: "", yonet: "" }}
+                className={ROW}
+          > 
                 {room.logo_path ? (
                   <MediaImage path={room.logo_path} alt="" className={cn("size-12 shrink-0 object-cover", room.kind === "group" ? "rounded-full" : "rounded-2xl")} />
                 ) : (
