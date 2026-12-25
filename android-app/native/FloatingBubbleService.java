@@ -365,9 +365,6 @@ public class FloatingBubbleService extends Service {
         }
     }
 
-        }
-    }
-
     private void showGameBanner(String titleText) {
         if (windows == null || appVisible) return;
         removeBanner();
