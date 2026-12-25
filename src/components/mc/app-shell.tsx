@@ -25,6 +25,7 @@ import { Logo } from "./logo";
 import { TrendingGames } from "./trending";
 import { useMe } from "./use-me";
 import { useMessageAlerts } from "./use-message-alerts";
+import { useWarmTabs } from "./use-warm-tabs";
 import { UserAvatar } from "./user-avatar";
 import { SidebarProfile } from "./sidebar-profile";
 import { SidebarMenu } from "./sidebar-menu";
@@ -86,6 +87,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [panelOpen, setPanelOpen] = useState(false);
   useReferralClaim();
   useMessageAlerts(me.id);
+  useWarmTabs(me.id);
   const { data: unread = 0 } = useQuery(unreadCountQuery(me.id));
 
   const { data: notifications } = useQuery(notificationsQuery(me.id));

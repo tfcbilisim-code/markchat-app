@@ -6,7 +6,8 @@ import { useState } from "react";
 import { z } from "zod";
 
 import { AdminActions } from "@/components/mc/admin-actions";
-import { EmptyState, ListSkeleton, LoadError } from "@/components/mc/empty-state";
+import { EmptyState, LoadError } from "@/components/mc/empty-state";
+import { FeedSkeleton, ProfileSkeleton } from "@/components/mc/skeletons";
 import { FollowButton } from "@/components/mc/follow-button";
 import { GameRoomCard } from "@/components/mc/game-rooms";
 import { GiftJetons } from "@/components/mc/gift-jetons";
@@ -89,9 +90,7 @@ function ProfilePage() {
 
   if (page.isPending) {
     return (
-      <div className="mx-auto max-w-2xl px-4 pb-4 pt-20">
-        <ListSkeleton rows={2} />
-      </div>
+      <ProfileSkeleton />
     );
   }
   if (page.isError) {
@@ -198,7 +197,7 @@ function ProfilePage() {
       {showPosts ? (
         <div className="mt-5 px-4">
           {posts.isPending ? (
-            <ListSkeleton rows={2} />
+            <FeedSkeleton />
           ) : posts.isError ? (
             <LoadError onRetry={() => void posts.refetch()} />
           ) : posts.data.length === 0 ? (

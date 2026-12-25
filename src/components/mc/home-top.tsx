@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { TileStripSkeleton } from "./skeletons";
 import { Link } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 
@@ -69,7 +70,7 @@ export function HomeTop() {
           Oda aç
         </Link>
         {rooms.isPending ? (
-          <span className="aspect-square w-28 shrink-0 animate-pulse rounded-lg bg-muted" aria-hidden="true" />
+          <TileStripSkeleton />
         ) : rooms.isError ? (
           <p className="self-center text-sm text-muted-foreground">Oyun odaları yüklenemedi.</p>
         ) : rooms.data.length === 0 ? (

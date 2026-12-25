@@ -8,6 +8,7 @@ import { z } from "zod";
 import { BubbleBox } from "@/components/mc/chat-bubble";
 import { MessageReactions } from "@/components/mc/message-reactions";
 import { EmptyState, ListSkeleton, LoadError } from "@/components/mc/empty-state";
+import { FeedSkeleton } from "@/components/mc/skeletons";
 import { GameTile } from "@/components/mc/game-rooms";
 import { RoomTile } from "@/components/mc/home-top";
 import { PostCard } from "@/components/mc/post-card";
@@ -132,7 +133,7 @@ function GamesPage() {
 function GamePosts({ tag, title }: { tag: string; title: string }) {
   const me = useMe();
   const posts = useQuery(postsQuery(me.id, { scope: "all", game: tag }));
-  if (posts.isPending) return <ListSkeleton rows={2} />;
+  if (posts.isPending) return <FeedSkeleton />;
   if (posts.isError) return <LoadError onRetry={() => void posts.refetch()} />;
   if (posts.data.length === 0) return <EmptyState icon={Newspaper} title="Henüz gönderi yok" text={tag ? `${title} etiketiyle paylaşılan gönderiler burada görünür. Gönderi paylaşırken oyunu seç.` : "Henüz gönderi paylaşılmadı."} />;
   return <div className="space-y-4">{posts.data.map((post) => <PostCard key={post.id} post={post} />)}</div>;

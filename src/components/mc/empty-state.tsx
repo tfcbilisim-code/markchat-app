@@ -30,14 +30,14 @@ export function ListSkeleton({ rows = 3 }: { rows?: number }) {
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="panel p-5">
           <div className="flex items-center gap-3">
-            <div className="size-10 animate-pulse rounded-full bg-muted" />
+            <div className="size-10 skeleton rounded-full" />
             <div className="flex-1 space-y-2">
-              <div className="h-3 w-1/3 animate-pulse rounded bg-muted" />
-              <div className="h-3 w-1/5 animate-pulse rounded bg-muted" />
+              <div className="h-3 w-1/3 skeleton rounded" />
+              <div className="h-3 w-1/5 skeleton rounded" />
             </div>
           </div>
-          <div className="mt-4 h-3 w-full animate-pulse rounded bg-muted" />
-          <div className="mt-2 h-3 w-2/3 animate-pulse rounded bg-muted" />
+          <div className="mt-4 h-3 w-full skeleton rounded" />
+          <div className="mt-2 h-3 w-2/3 skeleton rounded" />
         </div>
       ))}
     </div>

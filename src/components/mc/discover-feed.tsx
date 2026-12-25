@@ -5,7 +5,8 @@ import { CalendarClock, Compass, Users } from "lucide-react";
 import { eventsQuery, gameRoomsQuery, playersQuery, postsQuery, type EventView, type GameRoomView, type PlayerView, type PostView } from "@/lib/data";
 import { mixDiscover } from "@/lib/discover";
 
-import { EmptyState, ListSkeleton, LoadError } from "./empty-state";
+import { EmptyState, LoadError } from "./empty-state";
+import { FeedSkeleton } from "./skeletons";
 import { FollowButton } from "./follow-button";
 import { RoomFeedCard } from "./game-rooms";
 import { PostCard } from "./post-card";
@@ -61,7 +62,7 @@ export function DiscoverFeed({ game }: { game: string }) {
   const tournaments = useQuery(eventsQuery(me.id, "tournament"));
   const players = useQuery(playersQuery(me.id, ""));
 
-  if (posts.isPending) return <ListSkeleton />;
+  if (posts.isPending) return <FeedSkeleton />;
   if (posts.isError) return <LoadError onRetry={() => void posts.refetch()} />;
   const items = mixDiscover<Item>(
     posts.data.map((post) => ({ kind: "post", key: `p${post.id}`, post })),

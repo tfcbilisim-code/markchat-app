@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { MessageCircle, Plus, Users } from "lucide-react";
-import { useState } from "react";
+import { Compass, Plus, Users } from "lucide-react";
+import { useState, type ReactNode } from "react";
 
-import { EmptyState, ListSkeleton, LoadError } from "@/components/mc/empty-state";
+import { LoadError } from "@/components/mc/empty-state";
 import { NewGroupDialog } from "@/components/mc/group";
+import { ChatListSkeleton } from "@/components/mc/skeletons";
 import { useMe } from "@/components/mc/use-me";
-import { Button } from "@/components/ui/button";
 import { MediaImage, UserAvatar } from "@/components/mc/user-avatar";
 import { conversationsQuery, myRoomsQuery } from "@/lib/data";
 import { timeAgo } from "@/lib/format";
@@ -14,9 +14,9 @@ import { pageHead } from "@/lib/head";
 import { cn } from "@/lib/utils";
 
 const KINDS = [
-  { id: "arkadaslar", label: "Arkadaşlar" },
+  { id: "arkadaslar", label: "Mesajlar" },
   { id: "gruplar", label: "Gruplar" },
-  { id: "topluluklar", label: "Topluluk sohbetleri" },
+  { id: "topluluklar", label: "Topluluklar" },
 ] as const;
 type Kind = (typeof KINDS)[number]["id"];
 
@@ -27,7 +27,24 @@ export const Route = createFileRoute("/_authenticated/mesajlar/")({
   component: InboxPage,
 });
 
-const ROW = "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5 hover:bg-accent/50";
+const ROW = "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-1 py-3.5 hover:bg-accent/50";
+const ACTION = "flex h-14 items-center justify-center rounded-lg bg-card font-bold text-foreground shadow-tile hover:bg-accent";
+
+/** The quiet "nothing here" block of the chat screen: four small shapes, a title and one line. */
+function NoChats({ title, text }: { title: string; text: string }) {
+  return (
+    <div className="px-6 pt-14 text-center" data-testid="no-chats">
+      <div className="flex items-center justify-center gap-3 text-muted-foreground/50" aria-hidden="true">
+        <svg viewBox="0 0 16 16" className="size-4 fill-current"><path d="M8 1.5 15.5 14.5h-15z" /></svg>
+        <span className="size-3.5 rounded-[3px] bg-current" />
+        <span className="size-4 rounded-full bg-current" />
+        <svg viewBox="0 0 16 16" className="size-4 fill-none stroke-current" strokeWidth="3.2" strokeLinecap="round"><path d="M3 3l10 10M13 3 3 13" /></svg>
+      </div>
+      <h2 className="mt-8 text-xl font-semibold text-muted-foreground">{title}</h2>
+      <p className="mx-auto mt-3 max-w-xs text-sm leading-relaxed text-muted-foreground/80">{text}</p>
+    </div>
+  );
+}
 
 function InboxPage() {
   const me = useMe();
@@ -38,11 +55,23 @@ function InboxPage() {
   const [newGroup, setNewGroup] = useState(false);
   const roomKind = kind === "gruplar" ? "group" : "community";
   const visibleRooms = (rooms.data ?? []).filter((r) => r.kind === roomKind);
+  const canGroup = !me.is_guest;
+
+  let primary: ReactNode;
+  if (kind === "gruplar") {
+    primary = canGroup ? (
+      <button type="button" onClick={() => setNewGroup(true)} className={cn(ACTION, "gap-2 px-4")}><Plus className="size-5" aria-hidden="true" /><span className="truncate">Yeni Grup Oluştur</span></button>
+    ) : <span />;
+  } else if (kind === "topluluklar") {
+    primary = <Link to="/topluluk" className={cn(ACTION, "gap-2 px-4")}><Plus className="size-5" aria-hidden="true" /><span className="truncate">Topluluk Bul</span></Link>;
+  } else {
+    primary = <Link to="/kesfet" search={{ q: "" }} className={cn(ACTION, "gap-2 px-4")}><Plus className="size-5" aria-hidden="true" /><span className="truncate">Yeni Sohbet Oluştur</span></Link>;
+  }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      <h1 className="text-3xl font-bold">Sohbetler</h1>
-      <nav aria-label="Sohbet türü" className="grid grid-cols-3 border-b border-border">
+    <div className="mx-auto max-w-2xl">
+      <h1 className="sr-only">Sohbetler</h1>
+      <nav aria-label="Sohbet türü" className="-mx-4 grid grid-cols-3 border-b border-border sm:mx-0">
         {KINDS.map((k) => (
           <Link
             key={k.id}
@@ -50,29 +79,32 @@ function InboxPage() {
             search={{ tur: k.id }}
             replace
             aria-current={kind === k.id ? "page" : undefined}
-            className={cn("border-b-2 px-1 py-3 text-center text-sm font-bold", kind === k.id ? "border-primary text-primary" : "border-transparent text-muted-foreground")}
+            className={cn("-mb-px truncate border-b-[3px] px-1 py-4 text-center text-[15px] font-bold uppercase tracking-wide", kind === k.id ? "border-primary text-primary" : "border-transparent text-muted-foreground")}
           >
             {k.label}
           </Link>
         ))}
       </nav>
 
-      {kind === "gruplar" && !me.is_guest ? (
-        <div className="flex justify-end"><Button size="sm" onClick={() => setNewGroup(true)}><Plus />Yeni grup</Button></div>
-      ) : null}
+      <div className="mt-5 grid grid-cols-[minmax(0,1fr)_auto_auto] gap-2.5">
+        {primary}
+        <Link to="/kesfet" search={{ q: "" }} aria-label="Oyuncu bul" className={cn(ACTION, "w-14")}><Compass className="size-6" aria-hidden="true" /></Link>
+        {canGroup ? (
+          <button type="button" onClick={() => setNewGroup(true)} aria-label="Yeni grup" className={cn(ACTION, "w-14")}><Users className="size-6" aria-hidden="true" /></button>
+        ) : null}
+      </div>
       <NewGroupDialog open={newGroup} onOpenChange={setNewGroup} />
 
+      <div className="mt-4">
       {kind === "arkadaslar" ? (
         conversations.isPending ? (
-          <ListSkeleton rows={2} />
+          <ChatListSkeleton />
         ) : conversations.isError ? (
           <LoadError onRetry={() => void conversations.refetch()} />
         ) : conversations.data.length === 0 ? (
-          <EmptyState icon={MessageCircle} title="Henüz sohbetin yok" text="Bir oyuncunun profiline gidip mesaj atarak ilk sohbetini başlat.">
-            <Link to="/kesfet" search={{ q: "" }} className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Oyuncu bul</Link>
-          </EmptyState>
+          <NoChats title="Yeni mesaj yok" text="Arkadaşlarınla yazışmaların burada görünür. Yeni bir sohbet başlatabilirsin." />
         ) : (
-          <ul className="panel divide-y divide-border overflow-hidden">
+          <ul>
             {conversations.data.map(({ other, last, unread }) => (
               <li key={other.id}>
                 <Link to="/mesajlar/$userId" params={{ userId: other.id }} className={ROW}>
@@ -96,21 +128,16 @@ function InboxPage() {
           </ul>
         )
       ) : rooms.isPending ? (
-        <ListSkeleton rows={2} />
+        <ChatListSkeleton />
       ) : rooms.isError ? (
         <LoadError onRetry={() => void rooms.refetch()} />
       ) : visibleRooms.length === 0 ? (
-        <EmptyState
-          icon={Users}
-          title={kind === "gruplar" ? "Henüz bir grupta değilsin" : "Henüz bir toplulukta değilsin"}
+        <NoChats
+          title={kind === "gruplar" ? "Henüz grup yok" : "Henüz topluluk sohbeti yok"}
           text={kind === "gruplar" ? "Gruplar gizlidir. Kendi grubunu kur ya da bir arkadaşının seni eklemesini bekle." : "Bir topluluğa katıl ya da kendi topluluğunu kur; sohbeti burada görünür."}
-        >
-          {kind === "gruplar"
-            ? (me.is_guest ? null : <Button onClick={() => setNewGroup(true)}><Plus />Yeni grup</Button>)
-            : <Link to="/topluluk" className="rounded-full bg-primary px-4 py-2 text-sm font-bold text-primary-foreground">Topluluk bul</Link>}
-        </EmptyState>
+        />
       ) : (
-        <ul className="panel divide-y divide-border overflow-hidden">
+        <ul>
           {visibleRooms.map((room) => (
             <li key={room.id}>
           <Link
@@ -136,6 +163,7 @@ function InboxPage() {
           ))}
         </ul>
       )}
+      </div>
     </div>
   );
 }

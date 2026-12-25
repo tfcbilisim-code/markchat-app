@@ -6,7 +6,8 @@ import { z } from "zod";
 
 import { HomeTop } from "@/components/mc/home-top";
 import { openComposer } from "@/lib/compose";
-import { EmptyState, ListSkeleton, LoadError } from "@/components/mc/empty-state";
+import { EmptyState, LoadError } from "@/components/mc/empty-state";
+import { FeedSkeleton } from "@/components/mc/skeletons";
 import { RoomFeedCard } from "@/components/mc/game-rooms";
 import { PostCard } from "@/components/mc/post-card";
 import { MobileFeedGestures } from "@/components/mc/mobile-feed-gestures";
@@ -64,7 +65,7 @@ function FeedPage() {
   }
 
   const postList = posts.isPending ? (
-    <ListSkeleton />
+    <FeedSkeleton />
   ) : posts.isError ? (
     <LoadError onRetry={() => void posts.refetch()} />
   ) : posts.data.length === 0 && liveRooms.length === 0 ? (
