@@ -279,6 +279,72 @@ public class FloatingBubbleService extends Service {
         return lastPackage;
     }
 
+        private static class DetectedGame {
+        final String slug;
+        final String packageName;
+        final String label;
+        final String iconBase64;
+
+        DetectedGame(String slug, String packageName, String label, String iconBase64) {
+            this.slug = slug;
+            this.packageName = packageName;
+            this.label = label;
+            this.iconBase64 = iconBase64;
+        }
+    }
+
+    /** Paket adından güvenli, veritabanına uygun kısa bir kimlik üretir. */
+    private String toGameSlug(String pkg) {
+        String clean = pkg.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "_");
+        clean = clean.replaceAll("^_+|_+$", "");
+        if (clean.length() > 60) clean = clean.substring(0, 60);
+        return clean;
+    }
+
+    /** Yalnızca gerçek oyunları döndürür; banka, mesajlaşma ve sistem uygulamaları null döner. */
+    @SuppressWarnings("deprecation")
+    private DetectedGame inspectGamePackage(String pkg) {
+        if (pkg == null || pkg.isEmpty() || pkg.equals(getPackageName())) return null;
+        try {
+            PackageManager pm = getPackageManager();
+            ApplicationInfo info = pm.getApplicationInfo(pkg, 0);
+
+            boolean isGame = false;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                isGame = info.category == ApplicationInfo.CATEGORY_GAME;
+            }
+            if (!isGame) {
+                isGame = (info.flags & ApplicationInfo.FLAG_IS_GAME) != 0;
+            }
+            String known = PACKAGE_GAMES.get(pkg);
+            if (!isGame && known == null) return null;
+
+            String label = known != null && GAME_LABELS.get(known) != null
+                    ? GAME_LABELS.get(known)
+                    : String.valueOf(pm.getApplicationLabel(info)).trim();
+            if (label.isEmpty()) return null;
+
+            String slug = known != null ? known : toGameSlug(pkg);
+            String iconB64 = known != null ? "" : drawableToPngBase64(pm.getApplicationIcon(info), 96);
+            return new DetectedGame(slug, pkg, label, iconB64);
+        } catch (PackageManager.NameNotFoundException | RuntimeException ignored) {
+            return null;
+        }
+    }
+
+    /** Uygulama simgesini 96x96 PNG'ye çevirip gönderime hazır hale getirir. */
+    private String drawableToPngBase64(Drawable d, int sizePx) {
+        if (d == null) return "";
+        Bitmap bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bmp);
+        d.setBounds(0, 0, sizePx, sizePx);
+        d.draw(canvas);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        bmp.compress(Bitmap.CompressFormat.PNG, 90, out);
+        bmp.recycle();
+        return Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
+    }
+
     private String detectForegroundGame() {
         String pkg = detectForegroundPackage();
         String game = pkg != null ? PACKAGE_GAMES.get(pkg) : null;
