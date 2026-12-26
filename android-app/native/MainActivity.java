@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import com.getcapacitor.BridgeActivity;
@@ -15,6 +16,7 @@ import com.getcapacitor.BridgeWebViewClient;
 /** Only settings-page taps open native controls; no JavaScript privilege bridge. */
 public class MainActivity extends BridgeActivity {
     private boolean pendingEnable;
+    private static final String OFFLINE_PAGE = "file:///android_asset/public/offline.html";
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -28,6 +30,18 @@ public class MainActivity extends BridgeActivity {
                     return true;
                 }
                 return super.shouldOverrideUrlLoading(view, request);
+            }
+
+            @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+                if (request != null && request.isForMainFrame()) {
+                    String failing = request.getUrl() != null ? request.getUrl().toString() : "";
+                    if (!failing.startsWith("file:///android_asset/")) {
+                        view.stopLoading();
+                        view.loadUrl(OFFLINE_PAGE);
+                        return;
+                    }
+                }
+                super.onReceivedError(view, request, error);
             }
         });
     }
