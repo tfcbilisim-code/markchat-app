@@ -768,7 +768,8 @@ public class FloatingBubbleService extends Service {
                     break;
                 }
             }
-       }                   case "phone": {
+       }                   
+                case "phone": {
                     p.setStyle(Paint.Style.STROKE);
                     p.setStrokeWidth(sw * 1.15f);
                     Path handset = new Path();
