@@ -30,6 +30,9 @@
  */
 
 @theme inline {
+  --color-dialog-surface: #ffffff;
+  --color-dialog-ink: #232532;
+  --color-dialog-muted: #626570;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -375,3 +378,10 @@
   animation: skeleton-sweep 1.3s linear infinite;
   @media (prefers-reduced-motion: reduce) { animation: none; }
 }
+
+/* Touch feedback overlays never change a control's layout or intercept input. */
+.mc-ripple-clip { position: fixed; z-index: 100; pointer-events: none; overflow: hidden; contain: strict; }
+.mc-ripple-wave { position: absolute; border-radius: 50%; background: currentColor; opacity: 0; animation: mc-touch-wave 520ms ease-out forwards; }
+@keyframes mc-touch-wave { from { transform: scale(0); opacity: .22; } to { transform: scale(1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mc-ripple-clip { display: none; } }
+.language-list { color-scheme: only light; }

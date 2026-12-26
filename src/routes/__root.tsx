@@ -17,6 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { applyDisplay, readStoredDisplay } from "@/lib/display";
 import { Splash } from "@/components/mc/splash";
 import { LanguageProvider } from "@/lib/i18n";
+import { TouchFeedback } from "@/components/mc/touch-feedback";
 
 function NotFoundComponent() {
   return (
@@ -155,6 +156,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <LanguageProvider>
+        <TouchFeedback />
         <Splash />
         <Outlet />
         <Toaster position="top-center" theme="dark" />

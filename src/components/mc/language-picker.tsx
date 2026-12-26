@@ -38,7 +38,7 @@ export function LanguagePicker({ userId, id }: { userId?: string; id?: string })
   return (
     <Select value={locale} onValueChange={(value) => save.mutate(normalizeLocale(value))} disabled={save.isPending}>
       <SelectTrigger id={id} aria-label={t("Uygulama dili")} translate="no" className="w-40 shrink-0 bg-secondary"><SelectValue /></SelectTrigger>
-      <SelectContent translate="no">{LANGUAGES.map((language) => <SelectItem key={language.id} value={language.id}>{language.name}</SelectItem>)}</SelectContent>
+      <SelectContent translate="no" className="language-list border-0 bg-dialog-surface text-dialog-ink p-1 shadow-xl">{LANGUAGES.map((language) => <SelectItem key={language.id} value={language.id} className="min-h-12 rounded-sm px-4 pr-9 text-base focus:bg-primary/10 focus:text-primary [&_svg]:text-primary">{language.name}</SelectItem>)}</SelectContent>
     </Select>
   );
 }

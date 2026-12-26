@@ -30,6 +30,8 @@ import { UserAvatar } from "./user-avatar";
 import { SidebarProfile } from "./sidebar-profile";
 import { SidebarMenu } from "./sidebar-menu";
 import { useReferralClaim } from "./use-referral-claim";
+import { GuestLoginAlert } from "./guest-login-alert";
+import { needsGuestLogin } from "@/lib/guest-access";
 
 /** The profile's top bar: it lies over the cover with no bar behind it, and turns solid once the page is scrolled. */
 function ProfileHeader({ username, isOwn, onShare }: { username: string; isOwn: boolean; onShare: () => void }) {
@@ -143,6 +145,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   // A one-to-one chat fills the whole screen: no bars, no side panels.
+  if (me.is_guest && needsGuestLogin(pathname)) {
+    return <GuestLoginAlert key={pathname} onLogin={handleSignOut} />;
+  }
+
   if (/^\/mesajlar\/[^/]+/.test(pathname)) {
     return <div className="h-dvh bg-background">{children}</div>;
   }
