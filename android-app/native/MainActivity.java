@@ -40,9 +40,41 @@ public class MainActivity extends BridgeActivity {
         }
     }
 
-    @Override public void onPause() {
+        @Override public void onPause() {
         FloatingBubbleService.setAppVisible(false);
+        syncCallBubbleFromWeb();
         super.onPause();
+    }
+
+    private void syncCallBubbleFromWeb() {
+        if (bridge == null || bridge.getWebView() == null) return;
+        bridge.getWebView().evaluateJavascript(
+            "(function(){try{return JSON.stringify(window.__mcCallState||{active:false,path:'/mesajlar'});}catch(e){return '{\"active\":false,\"path\":\"/mesajlar\"}';}})()",
+            raw -> {
+                boolean active = false;
+                String path = "/mesajlar";
+                try {
+                    if (raw != null && !"null".equals(raw)) {
+                        String json = raw.startsWith("\"") ? new org.json.JSONTokener(raw).nextValue().toString() : raw;
+                        org.json.JSONObject obj = new org.json.JSONObject(json);
+                        active = obj.optBoolean("active", false);
+                        String p = obj.optString("path", "/mesajlar");
+                        if (p.startsWith("/")) path = p;
+                    }
+                } catch (Exception ignored) {}
+                FloatingBubbleService.setCallState(active, path);
+                if (active && Settings.canDrawOverlays(this)) {
+                    try {
+                        Intent service = new Intent(this, FloatingBubbleService.class);
+                        service.setAction("call_state");
+                        service.putExtra("callActive", true);
+                        service.putExtra("callPath", path);
+                        if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(service);
+                        else startService(service);
+                    } catch (RuntimeException ignored) {}
+                }
+            }
+        );
     }
 
        private void confirmAction(String action) {
