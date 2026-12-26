@@ -128,15 +128,16 @@ public class MainActivity extends BridgeActivity {
         new AlertDialog.Builder(this).setMessage(message).setPositiveButton("Tamam", null).show();
     }
 
-    private void startBubble() {
+         private void startBubble() {
         if (!Settings.canDrawOverlays(this)) {
+            openPermission(true);
+            return;
+        }
         if (android.os.Build.VERSION.SDK_INT >= 23
                 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1001);
         }
-            openPermission(true);
-            return;
-        }
+
         try {
             Intent service = new Intent(this, FloatingBubbleService.class);
             if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(service);
