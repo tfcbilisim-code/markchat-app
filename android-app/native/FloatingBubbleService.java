@@ -215,130 +215,18 @@ public class FloatingBubbleService extends Service {
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         PendingIntent stop = PendingIntent.getService(this, 1, new Intent(this, FloatingBubbleService.class).setAction("stop"),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-            private void syncVisibility() {
-        MAIN.removeCallbacks(gamePollTask);
-        if (appVisible) {
-            closePanel();
-            removeBanner();
-            lastAnnouncedPackage = null;
-            if (bubble != null) bubble.setVisibility(View.GONE);
-            if (callBubble != null) callBubble.setVisibility(View.GONE);
-        } else {
-            if (bubble != null && panelRoot == null) bubble.setVisibility(View.VISIBLE);
-            syncCallBubble();
-            MAIN.post(gamePollTask);
-        }
-    }
-
-    private void syncCallBubble() {
-        if (callActive && !appVisible) {
-            if (callBubble == null) createCallBubble();
-            if (callBubble != null) callBubble.setVisibility(View.VISIBLE);
-        } else if (callBubble != null) {
-            callBubble.setVisibility(View.GONE);
-        }
-    }
-
-    private void pollWebCallState() {
-        if (web == null) return;
-        web.evaluateJavascript(
-            "(function(){try{return JSON.stringify(window.__mcCallState||{active:false,path:''});}catch(e){return '{\"active\":false,\"path\":\"\"}';}})()",
-            raw -> {
-                try {
-                    if (raw == null || "null".equals(raw)) return;
-                    String json = raw.startsWith("\"") ? new org.json.JSONTokener(raw).nextValue().toString() : raw;
-                    org.json.JSONObject obj = new org.json.JSONObject(json);
-                    boolean act = obj.optBoolean("active", false);
-                    String p = obj.optString("path", "");
-                    callActive = act;
-                    if (p.startsWith("/")) callPath = p;
-                    syncCallBubble();
-                } catch (Exception ignored) {}
-            }
-        );
-    }
-
-    private void createCallBubble() {
-        if (windows == null) windows = getSystemService(WindowManager.class);
-        if (windows == null) return;
-        callBubble = new ImageView(this);
-        callBubble.setImageDrawable(new VectorIcon("phone"));
-        int pad = dp(12);
-        callBubble.setPadding(pad, pad, pad, pad);
-        callBubble.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        callBubble.setContentDescription("Devam eden aramaya dön");
-        callBubble.setBackground(cardSurface(Color.argb(180, 34, 197, 94), 100, 0xCCFFFFFF));
-        callBubble.setClipToOutline(true);
-        int size = dp(50);
-        callBubbleParams = layout(size, size, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
-        callBubbleParams.x = OverlayPosition.edge(width(), width(), size);
-        callBubbleParams.y = OverlayPosition.clamp(dp(230), height(), size);
-        callBubble.setOnClickListener(v -> {
-            if (panelRoot == null) {
-                currentPath = (callPath != null && callPath.startsWith("/")) ? callPath : "/mesajlar";
-                openPanel();
-            } else {
-                load((callPath != null && callPath.startsWith("/")) ? callPath : "/mesajlar");
-            }
-        });
-        callBubble.setOnTouchListener(new View.OnTouchListener() {
-            float sx, sy; int x, y; boolean dragged;
-            public boolean onTouch(View v, MotionEvent event) {
-                switch (event.getActionMasked()) {
-                    case MotionEvent.ACTION_DOWN:
-                        sx = event.getRawX(); sy = event.getRawY();
-                        x = callBubbleParams.x; y = callBubbleParams.y; dragged = false; return true;
-                    case MotionEvent.ACTION_MOVE:
-                        float dx = event.getRawX() - sx, dy = event.getRawY() - sy;
-                        if (Math.hypot(dx, dy) > ViewConfiguration.get(FloatingBubbleService.this).getScaledTouchSlop())
-                            dragged = true;
-                        if (dragged) {
-                            callBubbleParams.x = OverlayPosition.clamp(x + (int) dx, width(), size);
-                            callBubbleParams.y = OverlayPosition.clamp(y + (int) dy, height(), size);
-                            update(callBubble, callBubbleParams);
-                        }
-                        return true;
-                    case MotionEvent.ACTION_UP:
-                        if (!dragged) v.performClick();
-                        else {
-                            callBubbleParams.x = OverlayPosition.edge(callBubbleParams.x, width(), size);
-                            update(callBubble, callBubbleParams);
-                        }
-                        return true;
-                    case MotionEvent.ACTION_CANCEL: return true;
-                    default: return false;
-                }
-            }
-        });
-        windows.addView(callBubble, callBubbleParams);
-    }
-                int type = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-                        | (withProjection ? ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION : 0);
-                startForeground(NOTICE, notification, type);
-            } else if (Build.VERSION.SDK_INT >= 29 && withProjection) {
-                startForeground(NOTICE, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
-            } else {
-                startForeground(NOTICE, notification);
-            }
-        } catch (RuntimeException e) {
-            Toast.makeText(this, "Ön plan izni hatası: " + e.getMessage(), Toast.LENGTH_LONG).show();
-            stopSelf();
-        }
-    }
-
-    private void syncVisibility() {
-        MAIN.removeCallbacks(gamePollTask);
-        if (appVisible) {
-            closePanel();
-            removeBanner();
-            lastAnnouncedPackage = null;
-            if (bubble != null) bubble.setVisibility(View.GONE);
-        } else {
-            if (bubble != null && panelRoot == null) bubble.setVisibility(View.VISIBLE);
-            MAIN.post(gamePollTask);
-        }
-    }
-
+                    Notification.Builder builder = Build.VERSION.SDK_INT >= 26
+                ? new Notification.Builder(this, CHANNEL) : new Notification.Builder(this);
+        Notification notification = builder
+                .setSmallIcon(R.drawable.bubble_notification)
+                .setContentTitle(recording ? "Ekran videosu kaydediliyor..." : "MarkChat baloncuk açık")
+                .setContentText(recording ? "Durdurup galeriye kaydetmek için Kapat'a veya kayıt tuşuna bas." : "Uygulamadan çıkınca logoya dokunarak aç.")
+                .setContentIntent(open)
+                .setOngoing(true)
+                .addAction(new Notification.Action.Builder(null, "Kapat", stop).build())
+                .build();
+        try {
+        if (Build.VERSION.SDK_INT >= 34) {
     private boolean hasUsageAccess() {
         AppOpsManager appOps = (AppOpsManager) getSystemService(APP_OPS_SERVICE);
         if (appOps == null) return false;
@@ -938,8 +826,7 @@ public class FloatingBubbleService extends Service {
                     else request.grant(granted.toArray(new String[0]));
                 });
             }
-
-        web.setWebChromeClient(new WebChromeClient() {
+                        
             @Override
             public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileChooserCallback != null) {
@@ -1170,6 +1057,7 @@ public class FloatingBubbleService extends Service {
                 int size = dp(50);
                 bubbleParams.x = OverlayPosition.edge(bubbleParams.x, width(), size);
                 bubbleParams.y = OverlayPosition.clamp(bubbleParams.y, height(), size);
+             }   
                 update(bubble, bubbleParams);
             if (callBubble != null && windows != null && callBubbleParams != null) {
                 int cSize = dp(50);
