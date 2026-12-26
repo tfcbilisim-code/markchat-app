@@ -45,6 +45,16 @@ public class FloatingBubbleService extends Service {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static WeakReference<FloatingBubbleService> active = new WeakReference<>(null);
     private static volatile boolean appVisible = false;
+        private static volatile boolean callActive = false;
+    private static volatile String callPath = "/mesajlar";
+    public static void setCallState(boolean activeCall, String path) {
+        callActive = activeCall;
+        if (path != null && path.startsWith("/")) callPath = path;
+        MAIN.post(() -> {
+            FloatingBubbleService svc = active.get();
+            if (svc != null) svc.syncCallBubble();
+        });
+    }
 
     private static final Map<String, String> PACKAGE_GAMES = new HashMap<>();
     private static final Map<String, String> GAME_LABELS = new HashMap<>();
