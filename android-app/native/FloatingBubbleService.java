@@ -127,6 +127,16 @@ public class FloatingBubbleService extends Service {
     private String currentPath = "/mesajlar";
     private String lastAnnouncedPackage = null;
     private final List<CircleTab> circleTabs = new ArrayList<>();
+    private ImageView callBubble;
+    private WindowManager.LayoutParams callBubbleParams;
+    private final Runnable callPollTask = new Runnable() {
+        @Override public void run() {
+            if (web != null && active.get() == FloatingBubbleService.this) {
+                pollWebCallState();
+                MAIN.postDelayed(this, 1500L);
+            }
+        }
+    };
 
     private MediaProjection projection;
     private VirtualDisplay virtualDisplay;
