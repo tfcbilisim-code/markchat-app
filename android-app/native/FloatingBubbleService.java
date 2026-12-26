@@ -784,7 +784,7 @@ public class FloatingBubbleService extends Service {
                     c.drawPath(handset, p);
                     break;
                 }
-            
+            }
         }
         @Override public void setAlpha(int a) {}
         @Override public void setColorFilter(ColorFilter cf) {}
