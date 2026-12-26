@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { ArrowLeft, Bell, Gamepad2, Home, Menu, MessageCircle, Plus, Radio, Search, Settings, Share2, Store, Users } from "lucide-react";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
@@ -86,7 +86,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const me = useMe();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const pathname = useLocation({ select: (location) => location.pathname });
+  const pathname = useRouterState({ select: (state) => state.resolvedLocation?.pathname ?? state.location.pathname });
   const [panelOpen, setPanelOpen] = useState(false);
   const [friendsOpen, setFriendsOpen] = useState(false);
   useEffect(() => { setFriendsOpen(false); }, [pathname]);
@@ -182,7 +182,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return (
       <div className="min-h-screen ambient-bg">
         <ProfileHeader username={username} isOwn={isOwn} onShare={() => void handleShare()} />
-        <main>{children}</main>
+        <main key={pathname} className="mc-page-enter">{children}</main>
       </div>
     );
   }
@@ -249,7 +249,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SidebarMenu main alerts={alerts} onSignOut={() => void handleSignOut()} />
         </aside>
 
-        <main className="min-w-0 px-4 pb-28 pt-5 lg:px-0 lg:pb-10 lg:pt-6">
+        <main key={pathname} className="mc-page-enter min-w-0 px-4 pb-28 pt-5 lg:px-0 lg:pb-10 lg:pt-6">
           {me.is_guest ? (
             <div role="status" className="mb-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-primary/50 bg-primary/10 px-4 py-3 text-sm">
               <span className="min-w-0">
