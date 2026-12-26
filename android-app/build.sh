@@ -18,9 +18,127 @@ rm -rf "$WORK" && mkdir -p "$WORK/www" && cd "$WORK"
 cat > package.json <<JSON
 { "name": "markchat-android", "private": true, "version": "1.0.0" }
 JSON
+cp "$REPO/public/icon-192.png" www/icon.png
 cat > www/index.html <<HTML
 <!doctype html><meta charset="utf-8"><title>MarkChat</title><body style="background:$COLOR"></body>
 HTML
+cat > www/offline.html <<'HTML'
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>MarkChat</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; background: #232532; color: #f4f5f7; font-family: system-ui, -apple-system, sans-serif; }
+    body { display: flex; flex-direction: column; }
+    header {
+      height: 56px; display: flex; align-items: center; gap: 10px; padding: 0 16px;
+      border-bottom: 1px solid rgba(255,255,255,.08); flex-shrink: 0;
+    }
+    header img { width: 28px; height: 28px; border-radius: 8px; }
+    header span { font-size: 17px; font-weight: 700; letter-spacing: .2px; }
+    main {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px; gap: 14px;
+    }
+    .status { font-size: 18px; font-weight: 600; color: #f4f5f7; }
+    .sub { font-size: 14px; color: #a1a6b4; max-width: 260px; line-height: 1.45; }
+    .retry {
+      margin-top: 6px; padding: 11px 22px; border: 0; border-radius: 12px;
+      background: #FF411D; color: #fff; font-size: 15px; font-weight: 600;
+    }
+    .retry:active { opacity: .85; }
+    nav {
+      height: 62px; display: grid; grid-template-columns: repeat(5, 1fr);
+      border-top: 1px solid rgba(255,255,255,.08); background: #232532; flex-shrink: 0;
+    }
+    nav button {
+      background: none; border: 0; color: #8f95a5; font-size: 11px; font-weight: 600;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    }
+    nav button.active { color: #FF411D; }
+    nav svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="icon.png" alt="MarkChat">
+    <span id="title">MarkChat</span>
+  </header>
+
+  <main>
+    <div id="status" class="status">Bağlantı yok</div>
+    <div id="sub" class="sub hidden"></div>
+    <button class="retry" type="button" onclick="retry()">Tekrar dene</button>
+  </main>
+
+  <nav>
+    <button class="active" type="button" data-tab="akis">
+      <svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+      <span>Akış</span>
+    </button>
+    <button type="button" data-tab="oyunlar">
+      <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M16 11h.01M18 13h.01"/></svg>
+      <span>Oyunlar</span>
+    </button>
+    <button type="button" data-tab="topluluk">
+      <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3 2.7-5 6-5s6 2 6 5M15 20c0-2 1.6-3.8 4-4.2"/></svg>
+      <span>Topluluk</span>
+    </button>
+    <button type="button" data-tab="mesajlar">
+      <svg viewBox="0 0 24 24"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H8l-5 4V6a1 1 0 0 1 1-1z"/></svg>
+      <span>Mesajlar</span>
+    </button>
+    <button type="button" data-tab="profil">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+      <span>Profil</span>
+    </button>
+  </nav>
+
+  <script>
+    var SITE = "__SITE_URL__";
+    var TABS = {
+      akis:     { title: "MarkChat", status: "Bağlantı yok", sub: "" },
+      oyunlar:  { title: "Oyunlar",  status: "Bağlantı yok", sub: "İnternet geldiğinde oyun odaları ve sohbetler açılacak." },
+      topluluk: { title: "Topluluk", status: "Bağlantı yok", sub: "İnternet geldiğinde topluluklar ve gruplar yüklenecek." },
+      mesajlar: { title: "Mesajlar", status: "Bağlantı yok", sub: "İnternet geldiğinde sohbetlerin burada görünecek." },
+      profil:   { title: "Profil",   status: "Bağlantı yok", sub: "İnternet geldiğinde profilin yüklenecek." }
+    };
+    var titleEl = document.getElementById("title");
+    var statusEl = document.getElementById("status");
+    var subEl = document.getElementById("sub");
+    var buttons = document.querySelectorAll("nav button");
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-tab");
+        var tab = TABS[key] || TABS.akis;
+        buttons.forEach(function (b) { b.classList.remove("active"); });
+        btn.classList.add("active");
+        titleEl.textContent = tab.title;
+        statusEl.textContent = tab.status;
+        if (tab.sub) {
+          subEl.textContent = tab.sub;
+          subEl.classList.remove("hidden");
+        } else {
+          subEl.textContent = "";
+          subEl.classList.add("hidden");
+        }
+      });
+    });
+
+    function retry() {
+      window.location.replace(SITE);
+    }
+    window.addEventListener("online", retry);
+  </script>
+</body>
+</html>
+HTML
+sed -i "s|__SITE_URL__|$SITE_URL|g" www/offline.html
 cat > capacitor.config.json <<JSON
 {
   "appId": "$APP_ID",
