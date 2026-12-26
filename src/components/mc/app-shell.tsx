@@ -32,6 +32,7 @@ import { SidebarMenu } from "./sidebar-menu";
 import { useReferralClaim } from "./use-referral-claim";
 import { GuestLoginAlert } from "./guest-login-alert";
 import { needsGuestLogin } from "@/lib/guest-access";
+import { FriendsPanel } from "./friends-panel";
 
 /** The profile's top bar: it lies over the cover with no bar behind it, and turns solid once the page is scrolled. */
 function ProfileHeader({ username, isOwn, onShare }: { username: string; isOwn: boolean; onShare: () => void }) {
@@ -87,6 +88,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const pathname = useLocation({ select: (location) => location.pathname });
   const [panelOpen, setPanelOpen] = useState(false);
+  const [friendsOpen, setFriendsOpen] = useState(false);
+  useEffect(() => { setFriendsOpen(false); }, [pathname]);
   useReferralClaim();
   useMessageAlerts(me.id);
   useWarmTabs(me.id);
@@ -185,7 +188,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen ambient-bg">
+    <Sheet open={friendsOpen} onOpenChange={setFriendsOpen}>
+    <div data-testid="app-screen" data-friends-open={friendsOpen} className="friends-push-screen min-h-screen ambient-bg">
       {/* Mobile top bar */}
       <header className="sticky top-0 z-40 bg-background shadow-tile lg:hidden">
         <div className="grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-2">
@@ -220,7 +224,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Button asChild variant="ghost" size="icon" className="size-10 [&_svg]:size-6">
               <Link to="/bildirimler" aria-label="Bildirimler"><span className="relative"><Bell className="size-6 text-foreground" /><UnreadBadge count={alerts} label="Yeni bildirim: " /></span></Link>
             </Button>
-            <Button asChild variant="ghost" size="icon" className="size-10 [&_svg]:size-6"><Link to="/kesfet" search={{ q: "" }} aria-label="Oyuncular"><Users className="size-6 text-foreground" /></Link></Button>
+            <SheetTrigger asChild><Button variant="ghost" size="icon" aria-label="Arkadaş bul" className="size-10 [&_svg]:size-6"><Users className="size-6 text-foreground" /></Button></SheetTrigger>
           </div>
         </div>
       </header>
@@ -312,5 +316,12 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </nav>
     </div>
+    <SheetContent side="right" aria-describedby={undefined} className="friends-push-panel flex max-w-none flex-col gap-0 border-l border-border p-0 pt-[env(safe-area-inset-top)] data-[state=open]:duration-250 data-[state=closed]:duration-250 sm:max-w-none motion-reduce:animate-none">
+      <SheetTitle className="border-b border-border px-4 py-5 pr-12">Arkadaş bul</SheetTitle>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]">
+        {friendsOpen ? <FriendsPanel onOpenProfile={() => setFriendsOpen(false)} /> : null}
+      </div>
+    </SheetContent>
+    </Sheet>
   );
 }

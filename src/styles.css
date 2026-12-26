@@ -385,3 +385,7 @@
 @keyframes mc-touch-wave { from { transform: scale(0); opacity: .22; } to { transform: scale(1); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .mc-ripple-clip { display: none; } }
 .language-list { color-scheme: only light; }
+.friends-push-panel { width: min(22rem, 84vw); }
+.friends-push-screen { transition: transform 250ms ease-in-out; }
+.friends-push-screen[data-friends-open="true"] { transform: translateX(calc(-1 * min(22rem, 84vw))); }
+@media (prefers-reduced-motion: reduce) { .friends-push-screen { transition: none; } }
