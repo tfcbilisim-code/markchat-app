@@ -181,6 +181,12 @@ public class FloatingBubbleService extends Service {
             return START_NOT_STICKY;
         }
         active = new WeakReference<>(this);
+        if (intent != null && "call_state".equals(intent.getAction())) {
+            callActive = intent.getBooleanExtra("callActive", false);
+            String p = intent.getStringExtra("callPath");
+        if (p != null && p.startsWith("/")) callPath = p;
+        }
+
 
         boolean captureGranted = intent != null && "capture_granted".equals(intent.getAction());
         ensureForeground(captureGranted);
@@ -222,6 +228,118 @@ public class FloatingBubbleService extends Service {
                 .build();
         try {
         if (Build.VERSION.SDK_INT >= 34) {
+                            int type = ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+                        | (withProjection ? ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION : 0);
+                startForeground(NOTICE, notification, type);
+            } else if (Build.VERSION.SDK_INT >= 29 && withProjection) {
+                startForeground(NOTICE, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
+            } else {
+                startForeground(NOTICE, notification);
+            }
+        } catch (RuntimeException e) {
+            Toast.makeText(this, "Ön plan izni hatası: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            stopSelf();
+        }
+    }
+
+    private void syncVisibility() {
+        MAIN.removeCallbacks(gamePollTask);
+        if (appVisible) {
+            closePanel();
+            removeBanner();
+            lastAnnouncedPackage = null;
+            if (bubble != null) bubble.setVisibility(View.GONE);
+            if (callBubble != null) callBubble.setVisibility(View.GONE);
+        } else {
+            if (bubble != null && panelRoot == null) bubble.setVisibility(View.VISIBLE);
+            syncCallBubble();
+            MAIN.post(gamePollTask);
+        }
+    }
+
+    private void syncCallBubble() {
+        if (callActive && !appVisible) {
+            if (callBubble == null) createCallBubble();
+            if (callBubble != null) callBubble.setVisibility(View.VISIBLE);
+        } else if (callBubble != null) {
+            callBubble.setVisibility(View.GONE);
+        }
+    }
+
+    private void pollWebCallState() {
+        if (web == null) return;
+        web.evaluateJavascript(
+            "(function(){try{return JSON.stringify(window.__mcCallState||{active:false,path:''});}catch(e){return '{\"active\":false,\"path\":\"\"}';}})()",
+            raw -> {
+                try {
+                    if (raw == null || "null".equals(raw)) return;
+                    String json = raw.startsWith("\"") ? new org.json.JSONTokener(raw).nextValue().toString() : raw;
+                    org.json.JSONObject obj = new org.json.JSONObject(json);
+                    boolean act = obj.optBoolean("active", false);
+                    String p = obj.optString("path", "");
+                    callActive = act;
+                    if (p.startsWith("/")) callPath = p;
+                    syncCallBubble();
+                } catch (Exception ignored) {}
+            }
+        );
+    }
+
+    private void createCallBubble() {
+        if (windows == null) windows = getSystemService(WindowManager.class);
+        if (windows == null) return;
+        callBubble = new ImageView(this);
+        callBubble.setImageDrawable(new VectorIcon("phone"));
+        int pad = dp(12);
+        callBubble.setPadding(pad, pad, pad, pad);
+        callBubble.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        callBubble.setContentDescription("Devam eden aramaya dön");
+        callBubble.setBackground(cardSurface(Color.argb(180, 34, 197, 94), 100, 0xCCFFFFFF));
+        callBubble.setClipToOutline(true);
+        int size = dp(50);
+        callBubbleParams = layout(size, size, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
+        callBubbleParams.x = OverlayPosition.edge(width(), width(), size);
+        callBubbleParams.y = OverlayPosition.clamp(dp(230), height(), size);
+        callBubble.setOnClickListener(v -> {
+            if (panelRoot == null) {
+                currentPath = (callPath != null && callPath.startsWith("/")) ? callPath : "/mesajlar";
+                openPanel();
+            } else {
+                load((callPath != null && callPath.startsWith("/")) ? callPath : "/mesajlar");
+            }
+        });
+        callBubble.setOnTouchListener(new View.OnTouchListener() {
+            float sx, sy; int x, y; boolean dragged;
+            public boolean onTouch(View v, MotionEvent event) {
+                switch (event.getActionMasked()) {
+                    case MotionEvent.ACTION_DOWN:
+                        sx = event.getRawX(); sy = event.getRawY();
+                        x = callBubbleParams.x; y = callBubbleParams.y; dragged = false; return true;
+                    case MotionEvent.ACTION_MOVE:
+                        float dx = event.getRawX() - sx, dy = event.getRawY() - sy;
+                        if (Math.hypot(dx, dy) > ViewConfiguration.get(FloatingBubbleService.this).getScaledTouchSlop())
+                            dragged = true;
+                        if (dragged) {
+                            callBubbleParams.x = OverlayPosition.clamp(x + (int) dx, width(), size);
+                            callBubbleParams.y = OverlayPosition.clamp(y + (int) dy, height(), size);
+                            update(callBubble, callBubbleParams);
+                        }
+                        return true;
+                    case MotionEvent.ACTION_UP:
+                        if (!dragged) v.performClick();
+                        else {
+                            callBubbleParams.x = OverlayPosition.edge(callBubbleParams.x, width(), size);
+                            update(callBubble, callBubbleParams);
+                        }
+                        return true;
+                    case MotionEvent.ACTION_CANCEL: return true;
+                    default: return false;
+                }
+            }
+        });
+        windows.addView(callBubble, callBubbleParams);
+    }
+
     private boolean hasUsageAccess() {
         AppOpsManager appOps = (AppOpsManager) getSystemService(APP_OPS_SERVICE);
         if (appOps == null) return false;
@@ -1051,9 +1169,9 @@ public class FloatingBubbleService extends Service {
             if (bubble != null && windows != null) {
                 int size = dp(50);
                 bubbleParams.x = OverlayPosition.edge(bubbleParams.x, width(), size);
-                bubbleParams.y = OverlayPosition.clamp(bubbleParams.y, height(), size);
-             }   
+                                bubbleParams.y = OverlayPosition.clamp(bubbleParams.y, height(), size);
                 update(bubble, bubbleParams);
+            }
             if (callBubble != null && windows != null && callBubbleParams != null) {
                 int cSize = dp(50);
                 callBubbleParams.x = OverlayPosition.edge(callBubbleParams.x, width(), cSize);
