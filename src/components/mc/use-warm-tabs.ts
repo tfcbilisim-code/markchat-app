@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
 
-import { conversationsQuery, gameRoomsQuery, myRoomsQuery } from "@/lib/data";
+import { communitiesQuery, conversationsQuery, gameRoomsQuery, myRoomsQuery, postsQuery } from "@/lib/data";
 
 const WARM_FOR_MS = 20_000;
 
@@ -21,6 +21,8 @@ export function useWarmTabs(meId: string) {
       void router.preloadRoute({ to: "/topluluk" }).catch(ignore);
       void router.preloadRoute({ to: "/mesajlar" }).catch(ignore);
       void router.preloadRoute({ to: "/bildirimler" }).catch(ignore);
+      void queryClient.prefetchQuery({ ...postsQuery(meId, { scope: "all", game: "" }), staleTime: WARM_FOR_MS });
+      void queryClient.prefetchQuery({ ...communitiesQuery(meId, ""), staleTime: WARM_FOR_MS });
       void queryClient.prefetchQuery({ ...conversationsQuery(meId), staleTime: WARM_FOR_MS });
       void queryClient.prefetchQuery({ ...myRoomsQuery(meId), staleTime: WARM_FOR_MS });
       void queryClient.prefetchQuery({ ...gameRoomsQuery, staleTime: WARM_FOR_MS });
