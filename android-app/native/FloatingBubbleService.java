@@ -767,8 +767,6 @@ public class FloatingBubbleService extends Service {
                     c.drawCircle(w * 0.50f, h * 0.79f, w * 0.08f, p);
                     break;
                 }
-            }
-       }                   
                 case "phone": {
                     p.setStyle(Paint.Style.STROKE);
                     p.setStrokeWidth(sw * 1.15f);
