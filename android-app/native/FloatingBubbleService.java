@@ -896,6 +896,7 @@ public class FloatingBubbleService extends Service {
         settings.setAllowContentAccess(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setUserAgentString(settings.getUserAgentString() + " MarkChatApp");
+        settings.setMediaPlaybackRequiresUserGesture(false);
         CookieManager.getInstance().setAcceptCookie(true);
         web.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -915,6 +916,27 @@ public class FloatingBubbleService extends Service {
                     Toast.makeText(FloatingBubbleService.this, "Panel yüklenemedi. İnternet bağlantını kontrol et.", Toast.LENGTH_LONG).show();
             }
         });
+            @Override
+            public void onPermissionRequest(final PermissionRequest request) {
+                MAIN.post(() -> {
+                    Uri origin = request.getOrigin();
+                    Uri site = Uri.parse(BuildConfig.MARKCHAT_SITE_URL);
+                    if (origin == null || !"https".equals(origin.getScheme())
+                            || !site.getHost().equals(origin.getHost())
+                            || site.getPort() != origin.getPort()) {
+                        request.deny();
+                        return;
+                    }
+                    List<String> granted = new ArrayList<>();
+                    for (String res : request.getResources()) {
+                        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(res)) {
+                            granted.add(res);
+                        }
+                    }
+                    if (granted.isEmpty()) request.deny();
+                    else request.grant(granted.toArray(new String[0]));
+                });
+            }
 
         web.setWebChromeClient(new WebChromeClient() {
             @Override
@@ -964,6 +986,9 @@ public class FloatingBubbleService extends Service {
             return true;
         });
         panelRoot.requestFocus();
+        MAIN.removeCallbacks(callPollTask);
+        MAIN.postDelayed(callPollTask, 1500L);
+
     }
 
     private void toggleRecording() {
@@ -1111,6 +1136,7 @@ public class FloatingBubbleService extends Service {
 
     private void closePanel() {
         if (panelRoot == null) return;
+           MAIN.removeCallbacks(callPollTask);
         if (fileChooserCallback != null) {
             ValueCallback<Uri[]> cb = fileChooserCallback;
             fileChooserCallback = null;
@@ -1144,7 +1170,12 @@ public class FloatingBubbleService extends Service {
                 bubbleParams.x = OverlayPosition.edge(bubbleParams.x, width(), size);
                 bubbleParams.y = OverlayPosition.clamp(bubbleParams.y, height(), size);
                 update(bubble, bubbleParams);
-            }
+            if (callBubble != null && windows != null && callBubbleParams != null) {
+                int cSize = dp(50);
+                callBubbleParams.x = OverlayPosition.edge(callBubbleParams.x, width(), cSize);
+                callBubbleParams.y = OverlayPosition.clamp(callBubbleParams.y, height(), cSize);
+                update(callBubble, callBubbleParams);
+             }
             if (reopen && !appVisible) openPanel();
         }, 120);
     }
@@ -1152,6 +1183,7 @@ public class FloatingBubbleService extends Service {
     @Override public void onDestroy() {
         if (active.get() == this) active = new WeakReference<>(null);
         MAIN.removeCallbacks(gamePollTask);
+        MAIN.removeCallbacks(callPollTask);
         MAIN.removeCallbacks(hideBannerTask);
         stopRecording();
         releaseProjection();
@@ -1159,6 +1191,8 @@ public class FloatingBubbleService extends Service {
         closePanel();
         remove(bubble);
         bubble = null;
+        remove(callBubble);
+        callBubble = null;
         stopForeground(STOP_FOREGROUND_REMOVE);
         super.onDestroy();
     }
