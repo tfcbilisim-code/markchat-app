@@ -93,11 +93,6 @@ public class FloatingBubbleService extends Service {
             if (svc != null) svc.syncVisibility();
         });
     }
-            if (intent != null && "call_state".equals(intent.getAction())) {
-            callActive = intent.getBooleanExtra("callActive", false);
-            String p = intent.getStringExtra("callPath");
-            if (p != null && p.startsWith("/")) callPath = p;
-        }
 
         public static void deliverFileChooserResult(Uri[] uris) {
         MAIN.post(() -> {
