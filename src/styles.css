@@ -389,3 +389,13 @@
 .friends-push-screen { transition: transform 250ms ease-in-out; }
 .friends-push-screen[data-friends-open="true"] { transform: translateX(calc(-1 * min(22rem, 84vw))); }
 @media (prefers-reduced-motion: reduce) { .friends-push-screen { transition: none; } }
+@keyframes mc-page-enter {
+  from { opacity: 0.72; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.mc-page-enter {
+  animation: mc-page-enter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mc-page-enter { animation: none; }
+}
