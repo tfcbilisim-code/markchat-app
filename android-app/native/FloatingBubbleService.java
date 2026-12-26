@@ -768,6 +768,23 @@ public class FloatingBubbleService extends Service {
                     break;
                 }
             }
+                            case "phone": {
+                    p.setStyle(Paint.Style.STROKE);
+                    p.setStrokeWidth(sw * 1.15f);
+                    Path handset = new Path();
+                    handset.moveTo(w * 0.28f, h * 0.22f);
+                    handset.quadTo(w * 0.20f, h * 0.30f, w * 0.24f, h * 0.42f);
+                    handset.quadTo(w * 0.34f, h * 0.64f, w * 0.58f, h * 0.76f);
+                    handset.quadTo(w * 0.70f, h * 0.80f, w * 0.78f, h * 0.72f);
+                    handset.lineTo(w * 0.70f, h * 0.59f);
+                    handset.lineTo(w * 0.58f, h * 0.63f);
+                    handset.quadTo(w * 0.45f, h * 0.55f, w * 0.37f, h * 0.42f);
+                    handset.lineTo(w * 0.41f, h * 0.30f);
+                    handset.close();
+                    c.drawPath(handset, p);
+                    break;
+                }
+            
         }
         @Override public void setAlpha(int a) {}
         @Override public void setColorFilter(ColorFilter cf) {}
