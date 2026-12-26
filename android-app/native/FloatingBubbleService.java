@@ -916,6 +916,7 @@ public class FloatingBubbleService extends Service {
                     Toast.makeText(FloatingBubbleService.this, "Panel yüklenemedi. İnternet bağlantını kontrol et.", Toast.LENGTH_LONG).show();
             }
         });
+                    web.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onPermissionRequest(final PermissionRequest request) {
                 MAIN.post(() -> {
