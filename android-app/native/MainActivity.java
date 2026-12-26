@@ -1,6 +1,8 @@
 package live.markchat.app;
 
 import android.app.AlertDialog;
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
@@ -128,6 +130,10 @@ public class MainActivity extends BridgeActivity {
 
     private void startBubble() {
         if (!Settings.canDrawOverlays(this)) {
+        if (android.os.Build.VERSION.SDK_INT >= 23
+                && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 1001);
+        }
             openPermission(true);
             return;
         }
