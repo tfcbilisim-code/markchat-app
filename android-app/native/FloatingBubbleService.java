@@ -939,12 +939,6 @@ public class FloatingBubbleService extends Service {
             }
             @Override public void onPageFinished(WebView view, String url) {
                 injectOverlayCss(view);
-                MAIN.postDelayed(() -> {
-                    if (web != null) injectOverlayCss(web);
-                }, 350);
-            }
-            @Override public void onPageFinished(WebView view, String url) {
-                injectOverlayCss(view);
                 injectDetectedGameIcon(view);
                 MAIN.postDelayed(() -> {
                     if (web != null) {
