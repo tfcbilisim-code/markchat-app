@@ -5,12 +5,11 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { BubbleBox } from "@/components/mc/bubble-box";
+import { BubbleBox } from "@/components/mc/chat-bubble";
 import { GameTile } from "@/components/mc/game-rooms";
 import { RouteError, RouteNotFound } from "@/components/mc/route-error";
 import { useMe } from "@/components/mc/use-me";
-import { UserAvatar } from "@/components/mc/user-avatar";
-import { useMediaUrl } from "@/components/mc/use-media-url";
+import { UserAvatar, useMediaUrl } from "@/components/mc/user-avatar";
 import {
   channelsQuery,
   communityMessagesQuery,
@@ -303,6 +302,10 @@ function ChatView({ initialUserId }: { initialUserId?: string }) {
                       return (
                         <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
                           <BubbleBox
+                                                      <BubbleBox
+                            bubbleId={null}
+                            className={cn(
+
                             className={cn(
                               "max-w-[82%] rounded-xl px-2.5 py-1.5 text-xs",
                               mine ? "bg-primary text-primary-foreground" : "bg-card text-foreground",
@@ -321,7 +324,7 @@ function ChatView({ initialUserId }: { initialUserId?: string }) {
                         return (
                           <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
                             <BubbleBox
-                              bubble={m.author?.chat_bubble ?? null}
+                              bubbleId={m.author?.chat_bubble ?? null}
                               className={cn(
                                 "max-w-[82%] rounded-xl px-2.5 py-1.5 text-xs",
                                 mine ? "bg-primary text-primary-foreground" : "bg-card text-foreground",
@@ -411,7 +414,7 @@ function GameChatView({ gameSlug }: { gameSlug?: string }) {
           (chat.data ?? []).map((m) => (
             <div key={m.id} className="flex items-start gap-2">
               <BubbleBox
-                bubble={m.author?.chat_bubble ?? null}
+                bubbleId={m.author?.chat_bubble ?? null}
                 className="max-w-full rounded-xl bg-card/85 px-2.5 py-1.5 text-xs text-foreground"
               >
                 <span className="mr-1.5 font-bold text-primary" translate="no">
