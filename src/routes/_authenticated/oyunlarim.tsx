@@ -1,3 +1,4 @@
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, Loader2 } from "lucide-react";
@@ -8,6 +9,7 @@ import { SidebarIcon } from "@/components/mc/sidebar-icon";
 import { useMe } from "@/components/mc/use-me";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { dynamicGamesQuery, gameAccountsQuery, meQuery, saveGameAccounts, updateProfile } from "@/lib/data";
 import { Label } from "@/components/ui/label";
 import { gameAccountsQuery, meQuery, saveGameAccounts, updateProfile } from "@/lib/data";
 import { GAMES, listedGames } from "@/lib/games";
@@ -27,9 +29,9 @@ type Account = { name: string; uid: string };
 
 function MyGames() {
   const me = useMe();
+  const client = useQueryClient();
   const dynamicGames = useQuery(dynamicGamesQuery);
   const allGames = Array.from(new Set([...GAMES, ...(dynamicGames.data ?? []).map((g) => g.label)]));
-  const [selected, setSelected] = useState<string[]>(() => me.favorite_games);
   const { data: saved } = useSuspenseQuery(gameAccountsQuery(me.id));
   const [selected, setSelected] = useState<string[]>(() => listedGames(me.favorite_games));
   const [accounts, setAccounts] = useState<Record<string, Account>>(() =>
@@ -64,7 +66,7 @@ function MyGames() {
         </div>
       </header>
       <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-        {GAMES.map((game) => {
+        {allGames.map((game) => {
           const on = selected.includes(game);
           return (
             <li key={game}>
