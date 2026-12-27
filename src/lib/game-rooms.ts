@@ -163,24 +163,6 @@ export const roomShareSchema = z
     }
     return { game: input.game, title: input.title, target, gamertag };
   })
-  .transform((input, ctx) => {
-    const typedTag = input.game === "minecraft" ? (input.gamertag ?? "").trim() : "";
-    const gamertag = typedTag ? parseGamertag(typedTag) : null;
-    if (typedTag && !gamertag) {
-      ctx.addIssue({ code: "custom", message: "Microsoft oyuncu etiketi en fazla 15 harf ve rakamdan oluşur." });
-      return z.NEVER;
-    }
-    // A Minecraft room may be joined through the host's Microsoft account alone.
-    if (gamertag && !input.value.trim()) return { game: input.game, title: input.title, target: "", gamertag };
-    // Free-text games may open a chat-and-voice room with no join info.
-    if (isInfoGame(input.game) && !input.value.trim()) return { game: input.game, title: input.title, target: "", gamertag };
-    const target = parseRoomTarget(input.game, input.value);
-    if (!target) {
-      ctx.addIssue({ code: "custom", message: ROOM_ERRORS[input.game] });
-      return z.NEVER;
-    }
-    return { game: input.game, title: input.title, target, gamertag };
-  });
 
 const INFO_ERROR = "Oda bilgisini yaz (en fazla 120 karakter).";
 const ROOM_ERRORS: Record<RoomGame, string> = {
