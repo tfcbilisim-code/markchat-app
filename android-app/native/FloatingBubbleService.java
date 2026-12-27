@@ -126,6 +126,8 @@ public class FloatingBubbleService extends Service {
     private final int circleDark = 0xcc232532;
     private final int recRed = Color.rgb(220, 38, 38);
     private String currentPath = "/mesajlar";
+    private String lastDetectedIconPkg = "";
+    private String lastDetectedIconB64 = "";
     private String lastAnnouncedPackage = null;
     private final List<CircleTab> circleTabs = new ArrayList<>();
     private ImageView callBubble;
@@ -543,15 +545,28 @@ public class FloatingBubbleService extends Service {
         gameBanner = null;
         view.animate().alpha(0f).translationY(-dp(16)).setDuration(200).withEndAction(() -> remove(view)).start();
 
-    }
-    private String gameChatPath() {
+        private String gameChatPath() {
         String pkg = detectForegroundPackage();
         DetectedGame g = inspectGamePackage(pkg);
         if (g == null) return "/oyunlar?oyun=tumu&sekme=sohbet";
+        if (g.iconBase64 != null && !g.iconBase64.isEmpty()) {
+            lastDetectedIconPkg = g.packageName;
+            lastDetectedIconB64 = g.iconBase64;
+        }
         return "/oyunlar?oyun=" + Uri.encode(g.slug)
                 + "&ad=" + Uri.encode(g.label)
                 + "&paket=" + Uri.encode(g.packageName)
                 + "&sekme=sohbet";
+    }
+
+    private void injectDetectedGameIcon(WebView view) {
+        if (view == null || lastDetectedIconPkg.isEmpty() || lastDetectedIconB64.isEmpty()) return;
+        String pkgJson = org.json.JSONObject.quote(lastDetectedIconPkg);
+        String iconJson = org.json.JSONObject.quote(lastDetectedIconB64);
+        view.evaluateJavascript(
+                "window.__mcDetectedIcons = window.__mcDetectedIcons || {}; window.__mcDetectedIcons[" + pkgJson + "] = " + iconJson + ";",
+                null
+        );
     }
 
     private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
