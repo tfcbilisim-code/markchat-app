@@ -15,10 +15,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { dynamicGamesQuery, gameRoomsQuery, shareGameRoom, uploadImage } from "@/lib/data";
 import { isBuiltInGame, isInfoGame, isValidGameSlug, ROOM_COPY, ROOM_GAMES, roomShareSchema } from "@/lib/game-rooms";
-import { gameRoomsQuery, shareGameRoom, uploadImage } from "@/lib/data";
 import { Label } from "@/components/ui/label";
 import { CROP_POSTER } from "@/lib/crop";
 import { cn } from "@/lib/utils";
+import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/_authenticated/oyun-odalari")({
   validateSearch: z.object({ oyun: z.string().optional() }),
@@ -31,10 +31,14 @@ export const Route = createFileRoute("/_authenticated/oyun-odalari")({
 function DynamicRoomTile({ iconPath, className }: { iconPath: string | null; className?: string }) {
   const url = useMediaUrl(iconPath);
   if (url) return <img src={url} alt="" aria-hidden="true" className={cn("aspect-square rounded-[10%] object-cover", className)} />;
-  function GameRoomsPage() {
-      return <span aria-hidden="true" className={cn("grid aspect-square place-items-center rounded-[10%] bg-secondary text-foreground", className)}><Gamepad2 className="size-1/2" /></span>;
+  const me = useMe(function DynamicRoomTile({ iconPath, className }: { iconPath: string | null; className?: string }) {
+  const url = useMediaUrl(iconPath);
+  if (url) return <img src={url} alt="" aria-hidden="true" className={cn("aspect-square rounded-[10%] object-cover", className)} />;
+  return <span aria-hidden="true" className={cn("grid aspect-square place-items-center rounded-[10%] bg-secondary text-foreground", className)}><Gamepad2 className="size-1/2" /></span>;
 }
-  const me = useMe();
+
+function GameRoomsPage() {
+);
   const client = useQueryClient();
   const navigate = useNavigate();
   const { oyun } = Route.useSearch();
