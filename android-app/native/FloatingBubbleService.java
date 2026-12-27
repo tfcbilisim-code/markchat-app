@@ -126,7 +126,7 @@ public class FloatingBubbleService extends Service {
     private final int cardGray75 = 0xBF232532;           // #232532 @ %75
     private final int circleDark = 0xcc232532;
     private final int recRed = Color.rgb(220, 38, 38);
-    private String currentPath = "/mesajlar";
+    private String currentPath = "/baloncuk?sekme=arkadaslar";
     private String lastDetectedIconPkg = "";
     private String lastDetectedIconB64 = "";
     private String lastAnnouncedPackage = null;
@@ -928,13 +928,15 @@ public class FloatingBubbleService extends Service {
         topRow.addView(recordButton, recLp);
         updateRecordButton();
 
-        addCircleTab(topRow, "rooms", "Canlı oyun odaları", "rooms", "/oyun-odalari", btnDp);
-        addCircleTab(topRow, "gamechat", "Oyun sohbeti", "gamechat", "/oyunlar?sekme=sohbet", btnDp);
-        addCircleTab(topRow, "chat", "Sohbet", "chat", "/mesajlar", btnDp);
-        addCircleTab(topRow, "bell", "Bildirimler", "bell", "/bildirimler", btnDp);
+        addCircleTab(topRow, "friends", "Arkadaşlar", "friends", "/baloncuk?sekme=arkadaslar", btnDp);
+        addCircleTab(topRow, "chat", "Sohbet", "chat", "/baloncuk?sekme=sohbet", btnDp);
+        addCircleTab(topRow, "gamechat", "Oyun sohbeti", "gamechat", "/baloncuk?sekme=oyun", btnDp);
+        addCircleTab(topRow, "rooms", "Canlı oyun odaları", "rooms", "/baloncuk?sekme=odalar", btnDp);
+        addCircleTab(topRow, "bell", "Bildirimler", "bell", "/baloncuk?sekme=bildirimler", btnDp);
 
         topScroll.addView(topRow);
         LinearLayout.LayoutParams topLp = new LinearLayout.LayoutParams(-2, dp(btnDp + 6));
+        topLp.gravity = Gravity.END;
         topLp.bottomMargin = dp(landscape ? 4 : 8);
         container.addView(topScroll, topLp);
 
