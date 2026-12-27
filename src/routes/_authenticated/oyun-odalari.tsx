@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Gamepad2, ImagePlus, X } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -17,8 +16,8 @@ import { Input } from "@/components/ui/input";
 import { dynamicGamesQuery, gameRoomsQuery, shareGameRoom, uploadImage } from "@/lib/data";
 import { isBuiltInGame, isInfoGame, isValidGameSlug, ROOM_COPY, ROOM_GAMES, roomShareSchema } from "@/lib/game-rooms";
 import { gameRoomsQuery, shareGameRoom, uploadImage } from "@/lib/data";
-import { isInfoGame, ROOM_COPY, ROOM_GAMES, roomShareSchema, type RoomGame } from "@/lib/game-rooms";
-import { pageHead } from "@/lib/head";
+import { Label } from "@/components/ui/label";
+import { CROP_POSTER } from "@/lib/crop";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/oyun-odalari")({
@@ -33,6 +32,8 @@ function DynamicRoomTile({ iconPath, className }: { iconPath: string | null; cla
   const url = useMediaUrl(iconPath);
   if (url) return <img src={url} alt="" aria-hidden="true" className={cn("aspect-square rounded-[10%] object-cover", className)} />;
   function GameRoomsPage() {
+      return <span aria-hidden="true" className={cn("grid aspect-square place-items-center rounded-[10%] bg-secondary text-foreground", className)}><Gamepad2 className="size-1/2" /></span>;
+}
   const me = useMe();
   const client = useQueryClient();
   const navigate = useNavigate();
@@ -50,8 +51,6 @@ function DynamicRoomTile({ iconPath, className }: { iconPath: string | null; cla
         placeholder: "İsteğe bağlı oda bilgisi",
         help: "İstersen oda kodunu, davet bağlantını ya da oyun içi adını yaz; boş bırakırsan oda yalnızca sohbet ve sesli sohbet için açılır.",
       };
-  const game: RoomGame = ROOM_GAMES.find((g) => g === oyun) ?? "minecraft";
-  const copy = ROOM_COPY[game];
   const { data: rooms } = useSuspenseQuery(gameRoomsQuery);
   const [title, setTitle] = useState("");
   const [value, setValue] = useState("");
