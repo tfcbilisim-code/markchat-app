@@ -17,9 +17,30 @@ import { useMe } from "@/components/mc/use-me";
 import { useMediaUrl, UserAvatar } from "@/components/mc/user-avatar";
 import { UserBadges } from "@/components/mc/user-badges";
 import { Button } from "@/components/ui/button";
-import { deleteGameChat, gameChatQuery, gameLeaderboardQuery, gamePlayerCountQuery, gamePostCountQuery, gameRoomsQuery, postsQuery, sendGameChat } from "@/lib/data";
+import {
+  deleteGameChat,
+  dynamicGamesQuery,
+  gameChatQuery,
+  gameLeaderboardQuery,
+  gamePlayerCountQuery,
+  gamePostCountQuery,
+  gameRoomsQuery,
+  postsQuery,
+  registerDetectedGame,
+  sendGameChat,
+} from "@/lib/data";
 import { clockTime } from "@/lib/format";
-import { ALL_GAMES, ROOM_COPY, ROOM_GAMES, ROOM_MESSAGE_MAX, roomGameTag, topRoom, type RoomGame } from "@/lib/game-rooms";
+import {
+  ALL_GAMES,
+  isBuiltInGame,
+  isValidGameSlug,
+  ROOM_COPY,
+  ROOM_GAMES,
+  ROOM_MESSAGE_MAX,
+  roomGameTag,
+  topRoom,
+  type RoomGame,
+} from "@/lib/game-rooms";
 import { pageHead } from "@/lib/head";
 import { cn } from "@/lib/utils";
 
@@ -32,7 +53,12 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 export const Route = createFileRoute("/_authenticated/oyunlar")({
-  validateSearch: z.object({ oyun: z.string().optional(), sekme: z.string().optional() }),
+  validateSearch: z.object({
+    oyun: z.string().optional(),
+    sekme: z.string().optional(),
+    ad: z.string().optional(),
+    paket: z.string().optional(),
+  }),
   head: () => pageHead("Oyunlar", "Her oyunun odaları, gönderileri, liderlik tablosu ve genel sohbeti."),
   loader: ({ context }) => context.queryClient.ensureQueryData(gameRoomsQuery),
   errorComponent: RouteError,
@@ -45,37 +71,67 @@ function AllTile({ className }: { className?: string }) {
   return <span aria-hidden="true" className={cn("grid aspect-square place-items-center rounded-[10%] bg-primary text-primary-foreground", className)}><Gamepad2 className="size-1/2" /></span>;
 }
 
+/** Tile for a game added automatically from Android. */
+function DynamicGameTile({ iconPath, className }: { iconPath: string | null; className?: string }) {
+  const url = useMediaUrl(iconPath);
+  if (url) {
+    return <img src={url} alt="" aria-hidden="true" width={256} height={256} loading="lazy" className={cn("aspect-square w-20 shrink-0 rounded-[10%] object-cover", className)} />;
+  }
+  return <span aria-hidden="true" className={cn("grid aspect-square place-items-center rounded-[10%] bg-secondary text-foreground", className)}><Gamepad2 className="size-1/2" /></span>;
+}
+
 function GamesPage() {
-  const { oyun, sekme } = Route.useSearch();
-  const game: RoomGame | null = ROOM_GAMES.find((g) => g === oyun) ?? null;
-  const key = game ?? ALL_GAMES;
+  const client = useQueryClient();
+  const { oyun, sekme, ad, paket } = Route.useSearch();
+  const dynamicGames = useQuery(dynamicGamesQuery);
+  const dynamicList = dynamicGames.data ?? [];
+
+  const builtIn: RoomGame | null = oyun && isBuiltInGame(oyun) ? oyun : null;
+  const dynamic = !builtIn && oyun ? dynamicList.find((g) => g.slug === oyun) ?? null : null;
+  const registeredRef = useRef<string>("");
+
+  useEffect(() => {
+    if (!paket || !ad || !oyun || builtIn || !isValidGameSlug(oyun)) return;
+    if (dynamicList.some((g) => g.slug === oyun || g.package_name === paket)) return;
+    if (registeredRef.current === paket) return;
+    registeredRef.current = paket;
+    void registerDetectedGame({ packageName: paket, label: ad })
+      .then(() => client.invalidateQueries({ queryKey: ["games"] }))
+      .catch(() => {
+        registeredRef.current = "";
+      });
+  }, [ad, builtIn, client, dynamicList, oyun, paket]);
+
+  const gameKey = builtIn ?? dynamic?.slug ?? null;
+  const key = gameKey ?? ALL_GAMES;
   const tab: TabId = TABS.find((t) => t.id === sekme)?.id ?? "odalar";
-  const tag = game ? roomGameTag(game) : "";
+  const tag = builtIn ? roomGameTag(builtIn) : dynamic?.label ?? "";
   const rooms = useQuery(gameRoomsQuery);
-  const list = (rooms.data ?? []).filter((room) => !game || room.game === game);
+  const list = (rooms.data ?? []).filter((room) => !gameKey || room.game === gameKey);
   const best = topRoom(rooms.data ?? []);
-  const bestPoster = useMediaUrl(game ? null : best?.poster_path);
+  const bestPoster = useMediaUrl(gameKey ? null : best?.poster_path);
   const postCount = useQuery(gamePostCountQuery(tag));
-  // Players who put the game on their profile count too, next to the people who visited its open rooms.
   const players = useQuery(gamePlayerCountQuery(tag));
   const visitors = list.reduce((sum, room) => sum + room.visitors, 0) + (players.data ?? 0);
-  const title = game ? ROOM_COPY[game].label : "Tümü";
+  const title = builtIn ? ROOM_COPY[builtIn].label : dynamic?.label ?? "Tümü";
 
   return (
     <div className="mx-auto -mt-2 w-full max-w-3xl pb-6">
       <header className="relative isolate overflow-hidden rounded-2xl text-white" data-testid="game-header">
-        {game ? (
-          <GameTile game={game} className="absolute inset-0 -z-20 aspect-auto h-full w-full scale-150 object-cover blur-lg" />
+        {builtIn ? (
+          <GameTile game={builtIn} className="absolute inset-0 -z-20 aspect-auto h-full w-full scale-150 object-cover blur-lg" />
+        ) : dynamic ? (
+          <DynamicGameTile iconPath={dynamic.icon_path} className="absolute inset-0 -z-20 aspect-auto h-full w-full scale-150 object-cover blur-lg" />
         ) : bestPoster ? (
           <img src={bestPoster} alt="" className="absolute inset-0 -z-20 size-full object-cover" />
-        ) : best ? (
-          <GameTile game={best.game as RoomGame} className="absolute inset-0 -z-20 aspect-auto h-full w-full scale-150 object-cover blur-lg" />
+        ) : best && isBuiltInGame(best.game) ? (
+          <GameTile game={best.game} className="absolute inset-0 -z-20 aspect-auto h-full w-full scale-150 object-cover blur-lg" />
         ) : <span aria-hidden="true" className="absolute inset-0 -z-20 bg-secondary" />}
         <span aria-hidden="true" className="absolute inset-0 -z-10 bg-black/45" />
         <div className="px-4 pb-3 pt-5">
-          {game ? <GameTile game={game} className="w-20" /> : <AllTile className="w-20" />}
+          {builtIn ? <GameTile game={builtIn} className="w-20" /> : dynamic ? <DynamicGameTile iconPath={dynamic.icon_path} className="w-20" /> : <AllTile className="w-20" />}
           <h1 className="mt-3 text-3xl font-extrabold leading-tight">{title}</h1>
-          {!game && best ? (
+          {!gameKey && best ? (
             <Link to="/oda/$roomId" params={{ roomId: best.id }} search={{ sekme: "sohbet" }} className="block truncate text-sm font-semibold">En popüler oda: {best.title}</Link>
           ) : null}
           <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
@@ -83,7 +139,7 @@ function GamesPage() {
               <span className="flex items-center gap-1" data-testid="game-people" data-ready={players.isSuccess} aria-label={`${visitors} oyuncu`}><User className="size-4" aria-hidden="true" />{visitors.toLocaleString("tr-TR")}</span>
               <span className="flex items-center gap-1" aria-label={`${postCount.data ?? 0} gönderi`}><Newspaper className="size-4" aria-hidden="true" />{(postCount.data ?? 0).toLocaleString("tr-TR")}</span>
             </p>
-            <Button asChild size="sm" className="font-extrabold uppercase"><Link to="/oyun-odalari" search={game ? { oyun: game } : {}}>Oda aç</Link></Button>
+            <Button asChild size="sm" className="font-extrabold uppercase"><Link to="/oyun-odalari" search={builtIn ? { oyun: builtIn } : {}}>Oda aç</Link></Button>
           </div>
         </div>
       </header>
@@ -99,7 +155,7 @@ function GamesPage() {
 
       <ul className="flex gap-3 overflow-x-auto px-2 py-4" aria-label="Oyunlar">
         {[null, ...ROOM_GAMES].map((g) => {
-          const on = g === game;
+          const on = g === builtIn && !dynamic;
           return (
             <li key={g ?? ALL_GAMES} className="w-20 shrink-0">
               <Link to="/oyunlar" search={{ oyun: g ?? ALL_GAMES, sekme: tab }} replace aria-current={on ? "page" : undefined} data-testid="game-pick" className="flex flex-col items-center gap-1.5 text-center">
@@ -109,21 +165,32 @@ function GamesPage() {
             </li>
           );
         })}
+        {dynamicList.map((g) => {
+          const on = dynamic?.slug === g.slug;
+          return (
+            <li key={g.slug} className="w-20 shrink-0">
+              <Link to="/oyunlar" search={{ oyun: g.slug, sekme: tab }} replace aria-current={on ? "page" : undefined} data-testid="game-pick" className="flex flex-col items-center gap-1.5 text-center">
+                <DynamicGameTile iconPath={g.icon_path} className="w-full" />
+                <span className={cn("line-clamp-2 border-b-2 pb-0.5 text-xs font-bold leading-tight", on ? "border-primary text-foreground" : "border-transparent text-muted-foreground")}>{g.label}</span>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
 
       <div className="px-2">
         {tab === "odalar" ? (
           rooms.isPending ? <ListSkeleton rows={2} /> : rooms.isError ? <LoadError onRetry={() => void rooms.refetch()} /> : list.length === 0 ? (
-            <EmptyState icon={Gamepad2} title="Açık oda yok" text={game ? `Şu an açık ${title} odası yok. İlk odayı sen aç.` : "Şu an açık oyun odası yok. İlk odayı sen aç."} />
+            <EmptyState icon={Gamepad2} title="Açık oda yok" text={gameKey ? `Şu an açık ${title} odası yok. İlk odayı sen aç.` : "Şu an açık oyun odası yok. İlk odayı sen aç."} />
           ) : (
             <div className="grid grid-cols-2 gap-x-3 gap-y-4 pt-1">{list.map((room) => <RoomTile key={room.id} room={room} />)}</div>
           )
         ) : tab === "gonderiler" ? (
           <GamePosts tag={tag} title={title} />
         ) : tab === "liderlik" ? (
-          <GameLeaders game={game ?? ""} title={title} />
+          <GameLeaders game={gameKey ?? ""} title={title} />
         ) : (
-          <GameChat game={game ?? "all"} title={title} />
+          <GameChat game={gameKey ?? "all"} title={title} />
         )}
       </div>
     </div>
