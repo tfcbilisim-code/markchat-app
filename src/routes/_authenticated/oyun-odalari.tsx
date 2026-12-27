@@ -30,7 +30,13 @@ export const Route = createFileRoute("/_authenticated/oyun-odalari")({
 });
 function DynamicRoomTile({ iconPath, className }: { iconPath: string | null; className?: string }) {
   const url = useMediaUrl(iconPath);
-  if (url) return <img src={url} alt="" aria-hidden="true" className={cn("aspect-square rounded-[10%] object-cover", className)} />;
+  if (url) {
+    return (
+      <span aria-hidden="true" className={cn("relative block aspect-square overflow-hidden rounded-[10%] bg-secondary", className)}>
+        <img src={url} alt="" className="size-full scale-[1.18] object-cover" />
+      </span>
+    );
+  }
   return <span aria-hidden="true" className={cn("grid aspect-square place-items-center rounded-[10%] bg-secondary text-foreground", className)}><Gamepad2 className="size-1/2" /></span>;
 }
 
