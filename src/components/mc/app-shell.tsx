@@ -152,6 +152,10 @@ export function AppShell({ children }: { children: ReactNode }) {
     return <GuestLoginAlert key={pathname} onLogin={handleSignOut} />;
   }
 
+    if (pathname.startsWith("/baloncuk")) {
+    return <div className="h-dvh overflow-hidden bg-transparent text-foreground">{children}</div>;
+  }
+
   if (/^\/mesajlar\/[^/]+/.test(pathname)) {
     return <div className="h-dvh bg-background">{children}</div>;
   }
