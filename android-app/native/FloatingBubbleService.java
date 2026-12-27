@@ -544,7 +544,7 @@ public class FloatingBubbleService extends Service {
         final View view = gameBanner;
         gameBanner = null;
         view.animate().alpha(0f).translationY(-dp(16)).setDuration(200).withEndAction(() -> remove(view)).start();
-
+    }
         private String gameChatPath() {
         String pkg = detectForegroundPackage();
         DetectedGame g = inspectGamePackage(pkg);
