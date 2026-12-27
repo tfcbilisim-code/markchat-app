@@ -14,6 +14,7 @@ import android.content.pm.ServiceInfo;
 import android.content.res.Configuration;
 import android.graphics.*;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.AdaptiveIconDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.hardware.display.DisplayManager;
 import android.hardware.display.VirtualDisplay;
@@ -447,12 +448,27 @@ public class FloatingBubbleService extends Service {
     }
 
     /** Uygulama simgesini 96x96 PNG'ye çevirip gönderime hazır hale getirir. */
-    private String drawableToPngBase64(Drawable d, int sizePx) {
+        private String drawableToPngBase64(Drawable d, int sizePx) {
         if (d == null) return "";
         Bitmap bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bmp);
-        d.setBounds(0, 0, sizePx, sizePx);
-        d.draw(canvas);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && d instanceof AdaptiveIconDrawable) {
+            AdaptiveIconDrawable ad = (AdaptiveIconDrawable) d;
+            int pad = Math.round(sizePx * 0.25f);
+            Drawable bg = ad.getBackground();
+            if (bg != null) {
+                bg.setBounds(-pad, -pad, sizePx + pad, sizePx + pad);
+                bg.draw(canvas);
+            }
+            Drawable fg = ad.getForeground();
+            if (fg != null) {
+                fg.setBounds(-pad, -pad, sizePx + pad, sizePx + pad);
+                fg.draw(canvas);
+            }
+        } else {
+            d.setBounds(0, 0, sizePx, sizePx);
+            d.draw(canvas);
+        }
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         bmp.compress(Bitmap.CompressFormat.PNG, 90, out);
         bmp.recycle();
