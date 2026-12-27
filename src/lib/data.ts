@@ -1785,6 +1785,33 @@ export async function deleteGameChat(id: string): Promise<void> {
   const { error } = await supabase.from("game_chat_messages").delete().eq("id", id);
   fail(error);
 }
+export const dynamicGamesQuery = queryOptions({
+  queryKey: ["games"],
+  queryFn: async () => {
+    const { data, error } = await supabase
+      .from("games")
+      .select("slug, label, package_name, icon_path")
+      .order("created_at", { ascending: true })
+      .order("slug", { ascending: true });
+    fail(error);
+    return data ?? [];
+  },
+  staleTime: 60_000,
+});
+
+export async function registerDetectedGame(input: {
+  packageName: string;
+  label: string;
+  iconPath?: string | null;
+}): Promise<string> {
+  const { data, error } = await supabase.rpc("register_detected_game", {
+    _package_name: input.packageName,
+    _label: input.label,
+    _icon_path: input.iconPath ?? (null as unknown as string),
+  });
+  fail(error);
+  return data ?? "";
+}
 
 /* ---------- Presence, supporters, relations, blocked list ---------- */
 
