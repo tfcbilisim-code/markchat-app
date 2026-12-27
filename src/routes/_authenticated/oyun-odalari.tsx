@@ -27,10 +27,25 @@ export const Route = createFileRoute("/_authenticated/oyun-odalari")({
   notFoundComponent: RouteNotFound,
   component: GameRoomsPage,
 });
-
+function DynamicRoomTile({ iconPath, className }: { iconPath: string | null; className?: string }) {
+  const url = useMediaUrl(iconPath);
+  if (url) return <img src={url} alt="" aria-hidden="true" className={cn("aspect-square rounded-[10%] object-cover", className)} />;
+  return <span aria-hidden="true" className={cn("grid aspect-square place-items-center rounded-[10%] bg-secondary text-foreground", className)}><Gamepad2 className="size-1/2" /></span>;
+}
 function GameRoomsPage() {
-  const me = useMe();
-  const client = useQueryClient();
+  const dynamicGames = useQuery(dynamicGamesQuery);
+  const dynamicList = dynamicGames.data ?? [];
+  const builtIn = oyun && isBuiltInGame(oyun) ? oyun : null;
+  const dynamic = !builtIn && oyun && isValidGameSlug(oyun) ? dynamicList.find((g) => g.slug === oyun) ?? null : null;
+  const game = builtIn ?? dynamic?.slug ?? "minecraft";
+  const copy = builtIn
+    ? ROOM_COPY[builtIn]
+    : {
+        label: dynamic?.label ?? game,
+        field: "Oda kodu, davet bağlantısı ya da oyun içi ad",
+        placeholder: "İsteğe bağlı oda bilgisi",
+        help: "İstersen oda kodunu, davet bağlantını ya da oyun içi adını yaz; boş bırakırsan oda yalnızca sohbet ve sesli sohbet için açılır.",
+      };
   const navigate = useNavigate();
   const { oyun } = Route.useSearch();
   const game: RoomGame = ROOM_GAMES.find((g) => g === oyun) ?? "minecraft";
@@ -68,6 +83,12 @@ function GameRoomsPage() {
           <Link key={g} to="/oyun-odalari" search={{ oyun: g }} replace role="tab" aria-selected={g === game} aria-label={ROOM_COPY[g].label} className={cn("flex min-w-0 flex-col items-center gap-1 rounded-xl border-2 p-1.5 text-[11px] font-bold leading-tight", g === game ? "border-primary bg-card text-primary" : "border-transparent text-muted-foreground")}>
             <GameTile game={g} className="w-full" />
             <span className="line-clamp-2 w-full text-center">{ROOM_COPY[g].label}</span>
+          </Link>
+        ))}
+                {dynamicList.map((g) => (
+          <Link key={g.slug} to="/oyun-odalari" search={{ oyun: g.slug }} replace role="tab" aria-selected={g.slug === game} aria-label={g.label} className={cn("flex min-w-0 flex-col items-center gap-1 rounded-xl border-2 p-1.5 text-[11px] font-bold leading-tight", g.slug === game ? "border-primary bg-card text-primary" : "border-transparent text-muted-foreground")}>
+            <DynamicRoomTile iconPath={g.icon_path} className="w-full" />
+            <span className="line-clamp-2 w-full text-center">{g.label}</span>
           </Link>
         ))}
       </div>
