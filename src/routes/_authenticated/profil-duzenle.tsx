@@ -88,6 +88,8 @@ function EditProfilePage() {
   const { sekme } = Route.useSearch();
   const tab: TabId = TABS.find((t) => t.id === sekme)?.id ?? "fotograf";
   const wallet = useQuery(walletQuery(me.id));
+  const dynamicGames = useQuery(dynamicGamesQuery);
+  const allGames = Array.from(new Set([...GAMES, ...(dynamicGames.data ?? []).map((g) => g.label)]));
   const [username, setUsername] = useState(me.username);
   const [bio, setBio] = useState(me.bio);
   const [platform, setPlatform] = useState(me.platform ?? "");
