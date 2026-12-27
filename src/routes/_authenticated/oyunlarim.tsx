@@ -1,5 +1,4 @@
 import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, Loader2 } from "lucide-react";
 import { useState } from "react";
@@ -11,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { dynamicGamesQuery, gameAccountsQuery, meQuery, saveGameAccounts, updateProfile } from "@/lib/data";
 import { Label } from "@/components/ui/label";
-import { gameAccountsQuery, meQuery, saveGameAccounts, updateProfile } from "@/lib/data";
 import { GAMES, listedGames } from "@/lib/games";
 import { pageHead } from "@/lib/head";
 import { cn } from "@/lib/utils";
