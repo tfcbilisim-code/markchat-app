@@ -943,6 +943,16 @@ public class FloatingBubbleService extends Service {
                     if (web != null) injectOverlayCss(web);
                 }, 350);
             }
+            @Override public void onPageFinished(WebView view, String url) {
+                injectOverlayCss(view);
+                injectDetectedGameIcon(view);
+                MAIN.postDelayed(() -> {
+                    if (web != null) {
+                        injectOverlayCss(web);
+                        injectDetectedGameIcon(web);
+                    }
+                }, 350);
+            }
             @Override public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
                 if (request.isForMainFrame())
                     Toast.makeText(FloatingBubbleService.this, "Panel yüklenemedi. İnternet bağlantını kontrol et.", Toast.LENGTH_LONG).show();
