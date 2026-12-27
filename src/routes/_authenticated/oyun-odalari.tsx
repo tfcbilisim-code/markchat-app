@@ -31,14 +31,12 @@ export const Route = createFileRoute("/_authenticated/oyun-odalari")({
 function DynamicRoomTile({ iconPath, className }: { iconPath: string | null; className?: string }) {
   const url = useMediaUrl(iconPath);
   if (url) return <img src={url} alt="" aria-hidden="true" className={cn("aspect-square rounded-[10%] object-cover", className)} />;
-  const me = useMe(function DynamicRoomTile({ iconPath, className }: { iconPath: string | null; className?: string }) {
-  const url = useMediaUrl(iconPath);
-  if (url) return <img src={url} alt="" aria-hidden="true" className={cn("aspect-square rounded-[10%] object-cover", className)} />;
   return <span aria-hidden="true" className={cn("grid aspect-square place-items-center rounded-[10%] bg-secondary text-foreground", className)}><Gamepad2 className="size-1/2" /></span>;
 }
 
 function GameRoomsPage() {
-);
+  const me = useMe();
+
   const client = useQueryClient();
   const navigate = useNavigate();
   const { oyun } = Route.useSearch();
