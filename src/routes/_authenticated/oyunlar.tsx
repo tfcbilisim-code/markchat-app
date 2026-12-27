@@ -76,7 +76,11 @@ function AllTile({ className }: { className?: string }) {
 function DynamicGameTile({ iconPath, className }: { iconPath: string | null; className?: string }) {
   const url = useMediaUrl(iconPath);
   if (url) {
-    return <img src={url} alt="" aria-hidden="true" width={256} height={256} loading="lazy" className={cn("aspect-square w-20 shrink-0 rounded-[10%] object-cover", className)} />;
+    return (
+      <span aria-hidden="true" className={cn("relative block aspect-square shrink-0 overflow-hidden rounded-[10%] bg-secondary", className)}>
+        <img src={url} alt="" width={256} height={256} loading="lazy" className="size-full scale-[1.18] object-cover" />
+      </span>
+    );
   }
   return <span aria-hidden="true" className={cn("grid aspect-square place-items-center rounded-[10%] bg-secondary text-foreground", className)}><Gamepad2 className="size-1/2" /></span>;
 }
