@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { dynamicGamesQuery, updateProfile, uploadImage, walletQuery } from "@/lib/data";
 import { CROP_COVER, CROP_SQUARE } from "@/lib/crop";
 import { updateProfile, uploadImage, walletQuery } from "@/lib/data";
 import { DECORATIONS } from "@/lib/decorations";
@@ -94,7 +95,7 @@ function EditProfilePage() {
   const [bio, setBio] = useState(me.bio);
   const [platform, setPlatform] = useState(me.platform ?? "");
   const [devices, setDevices] = useState<string[]>(me.devices);
-  const [games, setGames] = useState<string[]>(() => listedGames(me.favorite_games));
+  const [games, setGames] = useState<string[]>(() => me.favorite.games
   const [avatar, setAvatar] = useState(me.avatar_url);
   const [cover, setCover] = useState(me.cover_url);
   const [about, setAbout] = useState(me.about_background_url);
@@ -236,7 +237,7 @@ function EditProfilePage() {
             <fieldset className="space-y-2">
               <legend className="flex w-full items-center justify-between text-sm font-medium">Oynadığım oyunlar<span className="text-xs font-normal tabular-nums text-muted-foreground">{games.length}/{MAX_GAMES}</span></legend>
               <div className="flex flex-wrap gap-2">
-                {GAMES.map((g) => {
+                {allGames.map((g) => {
                   const active = games.includes(g);
                   return (
                     <button key={g} type="button" aria-pressed={active} disabled={!active && games.length >= MAX_GAMES} onClick={() => setGames(toggle(games, g, MAX_GAMES))}
