@@ -26,7 +26,9 @@ import {
   gamePostCountQuery,
   gameRoomsQuery,
   postsQuery,
-  registerDetectedGame,
+  registerDetectedGame,   
+  sendGameChat,
+  uploadImage,
   sendGameChat,
 } from "@/lib/data";
 import { clockTime } from "@/lib/format";
@@ -81,6 +83,7 @@ function DynamicGameTile({ iconPath, className }: { iconPath: string | null; cla
 }
 
 function GamesPage() {
+  const me = useMe();
   const client = useQueryClient();
   const { oyun, sekme, ad, paket } = Route.useSearch();
   const dynamicGames = useQuery(dynamicGamesQuery);
@@ -90,17 +93,30 @@ function GamesPage() {
   const dynamic = !builtIn && oyun ? dynamicList.find((g) => g.slug === oyun) ?? null : null;
   const registeredRef = useRef<string>("");
 
-  useEffect(() => {
+      useEffect(() => {
     if (!paket || !ad || !oyun || builtIn || !isValidGameSlug(oyun)) return;
-    if (dynamicList.some((g) => g.slug === oyun || g.package_name === paket)) return;
-    if (registeredRef.current === paket) return;
-    registeredRef.current = paket;
-    void registerDetectedGame({ packageName: paket, label: ad })
-      .then(() => client.invalidateQueries({ queryKey: ["games"] }))
-      .catch(() => {
-        registeredRef.current = "";
-      });
-  }, [ad, builtIn, client, dynamicList, oyun, paket]);
+    const existing = dynamicList.find((g) => g.slug === oyun || g.package_name === paket);
+    const icons = (window as unknown as { __mcDetectedIcons?: Record<string, string> }).__mcDetectedIcons;
+    const iconB64 = icons?.[paket] ?? "";
+    if (existing && (existing.icon_path || !iconB64)) return;
+    const runKey = `${paket}:${iconB64 ? "icon" : "plain"}`;
+    if (registeredRef.current === runKey) return;
+    registeredRef.current = runKey;
+
+    const run = async () => {
+      let iconPath: string | null = null;
+      if (iconB64) {
+        const bytes = Uint8Array.from(atob(iconB64), (c) => c.charCodeAt(0));
+        const file = new File([bytes], `${oyun}.png`, { type: "image/png" });
+        iconPath = await uploadImage(me.id, file);
+      }
+      await registerDetectedGame({ packageName: paket, label: ad, iconPath });
+      await client.invalidateQueries({ queryKey: ["games"] });
+    };
+    void run().catch(() => {
+      registeredRef.current = "";
+    });
+  }, [ad, builtIn, client, dynamicList, me.id, oyun, paket]);
 
   const gameKey = builtIn ?? dynamic?.slug ?? null;
   const key = gameKey ?? ALL_GAMES;
@@ -139,7 +155,7 @@ function GamesPage() {
               <span className="flex items-center gap-1" data-testid="game-people" data-ready={players.isSuccess} aria-label={`${visitors} oyuncu`}><User className="size-4" aria-hidden="true" />{visitors.toLocaleString("tr-TR")}</span>
               <span className="flex items-center gap-1" aria-label={`${postCount.data ?? 0} gönderi`}><Newspaper className="size-4" aria-hidden="true" />{(postCount.data ?? 0).toLocaleString("tr-TR")}</span>
             </p>
-            <Button asChild size="sm" className="font-extrabold uppercase"><Link to="/oyun-odalari" search={builtIn ? { oyun: builtIn } : {}}>Oda aç</Link></Button>
+           <Button asChild size="sm" className="font-extrabold uppercase"><Link to="/oyun-odalari" search={gameKey ? { oyun: gameKey } : {}}>Oda aç</Link></Button>
           </div>
         </div>
       </header>
