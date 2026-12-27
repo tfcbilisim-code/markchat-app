@@ -301,16 +301,15 @@ function ChatView({ initialUserId }: { initialUserId?: string }) {
                       const mine = m.sender_id === me.id;
                       return (
                         <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
+                          
                           <BubbleBox
-                                                      <BubbleBox
                             bubbleId={null}
-                            className={cn(
-
                             className={cn(
                               "max-w-[82%] rounded-xl px-2.5 py-1.5 text-xs",
                               mine ? "bg-primary text-primary-foreground" : "bg-card text-foreground",
                             )}
                           >
+
                             <span translate="no">{m.content}</span>
                             <span className="ml-2 text-[10px] opacity-70">{clockTime(m.created_at)}</span>
                           </BubbleBox>
