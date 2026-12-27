@@ -14,7 +14,6 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { dynamicGamesQuery, updateProfile, uploadImage, walletQuery } from "@/lib/data";
 import { CROP_COVER, CROP_SQUARE } from "@/lib/crop";
-import { updateProfile, uploadImage, walletQuery } from "@/lib/data";
 import { DECORATIONS } from "@/lib/decorations";
 import { isValidUsername, normalizeUsername } from "@/lib/format";
 import { FRAMES } from "@/lib/frames";
@@ -95,7 +94,7 @@ function EditProfilePage() {
   const [bio, setBio] = useState(me.bio);
   const [platform, setPlatform] = useState(me.platform ?? "");
   const [devices, setDevices] = useState<string[]>(me.devices);
-  const [games, setGames] = useState<string[]>(() => me.favorite.games
+  const [games, setGames] = useState<string[]>(() => me.favorite_games);
   const [avatar, setAvatar] = useState(me.avatar_url);
   const [cover, setCover] = useState(me.cover_url);
   const [about, setAbout] = useState(me.about_background_url);
