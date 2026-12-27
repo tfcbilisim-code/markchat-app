@@ -83,7 +83,7 @@ export const ROOM_BACKGROUNDS = [
 ] as const;
 
 /** True for the games that take free-text room info instead of a checked address, code or link. */
-export function isInfoGame(game: RoomGame): boolean {
+ export function isInfoGame(game: string): boolean {
   return game !== "minecraft" && game !== "roblox" && game !== "among_us";
 }
 
@@ -141,10 +141,27 @@ export function parseRoomTarget(game: RoomGame, value: string): string | null {
 
 export const roomShareSchema = z
   .object({
-    game: z.enum(ROOM_GAMES),
+    game: z.string().refine((g) => isBuiltInGame(g) || isValidGameSlug(g), "Geçersiz oyun."),
     title: z.string().trim().min(1, "Odaya bir başlık yaz.").max(80, "Başlık en fazla 80 karakter olabilir."),
     value: z.string(),
     gamertag: z.string().optional(),
+  })
+  .transform((input, ctx) => {
+    const typedTag = input.game === "minecraft" ? (input.gamertag ?? "").trim() : "";
+    const gamertag = typedTag ? parseGamertag(typedTag) : null;
+    if (typedTag && !gamertag) {
+      ctx.addIssue({ code: "custom", message: "Microsoft oyuncu etiketi en fazla 15 harf ve rakamdan oluşur." });
+      return z.NEVER;
+    }
+    if (gamertag && !input.value.trim()) return { game: input.game, title: input.title, target: "", gamertag };
+    if (isInfoGame(input.game) && !input.value.trim()) return { game: input.game, title: input.title, target: "", gamertag };
+    const builtIn = isBuiltInGame(input.game) ? input.game : null;
+    const target = builtIn ? parseRoomTarget(builtIn, input.value) : (input.value.trim().replace(/\s+/g, " ").length <= 120 ? input.value.trim().replace(/\s+/g, " ") : null);
+    if (!target) {
+      ctx.addIssue({ code: "custom", message: builtIn ? ROOM_ERRORS[builtIn] : INFO_ERROR });
+      return z.NEVER;
+    }
+    return { game: input.game, title: input.title, target, gamertag };
   })
   .transform((input, ctx) => {
     const typedTag = input.game === "minecraft" ? (input.gamertag ?? "").trim() : "";
