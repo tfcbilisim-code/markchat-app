@@ -27,7 +27,9 @@ type Account = { name: string; uid: string };
 
 function MyGames() {
   const me = useMe();
-  const client = useQueryClient();
+  const dynamicGames = useQuery(dynamicGamesQuery);
+  const allGames = Array.from(new Set([...GAMES, ...(dynamicGames.data ?? []).map((g) => g.label)]));
+  const [selected, setSelected] = useState<string[]>(() => me.favorite_games);
   const { data: saved } = useSuspenseQuery(gameAccountsQuery(me.id));
   const [selected, setSelected] = useState<string[]>(() => listedGames(me.favorite_games));
   const [accounts, setAccounts] = useState<Record<string, Account>>(() =>
