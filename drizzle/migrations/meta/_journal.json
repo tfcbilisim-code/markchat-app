@@ -316,6 +316,13 @@
       "when": 1797870090017,
       "tag": "0044_admin_set_ban",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1798331457679,
+      "tag": "0045_one_open_room_and_detected_games",
+      "breakpoints": true
     }
   ]
 }

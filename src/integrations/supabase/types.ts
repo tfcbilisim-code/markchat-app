@@ -1193,6 +1193,42 @@ export type Database = {
           },
         ]
       }
+      games: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          icon_path: string | null
+          label: string
+          package_name: string
+          slug: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          icon_path?: string | null
+          label: string
+          package_name: string
+          slug: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          icon_path?: string | null
+          label?: string
+          package_name?: string
+          slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "games_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       item_purchases: {
         Row: {
           created_at: string
@@ -2286,6 +2322,7 @@ export type Database = {
         Returns: boolean
       }
       is_banned: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_builtin_game: { Args: { _game: string }; Returns: boolean }
       is_guest: { Args: Record<PropertyKey, never>; Returns: boolean }
       item_price: { Args: { _item: number; _kind: string }; Returns: number }
       jeton_balance: { Args: Record<PropertyKey, never>; Returns: number }
@@ -2330,6 +2367,10 @@ export type Database = {
       }
       profile_xp: { Args: { _id: string }; Returns: number }
       redeem_coupon: { Args: { _code: string }; Returns: number }
+      register_detected_game: {
+        Args: { _icon_path: string; _label: string; _package_name: string }
+        Returns: string
+      }
       set_nft_price: {
         Args: { _nft: string; _price: number }
         Returns: undefined
