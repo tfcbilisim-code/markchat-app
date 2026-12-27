@@ -564,15 +564,14 @@ public class FloatingBubbleService extends Service {
         private String gameChatPath() {
         String pkg = detectForegroundPackage();
         DetectedGame g = inspectGamePackage(pkg);
-        if (g == null) return "/oyunlar?oyun=tumu&sekme=sohbet";
+        if (g == null) return "/baloncuk?sekme=oyun&oyun=minecraft";
         if (g.iconBase64 != null && !g.iconBase64.isEmpty()) {
             lastDetectedIconPkg = g.packageName;
             lastDetectedIconB64 = g.iconBase64;
         }
-        return "/oyunlar?oyun=" + Uri.encode(g.slug)
+        return "/baloncuk?sekme=oyun&oyun=" + Uri.encode(g.slug)
                 + "&ad=" + Uri.encode(g.label)
-                + "&paket=" + Uri.encode(g.packageName)
-                + "&sekme=sohbet";
+                + "&paket=" + Uri.encode(g.packageName);
     }
 
     private void injectDetectedGameIcon(WebView view) {
@@ -633,6 +632,7 @@ public class FloatingBubbleService extends Service {
         if (p == null) return false;
         if (p.equals("/mesajlar") || p.startsWith("/mesajlar/")) return true;
         if (p.equals("/oyun-odalari") || p.startsWith("/oda/")) return true;
+        if (p.equals("/baloncuk")) return true;
         if (p.equals("/oyunlar") || p.equals("/bildirimler")) return true;
         if (p.equals("/topluluk") || p.startsWith("/topluluk/") || p.equals("/topluluklar") || p.startsWith("/topluluklar/")) return true;
         return false;
@@ -812,6 +812,15 @@ public class FloatingBubbleService extends Service {
                     handset.lineTo(w * 0.41f, h * 0.30f);
                     handset.close();
                     c.drawPath(handset, p);
+                    break;
+                }
+                case "friends": {
+                    p.setStyle(Paint.Style.STROKE);
+                    p.setStrokeWidth(sw);
+                    c.drawCircle(w * 0.38f, h * 0.36f, w * 0.13f, p);
+                    c.drawCircle(w * 0.68f, h * 0.40f, w * 0.10f, p);
+                    c.drawArc(new RectF(w * 0.18f, h * 0.54f, w * 0.58f, h * 0.86f), 180, 180, false, p);
+                    c.drawArc(new RectF(w * 0.54f, h * 0.56f, w * 0.84f, h * 0.82f), 200, 160, false, p);
                     break;
                 }
             }
