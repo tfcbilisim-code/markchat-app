@@ -240,7 +240,7 @@ function ProfilePage() {
           <ProfileRelations profileId={profile.id} isMe={isMe} />
           <ProfileCommunities profileId={profile.id} isMe={isMe} />
           <ProfileSocials links={profile.social_links} isMe={isMe} />
-          <ProfileGames profileId={profile.id} games={listedGames(profile.favorite_games)} isMe={isMe} />
+          <ProfileGames profileId={profile.id} games={profile.favorite_games} isMe={isMe} />
 
           {xp.data !== undefined ? (
             <section id="seviye" className="scroll-mt-20 rounded-2xl border border-border bg-card/90 p-4">
