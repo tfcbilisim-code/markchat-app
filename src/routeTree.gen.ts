@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as SifreYenileRouteImport } from './routes/sifre-yenile'
 import { Route as AuthenticatedAkisRouteImport } from './routes/_authenticated/akis'
 import { Route as AuthenticatedAyarlarRouteImport } from './routes/_authenticated/ayarlar'
+import { Route as AuthenticatedBaloncukRouteImport } from './routes/_authenticated/baloncuk'
 import { Route as AuthenticatedBildirimlerRouteImport } from './routes/_authenticated/bildirimler'
 import { Route as AuthenticatedCanliYayinRouteImport } from './routes/_authenticated/canli-yayin'
 import { Route as AuthenticatedDavetRouteImport } from './routes/_authenticated/davet'
@@ -75,6 +76,11 @@ const AuthenticatedAkisRoute = AuthenticatedAkisRouteImport.update({
 const AuthenticatedAyarlarRoute = AuthenticatedAyarlarRouteImport.update({
   id: '/ayarlar',
   path: '/ayarlar',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBaloncukRoute = AuthenticatedBaloncukRouteImport.update({
+  id: '/baloncuk',
+  path: '/baloncuk',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedBildirimlerRoute =
@@ -256,6 +262,7 @@ export interface FileRoutesByFullPath {
   '/sifre-yenile': typeof SifreYenileRoute
   '/akis': typeof AuthenticatedAkisRoute
   '/ayarlar': typeof AuthenticatedAyarlarRoute
+  '/baloncuk': typeof AuthenticatedBaloncukRoute
   '/bildirimler': typeof AuthenticatedBildirimlerRoute
   '/canli-yayin': typeof AuthenticatedCanliYayinRoute
   '/davet': typeof AuthenticatedDavetRoute
@@ -295,6 +302,7 @@ export interface FileRoutesByTo {
   '/sifre-yenile': typeof SifreYenileRoute
   '/akis': typeof AuthenticatedAkisRoute
   '/ayarlar': typeof AuthenticatedAyarlarRoute
+  '/baloncuk': typeof AuthenticatedBaloncukRoute
   '/bildirimler': typeof AuthenticatedBildirimlerRoute
   '/canli-yayin': typeof AuthenticatedCanliYayinRoute
   '/davet': typeof AuthenticatedDavetRoute
@@ -336,6 +344,7 @@ export interface FileRoutesById {
   '/sifre-yenile': typeof SifreYenileRoute
   '/_authenticated/akis': typeof AuthenticatedAkisRoute
   '/_authenticated/ayarlar': typeof AuthenticatedAyarlarRoute
+  '/_authenticated/baloncuk': typeof AuthenticatedBaloncukRoute
   '/_authenticated/bildirimler': typeof AuthenticatedBildirimlerRoute
   '/_authenticated/canli-yayin': typeof AuthenticatedCanliYayinRoute
   '/_authenticated/davet': typeof AuthenticatedDavetRoute
@@ -377,6 +386,7 @@ export interface FileRouteTypes {
     | '/sifre-yenile'
     | '/akis'
     | '/ayarlar'
+    | '/baloncuk'
     | '/bildirimler'
     | '/canli-yayin'
     | '/davet'
@@ -416,6 +426,7 @@ export interface FileRouteTypes {
     | '/sifre-yenile'
     | '/akis'
     | '/ayarlar'
+    | '/baloncuk'
     | '/bildirimler'
     | '/canli-yayin'
     | '/davet'
@@ -456,6 +467,7 @@ export interface FileRouteTypes {
     | '/sifre-yenile'
     | '/_authenticated/akis'
     | '/_authenticated/ayarlar'
+    | '/_authenticated/baloncuk'
     | '/_authenticated/bildirimler'
     | '/_authenticated/canli-yayin'
     | '/_authenticated/davet'
@@ -539,6 +551,13 @@ declare module '@tanstack/react-router' {
       path: '/ayarlar'
       fullPath: '/ayarlar'
       preLoaderRoute: typeof AuthenticatedAyarlarRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/baloncuk': {
+      id: '/_authenticated/baloncuk'
+      path: '/baloncuk'
+      fullPath: '/baloncuk'
+      preLoaderRoute: typeof AuthenticatedBaloncukRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/bildirimler': {
@@ -771,6 +790,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAkisRoute: typeof AuthenticatedAkisRoute
   AuthenticatedAyarlarRoute: typeof AuthenticatedAyarlarRoute
+  AuthenticatedBaloncukRoute: typeof AuthenticatedBaloncukRoute
   AuthenticatedBildirimlerRoute: typeof AuthenticatedBildirimlerRoute
   AuthenticatedCanliYayinRoute: typeof AuthenticatedCanliYayinRoute
   AuthenticatedDavetRoute: typeof AuthenticatedDavetRoute
@@ -808,6 +828,7 @@ interface AuthenticatedRouteRouteChildren {
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAkisRoute: AuthenticatedAkisRoute,
   AuthenticatedAyarlarRoute: AuthenticatedAyarlarRoute,
+  AuthenticatedBaloncukRoute: AuthenticatedBaloncukRoute,
   AuthenticatedBildirimlerRoute: AuthenticatedBildirimlerRoute,
   AuthenticatedCanliYayinRoute: AuthenticatedCanliYayinRoute,
   AuthenticatedDavetRoute: AuthenticatedDavetRoute,
