@@ -147,7 +147,7 @@ function FriendsView({ onChat }: { onChat: (userId: string) => void }) {
 }
 
 /* ---------- Sohbet (Kişiler · Gruplar · Topluluklar) ---------- */
-function ChatView({ initialUserId }: { initialUserId?: string }) {
+function ChatView({ initialUserId }: { initialUserId?: string | undefined }) {
   const me = useMe();
   const client = useQueryClient();
   const [groupTab, setGroupTab] = useState<"kisiler" | "gruplar" | "topluluklar">("kisiler");
@@ -371,7 +371,7 @@ function ChatView({ initialUserId }: { initialUserId?: string }) {
 }
 
 /* ---------- Oyun Sohbeti (yalnız logo, isim ve sohbet) ---------- */
-function GameChatView({ gameSlug }: { gameSlug?: string }) {
+function GameChatView({ gameSlug }: { gameSlug?: string | undefined }) {
   const me = useMe();
   const client = useQueryClient();
   const [draft, setDraft] = useState("");
