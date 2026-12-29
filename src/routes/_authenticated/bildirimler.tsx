@@ -1,4 +1,4 @@
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bell } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -11,6 +11,8 @@ import { markNotificationsSeen, meQuery, notificationsQuery, notificationsSeenQu
 import { timeAgo } from "@/lib/format";
 import { pageHead } from "@/lib/head";
 import { cn } from "@/lib/utils";
+import { ChatListSkeleton } from "@/components/mc/skeletons";
+import { isGuestMode } from "@/lib/guest-access";
 
 export const Route = createFileRoute("/_authenticated/bildirimler")({
   loader: async ({ context }) => {
@@ -45,16 +47,17 @@ function describe(item: NotificationItem): string {
 
 function NotificationsPage() {
   const me = useMe();
+  const guest = isGuestMode();
   const queryClient = useQueryClient();
-  const { data: items } = useSuspenseQuery(notificationsQuery(me.id));
-  const { data: seen } = useSuspenseQuery(notificationsSeenQuery(me.id));
+  const itemsQuery = useQuery({ ...notificationsQuery(me.id), enabled: !guest });
+  const seenQuery = useQuery({ ...notificationsSeenQuery(me.id), enabled: !guest });
+  const items = itemsQuery.data ?? [];
+  const seen = seenQuery.data ?? null;
   // Keep what was new when the page opened highlighted, while the badge clears.
   const [seenOnOpen] = useState(seen);
   useEffect(() => {
+    if (guest) return;
     let active = true;
-    void markNotificationsSeen(me.id)
-      .then((now) => {
-        if (active) queryClient.setQueryData(notificationsSeenQuery(me.id).queryKey, now);
       })
       .catch(() => undefined);
     return () => {
