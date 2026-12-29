@@ -1,5 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { isGuestMode } from "@/lib/guest-access";
 
 // A password link that lands on the home address still has to reach the new-password page.
 const recoveryLink = typeof window !== "undefined" && window.location.hash.includes("type=recovery");
@@ -9,7 +10,7 @@ export const Route = createFileRoute("/")({
   beforeLoad: async () => {
     const { data } = await supabase.auth.getSession();
     if (recoveryLink && data.session) throw redirect({ to: "/sifre-yenile", replace: true });
-    throw redirect({ to: data.session ? "/akis" : "/auth", replace: true });
+    throw redirect({ to: data.session || isGuestMode() ? "/akis" : "/auth", replace: true });
   },
   head: () => ({ meta: [
     { title: "MarkChat — Oyuncu akışı" },

@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
@@ -11,8 +12,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { requestPasswordReset, signInAsGuest, signInWithEmail, signUpWithEmail, usernameAvailable } from "@/lib/data";
+import { requestPasswordReset, signInWithEmail, signUpWithEmail, usernameAvailable } from "@/lib/data";
 import { isValidUsername, normalizeUsername } from "@/lib/format";
+import { enterGuestMode, exitGuestMode } from "@/lib/guest-access";
 import { rememberInvite } from "@/lib/invites";
 import { PLAYER_AVATARS } from "@/lib/player-avatars";
 import { cn } from "@/lib/utils";
@@ -35,9 +37,10 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { t } = useI18n();
   const [formOpen, setFormOpen] = useState(false);
-  const [pending, setPending] = useState<"guest" | "password" | "reset" | null>(null);
+  const [pending, setPending] = useState<"password" | "reset" | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [username, setUsername] = useState("");
@@ -58,19 +61,9 @@ function AuthPage() {
 
   async function enterAsGuest() {
     if (pending !== null) return;
-    setPending("guest");
-    try {
-      const { data, error } = await signInAsGuest();
-      if (error || !data.session) {
-        toast.error("Misafir girişi yapılamadı. Lütfen tekrar dene.");
-        return;
-      }
-      await navigate({ to: "/akis", replace: true });
-    } catch {
-      toast.error("Bağlantı kurulamadı. Lütfen tekrar dene.");
-    } finally {
-      setPending(null);
-    }
+    enterGuestMode();
+    queryClient.removeQueries({ queryKey: ["me"] });
+    await navigate({ to: "/akis", search: { tab: "all", game: "" }, replace: true });
   }
 
   async function submitEmail(event: FormEvent) {
@@ -101,8 +94,10 @@ function AuthPage() {
         toast.error("Oturum açılamadı. Lütfen tekrar giriş yapmayı dene.");
         return;
       }
+      exitGuestMode();
+      queryClient.removeQueries({ queryKey: ["me"] });
       if (mode === "signup") toast.success("Hesabın oluşturuldu. MarkChat'e hoş geldin!");
-      await navigate({ to: "/akis", replace: true });
+      await navigate({ to: "/akis", search: { tab: "all", game: "" }, replace: true });
     } catch {
       toast.error("Bağlantı kurulamadı. Lütfen tekrar dene.");
     } finally {
@@ -143,7 +138,7 @@ function AuthPage() {
           <Button variant="secondary" disabled={busy} className="h-16 text-2xl font-semibold shadow-tile"
             onClick={() => { setMode("login"); setFormOpen(true); }}>{t("Giriş yap")}</Button>
           <Button variant="secondary" disabled={busy} className="h-16 text-2xl font-semibold shadow-tile"
-            onClick={() => void enterAsGuest()}>{pending === "guest" ? <Loader2 className="animate-spin" /> : null}{t("Misafir")}</Button>
+            onClick={() => void enterAsGuest()}>{t("Misafir")}</Button>
         </div>
       </main>
       <Dialog open={formOpen} onOpenChange={setFormOpen}>
@@ -206,7 +201,7 @@ function AuthPage() {
         </form>
         <div className="mt-6 border-t border-border pt-6">
           <Button type="button" variant="outline" disabled={busy} onClick={() => void enterAsGuest()} className="h-11 w-full rounded-full">
-            {pending === "guest" ? <Loader2 className="animate-spin" /> : null} Misafir olarak devam et
+            Misafir olarak devam et
           </Button>
           <p className="mt-2 text-xs text-muted-foreground">Misafirler yalnızca gezebilir; paylaşmak, mesajlaşmak ve takip etmek için hesap gerekir.</p>
         </div>

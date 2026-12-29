@@ -31,7 +31,7 @@ import { SidebarProfile } from "./sidebar-profile";
 import { SidebarMenu } from "./sidebar-menu";
 import { useReferralClaim } from "./use-referral-claim";
 import { GuestLoginAlert } from "./guest-login-alert";
-import { needsGuestLogin } from "@/lib/guest-access";
+import { exitGuestMode, needsGuestLogin } from "@/lib/guest-access";
 import { FriendsPanel } from "./friends-panel";
 
 /** The profile's top bar: it lies over the cover with no bar behind it, and turns solid once the page is scrolled. */
@@ -90,7 +90,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [panelOpen, setPanelOpen] = useState(false);
   const [friendsOpen, setFriendsOpen] = useState(false);
   useEffect(() => { setFriendsOpen(false); }, [pathname]);
-  useReferralClaim();
+  useReferralClaim(!me.is_guest);
   useMessageAlerts(me.id);
   useWarmTabs(me.id);
   const { data: unread = 0 } = useQuery(unreadCountQuery(me.id));
@@ -127,9 +127,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   async function handleSignOut() {
+    exitGuestMode();
     await queryClient.cancelQueries();
     queryClient.clear();
-    await supabase.auth.signOut();
+    if (!me.is_guest) await supabase.auth.signOut();
     await navigate({ to: "/auth", replace: true });
   }
 
@@ -182,7 +183,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   if (pathname.startsWith("/u/")) {
     const username = decodeURIComponent(pathname.split("/")[2] ?? "");
-    const isOwn = username === me.username;
+    const isOwn = !me.is_guest && username === me.username;
     return (
       <div className="min-h-screen ambient-bg">
         <ProfileHeader username={username} isOwn={isOwn} onShare={() => void handleShare()} />
@@ -204,7 +205,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </SheetTrigger>
               <SheetContent side="left" aria-describedby={undefined} className="flex w-[min(19rem,74vw)] max-w-none flex-col gap-0 overflow-y-auto border-0 bg-sidebar p-0 pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-none">
                 <SheetTitle className="sr-only">MarkChat menüsü</SheetTitle>
-                <SidebarProfile onOpen={() => setPanelOpen(false)} />
+                <SidebarProfile onOpen={() => setPanelOpen(false)} onSignIn={() => { setPanelOpen(false); void handleSignOut(); }} />
                 <ApkDownload />
                 <SidebarMenu onOpen={() => setPanelOpen(false)} onSignOut={() => { setPanelOpen(false); void handleSignOut(); }} />
               </SheetContent>
@@ -248,7 +249,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="mx-auto grid w-full max-w-7xl lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-6 lg:px-6 xl:grid-cols-[15rem_minmax(0,1fr)_17rem]">
         {/* Desktop sidebar */}
         <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] flex-col overflow-y-auto bg-sidebar py-4 lg:flex">
-          <SidebarProfile />
+          <SidebarProfile onSignIn={() => void handleSignOut()} />
           <ApkDownload />
           <SidebarMenu main alerts={alerts} onSignOut={() => void handleSignOut()} />
         </aside>

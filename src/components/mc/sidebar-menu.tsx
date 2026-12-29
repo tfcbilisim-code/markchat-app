@@ -98,7 +98,7 @@ export function SidebarMenu({ alerts = 0, main = false, onOpen, onSignOut }: { a
             <li><strong className="text-foreground">Seviye:</strong> XP kazandıkça yükselir; profilinde ve skor tahtasında görünür.</li>
           </ul>
         ) : null}
-        <Button variant="ghost" className="h-11 w-full justify-start rounded-none px-1 text-[0.95rem] font-normal text-primary hover:bg-sidebar-accent hover:text-primary" onClick={onSignOut}>Çıkış yap</Button>
+        <Button variant="ghost" className="h-11 w-full justify-start rounded-none px-1 text-[0.95rem] font-normal text-primary hover:bg-sidebar-accent hover:text-primary" onClick={onSignOut}>{me.is_guest ? "Giriş yap" : "Çıkış yap"}</Button>
       </div>
     </nav>
   );

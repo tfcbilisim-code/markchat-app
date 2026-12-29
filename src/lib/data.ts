@@ -6,10 +6,36 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 
 import { normalizeDisplay, type DisplaySettings } from "./display";
+import { isGuestMode } from "./guest-access";
 import type { Reaction, ReactionRow, ReactionScope } from "./reactions";
 
 export type Profile = Tables<"profiles">;
 export type Author = Pick<Profile, "id" | "username" | "display_name" | "avatar_url" | "avatar_frame">;
+
+/** Local-only placeholder for visitors browsing without an account; never written to the database. */
+export const GUEST_PROFILE: Profile = {
+  id: "",
+  username: "",
+  display_name: "",
+  bio: "",
+  avatar_url: null,
+  cover_url: null,
+  about_background_url: null,
+  avatar_frame: null,
+  profile_decoration: null,
+  chat_bubble: null,
+  profile_badge: null,
+  profile_pet: null,
+  best_friend_id: null,
+  platform: null,
+  favorite_games: [],
+  devices: [],
+  social_links: [],
+  last_seen_at: null,
+  created_at: "",
+  onboarded: true,
+  is_guest: true,
+};
 
 const AUTHOR = "id, username, display_name, avatar_url, avatar_frame";
 
@@ -59,9 +85,17 @@ export async function usernameAvailable(username: string): Promise<boolean> {
 }
 
 async function fetchMe(): Promise<Profile> {
+  const { data: sessionData } = await supabase.auth.getSession();
+  if (!sessionData.session) {
+    if (isGuestMode()) return GUEST_PROFILE;
+    throw new Error("Oturum bulunamadı");
+  }
   const { data: auth } = await supabase.auth.getUser();
   const user = auth.user;
-  if (!user) throw new Error("Oturum bulunamadı");
+  if (!user) {
+    if (isGuestMode()) return GUEST_PROFILE;
+    throw new Error("Oturum bulunamadı");
+  }
   const { data, error } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
   fail(error);
   if (data) return data;
@@ -96,6 +130,7 @@ export const xpQuery = (profileId: string) =>
   queryOptions({
     queryKey: ["xp", profileId],
     queryFn: async (): Promise<number> => {
+      if (!profileId) return 0;
       const { data, error } = await supabase.rpc("profile_xp", { _id: profileId });
       fail(error);
       return data ?? 0;
@@ -111,6 +146,7 @@ export const walletQuery = (meId: string) =>
   queryOptions({
     queryKey: ["wallet", meId],
     queryFn: async (): Promise<Wallet> => {
+      if (!meId) return { balance: 0, ownedFrames: [], ownedDecorations: [], ownedBubbles: [], ownedBadges: [] };
       const [balance, owned, items, decorations] = await Promise.all([
         supabase.rpc("jeton_balance"),
         supabase.from("frame_purchases").select("frame").eq("user_id", meId),
@@ -149,6 +185,7 @@ export const dailyJetonQuery = (meId: string) =>
   queryOptions({
     queryKey: ["daily-jeton", meId],
     queryFn: async (): Promise<DailyJetonStatus> => {
+      if (!meId) return { lastClaimAt: null, nextClaimAt: new Date().toISOString(), reward: 0 };
       const { data, error } = await supabase.rpc("daily_jeton_status");
       fail(error);
       const row = data?.[0];
@@ -257,6 +294,7 @@ export type PostKind = "post" | "article" | "poll";
 export type PostFilter = { scope: "all" | "following"; game: string; authorId?: string; filesOnly?: boolean; communityId?: string };
 
 async function fetchFollowingIds(meId: string): Promise<string[]> {
+  if (!meId) return [];
   const { data, error } = await supabase.from("follows").select("following_id").eq("follower_id", meId);
   fail(error);
   return (data ?? []).map((r) => r.following_id);
@@ -311,6 +349,7 @@ async function fetchPosts(meId: string, filter: PostFilter): Promise<PostView[]>
   if (filter.authorId) query = query.eq("author_id", filter.authorId);
   if (filter.filesOnly) query = query.not("file_path", "is", null);
   if (filter.scope === "following") {
+    if (!meId) return [];
     const ids = await fetchFollowingIds(meId);
     query = query.in("author_id", [...ids, meId]);
   }
@@ -513,6 +552,7 @@ export const profilePageQuery = (meId: string, username: string) =>
   queryOptions({
     queryKey: ["profile", meId, username],
     queryFn: async (): Promise<ProfilePage | null> => {
+      if (!username) return null;
       const { data: profile, error } = await supabase
         .from("profiles")
         .select("*")
@@ -524,13 +564,12 @@ export const profilePageQuery = (meId: string, username: string) =>
         supabase.from("follows").select("*", { count: "exact", head: true }).eq("following_id", profile.id),
         supabase.from("follows").select("*", { count: "exact", head: true }).eq("follower_id", profile.id),
         supabase.from("posts").select("*", { count: "exact", head: true }).eq("author_id", profile.id),
-        supabase
-          .from("follows")
-          .select("follower_id")
-          .eq("follower_id", meId)
-          .eq("following_id", profile.id)
-          .maybeSingle(),
-        supabase.from("follows").select("follower_id").eq("follower_id", profile.id).eq("following_id", meId).maybeSingle(),
+        meId
+          ? supabase.from("follows").select("follower_id").eq("follower_id", meId).eq("following_id", profile.id).maybeSingle()
+          : Promise.resolve({ data: null, error: null }),
+        meId
+          ? supabase.from("follows").select("follower_id").eq("follower_id", profile.id).eq("following_id", meId).maybeSingle()
+          : Promise.resolve({ data: null, error: null }),
       ]);
       fail(followers.error ?? following.error ?? posts.error ?? mine.error ?? theirs.error);
       return {
@@ -570,10 +609,10 @@ export const playersQuery = (meId: string, search: string) =>
       let query = supabase
         .from("profiles")
         .select("*")
-        .neq("id", meId)
         .eq("is_guest", false)
         .order("created_at", { ascending: false })
         .limit(40);
+      if (meId) query = query.neq("id", meId);
       const term = search.replace(/[,()%*\\"]/g, " ").trim();
       if (term) query = query.or(`username.ilike.%${term}%,display_name.ilike.%${term}%`);
       const [{ data, error }, followingIds] = await Promise.all([query, fetchFollowingIds(meId)]);
@@ -592,6 +631,7 @@ export const conversationsQuery = (meId: string) =>
   queryOptions({
     queryKey: ["conversations", meId],
     queryFn: async (): Promise<Conversation[]> => {
+      if (!meId) return [];
       const { data, error } = await supabase
         .from("messages")
         .select("*")
@@ -626,6 +666,7 @@ export const threadQuery = (meId: string, otherId: string) =>
   queryOptions({
     queryKey: ["thread", meId, otherId],
     queryFn: async (): Promise<(Message & Reacted)[]> => {
+      if (!meId || !otherId) return [];
       const { data, error } = await supabase
         .from("messages")
         .select(`*, ${REACTED}`)
@@ -668,6 +709,7 @@ export const unreadCountQuery = (meId: string) =>
   queryOptions({
     queryKey: ["unread", meId],
     queryFn: async (): Promise<number> => {
+      if (!meId) return 0;
       const { count, error } = await supabase
         .from("messages")
         .select("*", { count: "exact", head: true })
@@ -689,7 +731,10 @@ export const communitiesQuery = (meId: string, search: string) =>
       let q = supabase.from("communities").select("*").order("created_at", { ascending: false }).limit(100);
       const term = search.replace(/[%_*]/g, "").trim();
       if (term) q = q.ilike("name", `%${term}%`);
-      const [rooms, members] = await Promise.all([q, supabase.from("community_members").select("community_id").eq("user_id", meId)]);
+      const [rooms, members] = await Promise.all([
+        q,
+        meId ? supabase.from("community_members").select("community_id").eq("user_id", meId) : Promise.resolve({ data: [], error: null }),
+      ]);
       fail(rooms.error ?? members.error);
       const joined = new Set(members.data?.map((r) => r.community_id));
       return (rooms.data ?? []).map((r) => ({ ...r, joined: joined.has(r.id) }));
@@ -850,11 +895,11 @@ export async function saveChatPreference(meId: string, otherId: string, backgrou
   fail(error);
 }
 export type AudioCall=Tables<"audio_calls">;
-export const audioCallsQuery=(meId:string,otherId:string)=>queryOptions({queryKey:["audio-calls",meId,otherId],queryFn:async()=>{const {data,error}=await supabase.from("audio_calls").select("*").or(`and(caller_id.eq.${meId},recipient_id.eq.${otherId}),and(caller_id.eq.${otherId},recipient_id.eq.${meId})`).in("status",["ringing","accepted"]).gt("created_at",new Date(Date.now()-60*60*1000).toISOString()).order("created_at",{ascending:false}).limit(1);fail(error);return data?.[0]??null;},refetchInterval:2000});
+export const audioCallsQuery=(meId:string,otherId:string)=>queryOptions({queryKey:["audio-calls",meId,otherId],queryFn:async()=>{if(!meId||!otherId)return null;const {data,error}=await supabase.from("audio_calls").select("*").or(`and(caller_id.eq.${meId},recipient_id.eq.${otherId}),and(caller_id.eq.${otherId},recipient_id.eq.${meId})`).in("status",["ringing","accepted"]).gt("created_at",new Date(Date.now()-60*60*1000).toISOString()).order("created_at",{ascending:false}).limit(1);fail(error);return data?.[0]??null;},refetchInterval:2000});
 export async function createAudioCall(meId:string,otherId:string,offer:string){const {data,error}=await supabase.from("audio_calls").insert({caller_id:meId,recipient_id:otherId,offer}).select().single();fail(error);if(!data)throw new Error("Arama başlatılamadı");return data;}
 export async function updateAudioCall(id:string,status:"accepted"|"ended"|"declined",answer?:string){const {error}=await supabase.from("audio_calls").update({status,...(answer?{answer}:{})}).eq("id",id);fail(error);}
 
-export const levelGiftsQuery=(meId:string)=>queryOptions({queryKey:["level-gifts",meId],queryFn:async()=>{const {data,error}=await supabase.from("level_gift_claims").select("level").eq("user_id",meId);fail(error);return (data??[]).map(r=>r.level);}});
+export const levelGiftsQuery=(meId:string)=>queryOptions({queryKey:["level-gifts",meId],queryFn:async()=>{if(!meId)return [];const {data,error}=await supabase.from("level_gift_claims").select("level").eq("user_id",meId);fail(error);return (data??[]).map(r=>r.level);}});
 export async function openLevelGift(level:number){const {data,error}=await supabase.rpc("open_level_gift",{_level:level});fail(error);if(typeof data!=="number")throw new Error("Hediye sonucu alınamadı");return data;}
 
 /* ---------- Tournaments and events ---------- */
@@ -922,6 +967,7 @@ export const myStatsQuery = (meId: string) =>
   queryOptions({
     queryKey: ["my-stats", meId],
     queryFn: async (): Promise<MyStats> => {
+      if (!meId) return { posts: 0, likes: 0, comments: 0, followers: 0, following: 0, listings: 0, communities: 0 };
       const count = { count: "exact", head: true } as const;
       const [posts, followers, following, listings, communities] = await Promise.all([
         supabase.from("posts").select("id, post_likes(count), comments(count)").eq("author_id", meId).limit(1000),
@@ -952,6 +998,7 @@ export const referralsQuery = (meId: string) =>
   queryOptions({
     queryKey: ["referrals", meId],
     queryFn: async (): Promise<Referrals> => {
+      if (!meId) return { usedCode: false, reward: 0, invited: [] };
       const { data, error } = await supabase
         .from("referrals")
         .select(`invitee_id, inviter_reward, invitee_reward, created_at, invitee:profiles!referrals_invitee_id_fkey(${AUTHOR})`)
@@ -981,6 +1028,7 @@ export const couponRedemptionsQuery = (meId: string) =>
   queryOptions({
     queryKey: ["coupon-redemptions", meId],
     queryFn: async (): Promise<CouponRedemption[]> => {
+      if (!meId) return [];
       const { data, error } = await supabase
         .from("coupon_redemptions")
         .select("code, jetons, created_at")
@@ -1053,6 +1101,7 @@ export const notificationSettingsQuery = (meId: string) =>
   queryOptions({
     queryKey: ["notification-settings", meId],
     queryFn: async (): Promise<NotificationSettings> => {
+      if (!meId) return { message_alerts: false, message_sound: false };
       const { data, error } = await supabase
         .from("notification_settings")
         .select("message_alerts, message_sound")
@@ -1074,6 +1123,8 @@ export async function saveNotificationSettings(meId: string, settings: Notificat
 export const accountQuery = queryOptions({
   queryKey: ["account"],
   queryFn: async (): Promise<{ email: string | null; pendingEmail: string | null }> => {
+    const { data: sessionData } = await supabase.auth.getSession();
+    if (!sessionData.session) return { email: null, pendingEmail: null };
     const { data, error } = await supabase.auth.getUser();
     fail(error);
     return { email: data.user?.email ?? null, pendingEmail: data.user?.new_email ?? null };
@@ -1195,6 +1246,7 @@ export const myRoomsQuery = (meId: string) =>
   queryOptions({
     queryKey: ["my-rooms", meId],
     queryFn: async (): Promise<RoomChat[]> => {
+      if (!meId) return [];
       const { data, error } = await supabase
         .from("community_members")
         .select("room:communities!community_members_community_id_fkey(id, name, kind, logo_path)")
@@ -1226,6 +1278,7 @@ export const gameAccountsQuery = (userId: string) =>
   queryOptions({
     queryKey: ["game-accounts", userId],
     queryFn: async (): Promise<GameAccount[]> => {
+      if (!userId) return [];
       const { data, error } = await supabase.from("game_accounts").select("game, game_name, game_uid").eq("user_id", userId).order("game");
       fail(error);
       return data ?? [];
@@ -1254,6 +1307,7 @@ export async function saveGameAccounts(meId: string, accounts: GameAccount[]): P
 export const languageSettingsQuery = (meId: string) => queryOptions({
   queryKey: ["language-settings", meId],
   queryFn: async (): Promise<Locale | null> => {
+    if (!meId) return null;
     const { data, error } = await supabase.from("notification_settings").select("locale").eq("user_id", meId).maybeSingle();
     fail(error);
     return data?.locale ? normalizeLocale(data.locale) : null;
@@ -1269,6 +1323,7 @@ export const displaySettingsQuery = (meId: string) =>
   queryOptions({
     queryKey: ["display-settings", meId],
     queryFn: async (): Promise<DisplaySettings> => {
+      if (!meId) return normalizeDisplay(null);
       const { data, error } = await supabase.from("notification_settings").select("theme, ui_scale").eq("user_id", meId).maybeSingle();
       fail(error);
       return normalizeDisplay(data);
@@ -1313,6 +1368,7 @@ export const myNftsQuery = (meId: string) =>
   queryOptions({
     queryKey: ["nfts", "mine", meId],
     queryFn: async (): Promise<NftView[]> => {
+      if (!meId) return [];
       const { data, error } = await supabase.from("nfts").select(NFT_SELECT).eq("owner_id", meId).order("created_at", { ascending: false }).limit(200);
       fail(error);
       return (data ?? []).map(toNft);
@@ -1368,6 +1424,7 @@ export const notificationsQuery = (meId: string) =>
   queryOptions({
     queryKey: ["notifications", meId],
     queryFn: async (): Promise<NotificationItem[]> => {
+      if (!meId) return [];
       const [follows, likes, comments, gifts, sales, alerts] = await Promise.all([
         supabase.from("follows").select(`created_at, person:profiles!follows_follower_id_fkey(${AUTHOR})`).eq("following_id", meId).order("created_at", { ascending: false }).limit(40),
         supabase.from("post_likes").select(`created_at, post_id, person:profiles!post_likes_user_id_fkey(${AUTHOR}), post:posts!inner(author_id)`).eq("post.author_id", meId).neq("user_id", meId).order("created_at", { ascending: false }).limit(40),
@@ -1399,6 +1456,7 @@ export const notificationsSeenQuery = (meId: string) =>
   queryOptions({
     queryKey: ["notifications-seen", meId],
     queryFn: async (): Promise<string | null> => {
+      if (!meId) return null;
       const { data, error } = await supabase.from("notification_settings").select("notifications_seen_at").eq("user_id", meId).maybeSingle();
       fail(error);
       return data?.notifications_seen_at ?? null;
@@ -1422,6 +1480,7 @@ export const profileRelationQuery = (meId: string, targetId: string) =>
   queryOptions({
     queryKey: ["profile-relation", meId, targetId],
     queryFn: async (): Promise<ProfileRelation> => {
+      if (!meId || !targetId) return { blocked: false, alerts: false };
       const [block, alert] = await Promise.all([
         supabase.from("user_blocks").select("blocked_id").eq("blocker_id", meId).eq("blocked_id", targetId).maybeSingle(),
         supabase.from("profile_alerts").select("target_id").eq("user_id", meId).eq("target_id", targetId).maybeSingle(),
@@ -1829,14 +1888,15 @@ export const onlinePlayersQuery = (meId: string) =>
     queryKey: ["players", "online", meId],
     queryFn: async (): Promise<OnlinePlayer[]> => {
       const { ONLINE_WINDOW_MS } = await import("./presence");
-      const { data, error } = await supabase
+      let query = supabase
         .from("profiles")
         .select(`${AUTHOR}, cover_url, last_seen_at`)
         .eq("is_guest", false)
-        .neq("id", meId)
         .gt("last_seen_at", new Date(Date.now() - ONLINE_WINDOW_MS).toISOString())
         .order("last_seen_at", { ascending: false })
         .limit(20);
+      if (meId) query = query.neq("id", meId);
+      const { data, error } = await query;
       fail(error);
       return data ?? [];
     },
@@ -1936,6 +1996,7 @@ export const blockedPlayersQuery = (meId: string) =>
   queryOptions({
     queryKey: ["profile-relation", "blocked-list", meId],
     queryFn: async (): Promise<Author[]> => {
+      if (!meId) return [];
       const { data, error } = await supabase
         .from("user_blocks")
         .select(`created_at, person:profiles!user_blocks_blocked_id_fkey(${AUTHOR})`)
@@ -1945,8 +2006,3 @@ export const blockedPlayersQuery = (meId: string) =>
       return (data ?? []).map((r) => r.person);
     },
   });
-
-/** Opens a read-only guest session; the database refuses every write from it. */
-export async function signInAsGuest() {
-  return supabase.auth.signInAnonymously();
-}

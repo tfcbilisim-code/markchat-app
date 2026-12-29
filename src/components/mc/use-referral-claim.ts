@@ -6,9 +6,10 @@ import { claimReferral } from "@/lib/data";
 import { takeRememberedInvite } from "@/lib/invites";
 
 /** After sign-in, applies an invite code remembered from the invite link (once). */
-export function useReferralClaim() {
+export function useReferralClaim(enabled = true) {
   const client = useQueryClient();
   useEffect(() => {
+    if (!enabled) return;
     const code = takeRememberedInvite();
     if (!code) return;
     claimReferral(code)
@@ -19,5 +20,5 @@ export function useReferralClaim() {
       .catch(() => {
         // Existing accounts or invalid codes simply get no reward.
       });
-  }, [client]);
+  }, [client, enabled]);
 }
