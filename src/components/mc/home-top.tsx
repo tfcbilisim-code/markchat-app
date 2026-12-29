@@ -69,12 +69,10 @@ export function HomeTop() {
       <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-4 pt-1 lg:mx-0 lg:px-0">
         <Link to="/oyun-odalari" aria-label="Oyun odası aç" className="flex aspect-square w-28 shrink-0 flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border text-xs font-semibold text-muted-foreground hover:border-primary hover:text-primary">
           <span className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground"><Plus className="size-5" aria-hidden="true" /></span>
-         {guest || rooms.isPending ? (
+          <span>Oyun odası aç</span>
         </Link>
-        {rooms.isPending ? (
+        {guest || rooms.isPending || rooms.isError ? (
           <TileStripSkeleton />
-        ) : rooms.isError ? (
-          <p className="self-center text-sm text-muted-foreground">Oyun odaları yüklenemedi.</p>
         ) : rooms.data.length === 0 ? (
           <p className="self-center text-sm text-muted-foreground">Şu an canlı oyun odası yok.</p>
         ) : rooms.data.slice(0, 20).map((room) => <LiveRoomTile key={room.id} room={room} />)}
