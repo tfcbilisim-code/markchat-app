@@ -5,6 +5,7 @@ import { Plus } from "lucide-react";
 
 import { gameRoomsQuery, type GameRoomView } from "@/lib/data";
 import { ROOM_COPY, type RoomGame } from "@/lib/game-rooms";
+import { isGuestMode } from "@/lib/guest-access";
 
 import { LiveBadge } from "./feed-card";
 import { GameTile, RoomPicture, RoomStats } from "./game-rooms";
@@ -60,14 +61,15 @@ function LiveRoomTile({ room }: { room: GameRoomView }) {
 
 /** Everything above the feed on the home screen: the strip of live game rooms, most popular first. */
 export function HomeTop() {
-  const rooms = useQuery(gameRoomsQuery);
+  const guest = isGuestMode();
+  const rooms = useQuery({ ...gameRoomsQuery, enabled: !guest });
   return (
     <section aria-labelledby="canli-odalar" data-testid="live-rooms">
       <h2 id="canli-odalar" className="sr-only">Canlı oyun odaları</h2>
       <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-4 pt-1 lg:mx-0 lg:px-0">
         <Link to="/oyun-odalari" aria-label="Oyun odası aç" className="flex aspect-square w-28 shrink-0 flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-border text-xs font-semibold text-muted-foreground hover:border-primary hover:text-primary">
           <span className="flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground"><Plus className="size-5" aria-hidden="true" /></span>
-          Oda aç
+         {guest || rooms.isPending ? (
         </Link>
         {rooms.isPending ? (
           <TileStripSkeleton />
