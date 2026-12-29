@@ -16,10 +16,6 @@ import { ListSkeleton } from "@/components/mc/empty-state";
 import { isGuestMode } from "@/lib/guest-access";
 
 export const Route = createFileRoute("/_authenticated/topluluk")({
-  loader: async ({ context }) => {
-    const me = await context.queryClient.ensureQueryData(meQuery);
-    await context.queryClient.ensureQueryData(communitiesQuery(me.id, ""));
-  },
   head: () => pageHead("Topluluklar", "Oyuncu topluluklarını keşfet, topluluğunu kur ve birlikte sohbet et."),
   component: Communities,
 });
