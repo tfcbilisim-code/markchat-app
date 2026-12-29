@@ -14,6 +14,7 @@ import { UserAvatar } from "@/components/mc/user-avatar";
 import { UserBadges } from "@/components/mc/user-badges";
 import { Button } from "@/components/ui/button";
 import { playersQuery } from "@/lib/data";
+import { isGuestMode } from "@/lib/guest-access";
 
 const searchSchema = z.object({ q: fallback(z.string(), "").default("") });
 
@@ -53,11 +54,12 @@ function InviteButton() {
   );
 }
 
-function DiscoverPage() {
   const me = useMe();
+  const guest = isGuestMode();
   const { q } = Route.useSearch();
   const navigate = Route.useNavigate();
   const [text, setText] = useState(q);
+  const players = useQuery({ ...playersQuery(me.id, q), enabled: !guest });
   const players = useQuery(playersQuery(me.id, q));
 
   // Typing updates the URL after a short pause, so a search can be shared or reloaded.
@@ -91,9 +93,7 @@ function DiscoverPage() {
         <TrendingGames />
       </div>
 
-      <h2 className="pt-2 text-lg font-bold">{q ? "Arama sonuçları" : "Yeni katılan oyuncular"}</h2>
-
-      {players.isPending ? (
+      {guest || players.isPending || players.isError ? (
         <ListSkeleton rows={2} />
       ) : players.isError ? (
         <LoadError onRetry={() => void players.refetch()} />
