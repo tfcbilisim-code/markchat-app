@@ -15,13 +15,6 @@ import { ChatListSkeleton } from "@/components/mc/skeletons";
 import { isGuestMode } from "@/lib/guest-access";
 
 export const Route = createFileRoute("/_authenticated/bildirimler")({
-  loader: async ({ context }) => {
-    const me = await context.queryClient.ensureQueryData(meQuery);
-    await Promise.all([
-      context.queryClient.ensureQueryData(notificationsQuery(me.id)),
-      context.queryClient.ensureQueryData(notificationsSeenQuery(me.id)),
-    ]);
-  },
   head: () => pageHead("Bildirimler", "Takipler, beğeniler, yorumlar, jeton hediyeleri ve NFT satışların."),
   component: NotificationsPage,
   errorComponent: RouteError,
