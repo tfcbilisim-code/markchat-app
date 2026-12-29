@@ -62,7 +62,6 @@ export const Route = createFileRoute("/_authenticated/oyunlar")({
     paket: z.string().optional(),
   }),
   head: () => pageHead("Oyunlar", "Her oyunun odaları, gönderileri, liderlik tablosu ve genel sohbeti."),
-  loader: ({ context }) => context.queryClient.ensureQueryData(gameRoomsQuery),
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
   component: GamesPage,
