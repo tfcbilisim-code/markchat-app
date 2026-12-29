@@ -11,6 +11,7 @@ import { MediaImage, UserAvatar } from "@/components/mc/user-avatar";
 import { conversationsQuery, myRoomsQuery } from "@/lib/data";
 import { timeAgo } from "@/lib/format";
 import { pageHead } from "@/lib/head";
+import { isGuestMode } from "@/lib/guest-access";
 import { cn } from "@/lib/utils";
 
 const KINDS = [
@@ -48,10 +49,11 @@ function NoChats({ title, text }: { title: string; text: string }) {
 
 function InboxPage() {
   const me = useMe();
+  const guest = isGuestMode();
   const { tur } = Route.useSearch();
   const kind: Kind = KINDS.find((k) => k.id === tur)?.id ?? "arkadaslar";
-  const conversations = useQuery(conversationsQuery(me.id));
-  const rooms = useQuery(myRoomsQuery(me.id));
+  const conversations = useQuery({ ...conversationsQuery(me.id), enabled: !guest });
+  const rooms = useQuery({ ...myRoomsQuery(me.id), enabled: !guest });
   const [newGroup, setNewGroup] = useState(false);
   const roomKind = kind === "gruplar" ? "group" : "community";
   const visibleRooms = (rooms.data ?? []).filter((r) => r.kind === roomKind);
@@ -95,9 +97,7 @@ function InboxPage() {
       </div>
       <NewGroupDialog open={newGroup} onOpenChange={setNewGroup} />
 
-      <div className="mt-4">
-      {kind === "arkadaslar" ? (
-        conversations.isPending ? (
+      guest || conversations.isPending || conversations.isError ? (
           <ChatListSkeleton />
         ) : conversations.isError ? (
           <LoadError onRetry={() => void conversations.refetch()} />
@@ -127,10 +127,8 @@ function InboxPage() {
             ))}
           </ul>
         )
-      ) : rooms.isPending ? (
+      ) : guest || rooms.isPending || rooms.isError ? (
         <ChatListSkeleton />
-      ) : rooms.isError ? (
-        <LoadError onRetry={() => void rooms.refetch()} />
       ) : visibleRooms.length === 0 ? (
         <NoChats
           title={kind === "gruplar" ? "Henüz grup yok" : "Henüz topluluk sohbeti yok"}
