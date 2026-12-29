@@ -14,6 +14,7 @@ import { MobileFeedGestures } from "@/components/mc/mobile-feed-gestures";
 import { useMe } from "@/components/mc/use-me";
 import { gameRoomsQuery, postsQuery, type GameRoomView, type PostView } from "@/lib/data";
 import { mixDiscover } from "@/lib/discover";
+import { isGuestMode } from "@/lib/guest-access";
 
 const searchSchema = z.object({
   tab: fallback(z.string(), "all").default("all"),
@@ -50,16 +51,20 @@ function FeedPage() {
   const { tab, game } = Route.useSearch();
   const scope = tab === "following" || tab === "minecraft" ? tab : "all";
   const postScope = scope === "following" ? "following" : "all";
-  const filesOnly = scope === "minecraft";
-  const posts = useQuery(postsQuery(me.id, filesOnly ? { scope: "all", game: "", filesOnly: true } : { scope: postScope, game }));
+    const guest = isGuestMode();
+  const posts = useQuery({
+    ...postsQuery(me.id, filesOnly ? { scope: "all", game: "", filesOnly: true } : { scope: postScope, game }),
+    enabled: !guest,
+  });
 
   // The unfiltered home feed carries everything: posts, feed videos (posts with a video) and the live rooms between them.
-  const rooms = useQuery(gameRoomsQuery);
+  const rooms = useQuery({ ...gameRoomsQuery, enabled: !guest });
+  const liveRooms = !guest && scope === "all" && !game ? (rooms.data ?? []).slice(0, 6) : [];
   const liveRooms = scope === "all" && !game ? (rooms.data ?? []).slice(0, 6) : [];
 
   async function refreshFeed() {
     await queryClient.refetchQueries({
-      type: "active",
+      const postList = guest || posts.isPending ? (
       predicate: (query) => ["posts", "game-rooms", "events", "players", "trending-games"].includes(String(query.queryKey[0])),
     }, { throwOnError: true });
   }
