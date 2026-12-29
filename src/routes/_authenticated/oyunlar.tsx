@@ -43,6 +43,7 @@ import {
   type RoomGame,
 } from "@/lib/game-rooms";
 import { pageHead } from "@/lib/head";
+import { isGuestMode } from "@/lib/guest-access";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -87,9 +88,11 @@ function DynamicGameTile({ iconPath, className }: { iconPath: string | null; cla
 
 function GamesPage() {
   const me = useMe();
+  const guest = isGuestMode();
   const client = useQueryClient();
   const { oyun, sekme, ad, paket } = Route.useSearch();
-  const dynamicGames = useQuery(dynamicGamesQuery);
+  const dynamicGames = useQuery({ ...dynamicGamesQuery, enabled: !guest });
+  const dynamicList = dynamicGames.data ?? [];
   const dynamicList = dynamicGames.data ?? [];
 
   const builtIn: RoomGame | null = oyun && isBuiltInGame(oyun) ? oyun : null;
@@ -122,12 +125,12 @@ function GamesPage() {
   }, [ad, builtIn, client, dynamicList, me.id, oyun, paket]);
 
   const gameKey = builtIn ?? dynamic?.slug ?? null;
-  const key = gameKey ?? ALL_GAMES;
+  const rooms = useQuery({ ...gameRoomsQuery, enabled: !guest });
   const tab: TabId = TABS.find((t) => t.id === sekme)?.id ?? "odalar";
   const tag = builtIn ? roomGameTag(builtIn) : dynamic?.label ?? "";
   const rooms = useQuery(gameRoomsQuery);
-  const list = (rooms.data ?? []).filter((room) => !gameKey || room.game === gameKey);
-  const best = topRoom(rooms.data ?? []);
+  const postCount = useQuery({ ...gamePostCountQuery(tag), enabled: !guest });
+  const players = useQuery({ ...gamePlayerCountQuery(tag), enabled: !guest });
   const bestPoster = useMediaUrl(gameKey ? null : best?.poster_path);
   const postCount = useQuery(gamePostCountQuery(tag));
   const players = useQuery(gamePlayerCountQuery(tag));
@@ -196,7 +199,7 @@ function GamesPage() {
           );
         })}
       </ul>
-
+    guest || rooms.isPending || rooms.isError ? <ListSkeleton rows={2} /> : list.length === 0 ? (
       <div className="px-2">
         {tab === "odalar" ? (
           rooms.isPending ? <ListSkeleton rows={2} /> : rooms.isError ? <LoadError onRetry={() => void rooms.refetch()} /> : list.length === 0 ? (
@@ -214,17 +217,18 @@ function GamesPage() {
       </div>
     </div>
   );
-}
-
-function GamePosts({ tag, title }: { tag: string; title: string }) {
+  
   const me = useMe();
+  const guest = isGuestMode();
+  const posts = useQuery({ ...postsQuery(me.id, { scope: "all", game: tag }), enabled: !guest });
+  if (guest || posts.isPending || posts.isError) return <FeedSkeleton />;
   const posts = useQuery(postsQuery(me.id, { scope: "all", game: tag }));
   if (posts.isPending) return <FeedSkeleton />;
   if (posts.isError) return <LoadError onRetry={() => void posts.refetch()} />;
   if (posts.data.length === 0) return <EmptyState icon={Newspaper} title="Henüz gönderi yok" text={tag ? `${title} etiketiyle paylaşılan gönderiler burada görünür. Gönderi paylaşırken oyunu seç.` : "Henüz gönderi paylaşılmadı."} />;
-  return <div className="space-y-4">{posts.data.map((post) => <PostCard key={post.id} post={post} />)}</div>;
-}
-
+  const guest = isGuestMode();
+  const leaders = useQuery({ ...gameLeaderboardQuery(game), enabled: !guest });
+  if (guest || leaders.isPending || leaders.isError) return <ListSkeleton rows={3} />;
 function GameLeaders({ game, title }: { game: string; title: string }) {
   const leaders = useQuery(gameLeaderboardQuery(game));
   if (leaders.isPending) return <ListSkeleton rows={3} />;
@@ -257,7 +261,7 @@ function GameChat({ game, title }: { game: string; title: string }) {
   const send = useMutation({ mutationFn: (content: string) => sendGameChat(game, me.id, content), onSuccess: async () => { setText(""); await refresh(); }, onError: (e) => toast.error(e.message) });
   const remove = useMutation({ mutationFn: deleteGameChat, onSuccess: refresh, onError: (e) => toast.error(e.message) });
   const lastId = messages.data?.at(-1)?.id;
-  useEffect(() => { bottom.current?.scrollIntoView({ block: "nearest" }); }, [lastId]);
+  {guest || messages.isPending || messages.isError ? <ListSkeleton rows={3} /> : messages.data.length === 0 ? (
   return (
     <section aria-label={`${title} genel sohbeti`} className="panel overflow-hidden">
       <div className="h-[55dvh] space-y-3 overflow-y-auto px-3 py-4" aria-live="polite">
