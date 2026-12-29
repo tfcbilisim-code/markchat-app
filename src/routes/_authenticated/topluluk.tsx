@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Loader2, Plus, Search, Users } from "lucide-react";
 import { useState } from "react";
@@ -12,6 +12,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { communitiesQuery, createCommunity, joinCommunity, meQuery, uploadImage } from "@/lib/data";
 import { pageHead } from "@/lib/head";
+import { ListSkeleton } from "@/components/mc/empty-state";
+import { isGuestMode } from "@/lib/guest-access";
 
 export const Route = createFileRoute("/_authenticated/topluluk")({
   loader: async ({ context }) => {
@@ -23,6 +25,7 @@ export const Route = createFileRoute("/_authenticated/topluluk")({
 });
 
 function Communities() {
+  const guest = isGuestMode();
   const me = useMe();
   const client = useQueryClient();
   const navigate = useNavigate();
@@ -30,7 +33,8 @@ function Communities() {
   const [creating, setCreating] = useState(false);
   const [mine, setMine] = useState(false);
   const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
+  const roomsQuery = useQuery({ ...communitiesQuery(me.id, search), enabled: !guest });
+  const rooms = roomsQuery.data ?? [];
   const [logo, setLogo] = useState<File | null>(null);
   const [banner, setBanner] = useState<File | null>(null);
   const { data: rooms } = useSuspenseQuery(communitiesQuery(me.id, search));
