@@ -3,8 +3,8 @@ import { useEffect, useState } from "react";
 import opening from "@/assets/intro/mushroom-opening.png.asset.json";
 
 /** When the opening picture starts to fade and when it is gone, in milliseconds. */
-export const SPLASH_FADE_AT = 2200;
-export const SPLASH_GONE_AT = 3000;
+export const SPLASH_FADE_AT = 600;
+export const SPLASH_GONE_AT = 1100;
 
 /** Static opening picture: no skip control; it fades out smoothly instead of cutting away. */
 export function Splash() {
