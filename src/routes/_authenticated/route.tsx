@@ -28,7 +28,6 @@ export const Route = createFileRoute("/_authenticated")({
   },
   loader: ({ context }) => context.queryClient.ensureQueryData(meQuery),
   component: AuthenticatedLayout,
-  component: AuthenticatedLayout,
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
 });
