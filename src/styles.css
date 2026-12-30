@@ -149,10 +149,10 @@
   --sidebar-ring: #ff411d;
   --gradient-ember: linear-gradient(135deg, var(--ember), var(--primary) 55%, var(--primary-glow));
   --shadow-glow: 0 0 44px -10px color-mix(in oklab, var(--primary) 70%, transparent);
-  --shadow-card: 0 18px 40px -24px oklch(0 0 0 / 0.8);
-  --shadow-tile: 0 8px 18px -6px oklch(0 0 0 / 0.7);
-  --shadow-nav: 0 -8px 20px -8px oklch(0 0 0 / 0.7);
-  --shadow-feed: 0 18px 26px -10px oklch(0 0 0 / 0.8), 0 -8px 18px -12px oklch(0 0 0 / 0.6);
+  --shadow-card: 6px 6px 14px rgba(0, 0, 0, 0.58), -5px -5px 12px rgba(255, 255, 255, 0.05);
+  --shadow-tile: 5px 5px 12px rgba(0, 0, 0, 0.55), -4px -4px 10px rgba(255, 255, 255, 0.055);
+  --shadow-nav: 0 -6px 16px rgba(0, 0, 0, 0.55), 0 -1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-feed: 6px 6px 14px rgba(0, 0, 0, 0.52), -4px -4px 10px rgba(255, 255, 255, 0.04);
   --gradient-showcase: linear-gradient(180deg, color-mix(in oklab, var(--background) 30%, transparent), color-mix(in oklab, var(--background) 55%, transparent) 50%, var(--background) 96%);
 }
 
@@ -194,10 +194,10 @@
   --sidebar-ring: #ff411d;
   --bubble: oklch(0.93 0.008 277);
   --bubble-foreground: oklch(0.22 0.02 277);
-  --shadow-card: 0 14px 30px -24px oklch(0 0 0 / 0.35);
-  --shadow-tile: 0 6px 16px -8px oklch(0 0 0 / 0.3);
-  --shadow-nav: 0 -6px 16px -10px oklch(0 0 0 / 0.3);
-  --shadow-feed: 0 14px 22px -12px oklch(0 0 0 / 0.3), 0 -6px 14px -12px oklch(0 0 0 / 0.2);
+  --shadow-card: 6px 6px 14px rgba(163, 177, 198, 0.45), -6px -6px 14px rgba(255, 255, 255, 0.9);
+  --shadow-tile: 5px 5px 11px rgba(163, 177, 198, 0.42), -5px -5px 11px rgba(255, 255, 255, 0.9);
+  --shadow-nav: 0 -6px 16px rgba(163, 177, 198, 0.35), 0 -1px 0 rgba(255, 255, 255, 0.8);
+  --shadow-feed: 5px 5px 12px rgba(163, 177, 198, 0.35), -5px -5px 12px rgba(255, 255, 255, 0.85);
 }
 
 :root[data-theme="black"] {
