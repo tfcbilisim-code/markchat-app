@@ -11,7 +11,7 @@ export function Logo({ className }: { className?: string }) {
       width={1834}
       height={390}
       fetchPriority="high"
-      className={cn("h-auto w-[190px] max-w-full object-contain", className)}
+      className={cn("h-auto w-[137px] max-w-full object-contain", className)}
     />
   );
 }
