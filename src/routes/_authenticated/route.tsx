@@ -11,24 +11,21 @@ import { isGuestMode } from "@/lib/guest-access";
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async () => {
+    if (isGuestMode()) return;
     const { data: sessionData } = await supabase.auth.getSession();
     if (!sessionData.session) {
-      if (isGuestMode()) return;
       throw redirect({ to: "/auth" });
     }
     const { data } = await supabase.auth.getUser();
     if (!data.user) {
-      if (isGuestMode()) return;
       throw redirect({ to: "/auth" });
     }
-    // A suspended account is signed out; the database already refuses its reads and writes.
     if (await amIBanned(data.user.id)) {
       await supabase.auth.signOut({ scope: "local" });
       toast.error("Hesabın askıya alındı.");
       throw redirect({ to: "/auth" });
     }
   },
-  loader: ({ context }) => context.queryClient.ensureQueryData(meQuery),
   component: AuthenticatedLayout,
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
