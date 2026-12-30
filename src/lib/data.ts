@@ -85,11 +85,8 @@ export async function usernameAvailable(username: string): Promise<boolean> {
 }
 
 async function fetchMe(): Promise<Profile> {
+  if (isGuestMode()) return GUEST_PROFILE;
   const { data: sessionData } = await supabase.auth.getSession();
-  if (!sessionData.session) {
-    if (isGuestMode()) return GUEST_PROFILE;
-    throw new Error("Oturum bulunamadı");
-  }
   const { data: auth } = await supabase.auth.getUser();
   const user = auth.user;
   if (!user) {
