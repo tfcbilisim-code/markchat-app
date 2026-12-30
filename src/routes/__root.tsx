@@ -90,7 +90,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "MarkChat — Oyuncuların sosyal ağı" },
       { name: "description", content: "MarkChat: oyun anlarını paylaş, takım arkadaşı bul, oyuncularla mesajlaş." },
       { name: "author", content: "MarkChat" },
-      { name: "theme-color", content: "#232532" },
+      { name: "theme-color", content: "#14151B" },
       { name: "color-scheme", content: "only dark" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-title", content: "MarkChat" },

@@ -31,7 +31,7 @@
 
 @theme inline {
   --color-dialog-surface: #ffffff;
-  --color-dialog-ink: #232532;
+  --color-dialog-ink: #14151b;
   --color-dialog-muted: #626570;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -99,7 +99,7 @@
 :root {
   color-scheme: only dark;
   --radius: 0.9rem;
-  --background: oklch(0.2683367456 0.0243675925 277.8048807);
+  --background: #14151b;
   --foreground: oklch(0.97 0 0);
   --card: var(--background);
   --card-foreground: oklch(0.97 0 0);
@@ -156,7 +156,7 @@
   --gradient-showcase: linear-gradient(180deg, color-mix(in oklab, var(--background) 30%, transparent), color-mix(in oklab, var(--background) 55%, transparent) 50%, var(--background) 96%);
 }
 
-/* Themes picked in settings; "main" above is #232532 on every surface (page, cards, menus, side panel), with lines and fields in lighter tints of it. */
+/* Main theme: #14151B on every surface; preserve the selectable white and black themes. */
 :root[data-theme="light"] {
   color-scheme: only light;
   --background: oklch(0.985 0.002 277);
@@ -239,7 +239,7 @@
   }
 }
 
-/* Exact owner-selected page background (#232532); no glow behind screens. */
+/* Exact owner-selected page background (#14151B); no glow behind screens. */
 @utility ambient-bg {
   background-color: var(--background);
 }

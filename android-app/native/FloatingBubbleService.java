@@ -122,9 +122,9 @@ public class FloatingBubbleService extends Service {
     private WindowManager.LayoutParams bubbleParams;
     private WindowManager.LayoutParams panelParams;
     private final int orange = Color.rgb(255, 65, 29);
-    private final int brandGray = Color.rgb(35, 37, 50); // #232532
-    private final int cardGray75 = 0xBF232532;           // #232532 @ %75
-    private final int circleDark = 0xcc232532;
+    private final int brandGray = Color.rgb(20, 21, 27); // #14151B
+    private final int cardGray75 = 0xBF14151B;           // #14151B @ %75
+    private final int circleDark = 0xcc14151B;
     private final int recRed = Color.rgb(220, 38, 38);
     private String currentPath = "/baloncuk?sekme=arkadaslar";
     private String lastDetectedIconPkg = "";
@@ -838,16 +838,16 @@ public class FloatingBubbleService extends Service {
                 + "s.textContent=':root,html,body,main,#root,[data-theme],[data-radix-popper-content-wrapper]{"
                 + "--background:transparent!important;"
                 + "--foreground:#f5f6fa!important;"
-                + "--card:rgba(35,37,50,0.75)!important;"
+                + "--card:rgba(20,21,27,0.75)!important;"
                 + "--card-foreground:#f5f6fa!important;"
                 + "--secondary:rgba(255,255,255,0.14)!important;"
                 + "--secondary-foreground:#f5f6fa!important;"
-                + "--muted:rgba(35,37,50,0.65)!important;"
+                + "--muted:rgba(20,21,27,0.65)!important;"
                 + "--muted-foreground:#cbd2e1!important;"
-                + "--popover:rgba(35,37,50,0.92)!important;"
+                + "--popover:rgba(20,21,27,0.92)!important;"
                 + "--popover-foreground:#f5f6fa!important;"
                 + "--bubble:rgba(255,255,255,0.92)!important;"
-                + "--bubble-foreground:#232532!important;"
+                + "--bubble-foreground:#14151B!important;"
                 + "--bubble-art:#ffffff!important;"
                 + "--sidebar:transparent!important;"
                 + "background:transparent!important;"

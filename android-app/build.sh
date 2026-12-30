@@ -9,7 +9,7 @@ WORK="${WORK:-${RUNNER_TEMP:-/tmp}/markchat-android}"
 OUT="${OUT:-$REPO/MarkChat.apk}"
 SITE_URL="${SITE_URL:-https://mark-chat.live}"
 APP_ID="live.markchat.app"
-COLOR="#232532"
+COLOR="#14151B"
 VERSION_CODE="${VERSION_CODE:-1}"
 STORE_PASS="${ANDROID_KEYSTORE_PASSWORD:-markchat-local}"
 
@@ -32,7 +32,7 @@ cat > www/offline.html <<'HTML'
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     :root {
-      --bg: #232532;
+      --bg: #14151B;
       --fg: #f7f7f8;
       --muted: #b7bac6;
       --border: #3a3d4f;

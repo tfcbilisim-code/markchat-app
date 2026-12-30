@@ -120,9 +120,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [display]);
 
   const [search, setSearch] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
 
   function handleSearch(event: FormEvent) {
     event.preventDefault();
+    setSearchOpen(false);
     void navigate({ to: "/kesfet", search: { q: search.trim() } });
   }
 
@@ -197,11 +199,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div data-testid="app-screen" data-friends-open={friendsOpen} className="friends-push-screen min-h-screen ambient-bg">
       {/* Mobile top bar */}
       <header className="sticky top-0 z-40 bg-background shadow-tile lg:hidden">
-        <div className="grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-2">
+        <div className="grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1.5 px-2" data-testid="mobile-top-panel">
           <div className="flex items-center">
             <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="icon" aria-label="Yan paneli aç" className="size-11 [&_svg]:size-7"><Menu className="size-7 text-foreground" strokeWidth={2.5} /></Button>
+                <Button variant="ghost" size="icon" aria-label="Yan paneli aç" className="size-9 [&_svg]:size-7"><Menu className="size-7 text-foreground" strokeWidth={2.5} /></Button>
               </SheetTrigger>
               <SheetContent side="left" aria-describedby={undefined} className="flex w-[min(19rem,74vw)] max-w-none flex-col gap-0 overflow-y-auto border-0 bg-sidebar p-0 pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-none">
                 <SheetTitle className="sr-only">MarkChat menüsü</SheetTitle>
@@ -211,27 +213,24 @@ export function AppShell({ children }: { children: ReactNode }) {
               </SheetContent>
             </Sheet>
           </div>
-          <form role="search" onSubmit={handleSearch} className="flex min-w-0 items-center gap-2 border-b border-border py-1.5 focus-within:border-primary">
-            <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-            <input
-              type="search"
-              name="q"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Arama"
-              aria-label="Oyuncu ara"
-              enterKeyHint="search"
-              className="min-w-0 flex-1 bg-transparent text-base text-foreground outline-hidden placeholder:text-muted-foreground"
-            />
-          </form>
+          <Link to="/akis" search={{ tab: "all", game: "" }} aria-label="MarkChat akış" className="min-w-0">
+            <Logo />
+          </Link>
           <div className="flex items-center">
-            <Button asChild variant="ghost" size="icon" className="size-10 [&_svg]:size-6"><Link to="/magaza" aria-label="Market"><Store className="size-6 text-foreground" /></Link></Button>
-            <Button asChild variant="ghost" size="icon" className="size-10 [&_svg]:size-6">
-              <Link to="/bildirimler" aria-label="Bildirimler"><span className="relative"><Bell className="size-6 text-foreground" /><UnreadBadge count={alerts} label="Yeni bildirim: " /></span></Link>
+            <Button asChild variant="ghost" size="icon" className="size-9 [&_svg]:size-6.5"><Link to="/magaza" aria-label="Market"><Store className="text-foreground" strokeWidth={2} /></Link></Button>
+            <Button asChild variant="ghost" size="icon" className="size-9 [&_svg]:size-6.5">
+              <Link to="/bildirimler" aria-label="Bildirimler"><span className="relative"><Bell className="text-foreground" strokeWidth={2} /><UnreadBadge count={alerts} label="Yeni bildirim: " /></span></Link>
             </Button>
-            <SheetTrigger asChild><Button variant="ghost" size="icon" aria-label="Arkadaş bul" className="size-10 [&_svg]:size-6"><Users className="size-6 text-foreground" /></Button></SheetTrigger>
+            <SheetTrigger asChild><Button variant="ghost" size="icon" aria-label="Arkadaş bul" className="size-9 [&_svg]:size-6.5"><Users className="text-foreground" strokeWidth={2} /></Button></SheetTrigger>
+            <Button variant="ghost" size="icon" aria-label="Arama" aria-expanded={searchOpen} aria-controls="top-panel-search" className="size-9 [&_svg]:size-6.5" onClick={() => setSearchOpen((open) => !open)}><Search className="text-foreground" strokeWidth={2} /></Button>
           </div>
         </div>
+        {searchOpen ? (
+          <form id="top-panel-search" role="search" onSubmit={handleSearch} className="flex items-center gap-2 border-t border-border px-4 py-3">
+            <input autoFocus type="search" name="q" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Arama" aria-label="Oyuncu ara" enterKeyHint="search" className="min-w-0 flex-1 rounded-lg border border-input bg-background px-3 py-2 text-base text-foreground outline-hidden focus:border-primary" />
+            <Button type="submit" size="sm">Ara</Button>
+          </form>
+        ) : null}
       </header>
 
       {/* Desktop top panel: the phone's bottom-bar sections, as plain text. */}
