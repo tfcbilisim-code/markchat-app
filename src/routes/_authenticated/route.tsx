@@ -26,6 +26,8 @@ export const Route = createFileRoute("/_authenticated")({
       throw redirect({ to: "/auth" });
     }
   },
+  loader: ({ context }) => context.queryClient.ensureQueryData(meQuery),
+  component: AuthenticatedLayout,
   component: AuthenticatedLayout,
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
