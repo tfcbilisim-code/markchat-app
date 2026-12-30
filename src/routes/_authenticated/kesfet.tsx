@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
 
-import { EmptyState, ListSkeleton, LoadError } from "@/components/mc/empty-state";
+import { EmptyState, ListSkeleton } from "@/components/mc/empty-state";
 import { FollowButton } from "@/components/mc/follow-button";
 import { TrendingGames } from "@/components/mc/trending";
 import { useMe } from "@/components/mc/use-me";
@@ -54,13 +54,13 @@ function InviteButton() {
   );
 }
 
+function DiscoverPage() {
   const me = useMe();
   const guest = isGuestMode();
   const { q } = Route.useSearch();
   const navigate = Route.useNavigate();
   const [text, setText] = useState(q);
   const players = useQuery({ ...playersQuery(me.id, q), enabled: !guest });
-  const players = useQuery(playersQuery(me.id, q));
 
   // Typing updates the URL after a short pause, so a search can be shared or reloaded.
   useEffect(() => {
@@ -95,8 +95,6 @@ function InviteButton() {
 
       {guest || players.isPending || players.isError ? (
         <ListSkeleton rows={2} />
-      ) : players.isError ? (
-        <LoadError onRetry={() => void players.refetch()} />
       ) : players.data.length === 0 ? (
         q ? (
           <EmptyState icon={Search} title="Sonuç bulunamadı" text={`"${q}" ile eşleşen bir oyuncu yok.`} />

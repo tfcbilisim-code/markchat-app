@@ -7,7 +7,7 @@ import { z } from "zod";
 
 import { BubbleBox } from "@/components/mc/chat-bubble";
 import { MessageReactions } from "@/components/mc/message-reactions";
-import { EmptyState, ListSkeleton, LoadError } from "@/components/mc/empty-state";
+import { EmptyState, ListSkeleton } from "@/components/mc/empty-state";
 import { FeedSkeleton } from "@/components/mc/skeletons";
 import { GameTile } from "@/components/mc/game-rooms";
 import { RoomTile } from "@/components/mc/home-top";
@@ -92,14 +92,13 @@ function GamesPage() {
   const { oyun, sekme, ad, paket } = Route.useSearch();
   const dynamicGames = useQuery({ ...dynamicGamesQuery, enabled: !guest });
   const dynamicList = dynamicGames.data ?? [];
-  const dynamicList = dynamicGames.data ?? [];
 
   const builtIn: RoomGame | null = oyun && isBuiltInGame(oyun) ? oyun : null;
   const dynamic = !builtIn && oyun ? dynamicList.find((g) => g.slug === oyun) ?? null : null;
   const registeredRef = useRef<string>("");
 
       useEffect(() => {
-    if (!paket || !ad || !oyun || builtIn || !isValidGameSlug(oyun)) return;
+    if (guest || !paket || !ad || !oyun || builtIn || !isValidGameSlug(oyun)) return;
     const existing = dynamicList.find((g) => g.slug === oyun || g.package_name === paket);
     const icons = (window as unknown as { __mcDetectedIcons?: Record<string, string> }).__mcDetectedIcons;
     const iconB64 = icons?.[paket] ?? "";
@@ -121,18 +120,18 @@ function GamesPage() {
     void run().catch(() => {
       registeredRef.current = "";
     });
-  }, [ad, builtIn, client, dynamicList, me.id, oyun, paket]);
+  }, [ad, builtIn, client, dynamicList, guest, me.id, oyun, paket]);
 
   const gameKey = builtIn ?? dynamic?.slug ?? null;
+  const key = gameKey ?? ALL_GAMES;
   const rooms = useQuery({ ...gameRoomsQuery, enabled: !guest });
   const tab: TabId = TABS.find((t) => t.id === sekme)?.id ?? "odalar";
   const tag = builtIn ? roomGameTag(builtIn) : dynamic?.label ?? "";
-  const rooms = useQuery(gameRoomsQuery);
+  const list = (rooms.data ?? []).filter((room) => !gameKey || room.game === gameKey);
+  const best = topRoom(rooms.data ?? []);
   const postCount = useQuery({ ...gamePostCountQuery(tag), enabled: !guest });
   const players = useQuery({ ...gamePlayerCountQuery(tag), enabled: !guest });
   const bestPoster = useMediaUrl(gameKey ? null : best?.poster_path);
-  const postCount = useQuery(gamePostCountQuery(tag));
-  const players = useQuery(gamePlayerCountQuery(tag));
   const visitors = list.reduce((sum, room) => sum + room.visitors, 0) + (players.data ?? 0);
   const title = builtIn ? ROOM_COPY[builtIn].label : dynamic?.label ?? "Tümü";
 
@@ -198,10 +197,9 @@ function GamesPage() {
           );
         })}
       </ul>
-    guest || rooms.isPending || rooms.isError ? <ListSkeleton rows={2} /> : list.length === 0 ? (
       <div className="px-2">
         {tab === "odalar" ? (
-          rooms.isPending ? <ListSkeleton rows={2} /> : rooms.isError ? <LoadError onRetry={() => void rooms.refetch()} /> : list.length === 0 ? (
+          guest || rooms.isPending || rooms.isError ? <ListSkeleton rows={2} /> : list.length === 0 ? (
             <EmptyState icon={Gamepad2} title="Açık oda yok" text={gameKey ? `Şu an açık ${title} odası yok. İlk odayı sen aç.` : "Şu an açık oyun odası yok. İlk odayı sen aç."} />
           ) : (
             <div className="grid grid-cols-2 gap-x-3 gap-y-4 pt-1">{list.map((room) => <RoomTile key={room.id} room={room} />)}</div>
@@ -216,22 +214,21 @@ function GamesPage() {
       </div>
     </div>
   );
-  
+}
+
+function GamePosts({ tag, title }: { tag: string; title: string }) {
   const me = useMe();
   const guest = isGuestMode();
   const posts = useQuery({ ...postsQuery(me.id, { scope: "all", game: tag }), enabled: !guest });
   if (guest || posts.isPending || posts.isError) return <FeedSkeleton />;
-  const posts = useQuery(postsQuery(me.id, { scope: "all", game: tag }));
-  if (posts.isPending) return <FeedSkeleton />;
-  if (posts.isError) return <LoadError onRetry={() => void posts.refetch()} />;
   if (posts.data.length === 0) return <EmptyState icon={Newspaper} title="Henüz gönderi yok" text={tag ? `${title} etiketiyle paylaşılan gönderiler burada görünür. Gönderi paylaşırken oyunu seç.` : "Henüz gönderi paylaşılmadı."} />;
+  return <div className="space-y-4">{posts.data.map((post) => <PostCard key={post.id} post={post} />)}</div>;
+}
+
+function GameLeaders({ game, title }: { game: string; title: string }) {
   const guest = isGuestMode();
   const leaders = useQuery({ ...gameLeaderboardQuery(game), enabled: !guest });
   if (guest || leaders.isPending || leaders.isError) return <ListSkeleton rows={3} />;
-function GameLeaders({ game, title }: { game: string; title: string }) {
-  const leaders = useQuery(gameLeaderboardQuery(game));
-  if (leaders.isPending) return <ListSkeleton rows={3} />;
-  if (leaders.isError) return <LoadError onRetry={() => void leaders.refetch()} />;
   if (leaders.data.length === 0) return <EmptyState icon={Flame} title="Liderlik tablosu boş" text={`${title} odalarıyla popülerlik toplayan oyuncular burada sıralanır. Odana kişi geldikçe ve hediye aldıkça puanın artar.`} />;
   return (
     <ol className="space-y-2">
@@ -251,8 +248,9 @@ function GameLeaders({ game, title }: { game: string; title: string }) {
 
 function GameChat({ game, title }: { game: string; title: string }) {
   const me = useMe();
+  const guest = isGuestMode();
   const client = useQueryClient();
-  const messages = useQuery(gameChatQuery(game));
+  const messages = useQuery({ ...gameChatQuery(game), enabled: !guest });
   const [text, setText] = useState("");
   const bottom = useRef<HTMLDivElement>(null);
   const trimmed = text.trim();
@@ -260,11 +258,11 @@ function GameChat({ game, title }: { game: string; title: string }) {
   const send = useMutation({ mutationFn: (content: string) => sendGameChat(game, me.id, content), onSuccess: async () => { setText(""); await refresh(); }, onError: (e) => toast.error(e.message) });
   const remove = useMutation({ mutationFn: deleteGameChat, onSuccess: refresh, onError: (e) => toast.error(e.message) });
   const lastId = messages.data?.at(-1)?.id;
-  {guest || messages.isPending || messages.isError ? <ListSkeleton rows={3} /> : messages.data.length === 0 ? (
+  useEffect(() => { bottom.current?.scrollIntoView({ block: "nearest" }); }, [lastId]);
   return (
     <section aria-label={`${title} genel sohbeti`} className="panel overflow-hidden">
       <div className="h-[55dvh] space-y-3 overflow-y-auto px-3 py-4" aria-live="polite">
-        {messages.isPending ? <p className="py-10 text-center text-sm text-muted-foreground">Yükleniyor…</p> : messages.isError ? <p className="py-10 text-center text-sm text-muted-foreground">Sohbet yüklenemedi.</p> : messages.data.length === 0 ? (
+        {guest || messages.isPending || messages.isError ? <ListSkeleton rows={3} /> : messages.data.length === 0 ? (
           <p className="py-10 text-center text-sm text-muted-foreground">{title} sohbetinde henüz mesaj yok. İlk mesajı sen yaz.</p>
         ) : messages.data.map((m) => m.author ? (
           <div key={m.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2" data-testid="game-chat-message">

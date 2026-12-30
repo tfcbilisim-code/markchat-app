@@ -7,7 +7,7 @@ import { EmptyState } from "@/components/mc/empty-state";
 import { RouteError, RouteNotFound } from "@/components/mc/route-error";
 import { useMe } from "@/components/mc/use-me";
 import { UserAvatar } from "@/components/mc/user-avatar";
-import { markNotificationsSeen, meQuery, notificationsQuery, notificationsSeenQuery, type NotificationItem } from "@/lib/data";
+import { markNotificationsSeen, notificationsQuery, notificationsSeenQuery, type NotificationItem } from "@/lib/data";
 import { timeAgo } from "@/lib/format";
 import { pageHead } from "@/lib/head";
 import { cn } from "@/lib/utils";
@@ -51,18 +51,23 @@ function NotificationsPage() {
   useEffect(() => {
     if (guest) return;
     let active = true;
+    void markNotificationsSeen(me.id)
+      .then(() => {
+        if (active) void queryClient.invalidateQueries({ queryKey: ["notifications-seen", me.id] });
       })
       .catch(() => undefined);
     return () => {
       active = false;
     };
-  }, [me.id, queryClient]);
+  }, [guest, me.id, queryClient]);
   const isNew = (item: NotificationItem) => !seenOnOpen || Date.parse(item.createdAt) > Date.parse(seenOnOpen);
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <h1 className="text-2xl font-bold">Bildirimler</h1>
-      {items.length === 0 ? (
+      {guest || itemsQuery.isPending || itemsQuery.isError ? (
+        <ChatListSkeleton />
+      ) : items.length === 0 ? (
         <EmptyState icon={Bell} title="Henüz bildirimin yok" text="Biri seni takip ettiğinde, gönderini beğendiğinde ya da yorum yaptığında burada görürsün." />
       ) : (
         <ul className="panel divide-y divide-border overflow-hidden">

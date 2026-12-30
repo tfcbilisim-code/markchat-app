@@ -3,7 +3,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Compass, Plus, Users } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
-import { LoadError } from "@/components/mc/empty-state";
 import { NewGroupDialog } from "@/components/mc/group";
 import { ChatListSkeleton } from "@/components/mc/skeletons";
 import { useMe } from "@/components/mc/use-me";
@@ -97,10 +96,10 @@ function InboxPage() {
       </div>
       <NewGroupDialog open={newGroup} onOpenChange={setNewGroup} />
 
-      guest || conversations.isPending || conversations.isError ? (
+      <div className="mt-2">
+      {kind === "arkadaslar" ? (
+        guest || conversations.isPending || conversations.isError ? (
           <ChatListSkeleton />
-        ) : conversations.isError ? (
-          <LoadError onRetry={() => void conversations.refetch()} />
         ) : conversations.data.length === 0 ? (
           <NoChats title="Yeni mesaj yok" text="Arkadaşlarınla yazışmaların burada görünür. Yeni bir sohbet başlatabilirsin." />
         ) : (

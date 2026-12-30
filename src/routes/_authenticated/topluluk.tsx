@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { communitiesQuery, createCommunity, joinCommunity, meQuery, uploadImage } from "@/lib/data";
+import { communitiesQuery, createCommunity, joinCommunity, uploadImage } from "@/lib/data";
 import { pageHead } from "@/lib/head";
 import { ListSkeleton } from "@/components/mc/empty-state";
 import { isGuestMode } from "@/lib/guest-access";
@@ -29,11 +29,11 @@ function Communities() {
   const [creating, setCreating] = useState(false);
   const [mine, setMine] = useState(false);
   const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
   const roomsQuery = useQuery({ ...communitiesQuery(me.id, search), enabled: !guest });
   const rooms = roomsQuery.data ?? [];
   const [logo, setLogo] = useState<File | null>(null);
   const [banner, setBanner] = useState<File | null>(null);
-  const { data: rooms } = useSuspenseQuery(communitiesQuery(me.id, search));
   const create = useMutation({
     mutationFn: async () => {
       const [logoPath, bannerPath] = await Promise.all([logo ? uploadImage(me.id, logo) : null, banner ? uploadImage(me.id, banner) : null]);
@@ -100,7 +100,9 @@ function Communities() {
         <Button variant={mine ? "ghost" : "secondary"} onClick={() => setMine(false)}>Keşfet</Button>
         <Button variant={mine ? "secondary" : "ghost"} onClick={() => setMine(true)}>Katıldıklarım</Button>
       </div>
-      {visible.length === 0 ? (
+      {guest || roomsQuery.isPending || roomsQuery.isError ? (
+        <ListSkeleton />
+      ) : visible.length === 0 ? (
         <p className="py-12 text-center text-muted-foreground">Henüz topluluk yok.</p>
       ) : (
         <div className="space-y-3">
