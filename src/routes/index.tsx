@@ -8,6 +8,7 @@ const recoveryLink = typeof window !== "undefined" && window.location.hash.inclu
 export const Route = createFileRoute("/")({
   ssr: false,
   beforeLoad: async () => {
+    if (isGuestMode() && !recoveryLink) throw redirect({ to: "/akis", replace: true });
     const { data } = await supabase.auth.getSession();
     if (recoveryLink && data.session) throw redirect({ to: "/sifre-yenile", replace: true });
     throw redirect({ to: data.session || isGuestMode() ? "/akis" : "/auth", replace: true });
