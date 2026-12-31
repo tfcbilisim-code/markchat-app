@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import { buyFrame, meQuery, updateProfile, walletQuery, type Wallet } from "@/lib/data";
 import { BadgeShop, BubbleShop, DecorationShop, JetonIcon, MarketCard } from "@/components/mc/item-shop";
 import { DECORATION_PRICE, DECORATIONS } from "@/lib/decorations";
-import { MARKET_GRID } from "@/lib/market";
 import { canAfford, frameById, priceLabel, SHOP_FRAMES } from "@/lib/frames";
 import { BADGE_PRICE, BUBBLE_PRICE, CHAT_BUBBLES, SHOP_BADGES } from "@/lib/shop-items";
 import { cn } from "@/lib/utils";
@@ -178,7 +177,7 @@ function FrameShop() {
                       center ? "z-10 -mb-2 scale-105" : "opacity-95",
                     )}
                   >
-                    <span style={MARKET_GRID} className={cn("flex w-full items-center justify-center p-2", center ? "aspect-square" : "aspect-[4/3]")}>
+                    <span className={cn("flex w-full items-center justify-center bg-card p-2", center ? "aspect-square" : "aspect-[4/3]")}>
                       <UserAvatar person={{ ...me, avatar_frame: f.id }} className={cn("ring-0", center ? "size-12" : "size-10")} />
                     </span>
                     <span className="flex flex-col items-center gap-0.5 bg-dialog-surface px-1.5 py-2 text-dialog-ink">
@@ -292,7 +291,7 @@ function FrameShop() {
 
           {selected ? (
             <section aria-label="Seçilen çerçeve" className="flex flex-wrap items-center gap-5 border-b border-border px-3 pb-6 pt-4">
-              <span style={MARKET_GRID} className="flex size-36 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border">
+              <span className="flex size-36 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-card">
                 <UserAvatar person={{ ...me, avatar_frame: selected.id }} className="size-14 ring-0" />
               </span>
               <div className="min-w-0 flex-1 space-y-2">
