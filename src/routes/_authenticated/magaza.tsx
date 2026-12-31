@@ -51,7 +51,7 @@ function ShelfRow({ title, bolum, children }: { title: string; bolum: string; ch
           Tümünü gör
         </Link>
       </div>
-      <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2">{children}</div>
+      <div className="flex items-stretch snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2">{children}</div>
     </section>
   );
 }
@@ -198,7 +198,7 @@ function FrameShop() {
 
             <ShelfRow title="Çerçeveler" bolum="cerceveler">
               {SHOP_FRAMES.slice(0, 8).map((f) => (
-                <div key={f.id} className="w-[112px] shrink-0 snap-start">
+                <div key={f.id} className="flex w-[112px] shrink-0 snap-start">
                   <MarketCard
                     name={f.name}
                     picked={false}
@@ -215,7 +215,7 @@ function FrameShop() {
 
             <ShelfRow title="Rozetler" bolum="rozetler">
               {SHOP_BADGES.slice(0, 8).map((item) => (
-                <div key={item.id} className="w-[112px] shrink-0 snap-start">
+                <div key={item.id} className="flex w-[112px] shrink-0 snap-start">
                   <MarketCard
                     name={item.name}
                     picked={false}
@@ -232,7 +232,7 @@ function FrameShop() {
 
             <ShelfRow title="Sohbet Balonları" bolum="balonlar">
               {CHAT_BUBBLES.slice(0, 8).map((item) => (
-                <div key={item.id} className="w-[112px] shrink-0 snap-start">
+                <div key={item.id} className="flex w-[112px] shrink-0 snap-start">
                   <MarketCard
                     name={item.name}
                     picked={false}
@@ -249,7 +249,7 @@ function FrameShop() {
 
             <ShelfRow title="Profil Dekorasyonları" bolum="dekorasyonlar">
               {DECORATIONS.slice(0, 8).map((item) => (
-                <div key={item.id} className="w-[112px] shrink-0 snap-start">
+                <div key={item.id} className="flex w-[112px] shrink-0 snap-start">
                   <MarketCard
                     name={item.name}
                     picked={false}
@@ -313,7 +313,7 @@ function FrameShop() {
             </section>
           ) : null}
 
-          <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+          <div className="grid grid-cols-3 items-stretch gap-2.5 sm:grid-cols-4">
             {frames.map((f) => (
               <MarketCard
                 key={f.id}
