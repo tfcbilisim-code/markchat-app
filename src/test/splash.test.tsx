@@ -1,19 +1,19 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Splash } from "@/components/mc/splash";
+import { Splash, SPLASH_FADE_AT, SPLASH_GONE_AT } from "@/components/mc/splash";
 
 describe("Opening picture", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.useRealTimers(); });
   it("shows the supplied picture without a skip button or video", () => {
     render(<Splash />);
-    expect(screen.getByRole("img", { name: "MarkChat açılış ekranı" }).getAttribute("src")).toContain("mushroom-opening.png");
+    expect(screen.getByRole("img", { name: "MarkChat açılış ekranı" }).getAttribute("src")).toContain("markchat-opening.png");
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
     expect(screen.getByTestId("splash").querySelector("video")).toBeNull();
   });
-  it("automatically allows entry after three seconds", () => {
+  it("automatically allows entry without extending startup", () => {
     render(<Splash />);
-    act(() => vi.advanceTimersByTime(2999));
+    act(() => vi.advanceTimersByTime(SPLASH_GONE_AT - 1));
     expect(screen.getByTestId("splash")).toBeInTheDocument();
     act(() => vi.advanceTimersByTime(1));
     expect(screen.queryByTestId("splash")).not.toBeInTheDocument();
@@ -21,7 +21,7 @@ describe("Opening picture", () => {
   it("fades out smoothly before it disappears", () => {
     render(<Splash />);
     expect(screen.getByTestId("splash")).toHaveAttribute("data-phase", "shown");
-    act(() => vi.advanceTimersByTime(2200));
+    act(() => vi.advanceTimersByTime(SPLASH_FADE_AT));
     expect(screen.getByTestId("splash")).toHaveAttribute("data-phase", "fading");
     expect(screen.getByTestId("splash").className).toContain("opacity-0");
   });

@@ -133,7 +133,6 @@ function AuthPage() {
               className="h-auto w-[230px] max-w-[75%] object-contain" />
             <img src={welcome.url} alt="MarkChat oyun dünyası" width={639} height={474}
               fetchPriority="high" className="h-auto w-[310px] max-w-full object-contain" />
-            <p className="max-w-[280px] text-center text-sm leading-6 text-muted-foreground">{t("Oyuncuların buluşma noktası.")}</p>
           </div>
           <div className="w-full space-y-3 pb-8">
             <Button disabled={busy} className="auth-action h-14 w-full text-base font-bold"
