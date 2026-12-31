@@ -365,6 +365,24 @@
   margin-bottom: max(3rem, env(safe-area-inset-bottom));
 }
 
+.auth-entry {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.auth-entry .auth-action,
+.auth-form .auth-action {
+  border-radius: 1rem;
+}
+.auth-form input {
+  height: 3.5rem;
+  border-radius: 1rem;
+  background: color-mix(in oklab, var(--foreground) 4%, var(--background));
+  border-color: color-mix(in oklab, var(--foreground) 10%, var(--background));
+}
+.auth-form label {
+  color: var(--muted-foreground);
+}
+
 /* Loading placeholders: a soft light band sweeps across a block shaped like the content that is on its way. */
 @keyframes skeleton-sweep {
   0% { background-position: 180% 0; }

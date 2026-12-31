@@ -1,13 +1,12 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Loader2 } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Loader2, LockKeyhole, Mail } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import welcome from "@/assets/intro/mushroom-welcome.webp.asset.json";
-import { LanguagePicker } from "@/components/mc/language-picker";
+import welcome from "@/assets/intro/markchat-auth-games.png.asset.json";
+import authLogo from "@/assets/brand/markchat-auth-logo.png.asset.json";
 import { useI18n } from "@/lib/i18n";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -40,6 +39,7 @@ function AuthPage() {
   const queryClient = useQueryClient();
   const { t } = useI18n();
   const [formOpen, setFormOpen] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [pending, setPending] = useState<"password" | "reset" | null>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -126,43 +126,35 @@ function AuthPage() {
   const busy = pending !== null;
   return (
     <div className="auth-welcome relative min-h-dvh bg-background text-foreground">
-      <main className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col items-center">
-        <img src={welcome.url} alt="MARK CHAT · ROOMS · GAMES · CHAT" width={710} height={760}
-          fetchPriority="high" className="auth-welcome-art w-full object-contain" />
-        <div className="auth-welcome-create text-center">
-          <p className="text-base font-semibold sm:text-lg">{t("Henüz Hesabın Yoksa")}</p>
-          <Button className="mt-3 h-auto px-3 py-1 text-2xl font-bold sm:text-3xl" disabled={busy}
-            onClick={() => { setMode("signup"); setFormOpen(true); }}>{t("Hesap oluştur")}</Button>
-        </div>
-        <div className="auth-welcome-actions grid w-full grid-cols-[2.25fr_1fr] gap-4">
-          <Button variant="secondary" disabled={busy} className="h-16 text-2xl font-semibold shadow-tile"
-            onClick={() => { setMode("login"); setFormOpen(true); }}>{t("Giriş yap")}</Button>
-          <Button variant="secondary" disabled={busy} className="h-16 text-2xl font-semibold shadow-tile"
-            onClick={() => void enterAsGuest()}>{t("Misafir")}</Button>
-        </div>
-      </main>
-      <Dialog open={formOpen} onOpenChange={setFormOpen}>
-        <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-xl">
-          <DialogTitle>{t(mode === "signup" ? "Hesap oluştur" : "Giriş yap")}</DialogTitle>
-          <DialogDescription>{t("E-postanla giriş yap, hesap oluştur ya da hesap açmadan misafir olarak göz at.")}</DialogDescription>
-        <form className="mt-6 space-y-3" onSubmit={(event) => void submitEmail(event)}>
-          <div className="grid grid-cols-2 gap-2" aria-label="Hesap işlemi">
-            <Button type="button" variant={mode === "login" ? "secondary" : "outline"} aria-pressed={mode === "login"} disabled={busy} onClick={() => setMode("login")}>Giriş yap</Button>
-            <Button type="button" variant={mode === "signup" ? "secondary" : "outline"} aria-pressed={mode === "signup"} disabled={busy} onClick={() => setMode("signup")}>Hesap oluştur</Button>
+      {!formOpen ? (
+        <main className="auth-entry mx-auto flex min-h-dvh w-full max-w-[440px] flex-col items-center px-6">
+          <div className="flex w-full flex-1 flex-col items-center justify-center gap-6 py-10">
+            <img src={authLogo.url} alt="MARK CHAT · ROOMS · GAMES · CHAT" width={684} height={242}
+              className="h-auto w-[230px] max-w-[75%] object-contain" />
+            <img src={welcome.url} alt="MarkChat oyun dünyası" width={639} height={474}
+              fetchPriority="high" className="h-auto w-[310px] max-w-full object-contain" />
+            <p className="max-w-[280px] text-center text-sm leading-6 text-muted-foreground">{t("Oyuncuların buluşma noktası.")}</p>
           </div>
+          <div className="w-full space-y-3 pb-8">
+            <Button disabled={busy} className="auth-action h-14 w-full text-base font-bold"
+              onClick={() => { setMode("login"); setFormOpen(true); }}>{t("Giriş yap")}</Button>
+            <Button variant="outline" disabled={busy} className="auth-action h-14 w-full bg-secondary/40 text-base font-bold"
+              onClick={() => { setMode("signup"); setFormOpen(true); }}>{t("Hesap oluştur")}</Button>
+            <Button variant="ghost" disabled={busy} className="h-11 w-full text-sm text-muted-foreground"
+              onClick={() => void enterAsGuest()}>{t("Misafir olarak devam et")}</Button>
+          </div>
+        </main>
+      ) : (
+        <main className="auth-form mx-auto min-h-dvh w-full max-w-[440px] px-6 pb-8 pt-6">
+          <Button type="button" variant="ghost" size="icon" aria-label="Geri" className="-ml-2 mb-6" onClick={() => setFormOpen(false)}><ArrowLeft className="size-6" /></Button>
+          <h1 className="text-[28px] font-bold leading-tight tracking-tight">{t(mode === "signup" ? "MarkChat'e katıl 🎮" : "Tekrar hoş geldin 👋")}</h1>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">{t(mode === "signup" ? "Birkaç saniyede hesabını oluştur." : "MarkChat'e giriş yap, takılmaya devam et.")}</p>
+        <form className="mt-8 space-y-5" onSubmit={(event) => void submitEmail(event)}>
           {mode === "signup" ? (
             <>
-              <div className="space-y-1.5">
-                <Label htmlFor="username">Kullanıcı adı</Label>
-                <div className="relative">
-                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">@</span>
-                  <Input id="username" autoComplete="username" className="pl-7" maxLength={20} disabled={busy} value={username} onChange={(e) => setUsername(normalizeUsername(e.target.value))} required />
-                </div>
-                <p className="text-xs text-muted-foreground">Herkes seni bu adla görür. 3-20 karakter: küçük harf, rakam ve alt çizgi.</p>
-              </div>
               <fieldset className="space-y-1.5">
                 <legend className="text-sm font-medium">Profil resmini seç</legend>
-                <div className="grid grid-cols-5 gap-2">
+                <div className="grid grid-cols-4 gap-4">
                   {PLAYER_AVATARS.map((item) => (
                     <button
                       key={item.ref}
@@ -179,34 +171,48 @@ function AuthPage() {
                 </div>
                 <p className="text-xs text-muted-foreground">Sonradan profil ayarlarından kendi fotoğrafını yükleyebilirsin.</p>
               </fieldset>
+              <div className="space-y-1.5">
+                <Label htmlFor="username">Kullanıcı adı</Label>
+                <div className="relative">
+                  <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">@</span>
+                  <Input id="username" autoComplete="username" className="pl-7" maxLength={20} disabled={busy} value={username} onChange={(e) => setUsername(normalizeUsername(e.target.value))} required />
+                </div>
+                <p className="text-xs text-muted-foreground">Herkes seni bu adla görür. 3-20 karakter: küçük harf, rakam ve alt çizgi.</p>
+              </div>
+
             </>
           ) : null}
           <div className="space-y-1.5">
             <Label htmlFor="email">E-posta</Label>
-            <Input id="email" type="email" autoComplete="email" disabled={busy} value={email} onChange={(e) => setEmail(e.target.value)} required />
+            <div className="relative">
+              <Mail className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
+              <Input id="email" type="email" autoComplete="email" placeholder="E-posta adresin" className="pl-12" disabled={busy} value={email} onChange={(e) => setEmail(e.target.value)} required />
+            </div>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="password">Şifre</Label>
-            <Input id="password" type="password" autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength={mode === "signup" ? 6 : undefined} disabled={busy} value={password} onChange={(e) => setPassword(e.target.value)} required />
+            <div className="relative">
+              <LockKeyhole className="pointer-events-none absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
+              <Input id="password" type={showPassword ? "text" : "password"} autoComplete={mode === "signup" ? "new-password" : "current-password"} placeholder={mode === "signup" ? "En az 6 karakter" : "Şifren"} className="pl-12 pr-12" minLength={mode === "signup" ? 6 : undefined} disabled={busy} value={password} onChange={(e) => setPassword(e.target.value)} required />
+              <button type="button" aria-label={showPassword ? "Şifreyi gizle" : "Şifreyi göster"} onClick={() => setShowPassword(!showPassword)} className="absolute right-0 top-0 flex h-full w-12 items-center justify-center text-muted-foreground">{showPassword ? <EyeOff className="size-5" /> : <Eye className="size-5" />}</button>
+            </div>
             {mode === "login" ? (
               <button type="button" disabled={busy} onClick={() => void forgotPassword()} className="text-xs font-semibold text-primary outline-hidden hover:underline focus-visible:underline disabled:opacity-60">
                 {pending === "reset" ? "Gönderiliyor…" : "Şifremi unuttum"}
               </button>
             ) : null}
           </div>
-          <Button type="submit" disabled={busy} className="h-11 w-full rounded-full font-bold">
-            {pending === "password" ? <Loader2 className="animate-spin" /> : null} {mode === "signup" ? "Kayıt ol" : "E-postayla giriş yap"}
+          <Button type="submit" disabled={busy} className="auth-action h-14 w-full text-base font-bold">
+            {pending === "password" ? <Loader2 className="animate-spin" /> : null} {mode === "signup" ? "Hesap oluştur" : "Giriş yap"}
           </Button>
           <p className="text-xs text-muted-foreground">{mode === "signup" ? "En az 6 karakterli bir şifre belirle. E-posta onayı istenmez; hesabınla hemen giriş yaparsın." : "İlk kez geliyorsan Hesap oluştur'u seç."}</p>
         </form>
-        <div className="mt-6 border-t border-border pt-6">
-          <Button type="button" variant="outline" disabled={busy} onClick={() => void enterAsGuest()} className="h-11 w-full rounded-full">
-            Misafir olarak devam et
-          </Button>
-          <p className="mt-2 text-xs text-muted-foreground">Misafirler yalnızca gezebilir; paylaşmak, mesajlaşmak ve takip etmek için hesap gerekir.</p>
-        </div>
-        </DialogContent>
-      </Dialog>
+        <p className="mt-6 text-center text-sm text-muted-foreground">
+          {t(mode === "signup" ? "Zaten hesabın var mı?" : "Hesabın yok mu?")} {" "}
+          <button type="button" disabled={busy} className="font-bold text-primary" onClick={() => setMode(mode === "signup" ? "login" : "signup")}>{t(mode === "signup" ? "Giriş yap" : "Hesap oluştur")}</button>
+        </p>
+        </main>
+      )}
     </div>
   );
 }

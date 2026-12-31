@@ -67,8 +67,8 @@ function ItemGrid({ items, worn, loading, empty, onPick, render }: { items: Item
           <li key={item.id}>
             <button type="button" aria-label={item.name} aria-pressed={on} data-testid="owned-item" onClick={() => onPick(on ? null : item.id)}
               className={cn("block w-full rounded-xl border-2 p-1.5", on ? "border-primary bg-primary/10" : "border-transparent")}>
-              <span style={MARKET_GRID} className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg">
-               <span className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-card">
+              <span className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-card">
+                {render ? render(item) : <img src={item.url} alt="" loading="lazy" className="size-4/5 object-contain" />}
               </span>
               <span className={cn("mt-1 block truncate text-xs", on ? "font-bold text-primary" : "text-muted-foreground")}>{item.name}</span>
             </button>
