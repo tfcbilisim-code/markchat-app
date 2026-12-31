@@ -19,7 +19,6 @@ import { isValidUsername, normalizeUsername } from "@/lib/format";
 import { FRAMES } from "@/lib/frames";
 import { GAMES, listedGames, PLATFORMS } from "@/lib/games";
 import { pageHead } from "@/lib/head";
-import { MARKET_GRID } from "@/lib/market";
 import { DEVICES } from "@/lib/presence";
 import { CHAT_BUBBLES, SHOP_BADGES } from "@/lib/shop-items";
 import { cleanSocials, SOCIALS, socialLinks, type SocialId } from "@/lib/socials";
@@ -69,7 +68,7 @@ function ItemGrid({ items, worn, loading, empty, onPick, render }: { items: Item
             <button type="button" aria-label={item.name} aria-pressed={on} data-testid="owned-item" onClick={() => onPick(on ? null : item.id)}
               className={cn("block w-full rounded-xl border-2 p-1.5", on ? "border-primary bg-primary/10" : "border-transparent")}>
               <span style={MARKET_GRID} className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg">
-                {render ? render(item) : <img src={item.url} alt="" loading="lazy" className="size-4/5 object-contain" />}
+               <span className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-card">
               </span>
               <span className={cn("mt-1 block truncate text-xs", on ? "font-bold text-primary" : "text-muted-foreground")}>{item.name}</span>
             </button>
