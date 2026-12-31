@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
+import { getDevicePlatform } from "@/lib/app-install";
 import { displaySettingsQuery, notificationsQuery, notificationsSeenQuery, touchPresence, unreadCountQuery } from "@/lib/data";
 import { onComposeRequest, type ComposeMode } from "@/lib/compose";
 import { PRESENCE_BEAT_MS } from "@/lib/presence";
@@ -90,6 +91,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [panelOpen, setPanelOpen] = useState(false);
   const [friendsOpen, setFriendsOpen] = useState(false);
   useEffect(() => { setFriendsOpen(false); }, [pathname]);
+  useEffect(() => {
+    document.documentElement.dataset.platform = getDevicePlatform();
+  }, []);
   useReferralClaim(!me.is_guest);
   useMessageAlerts(me.id);
   useWarmTabs(me.id);
@@ -155,7 +159,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return <GuestLoginAlert key={pathname} onLogin={handleSignOut} />;
   }
 
-    if (pathname.startsWith("/baloncuk")) {
+  if (pathname.startsWith("/baloncuk")) {
     return <div className="h-dvh overflow-hidden bg-transparent text-foreground">{children}</div>;
   }
 
@@ -303,6 +307,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Mobile bottom navigation */}
       <nav
         aria-label="Alt menü"
+        data-bottom-nav
         onClick={hapticTap}
         className="fixed inset-x-0 bottom-0 z-40 bg-background pb-[env(safe-area-inset-bottom)] shadow-nav lg:hidden"
       >
