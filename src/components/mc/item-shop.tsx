@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { buyDecoration, buyItem, updateProfile, walletQuery } from "@/lib/data";
 import { DECORATION_PRICE, DECORATIONS } from "@/lib/decorations";
-import { MARKET_GRID } from "@/lib/market";
 import { BADGE_PRICE, BUBBLE_PRICE, CHAT_BUBBLES, SHOP_BADGES } from "@/lib/shop-items";
 import { cn } from "@/lib/utils";
 
@@ -21,17 +20,17 @@ export function JetonIcon({ className }: { className?: string }) {
   return <SidebarIcon name="coin" className={cn("size-[1.15em]", className)} />;
 }
 
-/** One market item: artwork on the squared backdrop, its name, then the price with the coin or a tick once owned. */
+/** One market item: artwork on a flat card backdrop, its name, then the price with the coin or a tick once owned. */
 export function MarketCard({ name, picked, disabled, state, price, onPick, children }: { name: string; picked: boolean; disabled: boolean; state: "worn" | "owned" | "shop"; price: number; onPick: () => void; children: ReactNode }) {
   return (
-    <button type="button" aria-label={name} aria-pressed={picked} disabled={disabled} onClick={onPick} style={MARKET_GRID} data-testid="market-card"
-      className={cn("flex min-w-0 flex-col items-center gap-1 rounded-lg border px-1.5 pb-3 pt-1.5 text-center text-white shadow-tile disabled:opacity-60", picked ? "border-primary" : "border-white/15")}>
+    <button type="button" aria-label={name} aria-pressed={picked} disabled={disabled} onClick={onPick} data-testid="market-card"
+      className={cn("flex w-full min-w-0 flex-col items-center gap-1 rounded-lg border bg-card px-1.5 pb-3 pt-1.5 text-center text-card-foreground shadow-tile disabled:opacity-60", picked ? "border-primary" : "border-border")}>
       <span className="flex aspect-square w-full items-center justify-center">{children}</span>
       <span className="w-full truncate text-sm font-extrabold">{name}</span>
       {state === "shop" ? (
         <span className="inline-flex items-center gap-1 text-sm font-extrabold text-nav-profile"><JetonIcon />{price === 0 ? "Ücretsiz" : <>{price.toLocaleString("tr-TR")}<span className="sr-only"> jeton</span></>}</span>
       ) : (
-        <span className="inline-flex h-5 items-center gap-1 rounded-full bg-black/60 px-3 text-xs font-bold text-primary"><Check className="size-3.5" aria-hidden="true" />{state === "worn" ? "Takılı" : "Sende"}</span>
+        <span className="inline-flex h-5 items-center gap-1 rounded-full bg-secondary px-3 text-xs font-bold text-primary"><Check className="size-3.5" aria-hidden="true" />{state === "worn" ? "Takılı" : "Sende"}</span>
       )}
     </button>
   );
@@ -92,7 +91,7 @@ function ItemShop({ label, title, removeLabel, note, items, price, owned, equipp
       {note ? <p className="text-center text-sm text-muted-foreground">{note}</p> : null}
       {selected ? (
         <div className="flex flex-wrap items-center gap-4 border-b border-border pb-5">
-          <span style={MARKET_GRID} className="flex h-28 min-w-28 shrink-0 items-center justify-center rounded-lg border border-border px-3">
+          <span className="flex h-28 min-w-28 shrink-0 items-center justify-center rounded-lg border border-border bg-card px-3">
             {preview ? preview(selected) : <img src={selected.url} alt={selected.name} className="size-24 object-contain" />}
           </span>
           <div className="min-w-0">
