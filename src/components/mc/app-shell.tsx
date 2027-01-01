@@ -105,37 +105,83 @@ export function AppShell({ children }: { children: ReactNode }) {
           ? 4
           : -1;
 
-  const [liquidPill, setLiquidPill] = useState<{ left: number; width: number; moving: boolean }>({
-    left: activeNavIndex >= 0 ? activeNavIndex * 20 : 0,
-    width: 20,
-    moving: false,
-  });
   const [dragging, setDragging] = useState(false);
+  const [navPressed, setNavPressed] = useState(false);
+  const [navExpanded, setNavExpanded] = useState(false);
   const prevNavIndexRef = useRef(activeNavIndex);
   const navTrackRef = useRef<HTMLDivElement>(null);
+  const liquidPillRef = useRef<HTMLSpanElement>(null);
   const suppressClickRef = useRef(false);
+  const idleTimerRef = useRef<number | null>(null);
+  const settleTimerRef = useRef<number | null>(null);
+  const rafRef = useRef<number | null>(null);
+  const pillXRef = useRef(activeNavIndex >= 0 ? activeNavIndex * 100 : 0);
+  const lastMoveRef = useRef({ x: 0, t: 0 });
   const dragRef = useRef({ active: false, pointerId: -1, startX: 0, moved: false, targetIndex: -1 });
+
+  function applyPillTransform(xPct: number, scaleX = 1, scaleY = 1) {
+    const el = liquidPillRef.current;
+    if (!el) return;
+    el.style.transform = `translate3d(${xPct}%, 0, 0) scale(${scaleX}, ${scaleY})`;
+  }
+
+  function scheduleNavShrink(delayMs = 1800) {
+    if (idleTimerRef.current !== null) {
+      window.clearTimeout(idleTimerRef.current);
+    }
+    idleTimerRef.current = window.setTimeout(() => {
+      idleTimerRef.current = null;
+      if (!dragRef.current.active) setNavExpanded(false);
+    }, delayMs);
+  }
+
+  function wakeNav() {
+    setNavExpanded(true);
+    scheduleNavShrink(1800);
+  }
+
+  useEffect(() => {
+    return () => {
+      if (idleTimerRef.current !== null) window.clearTimeout(idleTimerRef.current);
+      if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current);
+      if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     if (dragging || activeNavIndex < 0) return;
     const prev = prevNavIndexRef.current;
     prevNavIndexRef.current = activeNavIndex;
 
-    if (prev < 0 || prev === activeNavIndex) {
-      setLiquidPill({ left: activeNavIndex * 20, width: 20, moving: false });
+    const targetX = activeNavIndex * 100;
+    const pill = liquidPillRef.current;
+    if (!pill) {
+      pillXRef.current = targetX;
       return;
     }
 
-    const start = Math.min(prev, activeNavIndex) * 20;
-    const end = Math.max(prev, activeNavIndex) * 20;
-    const stretch = Math.min((end - start) * 0.55, 14);
-    const moveLeft = prev < activeNavIndex ? activeNavIndex * 20 - stretch : activeNavIndex * 20;
+    if (prev < 0 || prev === activeNavIndex) {
+      pill.dataset.moving = "false";
+      pillXRef.current = targetX;
+      applyPillTransform(targetX, 1, 1);
+      return;
+    }
 
-    setLiquidPill({ left: moveLeft, width: 20 + stretch, moving: true });
-    const timer = window.setTimeout(() => {
-      setLiquidPill({ left: activeNavIndex * 20, width: 20, moving: false });
-    }, 170);
-    return () => window.clearTimeout(timer);
+    const distance = Math.abs(activeNavIndex - prev);
+    const stretch = Math.min(1 + distance * 0.08, 1.24);
+    pill.dataset.moving = "true";
+    pillXRef.current = targetX;
+    applyPillTransform(targetX, stretch, 1.08);
+    wakeNav();
+
+    if (settleTimerRef.current !== null) window.clearTimeout(settleTimerRef.current);
+    settleTimerRef.current = window.setTimeout(() => {
+      settleTimerRef.current = null;
+      const el = liquidPillRef.current;
+      if (!el || dragRef.current.active) return;
+      el.dataset.moving = "false";
+      applyPillTransform(targetX, 1, 1);
+    }, 180);
   }, [activeNavIndex, dragging]);
 
   function openNavIndex(index: number) {
@@ -162,6 +208,13 @@ export function AppShell({ children }: { children: ReactNode }) {
   function handleNavPointerDown(event: PointerEvent<HTMLDivElement>) {
     if (document.documentElement.dataset.platform !== "ios") return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    setNavPressed(true);
+    setNavExpanded(true);
+    if (idleTimerRef.current !== null) {
+      window.clearTimeout(idleTimerRef.current);
+      idleTimerRef.current = null;
+    }
+    lastMoveRef.current = { x: event.clientX, t: performance.now() };
     dragRef.current = {
       active: true,
       pointerId: event.pointerId,
@@ -180,6 +233,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (!drag.moved && Math.abs(event.clientX - drag.startX) > 6) {
       drag.moved = true;
       setDragging(true);
+      if (liquidPillRef.current) {
+        liquidPillRef.current.dataset.dragging = "true";
+        liquidPillRef.current.dataset.moving = "true";
+        liquidPillRef.current.dataset.visible = "true";
+      }
       try {
         event.currentTarget.setPointerCapture(event.pointerId);
       } catch {
@@ -188,14 +246,29 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
 
     if (!drag.moved) return;
+
+    const now = performance.now();
+    const dt = Math.max(8, now - lastMoveRef.current.t);
+    const velocity = Math.abs(event.clientX - lastMoveRef.current.x) / dt;
+    lastMoveRef.current = { x: event.clientX, t: now };
+
     const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
-    const leftPct = Math.max(0, Math.min(80, ratio * 100 - 10));
+    const xPct = Math.max(0, Math.min(400, ratio * 500 - 50));
     const nextIndex = Math.max(0, Math.min(4, Math.floor(Math.min(ratio, 0.9999) * 5)));
     if (nextIndex !== drag.targetIndex) {
       drag.targetIndex = nextIndex;
       hapticTap();
     }
-    setLiquidPill({ left: leftPct, width: 20, moving: true });
+
+    const stretchX = 1.08 + Math.min(velocity * 0.22, 0.16);
+    const stretchY = 1.12;
+    pillXRef.current = xPct;
+
+    if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = null;
+      applyPillTransform(xPct, stretchX, stretchY);
+    });
   }
 
   function finishNavDrag(event: PointerEvent<HTMLDivElement>, cancelled: boolean) {
@@ -204,6 +277,18 @@ export function AppShell({ children }: { children: ReactNode }) {
     const { moved, targetIndex } = drag;
     dragRef.current = { active: false, pointerId: -1, startX: 0, moved: false, targetIndex: -1 };
     setDragging(false);
+    setNavPressed(false);
+    scheduleNavShrink(1800);
+
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+
+    if (liquidPillRef.current) {
+      liquidPillRef.current.dataset.dragging = "false";
+      liquidPillRef.current.dataset.moving = "false";
+    }
 
     if (!moved) return;
     suppressClickRef.current = true;
@@ -213,10 +298,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
     if (!cancelled && targetIndex >= 0) {
       prevNavIndexRef.current = targetIndex;
-      setLiquidPill({ left: targetIndex * 20, width: 20, moving: false });
+      pillXRef.current = targetIndex * 100;
+      applyPillTransform(targetIndex * 100, 1, 1);
       openNavIndex(targetIndex);
     } else if (activeNavIndex >= 0) {
-      setLiquidPill({ left: activeNavIndex * 20, width: 20, moving: false });
+      pillXRef.current = activeNavIndex * 100;
+      applyPillTransform(activeNavIndex * 100, 1, 1);
     }
   }
 
@@ -441,8 +528,10 @@ export function AppShell({ children }: { children: ReactNode }) {
         aria-label="Alt menü"
         data-bottom-nav
         data-dragging={dragging}
+        data-pressed={navPressed}
+        data-expanded={navExpanded || navPressed || dragging}
         onClickCapture={handleNavClickCapture}
-        onClick={hapticTap}
+        onClick={() => { wakeNav(); hapticTap(); }}
         className="fixed inset-x-0 bottom-0 z-40 bg-background pb-[env(safe-area-inset-bottom)] shadow-nav lg:hidden"
       >
         <div
@@ -454,15 +543,15 @@ export function AppShell({ children }: { children: ReactNode }) {
           onPointerCancel={(event) => finishNavDrag(event, true)}
         >
           <span
+            ref={liquidPillRef}
             aria-hidden="true"
             data-liquid-pill
             data-visible={activeNavIndex >= 0 || dragging}
-            data-moving={liquidPill.moving}
+            data-moving="false"
             data-dragging={dragging}
-            className="pointer-events-none absolute inset-y-0 left-0 z-0 hidden"
+            className="pointer-events-none absolute inset-y-0 left-0 z-0 hidden w-1/5"
             style={{
-              left: `${liquidPill.left}%`,
-              width: `${liquidPill.width}%`,
+              transform: `translate3d(${pillXRef.current}%, 0, 0) scale(1, 1)`,
             }}
           />
           <div className="relative z-10 grid grid-cols-5 items-center">
