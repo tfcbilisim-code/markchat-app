@@ -1,4 +1,6 @@
 # Roadmap
+- [x] Fix iPhone home-screen safe-area overlap in top/profile bars and side menu. Browser checked main header and side-menu spacing with simulated 54px safe area; physical iPhone/profile check not exercised.
+- [x] Match iOS smoky glass menu, inset capsule and touch/drag reflections to the supplied video; preserve Android/desktop. Browser checked dragging, navigation, idle shrink and light theme; real iPhone optical appearance/FPS not measured.
 - [x] Repair broken Notifications, Discover, Messages, Games and Communities page blocks; keep sweeping loading placeholders when content cannot load. Build passed, six guest-rule tests passed, browser checked guest entry and all four game tabs with Cloud requests blocked on desktop and phone; real signed-in server recovery not tested.
 - [x] White guest-login alerts on Notifications and chats, white language list and confirmation windows, touch-origin ripple on controls; four rule tests and phone-size browser checks passed with simulated guest profile. Actual Android touch performance not checked.
 - [x] Sohbetler screen in the reference layout (Mesajlar / Gruplar / Topluluklar tabs, new-chat row, quiet empty state), content-shaped loading placeholders for feed, profile and chat lists, main sections warmed up in the background; phone-size browser checks passed. Real-phone speed not measured.

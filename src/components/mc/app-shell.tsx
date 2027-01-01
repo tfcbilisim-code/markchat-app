@@ -46,7 +46,7 @@ function ProfileHeader({ username, isOwn, onShare }: { username: string; isOwn: 
   }, []);
   const ICON = "size-11 [&_svg]:size-6";
   return (
-    <header data-testid="profile-header" data-solid={solid} className={cn("fixed inset-x-0 top-0 z-40 transition-colors", solid ? "bg-background shadow-tile" : "bg-linear-to-b from-black/45 to-transparent text-white")}>
+    <header data-testid="profile-header" data-solid={solid} className={cn("app-safe-top fixed inset-x-0 top-0 z-40 transition-colors", solid ? "bg-background shadow-tile" : "bg-linear-to-b from-black/45 to-transparent text-white")}>
       <div className="mx-auto grid h-14 max-w-3xl grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 px-2">
         <Button asChild variant="ghost" size="icon" className={ICON}>
           <Link to="/akis" search={{ tab: "all", game: "" }} aria-label="Akışa dön"><ArrowLeft /></Link>
@@ -437,14 +437,14 @@ export function AppShell({ children }: { children: ReactNode }) {
     <Sheet open={friendsOpen} onOpenChange={setFriendsOpen}>
     <div data-testid="app-screen" data-friends-open={friendsOpen} className="friends-push-screen min-h-screen ambient-bg">
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-40 bg-background shadow-tile lg:hidden">
+      <header className="app-safe-top sticky top-0 z-40 bg-background shadow-tile lg:hidden">
         <div className="grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1.5 px-2" data-testid="mobile-top-panel">
           <div className="flex items-center">
             <Sheet open={panelOpen} onOpenChange={setPanelOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label="Yan paneli aç" className="size-9 [&_svg]:size-7"><Menu className="size-7 text-foreground" strokeWidth={2.5} /></Button>
               </SheetTrigger>
-              <SheetContent side="left" aria-describedby={undefined} className="flex w-[min(19rem,74vw)] max-w-none flex-col gap-0 overflow-y-auto border-0 bg-sidebar p-0 pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-none">
+              <SheetContent side="left" aria-describedby={undefined} className="app-safe-top flex w-[min(19rem,74vw)] max-w-none flex-col gap-0 overflow-y-auto border-0 bg-sidebar p-0 pb-[max(1rem,env(safe-area-inset-bottom))] sm:max-w-none">
                 <SheetTitle className="sr-only">MarkChat menüsü</SheetTitle>
                 <SidebarProfile onOpen={() => setPanelOpen(false)} onSignIn={() => { setPanelOpen(false); void handleSignOut(); }} />
                 <ApkDownload />
