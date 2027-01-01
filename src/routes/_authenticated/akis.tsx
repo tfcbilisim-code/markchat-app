@@ -42,7 +42,7 @@ const BLEED = "-mx-4 shadow-feed lg:mx-0 [&>article]:rounded-none [&>article]:bo
 type FeedItem = { key: string; post: PostView } | { key: string; room: GameRoomView };
 
 /** The home screen shows no tabs; links from elsewhere can still narrow the feed, and the line above the feed says so. */
-const NARROWED: Record<string, string> = { following: "Takip ettiklerinin gönderileri", minecraft: "Minecraft dünya ve mod paylaşımları" };
+const NARROWED: Record<string, string> = { gonderiler: "Tüm gönderiler", following: "Takip ettiklerinin gönderileri", minecraft: "Minecraft dünya ve mod paylaşımları" };
 
 function FeedPage() {
   const me = useMe();
@@ -50,16 +50,18 @@ function FeedPage() {
   const navigate = Route.useNavigate();
   const { tab, game } = Route.useSearch();
   const scope = tab === "following" || tab === "minecraft" ? tab : "all";
+  // The plain home address shows the sectioned home screen; "Daha Fazla" and filters open the full post list.
+  const home = scope === "all" && !game && tab !== "gonderiler";
   const postScope = scope === "following" ? "following" : "all";
   const filesOnly = scope === "minecraft";
   const guest = isGuestMode();
   const posts = useQuery({
     ...postsQuery(me.id, filesOnly ? { scope: "all", game: "", filesOnly: true } : { scope: postScope, game }),
-    enabled: !guest,
+    enabled: !guest && !home,
   });
 
   // The unfiltered home feed carries everything: posts, feed videos (posts with a video) and the live rooms between them.
-  const rooms = useQuery({ ...gameRoomsQuery, enabled: !guest });
+  const rooms = useQuery({ ...gameRoomsQuery, enabled: !guest && !home });
   const liveRooms = !guest && scope === "all" && !game ? (rooms.data ?? []).slice(0, 6) : [];
 
   async function refreshFeed() {
@@ -101,19 +103,19 @@ function FeedPage() {
     </div>
   );
 
-  const narrowed = game ? `${game} gönderileri` : NARROWED[scope];
+  const narrowed = game ? `${game} gönderileri` : NARROWED[tab === "gonderiler" ? "gonderiler" : scope];
   return (
     <MobileFeedGestures onRefresh={refreshFeed} onSwipe={() => undefined}>
     <div className="mx-auto max-w-2xl space-y-5">
       <h1 className="sr-only">Akış</h1>
-      <HomeTop />
-      {narrowed ? (
+      {home ? <HomeTop /> : null}
+      {!home && narrowed ? (
         <p className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 text-sm font-semibold">
           <span className="truncate">{narrowed}</span>
           <Link to="/akis" search={{ tab: "all", game: "" }} className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground hover:border-primary hover:text-primary"><X className="size-3.5" aria-hidden="true" />Tümünü göster</Link>
         </p>
       ) : null}
-      {postList}
+      {home ? null : postList}
     </div>
     </MobileFeedGestures>
   );
