@@ -30,7 +30,7 @@ describe("Platform-specific install card", () => {
   });
 
   it("hides the entire card in iOS home-screen mode", () => {
-    vi.spyOn(navigator, "standalone", "get").mockReturnValue(true);
+    vi.stubGlobal("navigator", { standalone: true, userAgent: navigator.userAgent });
     const { container } = render(<ApkDownload />);
     expect(container).toBeEmptyDOMElement();
     expect(fetch).not.toHaveBeenCalled();
