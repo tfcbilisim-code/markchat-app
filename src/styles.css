@@ -1,454 +1,18 @@
-/*
- * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
- * - Keep every @import in this top block, above @theme and the rest of the file. Install an
- *   npm package before @importing its CSS. Never @import a remote URL (web fonts, CDN CSS): the
- *   build resolves @import from the filesystem. Load those with a <link> in the head() of
- *   src/routes/__root.tsx and name the family in a --font-* token in @theme inline below.
- */
-@import "tailwindcss" source(none);
-@source "../src";
-@import "tw-animate-css";
-
-@custom-variant dark (&:is(.dark *));
-
-/*
- * Design system definition.
- *
- * The design lives in this file: oklch color tokens on the shadcn variables
- * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
- * new tokens as needed, font tokens, and custom styles and animations.
- *
- * The @theme inline block maps CSS custom properties to Tailwind utility
- * classes (e.g. --color-primary -> bg-primary, text-primary).
- *
- * The :root and .dark blocks define the actual color values using oklch.
- * All colors MUST use oklch format.
- *
- * To add a new semantic color:
- * 1. Add the variable to :root (light value) and .dark (dark value)
- * 2. Register it in @theme inline as --color-<name>: var(--<name>)
- */
-
-@theme inline {
-  --color-dialog-surface: #ffffff;
-  --color-dialog-ink: #14151b;
-  --color-dialog-muted: #626570;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-ring-offset-background: var(--background);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-primary-glow: var(--primary-glow);
-  --color-ember: var(--ember);
-  --color-success: var(--success);
-  --color-nav-feed: var(--nav-feed);
-  --color-nav-discover: var(--nav-discover);
-  --color-nav-team: var(--nav-team);
-  --color-nav-messages: var(--nav-messages);
-  --color-nav-profile: var(--nav-profile);
-  --color-nav-settings: var(--nav-settings);
-  --color-sidebar-cover: var(--sidebar-cover);
-  --color-bubble: var(--bubble);
-  --color-bubble-foreground: var(--bubble-foreground);
-  --color-verified: var(--verified);
-  --color-online: var(--online);
-  --color-worlds: var(--worlds);
-  --color-bubble-art: var(--bubble-art);
-}
-
-@theme {
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-}
-
-:root {
-  color-scheme: only dark;
-  --radius: 0.9rem;
-  --background: #14151b;
-  --foreground: oklch(0.97 0 0);
-  --card: var(--background);
-  --card-foreground: oklch(0.97 0 0);
-  --popover: var(--background);
-  --popover-foreground: oklch(0.97 0 0);
-  --primary: #ff411d;
-  --primary-foreground: oklch(1 0 0);
-  --primary-glow: oklch(0.82 0.16 72);
-  --ember: oklch(0.62 0.23 30);
-  --secondary: oklch(0.33 0.0244 277.8);
-  --secondary-foreground: oklch(0.965 0.012 75);
-  --muted: oklch(0.31 0.0244 277.8);
-  --muted-foreground: oklch(0.78 0.015 277.8);
-  --accent: oklch(0.37 0.0244 277.8);
-  --accent-foreground: oklch(0.965 0.012 75);
-  --destructive: oklch(0.64 0.22 25);
-  --destructive-foreground: oklch(0.98 0.005 75);
-  --success: oklch(0.76 0.16 150);
-  --nav-feed: oklch(0.79 0.17 55);
-  --nav-discover: oklch(0.79 0.13 220);
-  --nav-team: oklch(0.81 0.18 145);
-  --nav-messages: oklch(0.78 0.15 355);
-  --nav-profile: oklch(0.87 0.16 90);
-  --nav-settings: oklch(0.78 0.12 275);
-  --border: oklch(0.36 0.0244 277.8);
-  --input: oklch(0.4 0.0244 277.8);
-  --ring: #ff411d;
-  --chart-1: #ff411d;
-  --chart-2: oklch(0.82 0.16 72);
-  --chart-3: oklch(0.62 0.23 30);
-  --chart-4: oklch(0.76 0.16 150);
-  --chart-5: oklch(0.7 0.12 250);
-  --sidebar: var(--background);
-  --sidebar-cover: var(--background);
-  --bubble: oklch(1 0 0);
-  --bubble-foreground: var(--background);
-  --verified: #ff411d;
-  --online: #6fe01a;
-  --worlds: #6aa30f;
-  --bubble-art: #ffffff;
-  --sidebar-foreground: oklch(0.965 0.012 75);
-  --sidebar-primary: #ff411d;
-  --sidebar-primary-foreground: oklch(1 0 0);
-  --sidebar-accent: oklch(0.37 0.0244 277.8);
-  --sidebar-accent-foreground: oklch(0.965 0.012 75);
-  --sidebar-border: oklch(0.36 0.0244 277.8);
-  --sidebar-ring: #ff411d;
-  --gradient-ember: linear-gradient(135deg, var(--ember), var(--primary) 55%, var(--primary-glow));
-  --shadow-glow: 0 0 44px -10px color-mix(in oklab, var(--primary) 70%, transparent);
-  --shadow-card: 6px 6px 14px rgba(0, 0, 0, 0.58), -5px -5px 12px rgba(255, 255, 255, 0.05);
-  --shadow-tile: 5px 5px 12px rgba(0, 0, 0, 0.55), -4px -4px 10px rgba(255, 255, 255, 0.055);
-  --shadow-nav: 0 -6px 16px rgba(0, 0, 0, 0.55), 0 -1px 0 rgba(255, 255, 255, 0.05);
-  --shadow-feed: 6px 6px 14px rgba(0, 0, 0, 0.52), -4px -4px 10px rgba(255, 255, 255, 0.04);
-  --gradient-showcase: linear-gradient(180deg, color-mix(in oklab, var(--background) 30%, transparent), color-mix(in oklab, var(--background) 55%, transparent) 50%, var(--background) 96%);
-}
-
-/* Main theme: #14151B on every surface; preserve the selectable white and black themes. */
-:root[data-theme="light"] {
-  color-scheme: only light;
-  --background: oklch(0.985 0.002 277);
-  --foreground: oklch(0.22 0.02 277);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.02 277);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.02 277);
-  --primary: #ff411d;
-  --primary-foreground: oklch(1 0 0);
-  --secondary: oklch(0.94 0.006 277);
-  --secondary-foreground: oklch(0.25 0.02 277);
-  --muted: oklch(0.95 0.005 277);
-  --muted-foreground: oklch(0.48 0.02 277);
-  --accent: oklch(0.91 0.008 277);
-  --accent-foreground: oklch(0.25 0.02 277);
-  --border: oklch(0.88 0.008 277);
-  --input: oklch(0.84 0.008 277);
-  --ring: #ff411d;
-  --nav-feed: oklch(0.62 0.19 50);
-  --nav-discover: oklch(0.55 0.13 235);
-  --nav-team: oklch(0.55 0.16 148);
-  --nav-messages: oklch(0.58 0.18 355);
-  --nav-profile: oklch(0.62 0.14 85);
-  --nav-settings: oklch(0.55 0.14 280);
-  --success: oklch(0.55 0.16 150);
-  --sidebar: oklch(0.97 0.004 277);
-  --sidebar-cover: oklch(0.93 0.008 277);
-  --sidebar-foreground: oklch(0.22 0.02 277);
-  --sidebar-primary: #ff411d;
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.91 0.008 277);
-  --sidebar-accent-foreground: oklch(0.25 0.02 277);
-  --sidebar-border: oklch(0.88 0.008 277);
-  --sidebar-ring: #ff411d;
-  --bubble: oklch(0.93 0.008 277);
-  --bubble-foreground: oklch(0.22 0.02 277);
-  --shadow-card: 6px 6px 14px rgba(163, 177, 198, 0.45), -6px -6px 14px rgba(255, 255, 255, 0.9);
-  --shadow-tile: 5px 5px 11px rgba(163, 177, 198, 0.42), -5px -5px 11px rgba(255, 255, 255, 0.9);
-  --shadow-nav: 0 -6px 16px rgba(163, 177, 198, 0.35), 0 -1px 0 rgba(255, 255, 255, 0.8);
-  --shadow-feed: 5px 5px 12px rgba(163, 177, 198, 0.35), -5px -5px 12px rgba(255, 255, 255, 0.85);
-}
-
-:root[data-theme="black"] {
-  --background: oklch(0.12 0 0);
-  --card: oklch(0.18 0 0);
-  --popover: oklch(0.2 0 0);
-  --secondary: oklch(0.24 0 0);
-  --muted: oklch(0.22 0 0);
-  --muted-foreground: oklch(0.72 0 0);
-  --accent: oklch(0.29 0 0);
-  --border: oklch(0.3 0 0);
-  --input: oklch(0.35 0 0);
-  --sidebar: oklch(0.15 0 0);
-  --sidebar-cover: oklch(0.08 0 0);
-  --sidebar-accent: oklch(0.29 0 0);
-  --sidebar-border: oklch(0.3 0 0);
-}
-
-@layer base {
-  * {
-    border-color: var(--color-border);
-  }
-
-  body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    font-family: var(--font-sans);
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-    text-rendering: optimizeSpeed;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  h1,
-  h2,
-  h3 {
-    font-family: var(--font-display);
-    letter-spacing: -0.01em;
-  }
-}
-
-/* Exact owner-selected page background (#14151B); no glow behind screens. */
-@utility ambient-bg {
-  background-color: var(--background);
-}
-
-@utility bg-ember-gradient {
-  background-image: var(--gradient-ember);
-}
-
-@utility bg-showcase {
-  background-image: var(--gradient-showcase);
-}
-
-@utility text-ember-gradient {
-  background-image: var(--gradient-ember);
-  background-clip: text;
-  color: transparent;
-}
-
-@utility shadow-glow {
-  box-shadow: var(--shadow-glow);
-}
-
-/* Raised home tiles and tab bars. */
-@utility shadow-tile {
-  box-shadow: var(--shadow-tile);
-}
-
-/* Full-width home feed cards: a dark band above and below each one. */
-@utility shadow-feed {
-  box-shadow: var(--shadow-feed);
-}
-
-@utility shadow-nav {
-  box-shadow: var(--shadow-nav);
-}
-
-/* Off-screen feed cards skip layout and paint until they scroll near. */
-@utility lazy-paint {
-  content-visibility: auto;
-  contain-intrinsic-size: auto 28rem;
-}
-
-@utility panel {
-  background-color: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
-}
-
-@utility ember-line {
-  background-image: linear-gradient(90deg, transparent, var(--primary), transparent);
-  height: 1px;
-}
-
-@keyframes ember-pulse {
-  0%,
-  100% {
-    opacity: 0.55;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-@utility animate-ember {
-  animation: ember-pulse 3.2s ease-in-out infinite;
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
-  }
-}
-
-@keyframes bubble-float {
-  0%, 100% { translate: 0 0; }
-  50% { translate: 0 -6px; }
-}
-
-/* Home: the multiplayer-worlds band fades from the page colour into green. */
-@utility bg-worlds {
-  background-image: linear-gradient(100deg, var(--background) 0%, color-mix(in oklab, var(--worlds) 55%, var(--background)) 55%, var(--worlds) 100%);
-}
-
-/* Home: the greeting band behind the quick share buttons. */
-@utility bg-greeting {
-  background-image: linear-gradient(100deg, color-mix(in oklab, var(--primary) 12%, var(--background)) 0%, color-mix(in oklab, var(--primary) 55%, var(--background)) 100%);
-}
-
-@keyframes splash-logo-light {
-  0%, 100% { opacity: 0.08; transform: translate(-50%, -50%) scale(0.9); }
-  50% { opacity: 0.45; transform: translate(-50%, -50%) scale(1.08); }
-}
-.splash-logo-light {
-  position: absolute;
-  pointer-events: none;
-  left: 50%;
-  top: 15%;
-  width: 28%;
-  aspect-ratio: 2;
-  background: radial-gradient(ellipse, white 0%, rgb(255 255 255 / 30%) 35%, transparent 70%);
-  filter: blur(7px);
-  animation: splash-logo-light 0.9s ease-in-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .splash-logo-light { animation: none; opacity: 0.15; transform: translate(-50%, -50%); }
-}
-
-@keyframes splash-pop {
-  0% { opacity: 0; transform: scale(0.82); }
-  60% { opacity: 1; transform: scale(1.04); }
-  100% { opacity: 1; transform: scale(1); }
-}
-@keyframes splash-rise {
-  0% { opacity: 0; transform: translateY(0.75rem); }
-  100% { opacity: 1; transform: translateY(0); }
-}
-@utility animate-splash-pop {
-  animation: splash-pop 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  @media (prefers-reduced-motion: reduce) { animation: none; }
-}
-@utility animate-splash-rise {
-  animation: splash-rise 0.5s 0.35s ease-out both;
-  @media (prefers-reduced-motion: reduce) { animation: none; }
-}
-
-/* Soft rectangular buttons; dedicated icon buttons retain their round shape. */
-[data-slot="button"]:not([data-size="icon"]) {
-  border-radius: 0.5rem;
-}
-.auth-welcome-art {
-  margin-top: clamp(2.5rem, 12dvh, 7rem);
-  padding-inline: 1rem;
-  height: auto;
-  flex-shrink: 0;
-}
-.auth-welcome-create {
-  margin-top: clamp(1rem, 4dvh, 2.5rem);
-}
-.auth-welcome-actions [data-slot="button"] {
-  border-radius: 0;
-}
-.auth-welcome-actions {
-  margin-top: clamp(3rem, 9dvh, 6rem);
-  margin-bottom: max(3rem, env(safe-area-inset-bottom));
-}
-
-.auth-entry {
-  padding-top: env(safe-area-inset-top);
-  padding-bottom: env(safe-area-inset-bottom);
-}
-.auth-entry .auth-action,
-.auth-form .auth-action {
-  border-radius: 1rem;
-}
-.auth-form input {
-  height: 3.5rem;
-  border-radius: 1rem;
-  background: color-mix(in oklab, var(--foreground) 4%, var(--background));
-  border-color: color-mix(in oklab, var(--foreground) 10%, var(--background));
-}
-.auth-form label {
-  color: var(--muted-foreground);
-}
-
-/* Loading placeholders: a soft light band sweeps across a block shaped like the content that is on its way. */
-@keyframes skeleton-sweep {
-  0% { background-position: 180% 0; }
-  100% { background-position: -80% 0; }
-}
-@utility skeleton {
-  background-color: var(--muted);
-  background-image: linear-gradient(100deg, transparent 35%, color-mix(in oklab, var(--foreground) 9%, transparent) 50%, transparent 65%);
-  background-size: 220% 100%;
-  background-repeat: no-repeat;
-  animation: skeleton-sweep 1.3s linear infinite;
-  @media (prefers-reduced-motion: reduce) { animation: none; }
-}
-
-/* Touch feedback overlays never change a control's layout or intercept input. */
-.mc-ripple-clip { position: fixed; z-index: 100; pointer-events: none; overflow: hidden; contain: strict; }
-.mc-ripple-wave { position: absolute; border-radius: 50%; background: currentColor; opacity: 0; animation: mc-touch-wave 520ms ease-out forwards; }
-@keyframes mc-touch-wave { from { transform: scale(0); opacity: .22; } to { transform: scale(1); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .mc-ripple-clip { display: none; } }
-.language-list { color-scheme: only light; }
-.friends-push-panel { width: min(22rem, 84vw); }
-.friends-push-screen { transition: transform 250ms ease-in-out; }
-.friends-push-screen[data-friends-open="true"] { transform: translateX(calc(-1 * min(22rem, 84vw))); }
-@media (prefers-reduced-motion: reduce) { .friends-push-screen { transition: none; } }
-@keyframes mc-page-enter {
-  from { opacity: 0.72; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.mc-page-enter {
-  animation: mc-page-enter 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .mc-page-enter { animation: none; }
-}
-
 /* iOS web only: floating glossy Liquid Glass bottom navigation bar. */
 [data-liquid-pill] {
   display: none;
 }
 
 :root[data-platform="ios"] [data-bottom-nav] {
-  left: 0.85rem;
-  right: 0.85rem;
-  bottom: max(0.75rem, env(safe-area-inset-bottom));
-  padding: 0.28rem;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: max(0.6rem, env(safe-area-inset-bottom));
+  padding: 0.25rem;
   border-radius: 9999px;
   overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   border: 1px solid rgba(255, 255, 255, 0.28);
   background:
     linear-gradient(
@@ -495,24 +59,24 @@
   pointer-events: none;
   border-radius: 9999px;
   opacity: 0;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.3);
   background:
     linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.3) 0%,
+      rgba(255, 255, 255, 0.32) 0%,
       rgba(255, 255, 255, 0.14) 48%,
-      rgba(255, 255, 255, 0.2) 100%
+      rgba(255, 255, 255, 0.22) 100%
     );
   box-shadow:
     0 6px 18px rgba(0, 0, 0, 0.26),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.58),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.26),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.6),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.28),
     inset 0 0 14px rgba(255, 255, 255, 0.1);
   transition:
-    left 420ms cubic-bezier(0.32, 1.38, 0.42, 1),
-    width 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 180ms ease;
+    left 380ms cubic-bezier(0.32, 1.38, 0.42, 1),
+    width 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease;
   will-change: left, width, transform;
 }
 
@@ -525,29 +89,35 @@
   background:
     linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.36) 0%,
+      rgba(255, 255, 255, 0.38) 0%,
       rgba(255, 255, 255, 0.18) 50%,
-      rgba(255, 255, 255, 0.26) 100%
+      rgba(255, 255, 255, 0.28) 100%
     );
 }
 
-:root[data-platform="ios"] [data-bottom-nav] > div > a,
-:root[data-platform="ios"] [data-bottom-nav] > div > button {
+:root[data-platform="ios"] [data-liquid-pill][data-dragging="true"] {
+  transform: scale(1.06, 1.12);
+  transition: transform 140ms ease, opacity 120ms ease;
+}
+
+:root[data-platform="ios"] [data-bottom-nav] a,
+:root[data-platform="ios"] [data-bottom-nav] button {
   position: relative;
   z-index: 1;
-  height: 3.6rem;
+  height: 3.35rem;
   border-radius: 9999px;
   background: transparent;
   box-shadow: none;
+  -webkit-touch-callout: none;
   transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms ease;
 }
 
-:root[data-platform="ios"] [data-bottom-nav] > div > a:active,
-:root[data-platform="ios"] [data-bottom-nav] > div > button:active {
+:root[data-platform="ios"] [data-bottom-nav] a:active,
+:root[data-platform="ios"] [data-bottom-nav] button:active {
   transform: scale(0.92);
 }
 
-:root[data-platform="ios"] [data-bottom-nav] > div > a[data-status="active"] {
+:root[data-platform="ios"] [data-bottom-nav] a[data-status="active"] {
   background: transparent;
   box-shadow: none;
 }
@@ -584,7 +154,7 @@
 }
 
 :root[data-platform="ios"] [data-testid="app-screen"] main {
-  padding-bottom: calc(6.75rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom));
 }
 
 @media (prefers-reduced-motion: reduce) {
