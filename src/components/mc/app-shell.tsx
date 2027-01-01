@@ -92,7 +92,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [friendsOpen, setFriendsOpen] = useState(false);
   useEffect(() => { setFriendsOpen(false); }, [pathname]);
   useEffect(() => {
-    document.documentElement.dataset["platform"] = getDevicePlatform();
+    const root = document.documentElement;
+    root.dataset["platform"] = getDevicePlatform();
+    // Liquid glass nav only appears once the site is added to the home screen, not in Safari.
+    const mode = window.matchMedia("(display-mode: standalone)");
+    const update = () => {
+      root.dataset["standalone"] = String(mode.matches || Reflect.get(navigator, "standalone") === true);
+    };
+    update();
+    mode.addEventListener("change", update);
+    return () => mode.removeEventListener("change", update);
   }, []);
 
   const activeNavIndex = pathname.startsWith("/akis")
@@ -217,7 +226,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   function handleNavPointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (document.documentElement.dataset["platform"] !== "ios") return;
+    const root = document.documentElement;
+    if (root.dataset["platform"] !== "ios" || root.dataset["standalone"] !== "true") return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
     updateGlassLight(event.clientX, event.clientY);
     setNavPressed(true);
