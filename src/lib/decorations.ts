@@ -57,6 +57,13 @@ export const DECORATIONS = [
   { id: 26, name: "2027 Kraliyet", url: d26.url },
 ];
 
+/** Shop order: the winter collection comes first. */
+export const WINTER_DECORATION_IDS = [24, 25, 26];
+export const SHOP_DECORATIONS = [
+  ...DECORATIONS.filter((d) => WINTER_DECORATION_IDS.includes(d.id)),
+  ...DECORATIONS.filter((d) => !WINTER_DECORATION_IDS.includes(d.id)),
+];
+
 export function decorationById(id: number | null | undefined) {
   return DECORATIONS.find((d) => d.id === id) ?? null;
 }

@@ -72,8 +72,16 @@ export const FRAMES: AvatarFrame[] = [
   { id: 31, name: "Kar Gecesi", url: f31.url, scale: 1.538, cx: 0.49, cy: 0.45, price: 300 },
 ];
 
-/** Shop order: the free frames come first. */
-export const SHOP_FRAMES: AvatarFrame[] = [...FRAMES.filter((f) => f.price === 0), ...FRAMES.filter((f) => f.price > 0)];
+/** The winter collection, shown first in the shop. */
+export const WINTER_FRAME_IDS = [29, 30, 31];
+export const WINTER_FRAMES: AvatarFrame[] = FRAMES.filter((f) => WINTER_FRAME_IDS.includes(f.id));
+
+/** Shop order: the free frames come first, then the winter collection. */
+export const SHOP_FRAMES: AvatarFrame[] = [
+  ...FRAMES.filter((f) => f.price === 0),
+  ...WINTER_FRAMES,
+  ...FRAMES.filter((f) => f.price > 0 && !WINTER_FRAME_IDS.includes(f.id)),
+];
 
 export const priceLabel = (frame: AvatarFrame): string => (frame.price === 0 ? "Ücretsiz" : `${frame.price} jeton`);
 

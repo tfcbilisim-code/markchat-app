@@ -5,7 +5,7 @@ import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { buyDecoration, buyItem, updateProfile, walletQuery } from "@/lib/data";
-import { DECORATION_PRICE, DECORATIONS } from "@/lib/decorations";
+import { DECORATION_PRICE, SHOP_DECORATIONS } from "@/lib/decorations";
 import { BADGE_PRICE, BUBBLE_PRICE, CHAT_BUBBLES, SHOP_BADGES } from "@/lib/shop-items";
 import { cn } from "@/lib/utils";
 
@@ -169,6 +169,6 @@ export function DecorationShop() {
   const me = useMe();
   const { data: wallet } = useSuspenseQuery(walletQuery(me.id));
   return (
-    <ItemShop label="Dekorasyon marketi" title="Profil dekorasyonları" removeLabel="Dekorasyonu çıkar" note="Dekorasyon profil fotoğrafının sağ üst köşesinde, çerçeven varsa çerçevenin üstünde durur." items={DECORATIONS} price={DECORATION_PRICE} owned={wallet.ownedDecorations ?? []} equipped={me.profile_decoration} buy={buyDecoration} equip={(id) => updateProfile(me.id, { profile_decoration: id })} />
+    <ItemShop label="Dekorasyon marketi" title="Profil dekorasyonları" removeLabel="Dekorasyonu çıkar" note="Dekorasyon profil fotoğrafının sağ üst köşesinde, çerçeven varsa çerçevenin üstünde durur." items={SHOP_DECORATIONS} price={DECORATION_PRICE} owned={wallet.ownedDecorations ?? []} equipped={me.profile_decoration} buy={buyDecoration} equip={(id) => updateProfile(me.id, { profile_decoration: id })} />
   );
 }

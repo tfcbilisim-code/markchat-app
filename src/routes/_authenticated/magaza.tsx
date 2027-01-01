@@ -9,8 +9,8 @@ import { UserAvatar } from "@/components/mc/user-avatar";
 import { Button } from "@/components/ui/button";
 import { buyFrame, meQuery, updateProfile, walletQuery, type Wallet } from "@/lib/data";
 import { BadgeShop, BubbleShop, DecorationShop, JetonIcon, MarketCard } from "@/components/mc/item-shop";
-import { DECORATION_PRICE, DECORATIONS } from "@/lib/decorations";
-import { canAfford, frameById, priceLabel, SHOP_FRAMES } from "@/lib/frames";
+import { DECORATION_PRICE, SHOP_DECORATIONS } from "@/lib/decorations";
+import { canAfford, frameById, priceLabel, SHOP_FRAMES, WINTER_FRAMES } from "@/lib/frames";
 import { BADGE_PRICE, BUBBLE_PRICE, CHAT_BUBBLES, SHOP_BADGES } from "@/lib/shop-items";
 import { cn } from "@/lib/utils";
 
@@ -108,7 +108,7 @@ function FrameShop() {
 
   const busy = buy.isPending || equip.isPending;
   const frames = collection ? SHOP_FRAMES.filter((f) => wallet.ownedFrames.includes(f.id)) : SHOP_FRAMES;
-  const featured = SHOP_FRAMES.slice(0, 3);
+  const featured = WINTER_FRAMES;
 
   const openFrame = (id: number) => {
     setCollection(false);
@@ -162,7 +162,7 @@ function FrameShop() {
             className="px-4 pb-12 pt-6 text-center text-primary-foreground lg:rounded-t-2xl"
           >
             <p className="text-xs font-extrabold tracking-[0.18em] uppercase opacity-90">MarkChat Market</p>
-            <h2 className="mt-1 text-xl font-black tracking-wide uppercase">Öne Çıkanlar</h2>
+            <h2 className="mt-1 text-xl font-black tracking-wide uppercase">Kış Koleksiyonu</h2>
 
             <div className="mx-auto mt-6 grid max-w-md grid-cols-3 items-end gap-2.5">
               {featured.map((f, index) => {
@@ -248,7 +248,7 @@ function FrameShop() {
             </ShelfRow>
 
             <ShelfRow title="Profil Dekorasyonları" bolum="dekorasyonlar">
-              {DECORATIONS.slice(0, 8).map((item) => (
+              {SHOP_DECORATIONS.slice(0, 8).map((item) => (
                 <div key={item.id} className="flex w-[112px] shrink-0 snap-start">
                   <MarketCard
                     name={item.name}
