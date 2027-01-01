@@ -74,12 +74,7 @@ export function ApkDownload() {
               <DialogTitle>MarkChat’i ana ekrana ekle</DialogTitle>
               <DialogDescription className="text-dialog-muted">iOS’ta ekleme işlemini Safari’den tamamlaman gerekiyor.</DialogDescription>
             </DialogHeader>
-            <ol className="list-decimal space-y-3 pl-5 text-sm">
-              <li>Bu siteyi <strong>Safari</strong>’de aç.</li>
-              <li><Share className="mr-1 inline size-4 align-text-bottom" aria-hidden="true" /><strong>Paylaş</strong> simgesine dokun. Görünmüyorsa önce <strong>…</strong> menüsünü aç.</li>
-              <li><strong>Ana Ekrana Ekle</strong> seçeneğini seç. Görünmüyorsa paylaşım listesini aşağı kaydır.</li>
-              <li>Sunuluyorsa <strong>Web Uygulaması Olarak Aç</strong> seçeneğini açık tut ve <strong>Ekle</strong>’ye dokun.</li>
-            </ol>
+            <IosInstallSteps />
             <p className="text-sm text-dialog-muted">Ana ekrandaki MarkChat simgesinden açtığında bu kurulum kartı görünmez.</p>
             <DialogFooter>
               <DialogClose asChild><Button variant="ghost" className="text-primary hover:bg-primary/10 hover:text-primary">Anladım</Button></DialogClose>
@@ -112,5 +107,17 @@ export function ApkDownload() {
         <a href={href} download="Markchat.apk"><Download aria-hidden="true" />İndir</a>
       </Button>
     </section>
+  );
+}
+
+/** The Safari steps for adding MarkChat to the iPhone home screen. */
+export function IosInstallSteps() {
+  return (
+    <ol className="list-decimal space-y-3 pl-5 text-sm">
+      <li>Bu siteyi <strong>Safari</strong>’de aç.</li>
+      <li><Share className="mr-1 inline size-4 align-text-bottom" aria-hidden="true" /><strong>Paylaş</strong> simgesine dokun. Görünmüyorsa önce <strong>…</strong> menüsünü aç.</li>
+      <li><strong>Ana Ekrana Ekle</strong> seçeneğini seç. Görünmüyorsa paylaşım listesini aşağı kaydır.</li>
+      <li>Sunuluyorsa <strong>Web Uygulaması Olarak Aç</strong> seçeneğini açık tut ve <strong>Ekle</strong>’ye dokun.</li>
+    </ol>
   );
 }
