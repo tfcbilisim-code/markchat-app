@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { ArrowLeft, Bell, Gamepad2, Home, Menu, MessageCircle, Plus, Radio, Search, Settings, Share2, Store, Users } from "lucide-react";
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -94,6 +94,46 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.dataset.platform = getDevicePlatform();
   }, []);
+
+  const activeNavIndex = pathname.startsWith("/akis")
+    ? 0
+    : pathname.startsWith("/oyunlar") || pathname.startsWith("/oyun-odalari") || pathname.startsWith("/oda/")
+      ? 1
+      : pathname.startsWith("/topluluk")
+        ? 3
+        : pathname.startsWith("/mesajlar")
+          ? 4
+          : -1;
+
+  const [liquidPill, setLiquidPill] = useState<{ left: number; width: number; moving: boolean }>({
+    left: activeNavIndex >= 0 ? activeNavIndex * 20 : 0,
+    width: 20,
+    moving: false,
+  });
+  const prevNavIndexRef = useRef(activeNavIndex);
+
+  useEffect(() => {
+    if (activeNavIndex < 0) return;
+    const prev = prevNavIndexRef.current;
+    prevNavIndexRef.current = activeNavIndex;
+
+    if (prev < 0 || prev === activeNavIndex) {
+      setLiquidPill({ left: activeNavIndex * 20, width: 20, moving: false });
+      return;
+    }
+
+    const start = Math.min(prev, activeNavIndex) * 20;
+    const end = Math.max(prev, activeNavIndex) * 20;
+    const stretch = Math.min((end - start) * 0.55, 14);
+    const moveLeft = prev < activeNavIndex ? activeNavIndex * 20 - stretch : activeNavIndex * 20;
+
+    setLiquidPill({ left: moveLeft, width: 20 + stretch, moving: true });
+    const timer = window.setTimeout(() => {
+      setLiquidPill({ left: activeNavIndex * 20, width: 20, moving: false });
+    }, 170);
+    return () => window.clearTimeout(timer);
+  }, [activeNavIndex]);
+
   useReferralClaim(!me.is_guest);
   useMessageAlerts(me.id);
   useWarmTabs(me.id);
@@ -311,7 +351,17 @@ export function AppShell({ children }: { children: ReactNode }) {
         onClick={hapticTap}
         className="fixed inset-x-0 bottom-0 z-40 bg-background pb-[env(safe-area-inset-bottom)] shadow-nav lg:hidden"
       >
-        <div className="grid grid-cols-5 items-center">
+        <div className="relative grid grid-cols-5 items-center">
+          <span
+            aria-hidden="true"
+            data-liquid-pill
+            data-visible={activeNavIndex >= 0}
+            data-moving={liquidPill.moving}
+            style={{
+              left: `${liquidPill.left}%`,
+              width: `${liquidPill.width}%`,
+            }}
+          />
           <Link to="/akis" search={{ tab: "all", game: "" }} className={TAB} activeProps={TAB_ACTIVE}><Home className="size-6" aria-hidden="true" /><span className={TAB_LABEL}>Akış</span></Link>
           <Link to="/oyunlar" search={{ oyun: "tumu", sekme: "odalar" }} className={TAB} activeProps={TAB_ACTIVE}><Gamepad2 className="size-6" aria-hidden="true" /><span className={TAB_LABEL}>Oyunlar</span></Link>
           <button type="button" aria-label="Oluştur" className={TAB} onClick={() => setCreating(true)}>
