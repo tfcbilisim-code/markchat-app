@@ -667,3 +667,13 @@
 @media (prefers-reduced-motion: reduce) {
   .snowfall { display: none; }
 }
+
+/* Blinking live dots in home section headings. */
+@keyframes live-blink {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.25; transform: scale(0.8); }
+}
+.live-blink { animation: live-blink 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .live-blink { animation: none; }
+}

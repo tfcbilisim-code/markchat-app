@@ -31,6 +31,7 @@ import { cn } from "@/lib/utils";
 
 import { TileStripSkeleton } from "./skeletons";
 import { Snowfall } from "./snowfall";
+import { CreeperLogo } from "./creeper-logo";
 import { GameTile, gameLogoUrl, RoomStats } from "./game-rooms";
 import { SidebarIcon } from "./sidebar-icon";
 import { useMe } from "./use-me";
@@ -115,7 +116,7 @@ function OnlineFriends() {
   const loading = guest || online.isPending || following.isPending;
   return (
     <section aria-labelledby="cevrimici-baslik" className="space-y-2">
-      <SectionHead id="cevrimici-baslik" icon={<span aria-hidden="true" className="size-4 shrink-0 rounded-full bg-online" />} title="Çevrimiçi Arkadaşlarım" />
+      <SectionHead id="cevrimici-baslik" icon={<span aria-hidden="true" className="size-4 shrink-0 rounded-full bg-online live-blink" />} title="Çevrimiçi Arkadaşlarım" />
       <div className={STRIP}>
         <Link to="/oyun-odalari" aria-label="Oyun odası aç" className="flex h-36 w-28 shrink-0 flex-col items-center justify-center gap-3 rounded-2xl bg-card text-xs font-bold text-muted-foreground shadow-tile hover:text-primary">
           <span className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground"><Plus className="size-7" aria-hidden="true" /></span>
@@ -257,7 +258,7 @@ function Rooms() {
   const rooms = useQuery({ ...gameRoomsQuery, enabled: !guest });
   return (
     <section aria-labelledby="odalar-baslik" className="space-y-3" data-testid="live-rooms">
-      <SectionHead id="odalar-baslik" icon={<span aria-hidden="true" className="size-4 shrink-0 rounded-full bg-destructive" />} title="Oyun Odaları" />
+      <SectionHead id="odalar-baslik" icon={<span aria-hidden="true" className="size-4 shrink-0 rounded-full bg-destructive live-blink" />} title="Oyun Odaları" />
       {guest || rooms.isPending ? (
         <div className={STRIP}><TileStripSkeleton tiles={3} /></div>
       ) : rooms.isError ? (
@@ -334,7 +335,7 @@ function MinecraftSection() {
       <section aria-labelledby="minecraft-baslik" className="space-y-3">
         <SectionHead
           id="minecraft-baslik"
-          icon={<SidebarIcon name="menu-minecraft" className="size-10 shrink-0" />}
+          icon={<CreeperLogo className="size-9 shrink-0" />}
           title="Minecraft"
           more={<Link to="/akis" search={{ tab: "minecraft", game: "" }} className="ml-auto shrink-0 text-sm font-bold text-white/70 hover:text-white">Tümü</Link>}
         />
