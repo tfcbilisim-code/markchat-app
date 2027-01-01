@@ -4,7 +4,7 @@ import { Download, Earth, Heart, Loader2, Newspaper, Play, Plus, Users } from "l
 import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
-import banner from "@/assets/home/yeni-yil-koyu.jpg.asset.json";
+import winterNight from "@/assets/winter/kis-gecesi.jpg";
 import {
   communitiesQuery,
   communityStatsQuery,
@@ -35,7 +35,7 @@ import { CreeperLogo } from "./creeper-logo";
 import { GameTile, gameLogoUrl, RoomStats } from "./game-rooms";
 import { SidebarIcon } from "./sidebar-icon";
 import { useMe } from "./use-me";
-import { MediaImage, useMediaUrl, UserAvatar } from "./user-avatar";
+import { FrameShine, MediaImage, useMediaUrl, UserAvatar } from "./user-avatar";
 import { UserBadges } from "./user-badges";
 
 /** A horizontal strip that runs edge to edge on phones. */
@@ -71,19 +71,19 @@ function NewYearBanner() {
   const badge = shopBadgeById(5);
   const tiles = [
     { bolum: "dekorasyonlar", url: decoration?.url, label: "Kış Profil Dekorasyonu" },
-    { bolum: "cerceveler", url: frame?.url, label: "Kış Profil Çerçevesi" },
+    { bolum: "cerceveler", url: frame?.url, label: "Kış Profil Çerçevesi", frame: true },
     { bolum: "rozetler", url: badge?.url, label: "Kış Rozeti" },
   ];
   return (
     <section aria-labelledby="yeni-yil-baslik" className="-mx-4 bg-[#5a3a2a]/40 px-3 py-2.5 lg:mx-0 lg:rounded-3xl">
       <div className="relative isolate overflow-hidden rounded-3xl border-2 border-white/30 p-3">
-        <img src={banner.url} alt="" width={1280} height={549} fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover" />
+        <img src={winterNight} alt="" width={1280} height={560} fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover" />
         <span aria-hidden="true" className="absolute inset-0 -z-10 bg-black/35" />
         <h2 id="yeni-yil-baslik" className="px-1 text-base font-extrabold leading-tight text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.8)]">Mark Chat’te Yeni Yıl Dekorasyonlarını İncele!</h2>
         <div className="mt-3 grid grid-cols-3 gap-2">
           {tiles.map((tile) => (
             <Link key={tile.bolum} to="/magaza" search={{ bolum: tile.bolum }} className="flex min-w-0 flex-col items-center gap-2 rounded-2xl border-2 border-white/30 bg-black/30 px-1.5 py-3 text-center text-sm font-bold leading-tight text-white backdrop-blur-[2px] [text-shadow:0_1px_3px_rgb(0_0_0/0.8)] hover:border-primary">
-              {tile.url ? <img src={tile.url} alt="" className="size-16 object-contain" /> : <span className="size-16" />}
+              {tile.url && tile.frame ? <FrameShine url={tile.url} className="relative size-16" /> : tile.url ? <img src={tile.url} alt="" className="size-16 object-contain" /> : <span className="size-16" />}
               {tile.label}
             </Link>
           ))}
@@ -424,10 +424,21 @@ function SuggestedCommunities() {
   );
 }
 
+/** The winter night scene behind the top of the home screen, dimmed and fading into the page so cards stay readable. */
+function WinterBackdrop() {
+  return (
+    <div aria-hidden="true" data-testid="winter-backdrop" className="pointer-events-none absolute -inset-x-4 -top-5 -z-10 h-[min(110vh,60rem)] overflow-hidden lg:inset-x-0 lg:rounded-3xl">
+      <img src={winterNight} alt="" className="size-full scale-110 object-cover blur-[2px]" />
+      <span className="absolute inset-0 bg-linear-to-b from-background/45 via-background/70 to-background" />
+    </div>
+  );
+}
+
 /** The home screen, in the owner's reference order. */
 export function HomeTop() {
   return (
-    <div className="space-y-6 pb-4">
+    <div className="relative isolate space-y-6 pb-4">
+      <WinterBackdrop />
       <Snowfall />
       <NewYearBanner />
       <OnlineFriends />

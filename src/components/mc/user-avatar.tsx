@@ -1,3 +1,4 @@
+import type * as React from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import locked from "@/assets/moderation/locked.png.asset.json";
@@ -60,12 +61,9 @@ export function UserAvatar({ person, className }: { person: AvatarPerson; classN
         )}
       </span>
       {frame ? (
-        <img
-          src={frame.url}
-          alt=""
-          aria-hidden="true"
-          decoding="async"
-          className="pointer-events-none absolute max-w-none select-none"
+        <FrameShine
+          url={frame.url}
+          className="absolute"
           style={{
             width: `${frame.scale * 100}%`,
             height: `${frame.scale * 100}%`,
@@ -84,6 +82,25 @@ export function UserAvatar({ person, className }: { person: AvatarPerson; classN
           style={frame ? { width: "62%", height: "62%", right: "-26%", top: "-34%" } : { width: "52%", height: "52%", right: "-16%", top: "-16%" }}
         />
       ) : null}
+    </span>
+  );
+}
+
+/**
+ * An avatar frame with its animation: a frosty light sweeps once around the ring every few seconds
+ * and a few snowflakes drift past. The sweep is masked by the frame picture, so it only lights the ring.
+ */
+export function FrameShine({ url, className, style }: { url: string; className?: string; style?: React.CSSProperties }) {
+  const mask = `url("${url}")`;
+  return (
+    <span aria-hidden="true" className={cn("frame-anim pointer-events-none select-none", className)} style={style}>
+      <img src={url} alt="" decoding="async" className="absolute inset-0 size-full max-w-none" />
+      <span className="frame-shine-mask absolute inset-0" style={{ WebkitMaskImage: mask, maskImage: mask }}>
+        <span className="frame-shine absolute -inset-1/4" />
+      </span>
+      <span className="frame-flake" style={{ left: "22%", animationDelay: "-0.4s" }} />
+      <span className="frame-flake" style={{ left: "58%", animationDelay: "-1.7s" }} />
+      <span className="frame-flake" style={{ left: "80%", animationDelay: "-2.9s" }} />
     </span>
   );
 }

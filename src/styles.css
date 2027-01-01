@@ -677,3 +677,46 @@
 @media (prefers-reduced-motion: reduce) {
   .live-halo { animation: none; opacity: 0; }
 }
+
+/* Avatar frames: a frosty light sweeps around the ring, then rests; a few flakes drift past. */
+@keyframes frame-shine {
+  0% { transform: rotate(-40deg); opacity: 0; }
+  4% { opacity: 1; }
+  32% { transform: rotate(320deg); opacity: 1; }
+  38%, 100% { transform: rotate(320deg); opacity: 0; }
+}
+@keyframes frame-flake {
+  0% { top: 2%; transform: translateX(0); opacity: 0; }
+  15% { opacity: 0.9; }
+  85% { opacity: 0.9; }
+  100% { top: 92%; transform: translateX(-6px); opacity: 0; }
+}
+.frame-anim { display: block; }
+.frame-shine-mask {
+  overflow: hidden;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+.frame-shine {
+  background: conic-gradient(from 0deg, transparent 0deg, transparent 290deg, rgb(255 255 255 / 0.35) 320deg, rgb(255 255 255 / 0.9) 345deg, transparent 360deg);
+  animation: frame-shine 4s linear infinite;
+  will-change: transform;
+}
+.frame-flake {
+  position: absolute;
+  top: 2%;
+  width: 4%;
+  min-width: 2px;
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 3px rgb(255 255 255 / 0.8);
+  animation: frame-flake 3.6s linear infinite;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .frame-shine, .frame-flake { animation: none; display: none; }
+}
