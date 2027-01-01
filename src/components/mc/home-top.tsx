@@ -75,7 +75,9 @@ function NewYearBanner() {
     { bolum: "rozetler", url: badge?.url, label: "Kış Rozeti" },
   ];
   return (
-    <section aria-labelledby="yeni-yil-baslik" className="-mx-4 bg-[#5a3a2a]/40 px-3 py-2.5 lg:mx-0 lg:rounded-3xl">
+    <section aria-labelledby="yeni-yil-baslik" className="relative isolate -mx-4 px-3 py-2.5 lg:mx-0">
+      {/* Soft orange glow that fades out on every side; it starts at the section top so it never reaches the header. */}
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -bottom-24 -z-10 bg-[radial-gradient(ellipse_90%_60%_at_50%_40%,rgb(255_96_40/0.3),rgb(255_96_40/0.12)_55%,transparent_80%)] [mask-image:linear-gradient(to_bottom,transparent,black_2.5rem)]" />
       <div className="relative isolate overflow-hidden rounded-3xl border-2 border-white/30 p-3">
         <img src={winterNight} alt="" width={1280} height={560} fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover" />
         <span aria-hidden="true" className="absolute inset-0 -z-10 bg-black/35" />
