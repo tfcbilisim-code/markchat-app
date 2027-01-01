@@ -668,12 +668,12 @@
   .snowfall { display: none; }
 }
 
-/* Blinking live dots in home section headings. */
-@keyframes live-blink {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.25; transform: scale(0.8); }
+/* Live dots in home section headings: the dot stays, the halo behind it pulses. */
+@keyframes live-halo {
+  0% { opacity: 0.75; transform: scale(1); }
+  80%, 100% { opacity: 0; transform: scale(2.4); }
 }
-.live-blink { animation: live-blink 1.2s ease-in-out infinite; }
+.live-halo { animation: live-halo 1.4s ease-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .live-blink { animation: none; }
+  .live-halo { animation: none; opacity: 0; }
 }

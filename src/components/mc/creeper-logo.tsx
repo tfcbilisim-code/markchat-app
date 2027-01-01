@@ -1,25 +1,20 @@
 import { cn } from "@/lib/utils";
 
-// 8×8 creeper face: "x" is the dark face, digits pick a shade of green so the skin looks pixelated.
-const FACE = [
-  "01201210",
-  "2xx12xx1",
-  "1xx20xx2",
-  "012xx102",
-  "20xxxx01",
-  "12xxxx20",
-  "01x21x12",
-  "20121021",
-];
-const GREENS = ["#5fc636", "#4aa82a", "#7ad94a"];
-
-/** The green creeper face used as the Minecraft section logo. */
+/** The green creeper face used as the Minecraft section logo: a flat vector, a rounded green tile with one dark face shape. */
 export function CreeperLogo({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 8 8" shapeRendering="crispEdges" aria-hidden="true" className={cn("rounded-sm", className)}>
-      {FACE.flatMap((row, y) => [...row].map((cell, x) => (
-        <rect key={`${x}-${y}`} x={x} y={y} width={1} height={1} fill={cell === "x" ? "#0d1a08" : GREENS[Number(cell)]} />
-      )))}
+    <svg viewBox="0 0 64 64" aria-hidden="true" className={className}>
+      <defs>
+        <linearGradient id="creeper-skin" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#7be04a" />
+          <stop offset="1" stopColor="#3fa82a" />
+        </linearGradient>
+      </defs>
+      <rect x="2" y="2" width="60" height="60" rx="12" fill="url(#creeper-skin)" />
+      <path
+        fill="#0f2309"
+        d="M13 16h13v13H13zM38 16h13v13H38zM26 29h12v7h7v17h-7v-6H26v6h-7V36h7z"
+      />
     </svg>
   );
 }
