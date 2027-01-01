@@ -92,7 +92,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [friendsOpen, setFriendsOpen] = useState(false);
   useEffect(() => { setFriendsOpen(false); }, [pathname]);
   useEffect(() => {
-    document.documentElement.dataset.platform = getDevicePlatform();
+    document.documentElement.dataset["platform"] = getDevicePlatform();
   }, []);
 
   const activeNavIndex = pathname.startsWith("/akis")
@@ -161,7 +161,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
 
     if (prev < 0 || prev === activeNavIndex) {
-      pill.dataset.moving = "false";
+      pill.dataset["moving"] = "false";
       pillXRef.current = targetX;
       applyPillTransform(targetX, 1, 1);
       return;
@@ -169,7 +169,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
     const distance = Math.abs(activeNavIndex - prev);
     const stretch = Math.min(1 + distance * 0.08, 1.24);
-    pill.dataset.moving = "true";
+    pill.dataset["moving"] = "true";
     pillXRef.current = targetX;
     applyPillTransform(targetX, stretch, 1.08);
     wakeNav();
@@ -179,7 +179,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       settleTimerRef.current = null;
       const el = liquidPillRef.current;
       if (!el || dragRef.current.active) return;
-      el.dataset.moving = "false";
+      el.dataset["moving"] = "false";
       applyPillTransform(targetX, 1, 1);
     }, 180);
   }, [activeNavIndex, dragging]);
@@ -206,7 +206,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   function handleNavPointerDown(event: PointerEvent<HTMLDivElement>) {
-    if (document.documentElement.dataset.platform !== "ios") return;
+    if (document.documentElement.dataset["platform"] !== "ios") return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
     setNavPressed(true);
     setNavExpanded(true);
@@ -234,9 +234,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       drag.moved = true;
       setDragging(true);
       if (liquidPillRef.current) {
-        liquidPillRef.current.dataset.dragging = "true";
-        liquidPillRef.current.dataset.moving = "true";
-        liquidPillRef.current.dataset.visible = "true";
+        liquidPillRef.current.dataset["dragging"] = "true";
+        liquidPillRef.current.dataset["moving"] = "true";
+        liquidPillRef.current.dataset["visible"] = "true";
       }
       try {
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -286,8 +286,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
 
     if (liquidPillRef.current) {
-      liquidPillRef.current.dataset.dragging = "false";
-      liquidPillRef.current.dataset.moving = "false";
+      liquidPillRef.current.dataset["dragging"] = "false";
+      liquidPillRef.current.dataset["moving"] = "false";
     }
 
     if (!moved) return;
