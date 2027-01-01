@@ -4,7 +4,7 @@
 
 - SidebarMenu renders the reference-screenshot rows (icons under `src/assets/navigation/menu-*`) on every screen and adds the main sections only on desktop (`main` prop); SidebarProfile owns top gift/wallet controls and the full-bleed profile header. Why: mobile has the bottom bar, desktop does not.
 - Every avatar frame is drawn through `FrameShine` (`user-avatar.tsx`): a frosty sweep masked by the frame picture circles the ring every 4s and a few flakes drift past (styles `frame-*` in `src/styles.css`, off for reduced motion). Why: the owner wants all frames animated like the reference video.
-- Home shows the winter night scene (`src/assets/winter/kis-gecesi.jpg`) in the banner and, dimmed, behind the top of the page (`WinterBackdrop`). Why: the owner's reference screenshot.
+- Home shows the winter night scene (`src/assets/winter/kis-gecesi.jpg`) only inside the banner, not behind the page. Why: the owner removed the page backdrop.
 - Each avatar frame carries a measured `scale` and ring centre (`cx`, `cy`) in `src/lib/frames.ts`; UserAvatar positions the image from them. Why: ornaments make the rings off-centre, so centring the image leaves a gap around the photo.
 
 - Curated public gamer avatars use stable `preset:` references resolved through `src/lib/player-avatars.ts`; user uploads and older private presets still use signed media URLs. Why: public artwork needs no signed link and existing profile pictures remain unchanged.

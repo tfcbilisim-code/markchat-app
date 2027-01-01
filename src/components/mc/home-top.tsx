@@ -424,21 +424,10 @@ function SuggestedCommunities() {
   );
 }
 
-/** The winter night scene behind the top of the home screen, dimmed and fading into the page so cards stay readable. */
-function WinterBackdrop() {
-  return (
-    <div aria-hidden="true" data-testid="winter-backdrop" className="pointer-events-none absolute -inset-x-4 -top-5 -z-10 h-[min(110vh,60rem)] overflow-hidden lg:inset-x-0 lg:rounded-3xl">
-      <img src={winterNight} alt="" className="size-full scale-110 object-cover blur-[2px]" />
-      <span className="absolute inset-0 bg-linear-to-b from-background/45 via-background/70 to-background" />
-    </div>
-  );
-}
-
 /** The home screen, in the owner's reference order. */
 export function HomeTop() {
   return (
-    <div className="relative isolate space-y-6 pb-4">
-      <WinterBackdrop />
+    <div className="space-y-6 pb-4">
       <Snowfall />
       <NewYearBanner />
       <OnlineFriends />
