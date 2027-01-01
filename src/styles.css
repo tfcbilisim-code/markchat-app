@@ -647,3 +647,23 @@
     background: color-mix(in oklab, var(--background) 92%, transparent);
   }
 }
+
+/* Home screen snowfall. */
+@keyframes snow-fall {
+  from { transform: translate3d(0, -2vh, 0); }
+  to { transform: translate3d(var(--drift, 0), 102vh, 0); }
+}
+.snowflake {
+  position: absolute;
+  top: -1vh;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 4px rgb(255 255 255 / 0.7);
+  animation-name: snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .snowfall { display: none; }
+}

@@ -30,6 +30,7 @@ import { shopBadgeById } from "@/lib/shop-items";
 import { cn } from "@/lib/utils";
 
 import { TileStripSkeleton } from "./skeletons";
+import { Snowfall } from "./snowfall";
 import { GameTile, gameLogoUrl, RoomStats } from "./game-rooms";
 import { SidebarIcon } from "./sidebar-icon";
 import { useMe } from "./use-me";
@@ -416,6 +417,7 @@ function SuggestedCommunities() {
 export function HomeTop() {
   return (
     <div className="space-y-6 pb-4">
+      <Snowfall />
       <NewYearBanner />
       <OnlineFriends />
       <HomePosts />
