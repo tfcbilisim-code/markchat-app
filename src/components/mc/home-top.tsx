@@ -341,7 +341,7 @@ function MinecraftSection() {
   const rooms = useQuery({ ...gameRoomsQuery, enabled: !guest });
   const worlds = (rooms.data ?? []).filter((r) => r.game === "minecraft").slice(0, 12);
   return (
-    <div className="-mx-4 space-y-4 bg-linear-to-b from-[#1f4d14]/70 via-[#1a3d12]/60 to-transparent px-4 py-4 lg:mx-0 lg:rounded-2xl">
+    <div className="-mx-4 space-y-4 bg-linear-to-r from-[#1f4d14]/70 via-[#1a3d12]/60 to-transparent px-4 py-4 lg:mx-0 lg:rounded-2xl">
       <section aria-labelledby="minecraft-baslik" className="space-y-3">
         <SectionHead
           id="minecraft-baslik"
