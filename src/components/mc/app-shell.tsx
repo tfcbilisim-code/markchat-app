@@ -205,9 +205,21 @@ export function AppShell({ children }: { children: ReactNode }) {
     return Math.floor(ratio * 5);
   }
 
+  function updateGlassLight(clientX: number, clientY: number) {
+    const track = navTrackRef.current;
+    const nav = track?.parentElement;
+    const rect = track?.getBoundingClientRect();
+    if (!nav || !rect || rect.width <= 0 || rect.height <= 0) return;
+    const x = Math.max(0, Math.min(100, (clientX - rect.left) / rect.width * 100));
+    const y = Math.max(0, Math.min(100, (clientY - rect.top) / rect.height * 100));
+    nav.style.setProperty("--glass-mx", `${x}%`);
+    nav.style.setProperty("--glass-my", `${y}%`);
+  }
+
   function handleNavPointerDown(event: PointerEvent<HTMLDivElement>) {
     if (document.documentElement.dataset["platform"] !== "ios") return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
+    updateGlassLight(event.clientX, event.clientY);
     setNavPressed(true);
     setNavExpanded(true);
     if (idleTimerRef.current !== null) {
@@ -245,7 +257,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       }
     }
 
-    if (!drag.moved) return;
+    if (!drag.moved) {
+      updateGlassLight(event.clientX, event.clientY);
+      return;
+    }
 
     const now = performance.now();
     const dt = Math.max(8, now - lastMoveRef.current.t);
@@ -267,6 +282,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
     rafRef.current = window.requestAnimationFrame(() => {
       rafRef.current = null;
+      updateGlassLight(event.clientX, event.clientY);
       applyPillTransform(xPct, stretchX, stretchY);
     });
   }
@@ -537,6 +553,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div
           ref={navTrackRef}
           className="relative"
+          onDragStart={(event) => event.preventDefault()}
           onPointerDown={handleNavPointerDown}
           onPointerMove={handleNavPointerMove}
           onPointerUp={(event) => finishNavDrag(event, false)}
