@@ -66,13 +66,13 @@ function SectionHead({ id, icon, title, more }: { id: string; icon: ReactNode; t
 
 /** The new-year banner: one decoration, one frame and one badge, each opening its market tab. */
 function NewYearBanner() {
-  const decoration = decorationById(24);
-  const frame = frameById(29);
-  const badge = shopBadgeById(1);
+  const decoration = decorationById(28);
+  const frame = frameById(33);
+  const badge = shopBadgeById(5);
   const tiles = [
-    { bolum: "dekorasyonlar", url: decoration?.url, label: "Yeni Yıl Profil Dekorasyonu" },
-    { bolum: "cerceveler", url: frame?.url, label: "Yeni Yıl Profil Çerçevesi" },
-    { bolum: "rozetler", url: badge?.url, label: "Yeni Yıl Rozeti" },
+    { bolum: "dekorasyonlar", url: decoration?.url, label: "Kış Profil Dekorasyonu" },
+    { bolum: "cerceveler", url: frame?.url, label: "Kış Profil Çerçevesi" },
+    { bolum: "rozetler", url: badge?.url, label: "Kış Rozeti" },
   ];
   return (
     <section aria-labelledby="yeni-yil-baslik" className="-mx-4 bg-[#5a3a2a]/40 px-3 py-2.5 lg:mx-0 lg:rounded-3xl">

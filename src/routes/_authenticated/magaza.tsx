@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { buyFrame, meQuery, updateProfile, walletQuery, type Wallet } from "@/lib/data";
 import { BadgeShop, BubbleShop, DecorationShop, JetonIcon, MarketCard } from "@/components/mc/item-shop";
 import { DECORATION_PRICE, SHOP_DECORATIONS } from "@/lib/decorations";
-import { canAfford, frameById, priceLabel, SHOP_FRAMES, WINTER_FRAMES } from "@/lib/frames";
+import { canAfford, frameById, priceLabel, SHOP_FRAMES, FEATURED_WINTER_FRAMES } from "@/lib/frames";
 import { BADGE_PRICE, BUBBLE_PRICE, CHAT_BUBBLES, SHOP_BADGES } from "@/lib/shop-items";
 import { cn } from "@/lib/utils";
 
@@ -108,7 +108,7 @@ function FrameShop() {
 
   const busy = buy.isPending || equip.isPending;
   const frames = collection ? SHOP_FRAMES.filter((f) => wallet.ownedFrames.includes(f.id)) : SHOP_FRAMES;
-  const featured = WINTER_FRAMES;
+  const featured = FEATURED_WINTER_FRAMES;
 
   const openFrame = (id: number) => {
     setCollection(false);

@@ -24,6 +24,9 @@ import d23 from "@/assets/decorations/deco-23.png.asset.json";
 import d24 from "@/assets/shop/deco-24.png.asset.json";
 import d25 from "@/assets/shop/deco-25.png.asset.json";
 import d26 from "@/assets/shop/deco-26.png.asset.json";
+import d27 from "@/assets/winter/deco-27.png";
+import d28 from "@/assets/winter/deco-28.png";
+import d29 from "@/assets/winter/deco-29.png";
 
 /** Small ornaments worn at the corner of the profile photo; the price is duplicated in the buy_decoration database function. */
 export const DECORATION_PRICE = 80;
@@ -55,12 +58,15 @@ export const DECORATIONS = [
   { id: 24, name: "2027 Noel", url: d24.url },
   { id: 25, name: "2027 Buz", url: d25.url },
   { id: 26, name: "2027 Kraliyet", url: d26.url },
+  { id: 27, name: "Kış Feneri", url: d27 },
+  { id: 28, name: "Kristal Köşe", url: d28 },
+  { id: 29, name: "Karlı Dal", url: d29 },
 ];
 
 /** Shop order: the winter collection comes first. */
-export const WINTER_DECORATION_IDS = [24, 25, 26];
+export const WINTER_DECORATION_IDS = [27, 28, 29, 24, 25, 26];
 export const SHOP_DECORATIONS = [
-  ...DECORATIONS.filter((d) => WINTER_DECORATION_IDS.includes(d.id)),
+  ...WINTER_DECORATION_IDS.map((id) => DECORATIONS.find((d) => d.id === id)!),
   ...DECORATIONS.filter((d) => !WINTER_DECORATION_IDS.includes(d.id)),
 ];
 

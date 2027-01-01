@@ -29,6 +29,9 @@ import f28 from "@/assets/frames-v3/frame-28.png.asset.json";
 import f29 from "@/assets/shop/frame-29.png.asset.json";
 import f30 from "@/assets/shop/frame-30.png.asset.json";
 import f31 from "@/assets/shop/frame-31.png.asset.json";
+import f32 from "@/assets/winter/frame-32.png";
+import f33 from "@/assets/winter/frame-33.png";
+import f34 from "@/assets/winter/frame-34.png";
 
 /**
  * scale: frame image width as a multiple of the avatar diameter, measured so the ring's inner edge
@@ -70,11 +73,16 @@ export const FRAMES: AvatarFrame[] = [
   { id: 29, name: "Noel Baba", url: f29.url, scale: 1.568, cx: 0.515, cy: 0.484, price: 300 },
   { id: 30, name: "Yılbaşı Çelengi", url: f30.url, scale: 1.634, cx: 0.51, cy: 0.513, price: 300 },
   { id: 31, name: "Kar Gecesi", url: f31.url, scale: 1.538, cx: 0.49, cy: 0.45, price: 300 },
+  { id: 32, name: "Buzlu Orman", url: f32, scale: 1.341, cx: 0.497, cy: 0.508, price: 300 },
+  { id: 33, name: "Kristal Kar Tanesi", url: f33, scale: 1.403, cx: 0.502, cy: 0.541, price: 300 },
+  { id: 34, name: "Kış Atkısı", url: f34, scale: 1.368, cx: 0.502, cy: 0.484, price: 300 },
 ];
 
 /** The winter collection, shown first in the shop. */
-export const WINTER_FRAME_IDS = [29, 30, 31];
-export const WINTER_FRAMES: AvatarFrame[] = FRAMES.filter((f) => WINTER_FRAME_IDS.includes(f.id));
+export const WINTER_FRAME_IDS = [32, 33, 34, 29, 30, 31];
+export const WINTER_FRAMES: AvatarFrame[] = WINTER_FRAME_IDS.map((id) => FRAMES.find((f) => f.id === id)!);
+/** The newest winter frames, shown large at the top of the shop. */
+export const FEATURED_WINTER_FRAMES: AvatarFrame[] = WINTER_FRAMES.slice(0, 3);
 
 /** Shop order: the free frames come first, then the winter collection. */
 export const SHOP_FRAMES: AvatarFrame[] = [
