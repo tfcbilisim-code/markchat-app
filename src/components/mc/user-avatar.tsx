@@ -73,12 +73,10 @@ export function UserAvatar({ person, className }: { person: AvatarPerson; classN
         />
       ) : null}
       {decoration ? (
-        <img
-          src={decoration.url}
-          alt=""
-          aria-hidden="true"
-          data-testid="avatar-decoration"
-          className="pointer-events-none absolute z-10 max-w-none select-none object-contain"
+        <FrameShine
+          url={decoration.url}
+          testId="avatar-decoration"
+          className="absolute z-10"
           style={frame ? { width: "62%", height: "62%", right: "-26%", top: "-34%" } : { width: "52%", height: "52%", right: "-16%", top: "-16%" }}
         />
       ) : null}
@@ -87,22 +85,40 @@ export function UserAvatar({ person, className }: { person: AvatarPerson; classN
 }
 
 /**
- * An avatar frame with its animation: a frosty light sweeps once around the ring every few seconds
- * and a few snowflakes drift past. The sweep is masked by the frame picture, so it only lights the ring.
+ * A market item picture with the winter animation: a frosty light sweeps around it every few seconds
+ * and a few snowflakes drift past. The sweep is masked by the picture itself, so it only lights the artwork.
+ * Used for frames, decorations, badges and bubble previews.
  */
-export function FrameShine({ url, className, style }: { url: string; className?: string; style?: React.CSSProperties }) {
+export function FrameShine({ url, className, style, label, testId, flakes = true }: { url: string; className?: string; style?: React.CSSProperties; label?: string; testId?: string; flakes?: boolean }) {
   const mask = `url("${url}")`;
   return (
-    <span aria-hidden="true" className={cn("frame-anim pointer-events-none select-none", className)} style={style}>
-      <img src={url} alt="" decoding="async" className="absolute inset-0 size-full max-w-none" />
+    <span
+      role={label ? "img" : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+      title={label}
+      data-testid={testId}
+      className={cn("frame-anim pointer-events-none select-none", className)}
+      style={style}
+    >
+      <img src={url} alt="" decoding="async" className="absolute inset-0 size-full max-w-none object-contain" />
       <span className="frame-shine-mask absolute inset-0" style={{ WebkitMaskImage: mask, maskImage: mask }}>
         <span className="frame-shine absolute -inset-1/4" />
       </span>
-      <span className="frame-flake" style={{ left: "22%", animationDelay: "-0.4s" }} />
-      <span className="frame-flake" style={{ left: "58%", animationDelay: "-1.7s" }} />
-      <span className="frame-flake" style={{ left: "80%", animationDelay: "-2.9s" }} />
+      {flakes ? (
+        <>
+          <span className="frame-flake" style={{ left: "22%", animationDelay: "-0.3s" }} />
+          <span className="frame-flake" style={{ left: "58%", animationDelay: "-1.2s" }} />
+          <span className="frame-flake" style={{ left: "80%", animationDelay: "-2s" }} />
+        </>
+      ) : null}
     </span>
   );
+}
+
+/** A market item picture (badge, decoration, frame or bubble art) drawn with the winter animation. */
+export function ItemArt({ url, className }: { url: string; className?: string }) {
+  return <FrameShine url={url} className={cn("relative", className)} />;
 }
 
 export function MediaImage({ path, alt, className }: { path: string; alt: string; className?: string }) {

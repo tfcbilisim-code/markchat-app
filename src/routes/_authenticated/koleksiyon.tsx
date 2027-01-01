@@ -8,6 +8,7 @@ import { meQuery, walletQuery } from "@/lib/data";
 import { FRAMES } from "@/lib/frames";
 import { pageHead } from "@/lib/head";
 import { DECORATIONS } from "@/lib/decorations";
+import { ItemArt } from "@/components/mc/user-avatar";
 
 export const Route = createFileRoute("/_authenticated/koleksiyon")({
   loader: async ({ context }) => {
@@ -43,7 +44,7 @@ function Collection() {
           <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5">
             {frames.map((f) => (
               <li key={f.id} className="panel flex flex-col items-center gap-2 p-3 text-center">
-                <img src={f.url} alt="" loading="lazy" className="size-20 object-contain" />
+                <ItemArt url={f.url} className="size-20" />
                 <span className="text-xs font-semibold">{f.name}</span>
                 {me.avatar_frame === f.id ? <span className="text-[11px] font-bold text-primary">Takılı</span> : null}
               </li>
@@ -57,7 +58,7 @@ function Collection() {
           <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5">
             {decorations.map((d) => (
               <li key={d.id} className="panel flex flex-col items-center gap-2 p-3 text-center">
-                <img src={d.url} alt="" loading="lazy" className="size-20 object-contain" />
+                <ItemArt url={d.url} className="size-20" />
                 <span className="text-xs font-semibold">{d.name}</span>
                 {me.profile_decoration === d.id ? <span className="text-[11px] font-bold text-primary">Takılı</span> : null}
               </li>

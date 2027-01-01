@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { BubbleBox } from "./chat-bubble";
 import { SidebarIcon } from "./sidebar-icon";
 import { useMe } from "./use-me";
+import { ItemArt } from "./user-avatar";
 
 type Item = { id: number; name: string; url: string };
 
@@ -112,7 +113,7 @@ function ItemShop({ label, title, removeLabel, note, items, price, owned, equipp
       {selected ? (
         <div className="flex flex-wrap items-center gap-4 border-b border-border pb-5">
           <span className="flex h-28 min-w-28 shrink-0 items-center justify-center rounded-xl border border-border bg-card px-3">
-            {preview ? preview(selected) : <img src={selected.url} alt={selected.name} className="size-24 object-contain" />}
+            {preview ? preview(selected) : <ItemArt url={selected.url} className="size-24" />}
           </span>
           <div className="min-w-0">
             <h3 className="font-bold">{selected.name}</h3>
@@ -128,7 +129,7 @@ function ItemShop({ label, title, removeLabel, note, items, price, owned, equipp
       <div className="grid grid-cols-3 items-stretch gap-2.5 sm:grid-cols-4">
         {items.map((p) => (
           <MarketCard key={p.id} name={p.name} picked={picked === p.id} disabled={busy} price={price} state={equipped === p.id ? "worn" : owned.includes(p.id) ? "owned" : "shop"} onPick={() => setPicked(p.id)}>
-            <img src={p.url} alt="" loading="lazy" decoding="async" className="size-[80%] object-contain" />
+            <ItemArt url={p.url} className="size-[80%]" />
           </MarketCard>
         ))}
       </div>

@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { useMe } from "@/components/mc/use-me";
-import { UserAvatar } from "@/components/mc/user-avatar";
+import { ItemArt, UserAvatar } from "@/components/mc/user-avatar";
 import { Button } from "@/components/ui/button";
 import { buyFrame, meQuery, updateProfile, walletQuery, type Wallet } from "@/lib/data";
 import { BadgeShop, BubbleShop, DecorationShop, JetonIcon, MarketCard } from "@/components/mc/item-shop";
@@ -224,7 +224,7 @@ function FrameShop() {
                     state={me.profile_badge === item.id ? "worn" : (wallet.ownedBadges ?? []).includes(item.id) ? "owned" : "shop"}
                     onPick={() => openSection("rozetler")}
                   >
-                    <img src={item.url} alt="" loading="lazy" decoding="async" className="size-[78%] object-contain" />
+                    <ItemArt url={item.url} className="size-[78%]" />
                   </MarketCard>
                 </div>
               ))}
@@ -241,7 +241,7 @@ function FrameShop() {
                     state={me.chat_bubble === item.id ? "worn" : (wallet.ownedBubbles ?? []).includes(item.id) ? "owned" : "shop"}
                     onPick={() => openSection("balonlar")}
                   >
-                    <img src={item.url} alt="" loading="lazy" decoding="async" className="size-[78%] object-contain" />
+                    <ItemArt url={item.url} className="size-[78%]" />
                   </MarketCard>
                 </div>
               ))}
@@ -258,7 +258,7 @@ function FrameShop() {
                     state={me.profile_decoration === item.id ? "worn" : (wallet.ownedDecorations ?? []).includes(item.id) ? "owned" : "shop"}
                     onPick={() => openSection("dekorasyonlar")}
                   >
-                    <img src={item.url} alt="" loading="lazy" decoding="async" className="size-[78%] object-contain" />
+                    <ItemArt url={item.url} className="size-[78%]" />
                   </MarketCard>
                 </div>
               ))}

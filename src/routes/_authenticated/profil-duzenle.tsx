@@ -7,7 +7,7 @@ import { z } from "zod";
 
 import { CropPick } from "@/components/mc/image-cropper";
 import { useMe } from "@/components/mc/use-me";
-import { MediaImage, useMediaUrl, UserAvatar } from "@/components/mc/user-avatar";
+import { ItemArt, MediaImage, useMediaUrl, UserAvatar } from "@/components/mc/user-avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -68,7 +68,7 @@ function ItemGrid({ items, worn, loading, empty, onPick, render }: { items: Item
             <button type="button" aria-label={item.name} aria-pressed={on} data-testid="owned-item" onClick={() => onPick(on ? null : item.id)}
               className={cn("block w-full rounded-xl border-2 p-1.5", on ? "border-primary bg-primary/10" : "border-transparent")}>
               <span className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-lg bg-card">
-                {render ? render(item) : <img src={item.url} alt="" loading="lazy" className="size-4/5 object-contain" />}
+                {render ? render(item) : <ItemArt url={item.url} className="size-4/5" />}
               </span>
               <span className={cn("mt-1 block truncate text-xs", on ? "font-bold text-primary" : "text-muted-foreground")}>{item.name}</span>
             </button>

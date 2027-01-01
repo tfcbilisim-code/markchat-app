@@ -7,6 +7,8 @@ import { badgesQuery, wornBadgesQuery } from "@/lib/data";
 import { shopBadgeById } from "@/lib/shop-items";
 import { cn } from "@/lib/utils";
 
+import { FrameShine } from "./user-avatar";
+
 /** Verified tick, MarkChat admin mark and the market badge the player wears, shown next to their name. */
 export function UserBadges({ userId, full, className }: { userId: string; full?: boolean; className?: string }) {
   const { data } = useQuery(badgesQuery);
@@ -20,7 +22,7 @@ export function UserBadges({ userId, full, className }: { userId: string; full?:
         <img src={tick.url} alt="Onaylı hesap" className="size-[0.9em] shrink-0 object-contain" />
       ) : null}
       {shopBadge ? (
-        <img src={shopBadge.url} alt={`Rozet: ${shopBadge.name}`} title={shopBadge.name} data-testid="worn-badge" className="size-[1.25em] shrink-0 object-contain" />
+        <FrameShine url={shopBadge.url} label={`Rozet: ${shopBadge.name}`} testId="worn-badge" flakes={false} className="relative size-[1.25em] shrink-0" />
       ) : null}
       {badges?.includes("admin") ? (
         <span title="MarkChat Admin" className="inline-flex items-center gap-1 rounded-full bg-primary/15 py-0.5 pl-0.5 pr-1.5 text-xs font-bold text-primary">

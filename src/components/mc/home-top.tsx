@@ -71,7 +71,7 @@ function NewYearBanner() {
   const badge = shopBadgeById(5);
   const tiles = [
     { bolum: "dekorasyonlar", url: decoration?.url, label: "Kış Profil Dekorasyonu" },
-    { bolum: "cerceveler", url: frame?.url, label: "Kış Profil Çerçevesi", frame: true },
+    { bolum: "cerceveler", url: frame?.url, label: "Kış Profil Çerçevesi" },
     { bolum: "rozetler", url: badge?.url, label: "Kış Rozeti" },
   ];
   return (
@@ -83,7 +83,7 @@ function NewYearBanner() {
         <div className="mt-3 grid grid-cols-3 gap-2">
           {tiles.map((tile) => (
             <Link key={tile.bolum} to="/magaza" search={{ bolum: tile.bolum }} className="flex min-w-0 flex-col items-center gap-2 rounded-2xl border-2 border-white/30 bg-black/30 px-1.5 py-3 text-center text-sm font-bold leading-tight text-white backdrop-blur-[2px] [text-shadow:0_1px_3px_rgb(0_0_0/0.8)] hover:border-primary">
-              {tile.url && tile.frame ? <FrameShine url={tile.url} className="relative size-16" /> : tile.url ? <img src={tile.url} alt="" className="size-16 object-contain" /> : <span className="size-16" />}
+              {tile.url ? <FrameShine url={tile.url} className="relative size-16" /> : <span className="size-16" />}
               {tile.label}
             </Link>
           ))}
