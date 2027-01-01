@@ -30,7 +30,6 @@ import { Route as AuthenticatedKoleksiyonRouteImport } from './routes/_authentic
 import { Route as AuthenticatedKuponlarRouteImport } from './routes/_authenticated/kuponlar'
 import { Route as AuthenticatedMagazaRouteImport } from './routes/_authenticated/magaza'
 import { Route as AuthenticatedMinecraftRouteImport } from './routes/_authenticated/minecraft'
-import { Route as AuthenticatedNftRouteImport } from './routes/_authenticated/nft'
 import { Route as AuthenticatedOyunOdalariRouteImport } from './routes/_authenticated/oyun-odalari'
 import { Route as AuthenticatedOyunlarRouteImport } from './routes/_authenticated/oyunlar'
 import { Route as AuthenticatedOyunlarimRouteImport } from './routes/_authenticated/oyunlarim'
@@ -157,11 +156,6 @@ const AuthenticatedMinecraftRoute = AuthenticatedMinecraftRouteImport.update({
   path: '/minecraft',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedNftRoute = AuthenticatedNftRouteImport.update({
-  id: '/nft',
-  path: '/nft',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedOyunOdalariRoute =
   AuthenticatedOyunOdalariRouteImport.update({
     id: '/oyun-odalari',
@@ -277,7 +271,6 @@ export interface FileRoutesByFullPath {
   '/kuponlar': typeof AuthenticatedKuponlarRoute
   '/magaza': typeof AuthenticatedMagazaRoute
   '/minecraft': typeof AuthenticatedMinecraftRoute
-  '/nft': typeof AuthenticatedNftRoute
   '/oyun-odalari': typeof AuthenticatedOyunOdalariRoute
   '/oyunlar': typeof AuthenticatedOyunlarRoute
   '/oyunlarim': typeof AuthenticatedOyunlarimRoute
@@ -317,7 +310,6 @@ export interface FileRoutesByTo {
   '/kuponlar': typeof AuthenticatedKuponlarRoute
   '/magaza': typeof AuthenticatedMagazaRoute
   '/minecraft': typeof AuthenticatedMinecraftRoute
-  '/nft': typeof AuthenticatedNftRoute
   '/oyun-odalari': typeof AuthenticatedOyunOdalariRoute
   '/oyunlar': typeof AuthenticatedOyunlarRoute
   '/oyunlarim': typeof AuthenticatedOyunlarimRoute
@@ -359,7 +351,6 @@ export interface FileRoutesById {
   '/_authenticated/kuponlar': typeof AuthenticatedKuponlarRoute
   '/_authenticated/magaza': typeof AuthenticatedMagazaRoute
   '/_authenticated/minecraft': typeof AuthenticatedMinecraftRoute
-  '/_authenticated/nft': typeof AuthenticatedNftRoute
   '/_authenticated/oyun-odalari': typeof AuthenticatedOyunOdalariRoute
   '/_authenticated/oyunlar': typeof AuthenticatedOyunlarRoute
   '/_authenticated/oyunlarim': typeof AuthenticatedOyunlarimRoute
@@ -401,7 +392,6 @@ export interface FileRouteTypes {
     | '/kuponlar'
     | '/magaza'
     | '/minecraft'
-    | '/nft'
     | '/oyun-odalari'
     | '/oyunlar'
     | '/oyunlarim'
@@ -441,7 +431,6 @@ export interface FileRouteTypes {
     | '/kuponlar'
     | '/magaza'
     | '/minecraft'
-    | '/nft'
     | '/oyun-odalari'
     | '/oyunlar'
     | '/oyunlarim'
@@ -482,7 +471,6 @@ export interface FileRouteTypes {
     | '/_authenticated/kuponlar'
     | '/_authenticated/magaza'
     | '/_authenticated/minecraft'
-    | '/_authenticated/nft'
     | '/_authenticated/oyun-odalari'
     | '/_authenticated/oyunlar'
     | '/_authenticated/oyunlarim'
@@ -658,13 +646,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMinecraftRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/nft': {
-      id: '/_authenticated/nft'
-      path: '/nft'
-      fullPath: '/nft'
-      preLoaderRoute: typeof AuthenticatedNftRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/oyun-odalari': {
       id: '/_authenticated/oyun-odalari'
       path: '/oyun-odalari'
@@ -805,7 +786,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedKuponlarRoute: typeof AuthenticatedKuponlarRoute
   AuthenticatedMagazaRoute: typeof AuthenticatedMagazaRoute
   AuthenticatedMinecraftRoute: typeof AuthenticatedMinecraftRoute
-  AuthenticatedNftRoute: typeof AuthenticatedNftRoute
   AuthenticatedOyunOdalariRoute: typeof AuthenticatedOyunOdalariRoute
   AuthenticatedOyunlarRoute: typeof AuthenticatedOyunlarRoute
   AuthenticatedOyunlarimRoute: typeof AuthenticatedOyunlarimRoute
@@ -843,7 +823,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedKuponlarRoute: AuthenticatedKuponlarRoute,
   AuthenticatedMagazaRoute: AuthenticatedMagazaRoute,
   AuthenticatedMinecraftRoute: AuthenticatedMinecraftRoute,
-  AuthenticatedNftRoute: AuthenticatedNftRoute,
   AuthenticatedOyunOdalariRoute: AuthenticatedOyunOdalariRoute,
   AuthenticatedOyunlarRoute: AuthenticatedOyunlarRoute,
   AuthenticatedOyunlarimRoute: AuthenticatedOyunlarimRoute,

@@ -172,41 +172,6 @@ export async function buyItem(kind: "bubble" | "badge", item: number): Promise<n
   return data;
 }
 
-export type DailyJetonStatus = {
-  lastClaimAt: string | null;
-  nextClaimAt: string;
-  reward: number;
-};
-
-export const dailyJetonQuery = (meId: string) =>
-  queryOptions({
-    queryKey: ["daily-jeton", meId],
-    queryFn: async (): Promise<DailyJetonStatus> => {
-      if (!meId) return { lastClaimAt: null, nextClaimAt: new Date().toISOString(), reward: 0 };
-      const { data, error } = await supabase.rpc("daily_jeton_status");
-      fail(error);
-      const row = data?.[0];
-      if (!row) throw new Error("Günlük ödül bilgisi alınamadı");
-      return { lastClaimAt: row.last_claim_at || null, nextClaimAt: row.next_claim_at, reward: row.reward };
-    },
-  });
-
-export type DailyJetonClaim = {
-  claimed: boolean;
-  balance: number;
-  nextClaimAt: string;
-  reward: number;
-};
-
-/** Claims the server-controlled reward; the database rejects claims made before 24 hours have passed. */
-export async function claimDailyJetons(): Promise<DailyJetonClaim> {
-  const { data, error } = await supabase.rpc("claim_daily_jetons");
-  fail(error);
-  const row = data?.[0];
-  if (!row) throw new Error("Günlük ödül sonucu alınamadı; bakiyeni yenileyip kontrol et.");
-  return { claimed: row.claimed, balance: row.balance, nextClaimAt: row.next_claim_at, reward: row.reward };
-}
-
 /* ---------- Media ---------- */
 
 export async function uploadImage(userId: string, file: File): Promise<string> {
@@ -1333,82 +1298,11 @@ export async function saveDisplaySettings(meId: string, settings: DisplaySetting
   fail(error);
 }
 
-/* ---------- NFTs ---------- */
-
-export type NftView = {
-  id: string;
-  name: string;
-  description: string;
-  imagePath: string;
-  price: number | null;
-  createdAt: string;
-  owner: Author;
-  creator: Author | null;
-};
-
-const NFT_SELECT = `id, name, description, image_path, price, created_at, owner:profiles!nfts_owner_id_fkey(${AUTHOR}), creator:profiles!nfts_creator_id_fkey(${AUTHOR})` as const;
-
-type NftRow = { id: string; name: string; description: string; image_path: string; price: number | null; created_at: string; owner: Author; creator: Author | null };
-const toNft = (r: NftRow): NftView => ({ id: r.id, name: r.name, description: r.description, imagePath: r.image_path, price: r.price, createdAt: r.created_at, owner: r.owner, creator: r.creator });
-
-/** NFTs that are on sale right now, newest first. */
-export const nftMarketQuery = queryOptions({
-  queryKey: ["nfts", "market"],
-  queryFn: async (): Promise<NftView[]> => {
-    const { data, error } = await supabase.from("nfts").select(NFT_SELECT).not("price", "is", null).order("created_at", { ascending: false }).limit(120);
-    fail(error);
-    return (data ?? []).map(toNft);
-  },
-});
-
-export const myNftsQuery = (meId: string) =>
-  queryOptions({
-    queryKey: ["nfts", "mine", meId],
-    queryFn: async (): Promise<NftView[]> => {
-      if (!meId) return [];
-      const { data, error } = await supabase.from("nfts").select(NFT_SELECT).eq("owner_id", meId).order("created_at", { ascending: false }).limit(200);
-      fail(error);
-      return (data ?? []).map(toNft);
-    },
-  });
-
-/** Creates an NFT from an image; the database charges the creation fee and rejects it without enough jetons. */
-export async function createNft(meId: string, input: { name: string; description: string; file: File }): Promise<void> {
-  const path = await uploadImage(meId, input.file);
-  const { error } = await supabase.rpc("create_nft", { _name: input.name, _description: input.description, _image_path: path });
-  if (error) {
-    await supabase.storage.from("media").remove([path]);
-    fail(error);
-  }
-}
-
-/** Puts my NFT on sale for the given jeton price, or takes it off sale with null. */
-export async function setNftPrice(id: string, price: number | null): Promise<void> {
-  // The generated type marks the price as required; the database accepts null to delist.
-  const { error } = await supabase.rpc("set_nft_price", { _nft: id, _price: price as number });
-  fail(error);
-}
-
-/** Buys an NFT with jetons; the database checks the balance, pays the seller and moves ownership. Returns my new balance. */
-export async function buyNft(id: string): Promise<number> {
-  const { data, error } = await supabase.rpc("buy_nft", { _nft: id });
-  fail(error);
-  if (typeof data !== "number") throw new Error("Satın alma sonucu alınamadı; bakiyeni yenileyip kontrol et.");
-  return data;
-}
-
-/** Deletes my NFT; its image is removed too when I uploaded it myself. */
-export async function deleteNft(meId: string, nft: Pick<NftView, "id" | "imagePath">): Promise<void> {
-  const { error } = await supabase.from("nfts").delete().eq("id", nft.id);
-  fail(error);
-  if (nft.imagePath.startsWith(`${meId}/`)) await supabase.storage.from("media").remove([nft.imagePath]);
-}
-
 /* ---------- Notifications ---------- */
 
 export type NotificationItem = {
   id: string;
-  kind: "follow" | "like" | "comment" | "gift" | "sale" | "post";
+  kind: "follow" | "like" | "comment" | "gift" | "post";
   person: Author;
   createdAt: string;
   postId?: string;
@@ -1416,21 +1310,20 @@ export type NotificationItem = {
   amount?: number;
 };
 
-/** What other players did towards me: follows, likes and comments on my posts, jeton gifts and NFT sales. */
+/** What other players did towards me: follows, likes and comments on my posts and jeton gifts. */
 export const notificationsQuery = (meId: string) =>
   queryOptions({
     queryKey: ["notifications", meId],
     queryFn: async (): Promise<NotificationItem[]> => {
       if (!meId) return [];
-      const [follows, likes, comments, gifts, sales, alerts] = await Promise.all([
+      const [follows, likes, comments, gifts, alerts] = await Promise.all([
         supabase.from("follows").select(`created_at, person:profiles!follows_follower_id_fkey(${AUTHOR})`).eq("following_id", meId).order("created_at", { ascending: false }).limit(40),
         supabase.from("post_likes").select(`created_at, post_id, person:profiles!post_likes_user_id_fkey(${AUTHOR}), post:posts!inner(author_id)`).eq("post.author_id", meId).neq("user_id", meId).order("created_at", { ascending: false }).limit(40),
         supabase.from("comments").select(`id, created_at, post_id, content, person:profiles!comments_author_id_fkey(${AUTHOR}), post:posts!inner(author_id)`).eq("post.author_id", meId).neq("author_id", meId).order("created_at", { ascending: false }).limit(40),
         supabase.from("jeton_gifts").select(`id, created_at, amount, person:profiles!jeton_gifts_sender_id_fkey(${AUTHOR})`).eq("recipient_id", meId).order("created_at", { ascending: false }).limit(40),
-        supabase.from("nft_sales").select(`id, created_at, price, nft_name, person:profiles!nft_sales_buyer_id_fkey(${AUTHOR})`).eq("seller_id", meId).order("created_at", { ascending: false }).limit(40),
         supabase.from("profile_alerts").select("target_id, created_at").eq("user_id", meId),
       ]);
-      fail(follows.error ?? likes.error ?? comments.error ?? gifts.error ?? sales.error ?? alerts.error);
+      fail(follows.error ?? likes.error ?? comments.error ?? gifts.error ?? alerts.error);
       const watched = alerts.data ?? [];
       const posts = watched.length
         ? await supabase.from("posts").select(`id, created_at, author_id, person:profiles!posts_author_id_fkey(${AUTHOR})`).in("author_id", watched.map((a) => a.target_id)).order("created_at", { ascending: false }).limit(40)
@@ -1442,7 +1335,6 @@ export const notificationsQuery = (meId: string) =>
         ...(comments.data ?? []).map((r) => ({ id: `comment-${r.id}`, kind: "comment" as const, person: r.person, createdAt: r.created_at, postId: r.post_id, text: r.content })),
         ...(gifts.data ?? []).map((r) => ({ id: `gift-${r.id}`, kind: "gift" as const, person: r.person, createdAt: r.created_at, amount: r.amount })),
         ...alertedPosts(posts.data ?? [], watched).map((r) => ({ id: `post-${r.id}`, kind: "post" as const, person: r.person, createdAt: r.created_at, postId: r.id })),
-        ...(sales.data ?? []).map((r) => ({ id: `sale-${r.id}`, kind: "sale" as const, person: r.person, createdAt: r.created_at, amount: r.price, text: r.nft_name })),
       ];
       return items.sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 80);
     },

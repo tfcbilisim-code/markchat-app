@@ -62,7 +62,7 @@ use the editor.
 - Profile editing is its own route (`/profil-duzenle`); `/ayarlar` holds only display, notifications, account, support and deletion. In-game names and IDs live in `game_accounts`, edited on `/oyunlarim`. Why: settings stay about the app, not the profile.
 - The brand mark and logo are CDN images in `src/assets/brand/` (LogoMark, sign-in screen; the admin badge is an orange person icon); the favicon is `public/favicon.png` cut from the same logo. Why: one official logo everywhere.
 
-- NFTs are rows in `nfts`, changed only through `create_nft` (fee recorded in `nft_mints`), `set_nft_price` and `buy_nft` (sale recorded in `nft_sales`); `jeton_balance` counts mints and sales, and `src/lib/nfts.ts` mirrors the rules and the fee for the UI. Why: ownership and jetons cannot be forged in the browser.
+- The NFT market and the daily jeton reward were removed from the app (Jan 2027). Their tables and functions (`nfts`, `nft_sales`, `nft_mints`, `daily_jeton_claims`) stay in the database so past jetons keep counting in `jeton_balance`; do not bring the UI back unless asked.
 - Notifications are derived on read (`notificationsQuery`); only `notifications_seen_at` and `profile_alerts` (whose posts to notify) are stored. Why: no second copy of activity.
 - A single post opens at `/gonderi/$postId` in a bare AppShell branch using `PostCard expanded`. Why: one post component.
 - Bot accounts are rows in `bot_accounts` (no client access); `profile_xp` and `leaderboard` exclude them, and the `profiles_follow_official` trigger makes each new profile follow the official account. Why: bots must not earn anyone XP/jetons.

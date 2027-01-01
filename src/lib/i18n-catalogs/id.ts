@@ -1002,7 +1002,7 @@ const catalog: Readonly<Record<string, string>> = {
   "Takip ettiklerinin gönderileri": "Postingan dari orang yang kamu ikuti",
   "Takipçi": "Pengikut",
   "Takipçiler": "Pengikut",
-  "Takipler, beğeniler, yorumlar, jeton hediyeleri ve NFT satışların.": "Pengikut baru, suka, komentar, hadiah jeton, dan penjualan NFT kamu.",
+  "Takipler, beğeniler, yorumlar ve jeton hediyelerin.": "Pengikut baru, suka, komentar, hadiah jeton, dan penjualan NFT kamu.",
   "Taktığın balonu birebir mesajlarda, gruplarda ve topluluk sohbetlerinde herkes görür.": "Semua orang bisa melihat gelembung chat yang kamu pakai di pesan pribadi, grup, dan chat komunitas.",
   "Taktığın rozet profilinde adının yanında görünür.": "Lencana yang kamu pakai muncul di samping namamu di profil.",
   "tarihinde katıldı": "bergabung pada",

@@ -894,7 +894,7 @@ const catalog: Readonly<Record<string, string>> = {
   "Takip ettiklerinin gönderileri": "Posts from people you follow",
   "Takipçi": "Follower",
   "Takipçiler": "Followers",
-  "Takipler, beğeniler, yorumlar, jeton hediyeleri ve NFT satışların.": "Follows, likes, comments, jeton gifts and your NFT sales.",
+  "Takipler, beğeniler, yorumlar ve jeton hediyelerin.": "Follows, likes, comments and jeton gifts.",
   "Taktığın balonu birebir mesajlarda, gruplarda ve topluluk sohbetlerinde herkes görür.": "Everyone can see your equipped chat bubble in direct messages, groups and community chats.",
   "Taktığın rozet profilinde adının yanında görünür.": "Your equipped badge appears next to your name on your profile.",
   "tarihinde katıldı": "joined on",

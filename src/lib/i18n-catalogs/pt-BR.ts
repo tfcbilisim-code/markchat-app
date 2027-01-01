@@ -1007,7 +1007,7 @@ const catalog: Readonly<Record<string, string>> = {
   "Takip ettiklerinin gönderileri": "Publicações de quem você segue",
   "Takipçi": "Seguidor",
   "Takipçiler": "Seguidores",
-  "Takipler, beğeniler, yorumlar, jeton hediyeleri ve NFT satışların.": "Novos seguidores, curtidas, comentários, presentes em fichas e suas vendas de NFT.",
+  "Takipler, beğeniler, yorumlar ve jeton hediyelerin.": "Novos seguidores, curtidas, comentários, presentes em fichas e suas vendas de NFT.",
   "Taktığın balonu birebir mesajlarda, gruplarda ve topluluk sohbetlerinde herkes görür.": "Todos veem o balão que você equipou nas mensagens privadas, nos grupos e nos chats das comunidades.",
   "Taktığın rozet profilinde adının yanında görünür.": "O emblema que você equipou aparece ao lado do seu nome no perfil.",
   "tarihinde katıldı": "entrou em",

@@ -14,7 +14,6 @@ const ITEMS = [
   { to: "/oyun-odalari", label: "Canlı Odalar", icon: "menu-room" },
   { to: "/istatistikler", label: "İstatistiklerim", icon: "menu-stats" },
   { to: "/turnuvalar", label: "Turnuvalar", icon: "menu-tournament" },
-  { to: "/nft", label: "NFT Pazarı", icon: "menu-nft" },
   { to: "/etkinlikler", label: "Etkinlikler", icon: "menu-trophy" },
   { to: "/skor", label: "Skor Tahtası", icon: "menu-scoreboard" },
   { to: "/oyunlarim", label: "Oyunlarım", icon: "menu-gamepad" },
@@ -92,9 +91,8 @@ export function SidebarMenu({ alerts = 0, main = false, onOpen, onSignOut }: { a
         </Button>
         {help ? (
           <ul className="space-y-2 px-1 pb-3 text-sm text-muted-foreground">
-            <li><strong className="text-foreground">Jeton:</strong> gönderi, yorum, beğeni, takipçi, günlük ödül, davet ve kuponla kazanılır.</li>
+            <li><strong className="text-foreground">Jeton:</strong> gönderi, yorum, beğeni, takipçi, davet ve kuponla kazanılır.</li>
             <li><strong className="text-foreground">Market:</strong> üstteki jeton düğmesinden çerçeve, rozet, sohbet balonu ve profil dekorasyonu alabilirsin.</li>
-            <li><strong className="text-foreground">NFT:</strong> 1000 jetona kendi NFT'ni oluşturur, istediğin fiyata satışa koyarsın.</li>
             <li><strong className="text-foreground">Seviye:</strong> XP kazandıkça yükselir; profilinde ve skor tahtasında görünür.</li>
           </ul>
         ) : null}

@@ -15,7 +15,7 @@ import { ChatListSkeleton } from "@/components/mc/skeletons";
 import { isGuestMode } from "@/lib/guest-access";
 
 export const Route = createFileRoute("/_authenticated/bildirimler")({
-  head: () => pageHead("Bildirimler", "Takipler, beğeniler, yorumlar, jeton hediyeleri ve NFT satışların."),
+  head: () => pageHead("Bildirimler", "Takipler, beğeniler, yorumlar ve jeton hediyelerin."),
   component: NotificationsPage,
   errorComponent: RouteError,
   notFoundComponent: RouteNotFound,
@@ -33,8 +33,6 @@ function describe(item: NotificationItem): string {
       return "yeni bir gönderi paylaştı";
     case "gift":
       return `sana ${item.amount ?? 0} jeton hediye etti`;
-    case "sale":
-      return `"${item.text ?? "NFT"}" adlı NFT'ni ${item.amount ?? 0} jetona satın aldı`;
   }
 }
 
@@ -88,8 +86,6 @@ function NotificationsPage() {
               <li key={item.id}>
                 {item.postId ? (
                   <Link to="/gonderi/$postId" params={{ postId: item.postId }} className={row}>{body}</Link>
-                ) : item.kind === "sale" ? (
-                  <Link to="/nft" search={{ tab: "pazar" }} className={row}>{body}</Link>
                 ) : (
                   <Link to="/u/$username" params={{ username: item.person.username }} className={row}>{body}</Link>
                 )}
