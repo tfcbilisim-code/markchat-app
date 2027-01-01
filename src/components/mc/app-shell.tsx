@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { ArrowLeft, Bell, Gamepad2, Home, Menu, MessageCircle, Plus, Radio, Search, Settings, Share2, Store, Users } from "lucide-react";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -110,10 +110,14 @@ export function AppShell({ children }: { children: ReactNode }) {
     width: 20,
     moving: false,
   });
+  const [dragging, setDragging] = useState(false);
   const prevNavIndexRef = useRef(activeNavIndex);
+  const navTrackRef = useRef<HTMLDivElement>(null);
+  const suppressClickRef = useRef(false);
+  const dragRef = useRef({ active: false, pointerId: -1, startX: 0, moved: false, targetIndex: -1 });
 
   useEffect(() => {
-    if (activeNavIndex < 0) return;
+    if (dragging || activeNavIndex < 0) return;
     const prev = prevNavIndexRef.current;
     prevNavIndexRef.current = activeNavIndex;
 
@@ -132,7 +136,95 @@ export function AppShell({ children }: { children: ReactNode }) {
       setLiquidPill({ left: activeNavIndex * 20, width: 20, moving: false });
     }, 170);
     return () => window.clearTimeout(timer);
-  }, [activeNavIndex]);
+  }, [activeNavIndex, dragging]);
+
+  function openNavIndex(index: number) {
+    if (index === 0) {
+      void navigate({ to: "/akis", search: { tab: "all", game: "" } });
+    } else if (index === 1) {
+      void navigate({ to: "/oyunlar", search: { oyun: "tumu", sekme: "odalar" } });
+    } else if (index === 2) {
+      setCreating(true);
+    } else if (index === 3) {
+      void navigate({ to: "/topluluk" });
+    } else if (index === 4) {
+      void navigate({ to: "/mesajlar" });
+    }
+  }
+
+  function navIndexFromClientX(clientX: number) {
+    const rect = navTrackRef.current?.getBoundingClientRect();
+    if (!rect || rect.width <= 0) return -1;
+    const ratio = Math.max(0, Math.min(0.9999, (clientX - rect.left) / rect.width));
+    return Math.floor(ratio * 5);
+  }
+
+  function handleNavPointerDown(event: PointerEvent<HTMLDivElement>) {
+    if (document.documentElement.dataset.platform !== "ios") return;
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    dragRef.current = {
+      active: true,
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      moved: false,
+      targetIndex: navIndexFromClientX(event.clientX),
+    };
+  }
+
+  function handleNavPointerMove(event: PointerEvent<HTMLDivElement>) {
+    const drag = dragRef.current;
+    if (!drag.active || drag.pointerId !== event.pointerId) return;
+    const rect = navTrackRef.current?.getBoundingClientRect();
+    if (!rect || rect.width <= 0) return;
+
+    if (!drag.moved && Math.abs(event.clientX - drag.startX) > 6) {
+      drag.moved = true;
+      setDragging(true);
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      } catch {
+        // Ignore browsers that reject pointer capture for synthetic events.
+      }
+    }
+
+    if (!drag.moved) return;
+    const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+    const leftPct = Math.max(0, Math.min(80, ratio * 100 - 10));
+    const nextIndex = Math.max(0, Math.min(4, Math.floor(Math.min(ratio, 0.9999) * 5)));
+    if (nextIndex !== drag.targetIndex) {
+      drag.targetIndex = nextIndex;
+      hapticTap();
+    }
+    setLiquidPill({ left: leftPct, width: 20, moving: true });
+  }
+
+  function finishNavDrag(event: PointerEvent<HTMLDivElement>, cancelled: boolean) {
+    const drag = dragRef.current;
+    if (!drag.active || drag.pointerId !== event.pointerId) return;
+    const { moved, targetIndex } = drag;
+    dragRef.current = { active: false, pointerId: -1, startX: 0, moved: false, targetIndex: -1 };
+    setDragging(false);
+
+    if (!moved) return;
+    suppressClickRef.current = true;
+    window.setTimeout(() => {
+      suppressClickRef.current = false;
+    }, 150);
+
+    if (!cancelled && targetIndex >= 0) {
+      prevNavIndexRef.current = targetIndex;
+      setLiquidPill({ left: targetIndex * 20, width: 20, moving: false });
+      openNavIndex(targetIndex);
+    } else if (activeNavIndex >= 0) {
+      setLiquidPill({ left: activeNavIndex * 20, width: 20, moving: false });
+    }
+  }
+
+  function handleNavClickCapture(event: MouseEvent<HTMLElement>) {
+    if (!suppressClickRef.current) return;
+    event.preventDefault();
+    event.stopPropagation();
+  }
 
   useReferralClaim(!me.is_guest);
   useMessageAlerts(me.id);
@@ -348,30 +440,43 @@ export function AppShell({ children }: { children: ReactNode }) {
       <nav
         aria-label="Alt menü"
         data-bottom-nav
+        data-dragging={dragging}
+        onClickCapture={handleNavClickCapture}
         onClick={hapticTap}
         className="fixed inset-x-0 bottom-0 z-40 bg-background pb-[env(safe-area-inset-bottom)] shadow-nav lg:hidden"
       >
-        <div className="relative grid grid-cols-5 items-center">
+        <div
+          ref={navTrackRef}
+          className="relative"
+          onPointerDown={handleNavPointerDown}
+          onPointerMove={handleNavPointerMove}
+          onPointerUp={(event) => finishNavDrag(event, false)}
+          onPointerCancel={(event) => finishNavDrag(event, true)}
+        >
           <span
             aria-hidden="true"
             data-liquid-pill
-            data-visible={activeNavIndex >= 0}
+            data-visible={activeNavIndex >= 0 || dragging}
             data-moving={liquidPill.moving}
+            data-dragging={dragging}
+            className="pointer-events-none absolute inset-y-0 left-0 z-0 hidden"
             style={{
               left: `${liquidPill.left}%`,
               width: `${liquidPill.width}%`,
             }}
           />
-          <Link to="/akis" search={{ tab: "all", game: "" }} className={TAB} activeProps={TAB_ACTIVE}><Home className="size-6" aria-hidden="true" /><span className={TAB_LABEL}>Akış</span></Link>
-          <Link to="/oyunlar" search={{ oyun: "tumu", sekme: "odalar" }} className={TAB} activeProps={TAB_ACTIVE}><Gamepad2 className="size-6" aria-hidden="true" /><span className={TAB_LABEL}>Oyunlar</span></Link>
-          <button type="button" aria-label="Oluştur" className={TAB} onClick={() => setCreating(true)}>
-            <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground"><Plus className="size-6" strokeWidth={3} aria-hidden="true" /></span>
-            <span className={TAB_LABEL} aria-hidden="true">Oluştur</span>
-          </button>
-          <Link to="/topluluk" className={TAB} activeProps={TAB_ACTIVE}><Radio className="size-6" aria-hidden="true" /><span className={TAB_LABEL}>Topluluk</span></Link>
-          <Link to="/mesajlar" className={TAB} activeProps={TAB_ACTIVE}>
-            <span className="relative"><MessageCircle className="size-6" aria-hidden="true" /><UnreadBadge count={unread} /></span><span className={TAB_LABEL}>Mesajlar</span>
-          </Link>
+          <div className="relative z-10 grid grid-cols-5 items-center">
+            <Link to="/akis" search={{ tab: "all", game: "" }} className={TAB} activeProps={TAB_ACTIVE}><Home className="size-6" aria-hidden="true" /><span className={TAB_LABEL}>Akış</span></Link>
+            <Link to="/oyunlar" search={{ oyun: "tumu", sekme: "odalar" }} className={TAB} activeProps={TAB_ACTIVE}><Gamepad2 className="size-6" aria-hidden="true" /><span className={TAB_LABEL}>Oyunlar</span></Link>
+            <button type="button" aria-label="Oluştur" className={TAB} onClick={() => setCreating(true)}>
+              <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground"><Plus className="size-6" strokeWidth={3} aria-hidden="true" /></span>
+              <span className={TAB_LABEL} aria-hidden="true">Oluştur</span>
+            </button>
+            <Link to="/topluluk" className={TAB} activeProps={TAB_ACTIVE}><Radio className="size-6" aria-hidden="true" /><span className={TAB_LABEL}>Topluluk</span></Link>
+            <Link to="/mesajlar" className={TAB} activeProps={TAB_ACTIVE}>
+              <span className="relative"><MessageCircle className="size-6" aria-hidden="true" /><UnreadBadge count={unread} /></span><span className={TAB_LABEL}>Mesajlar</span>
+            </Link>
+          </div>
         </div>
       </nav>
     </div>
