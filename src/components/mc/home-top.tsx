@@ -42,7 +42,7 @@ import { UserBadges } from "./user-badges";
 const STRIP = "-mx-4 flex gap-3 overflow-x-auto px-4 pb-3 pt-1 lg:mx-0 lg:px-0";
 /** Two rows of cards scrolling sideways together. */
 const STRIP_2 = "-mx-4 grid grid-flow-col grid-rows-2 auto-cols-[78%] gap-3 overflow-x-auto px-4 pb-3 pt-1 sm:auto-cols-[44%] lg:mx-0 lg:px-0";
-const NOTE = "rounded-xl bg-card px-4 py-3 text-sm text-muted-foreground";
+const NOTE = "rounded-xl bg-card px-4 py-3 text-xs text-muted-foreground";
 
 /** A steady dot with a halo behind it that pulses outward. */
 function LiveDot({ className }: { className: string }) {
@@ -58,7 +58,7 @@ function SectionHead({ id, icon, title, more }: { id: string; icon: ReactNode; t
   return (
     <div className="flex min-w-0 items-center gap-2.5">
       {icon}
-      <h2 id={id} className="truncate text-lg font-extrabold">{title}</h2>
+      <h2 id={id} className="truncate text-base font-extrabold">{title}</h2>
       {more}
     </div>
   );
@@ -79,10 +79,10 @@ function NewYearBanner() {
       <div className="relative isolate overflow-hidden rounded-3xl border-2 border-white/30 p-3">
         <img src={winterNight} alt="" width={1280} height={560} fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover" />
         <span aria-hidden="true" className="absolute inset-0 -z-10 bg-black/35" />
-        <h2 id="yeni-yil-baslik" className="px-1 text-base font-extrabold leading-tight text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.8)]">Mark Chat’te Yeni Yıl Dekorasyonlarını İncele!</h2>
+        <h2 id="yeni-yil-baslik" className="px-1 text-sm font-extrabold leading-tight text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.8)]">Mark Chat’te Yeni Yıl Dekorasyonlarını İncele!</h2>
         <div className="mt-3 grid grid-cols-3 gap-2">
           {tiles.map((tile) => (
-            <Link key={tile.bolum} to="/magaza" search={{ bolum: tile.bolum }} className="flex min-w-0 flex-col items-center gap-2 rounded-2xl border-2 border-white/30 bg-black/30 px-1.5 py-3 text-center text-sm font-bold leading-tight text-white backdrop-blur-[2px] [text-shadow:0_1px_3px_rgb(0_0_0/0.8)] hover:border-primary">
+            <Link key={tile.bolum} to="/magaza" search={{ bolum: tile.bolum }} className="flex min-w-0 flex-col items-center gap-2 rounded-2xl border-2 border-white/30 bg-black/30 px-1.5 py-3 text-center text-xs font-bold leading-tight text-white backdrop-blur-[2px] [text-shadow:0_1px_3px_rgb(0_0_0/0.8)] hover:border-primary">
               {tile.url ? <FrameShine url={tile.url} className="relative size-16" /> : <span className="size-16" />}
               {tile.label}
             </Link>
@@ -98,9 +98,9 @@ function FriendTile({ person, room }: { person: OnlinePlayer; room: GameRoomView
   const body = (
     <span className="relative isolate flex h-full flex-col items-center justify-end overflow-hidden rounded-2xl bg-card px-1.5 pb-2.5 shadow-tile">
       {cover ? <img src={cover} alt="" loading="lazy" className="absolute inset-x-0 top-0 -z-10 h-16 w-full object-cover" /> : <span aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-16 bg-secondary" />}
-      <UserAvatar person={person} className="size-14 text-sm" />
-      <span className="mt-1.5 flex w-full items-center justify-center gap-1 text-base font-bold"><span className="truncate" translate="no">{person.username}</span><UserBadges userId={person.id} /></span>
-      {room ? <span className="text-xs text-muted-foreground">Canlı Oda</span> : null}
+      <UserAvatar person={person} className="size-14 text-xs" />
+      <span className="mt-1.5 flex w-full items-center justify-center gap-1 text-sm font-bold"><span className="truncate" translate="no">{person.username}</span><UserBadges userId={person.id} /></span>
+      {room ? <span className="text-[11px] text-muted-foreground">Canlı Oda</span> : null}
     </span>
   );
   const dot = <span aria-hidden="true" className={cn("absolute right-2 top-2 size-3.5 rounded-full border-2 border-card", room ? "bg-destructive" : "bg-online")} />;
@@ -128,12 +128,12 @@ function OnlineFriends() {
     <section aria-labelledby="cevrimici-baslik" className="space-y-2">
       <SectionHead id="cevrimici-baslik" icon={<LiveDot className="bg-online" />} title="Çevrimiçi Arkadaşlarım" />
       <div className={STRIP}>
-        <Link to="/oyun-odalari" aria-label="Oyun odası aç" className="flex h-36 w-28 shrink-0 flex-col items-center justify-center gap-3 rounded-2xl bg-card text-xs font-bold text-muted-foreground shadow-tile hover:text-primary">
+        <Link to="/oyun-odalari" aria-label="Oyun odası aç" className="flex h-36 w-28 shrink-0 flex-col items-center justify-center gap-3 rounded-2xl bg-card text-[11px] font-bold text-muted-foreground shadow-tile hover:text-primary">
           <span className="flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground"><Plus className="size-7" aria-hidden="true" /></span>
           Oyun Odası Aç
         </Link>
         {loading ? <TileStripSkeleton tiles={3} /> : friends.map((p) => <FriendTile key={p.id} person={p} room={hostRoom(p.id)} />)}
-        {!loading && friends.length === 0 ? <p className="self-center text-sm text-muted-foreground">Takip ettiğin oyunculardan şu an çevrim içi olan yok.</p> : null}
+        {!loading && friends.length === 0 ? <p className="self-center text-xs text-muted-foreground">Takip ettiğin oyunculardan şu an çevrim içi olan yok.</p> : null}
       </div>
     </section>
   );
@@ -153,22 +153,22 @@ function HomePostCard({ post }: { post: PostView }) {
   return (
     <article className="flex w-[70%] max-w-72 shrink-0 flex-col overflow-hidden rounded-lg bg-card shadow-tile">
       <Link to="/u/$username" params={{ username: post.author.username }} search={{}} className="flex min-w-0 items-center gap-2 px-2 py-2">
-        <UserAvatar person={post.author} className="size-9 shrink-0 text-xs" />
-        <span className="truncate text-base font-bold" translate="no">{post.author.username}</span>
+        <UserAvatar person={post.author} className="size-9 shrink-0 text-[11px]" />
+        <span className="truncate text-sm font-bold" translate="no">{post.author.username}</span>
         <UserBadges userId={post.author.id} />
       </Link>
       <Link to="/gonderi/$postId" params={{ postId: post.id }} aria-label={`${post.author.username} gönderisini aç`} className="block">
-        {post.imagePath ? <MediaImage path={post.imagePath} alt="" className="aspect-[4/3] w-full object-cover" /> : <span className="line-clamp-5 block aspect-[4/3] bg-secondary p-3 text-sm" translate="no">{post.content}</span>}
-        <span className="block truncate px-2.5 pt-2 text-base" translate="no">{caption}</span>
+        {post.imagePath ? <MediaImage path={post.imagePath} alt="" className="aspect-[4/3] w-full object-cover" /> : <span className="line-clamp-5 block aspect-[4/3] bg-secondary p-3 text-xs" translate="no">{post.content}</span>}
+        <span className="block truncate px-2.5 pt-2 text-sm" translate="no">{caption}</span>
       </Link>
       <div className="flex min-h-10 items-center gap-2 px-2.5 pb-2">
         {post.game ? (
-          <Link to="/akis" search={{ tab: "gonderiler", game: post.game }} className="flex min-w-0 items-center gap-1.5 text-sm font-bold text-primary">
+          <Link to="/akis" search={{ tab: "gonderiler", game: post.game }} className="flex min-w-0 items-center gap-1.5 text-xs font-bold text-primary">
             {logo ? <img src={logo} alt="" className="size-6 shrink-0 rounded-md" /> : null}
             <span className="truncate">{post.game}</span>
           </Link>
         ) : null}
-        <button type="button" aria-label={liked ? "Beğeniyi geri al" : "Beğen"} aria-pressed={liked} onClick={() => like.mutate(!liked)} className="ml-auto flex items-center gap-1 text-sm text-muted-foreground">
+        <button type="button" aria-label={liked ? "Beğeniyi geri al" : "Beğen"} aria-pressed={liked} onClick={() => like.mutate(!liked)} className="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
           <Heart className={cn("size-7", liked ? "fill-primary text-primary" : "fill-foreground text-foreground")} aria-hidden="true" />
         </button>
       </div>
@@ -188,7 +188,7 @@ function HomePosts() {
         id="gonderiler-baslik"
         icon={<Newspaper className="size-7 shrink-0" aria-hidden="true" />}
         title="Gönderiler"
-        more={<Link to="/akis" search={{ tab: "gonderiler", game: "" }} className="shrink-0 rounded-md bg-primary px-1.5 py-0.5 text-base font-bold text-primary-foreground">Daha Fazla</Link>}
+        more={<Link to="/akis" search={{ tab: "gonderiler", game: "" }} className="shrink-0 rounded-md bg-primary px-1.5 py-0.5 text-sm font-bold text-primary-foreground">Daha Fazla</Link>}
       />
       {guest || posts.isPending ? (
         <div className={STRIP}><TileStripSkeleton tiles={3} /></div>
@@ -246,14 +246,14 @@ export function RoomTile({ room }: { room: GameRoomView }) {
           <GameTile game={game} className="absolute right-2 top-2 w-10" />
           {host ? (
             <span className="absolute inset-x-2 bottom-1.5 flex min-w-0 items-center gap-2">
-              <UserAvatar person={host} className="size-10 shrink-0 text-xs" />
-              <span className="truncate text-sm font-bold" translate="no">{host.username}</span>
+              <UserAvatar person={host} className="size-10 shrink-0 text-[11px]" />
+              <span className="truncate text-xs font-bold" translate="no">{host.username}</span>
               <UserBadges userId={host.id} />
             </span>
           ) : null}
         </span>
         <span className="block px-2.5 py-2">
-          <span className="block truncate text-sm font-extrabold" translate="no">{room.title}</span>
+          <span className="block truncate text-xs font-extrabold" translate="no">{room.title}</span>
           <RoomStats room={room} className="mt-1 text-muted-foreground" />
         </span>
       </span>
@@ -276,7 +276,7 @@ function Rooms() {
       ) : rooms.data.length === 0 ? (
         <p className={cn(NOTE, "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3")}>
           <span>Şu an açık oyun odası yok.</span>
-          <Link to="/oyun-odalari" className="rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground">Oda aç</Link>
+          <Link to="/oyun-odalari" className="rounded-full bg-primary px-3 py-1.5 text-[11px] font-bold text-primary-foreground">Oda aç</Link>
         </p>
       ) : (
         <div className={rooms.data.length > 2 ? STRIP_2 : "grid grid-cols-2 gap-3"}>{rooms.data.slice(0, 12).map((room) => <RoomTile key={room.id} room={room} />)}</div>
@@ -285,7 +285,7 @@ function Rooms() {
   );
 }
 
-const GREEN_BTN = "rounded-md bg-[#3fbf3f] px-2 py-0.5 text-base font-extrabold text-white shadow";
+const GREEN_BTN = "rounded-md bg-[#3fbf3f] px-2 py-0.5 text-sm font-extrabold text-white shadow";
 
 /** A shared Minecraft world or add-on: the author, its picture, MOD or HARİTA, a download button and its caption. */
 function McFileCard({ post }: { post: PostView }) {
@@ -300,17 +300,17 @@ function McFileCard({ post }: { post: PostView }) {
   return (
     <article className="w-[62%] max-w-64 shrink-0 overflow-hidden rounded-lg bg-card shadow-tile">
       <Link to="/u/$username" params={{ username: post.author.username }} search={{}} className="flex min-w-0 items-center gap-2 px-2 py-1.5">
-        <UserAvatar person={post.author} className="size-8 shrink-0 text-[10px]" />
-        <span className="truncate text-sm font-bold" translate="no">{post.author.username}</span>
+        <UserAvatar person={post.author} className="size-8 shrink-0 text-[9px]" />
+        <span className="truncate text-xs font-bold" translate="no">{post.author.username}</span>
         <UserBadges userId={post.author.id} />
       </Link>
       <div className="relative isolate aspect-[4/3.3]">
         <Link to="/gonderi/$postId" params={{ postId: post.id }} aria-label={`${file.name} paylaşımını aç`} className="absolute inset-0 -z-10">
           {post.imagePath ? <MediaImage path={post.imagePath} alt="" className="size-full object-cover" /> : <span className="flex size-full items-center justify-center bg-secondary"><SidebarIcon name="menu-minecraft" className="size-16" /></span>}
           <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-linear-to-t from-[#1d4a12] to-transparent" />
-          <span className="absolute inset-x-2 bottom-2 line-clamp-2 text-sm font-bold text-white" translate="no">{post.title || post.content || file.name}</span>
+          <span className="absolute inset-x-2 bottom-2 line-clamp-2 text-xs font-bold text-white" translate="no">{post.title || post.content || file.name}</span>
         </Link>
-        <span className="pointer-events-none absolute left-1.5 top-1.5 text-base font-extrabold text-[#5ee05e] [text-shadow:0_1px_2px_rgb(0_0_0/0.8)]">{tag}</span>
+        <span className="pointer-events-none absolute left-1.5 top-1.5 text-sm font-extrabold text-[#5ee05e] [text-shadow:0_1px_2px_rgb(0_0_0/0.8)]">{tag}</span>
         <button type="button" disabled={download.isPending} onClick={() => download.mutate()} aria-label={`${file.name} indir`} className={cn(GREEN_BTN, "absolute right-1.5 top-1.5 inline-flex items-center gap-1")}>
           {download.isPending ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : <Download className="size-4 sm:hidden" aria-hidden="true" />}İndir
         </button>
@@ -325,8 +325,8 @@ function WorldRow({ room }: { room: GameRoomView }) {
     <Link to="/oda/$roomId" params={{ roomId: room.id }} search={{ sekme: "sohbet" }} aria-label={`${room.title} dünyasında oyna`} className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 rounded-lg border border-white/10 bg-[#2f7a1f]/80 px-2 py-2.5 shadow-tile">
       <GameTile game="minecraft" className="w-9" />
       <span className="min-w-0">
-        <span className="block truncate text-base font-bold text-white" translate="no">{host ? `${host} • ` : ""}{room.title}</span>
-        <span className="block truncate text-xs text-white/60" translate="no">{room.target || "Minecraft"}</span>
+        <span className="block truncate text-sm font-bold text-white" translate="no">{host ? `${host} • ` : ""}{room.title}</span>
+        <span className="block truncate text-[11px] text-white/60" translate="no">{room.target || "Minecraft"}</span>
       </span>
       <span className={GREEN_BTN}>Oyna</span>
     </Link>
@@ -347,7 +347,7 @@ function MinecraftSection() {
           id="minecraft-baslik"
           icon={<CreeperLogo className="size-9 shrink-0" />}
           title="Minecraft"
-          more={<Link to="/akis" search={{ tab: "minecraft", game: "" }} className="ml-auto shrink-0 text-sm font-bold text-white/70 hover:text-white">Tümü</Link>}
+          more={<Link to="/akis" search={{ tab: "minecraft", game: "" }} className="ml-auto shrink-0 text-xs font-bold text-white/70 hover:text-white">Tümü</Link>}
         />
         {guest || files.isPending ? (
           <div className={STRIP}><TileStripSkeleton tiles={3} /></div>
@@ -368,7 +368,7 @@ function MinecraftSection() {
         ) : worlds.length === 0 ? (
           <p className={cn(NOTE, "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3")}>
             <span>Şu an açık Minecraft dünyası yok.</span>
-            <Link to="/oyun-odalari" className="rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground">Dünya aç</Link>
+            <Link to="/oyun-odalari" className="rounded-full bg-primary px-3 py-1.5 text-[11px] font-bold text-primary-foreground">Dünya aç</Link>
           </p>
         ) : (
           <div className={worlds.length > 2 ? STRIP_2 : "grid gap-3 sm:grid-cols-2"}>{worlds.map((room) => <WorldRow key={room.id} room={room} />)}</div>
@@ -388,8 +388,8 @@ function CommunityCard({ community }: { community: { id: string; name: string; b
       <span className="-mt-8 flex justify-center">
         {community.logo_path ? <MediaImage path={community.logo_path} alt="" className="size-14 rounded-full border-2 border-card object-cover" /> : <span className="flex size-14 items-center justify-center rounded-full border-2 border-card bg-primary text-primary-foreground"><Users className="size-7" aria-hidden="true" /></span>}
       </span>
-      <span className="block truncate px-2 pt-1 text-base font-bold" translate="no">{community.name}</span>
-      <span className="block pb-2.5 text-sm text-muted-foreground">{stats.data ? `${stats.data.members.toLocaleString("tr-TR")} Üye` : "\u00a0"}</span>
+      <span className="block truncate px-2 pt-1 text-sm font-bold" translate="no">{community.name}</span>
+      <span className="block pb-2.5 text-xs text-muted-foreground">{stats.data ? `${stats.data.members.toLocaleString("tr-TR")} Üye` : "\u00a0"}</span>
     </Link>
   );
 }
@@ -406,7 +406,7 @@ function SuggestedCommunities() {
         id="topluluk-baslik"
         icon={<Users className="size-8 shrink-0" aria-hidden="true" />}
         title="Önerilen Topluluklar"
-        more={<Link to="/topluluk" className="ml-auto shrink-0 text-sm font-bold text-muted-foreground hover:text-primary">Tümü</Link>}
+        more={<Link to="/topluluk" className="ml-auto shrink-0 text-xs font-bold text-muted-foreground hover:text-primary">Tümü</Link>}
       />
       {guest || communities.isPending ? (
         <div className={STRIP}><TileStripSkeleton tiles={2} /></div>
@@ -415,7 +415,7 @@ function SuggestedCommunities() {
       ) : list.length === 0 ? (
         <p className={cn(NOTE, "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3")}>
           <span>Önerilecek yeni topluluk yok.</span>
-          <Link to="/topluluk" className="rounded-full bg-primary px-3 py-1.5 text-xs font-bold text-primary-foreground">Topluluklar</Link>
+          <Link to="/topluluk" className="rounded-full bg-primary px-3 py-1.5 text-[11px] font-bold text-primary-foreground">Topluluklar</Link>
         </p>
       ) : (
         <div className={STRIP}>{list.map((c) => <CommunityCard key={c.id} community={c} />)}</div>
