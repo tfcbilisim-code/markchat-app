@@ -35,7 +35,7 @@ import m4 from "@/assets/navigation/v8/scoreboard.png.asset.json";
 import m5 from "@/assets/navigation/v8/gamepad.png.asset.json";
 import m6 from "@/assets/navigation/v8/community.png.asset.json";
 import m7 from "@/assets/navigation/menu-invite.png.asset.json";
-import dailyGiftIcon from "@/assets/navigation/daily-gift-icon.png";
+import dailyGiftIcon from "@/assets/navigation/menu-gift.png.asset.json";
 import m8 from "@/assets/navigation/v8/coupon.png.asset.json";
 import m9 from "@/assets/navigation/v8/minecraft.png.asset.json";
 import m10 from "@/assets/navigation/v7/blocked.png.asset.json";
@@ -46,7 +46,7 @@ import activityStatusIcon from "@/assets/navigation/activity-status.webp";
 
 const icons = {
   "menu-room": m12,
-  "menu-gift": { url: dailyGiftIcon },
+  "menu-gift": dailyGiftIcon,
   "menu-activity": { url: activityStatusIcon },
   "menu-verified": { url: verifiedLogo },
   "menu-minecraft": m9,
