@@ -19,6 +19,7 @@ const ITEMS = [
   { to: "/topluluk", label: "Topluluklar", icon: "menu-community" },
   { to: "/davet", label: "Arkadaşlarını Davet Et & Ödül Kazan", icon: "menu-invite" },
   { to: "/kuponlar", label: "Kuponlarım", icon: "menu-coupon" },
+  { to: "/aktiflik-durumum", label: "Aktiflik Durumum", icon: "menu-activity" },
   { to: "/minecraft", label: "Minecraft Dünyaları ve Modları", icon: "menu-minecraft" },
   { to: "/engellenenler", label: "Engellenenler", icon: "menu-blocked" },
 ] as const;
