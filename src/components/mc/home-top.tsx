@@ -26,7 +26,7 @@ import { ROOM_COPY, type RoomGame } from "@/lib/game-rooms";
 import { isGuestMode } from "@/lib/guest-access";
 import { mcExtension } from "@/lib/mc-files";
 import { isOnline } from "@/lib/presence";
-import { shopBadgeById } from "@/lib/shop-items";
+import { chatBubbleById, shopBadgeById } from "@/lib/shop-items";
 import { cn } from "@/lib/utils";
 
 import { TileStripSkeleton } from "./skeletons";
@@ -64,15 +64,17 @@ function SectionHead({ id, icon, title, more }: { id: string; icon: ReactNode; t
   );
 }
 
-/** The new-year banner: one decoration, one frame and one badge, each opening its market tab. */
+/** The new-year banner: one decoration, frame, badge and message bubble, each opening its market tab; the row scrolls sideways. */
 function NewYearBanner() {
   const decoration = decorationById(28);
   const frame = frameById(33);
   const badge = shopBadgeById(5);
+  const bubble = chatBubbleById(5);
   const tiles = [
     { bolum: "dekorasyonlar", url: decoration?.url, label: "Kış Profil Dekorasyonu" },
     { bolum: "cerceveler", url: frame?.url, label: "Kış Profil Çerçevesi" },
     { bolum: "rozetler", url: badge?.url, label: "Kış Rozeti" },
+    { bolum: "balonlar", url: bubble?.url, label: "Kış Mesaj Balonu", wide: true },
   ];
   return (
     <section aria-labelledby="yeni-yil-baslik" className="relative isolate -mx-4 px-3 py-2.5 lg:mx-0">
@@ -82,10 +84,10 @@ function NewYearBanner() {
         <img src={winterNight} alt="" width={1280} height={560} fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover" />
         <span aria-hidden="true" className="absolute inset-0 -z-10 bg-black/35" />
         <h2 id="yeni-yil-baslik" className="px-1 text-sm font-extrabold leading-tight text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.8)]">Mark Chat’te Yeni Yıl Dekorasyonlarını İncele!</h2>
-        <div className="mt-3 grid grid-cols-3 gap-2">
+        <div className="-mx-3 mt-3 flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {tiles.map((tile) => (
-            <Link key={tile.bolum} to="/magaza" search={{ bolum: tile.bolum }} className="flex min-w-0 flex-col items-center gap-2 rounded-2xl border-2 border-white/30 bg-black/30 px-1.5 py-3 text-center text-xs font-bold leading-tight text-white backdrop-blur-[2px] [text-shadow:0_1px_3px_rgb(0_0_0/0.8)] hover:border-primary">
-              {tile.url ? <FrameShine url={tile.url} className="relative size-16" /> : <span className="size-16" />}
+            <Link key={tile.bolum} to="/magaza" search={{ bolum: tile.bolum }} className="flex w-[30%] min-w-24 shrink-0 snap-start flex-col items-center gap-2 rounded-2xl border-2 border-white/30 bg-black/30 px-1.5 py-3 text-center text-xs font-bold leading-tight text-white backdrop-blur-[2px] [text-shadow:0_1px_3px_rgb(0_0_0/0.8)] hover:border-primary">
+              {tile.url ? <FrameShine url={tile.url} className={cn("relative h-16", tile.wide ? "w-full" : "w-16")} /> : <span className="size-16" />}
               {tile.label}
             </Link>
           ))}
