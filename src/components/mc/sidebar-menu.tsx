@@ -1,9 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 import { LanguagePicker } from "./language-picker";
 import { SidebarIcon } from "./sidebar-icon";
@@ -35,7 +33,7 @@ const ROW = "group h-11 w-full justify-start gap-3 rounded-none px-1 text-[0.95r
 
 export function SidebarMenu({ alerts = 0, main = false, onOpen, onSignOut }: { alerts?: number; main?: boolean; onOpen?: () => void; onSignOut: () => void }) {
   const me = useMe();
-  const [help, setHelp] = useState(false);
+  const version = useAppVersion();
   return (
     <nav aria-label="Yan panel menüsü" className="bg-sidebar px-4 pb-8 pt-2">
       {main ? (
@@ -84,20 +82,31 @@ export function SidebarMenu({ alerts = 0, main = false, onOpen, onSignOut }: { a
         </div>
       </div>
       <div className="mt-3 border-t border-border pt-3">
-        <Button variant="ghost" className={ROW} aria-expanded={help} onClick={() => setHelp(!help)}>
-          <SidebarIcon name="help" className="size-7" />
-          <span className="min-w-0 flex-1 text-left">Yardım</span>
-          <ChevronDown className={cn("size-5 transition-transform", help && "rotate-180")} />
-        </Button>
-        {help ? (
-          <ul className="space-y-2 px-1 pb-3 text-sm text-muted-foreground">
-            <li><strong className="text-foreground">Jeton:</strong> gönderi, yorum, beğeni, takipçi, davet ve kuponla kazanılır.</li>
-            <li><strong className="text-foreground">Market:</strong> üstteki jeton düğmesinden çerçeve, rozet, sohbet balonu ve profil dekorasyonu alabilirsin.</li>
-            <li><strong className="text-foreground">Seviye:</strong> XP kazandıkça yükselir; profilinde ve skor tahtasında görünür.</li>
-          </ul>
-        ) : null}
         <Button variant="ghost" className="h-11 w-full justify-start rounded-none px-1 text-[0.95rem] font-normal text-primary hover:bg-sidebar-accent hover:text-primary" onClick={onSignOut}>{me.is_guest ? "Giriş yap" : "Çıkış yap"}</Button>
+        <p className="mt-4 px-1 text-xs leading-relaxed text-muted-foreground">
+          MARK CHAT İnc,
+          {version ? <span className="block">Sürüm {version}</span> : null}
+        </p>
       </div>
     </nav>
   );
+}
+
+/**
+ * The app version, matching the Android app's version name (1.<build number>).
+ * Read from the APK build info the release workflow publishes, so it updates with each new build.
+ */
+function useAppVersion(): string | null {
+  const [version, setVersion] = useState<string | null>(null);
+  useEffect(() => {
+    let active = true;
+    fetch("/downloads/apk-meta.json", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { versionCode?: number } | null) => {
+        if (active && typeof data?.versionCode === "number") setVersion(`1.${data.versionCode}`);
+      })
+      .catch(() => undefined);
+    return () => { active = false; };
+  }, []);
+  return version;
 }
