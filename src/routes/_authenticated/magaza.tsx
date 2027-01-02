@@ -8,7 +8,8 @@ import { useMe } from "@/components/mc/use-me";
 import { ItemArt, UserAvatar } from "@/components/mc/user-avatar";
 import { Button } from "@/components/ui/button";
 import { buyFrame, meQuery, updateProfile, walletQuery, type Wallet } from "@/lib/data";
-import { BadgeShop, BubbleShop, DecorationShop, JetonIcon, MarketCard, StickerPackArt, StickerShop } from "@/components/mc/item-shop";
+import { BadgeShop, BubbleShop, DecorationShop, JetonIcon, MarketCard, StickerShop } from "@/components/mc/item-shop";
+import winterScene from "@/assets/winter/kis-gecesi.jpg";
 import { DECORATION_PRICE, SHOP_DECORATIONS } from "@/lib/decorations";
 import { canAfford, frameById, priceLabel, SHOP_FRAMES, FEATURED_WINTER_FRAMES } from "@/lib/frames";
 import { BADGE_PRICE, BUBBLE_PRICE, CHAT_BUBBLES, SHOP_BADGES } from "@/lib/shop-items";
@@ -111,6 +112,10 @@ function FrameShop() {
   const busy = buy.isPending || equip.isPending;
   const frames = collection ? SHOP_FRAMES.filter((f) => wallet.ownedFrames.includes(f.id)) : SHOP_FRAMES;
   const featured = FEATURED_WINTER_FRAMES;
+  const winterBadges = SHOP_BADGES.filter((item) => [4, 5, 6].includes(item.id));
+  const winterBubbles = CHAT_BUBBLES.filter((item) => [4, 5, 6].includes(item.id));
+  const winterDecorations = SHOP_DECORATIONS.filter((item) => [27, 28, 29].includes(item.id));
+  const winterPack = STICKER_PACKS.find((pack) => pack.id === "kis");
 
   const openFrame = (id: number) => {
     setCollection(false);
@@ -160,9 +165,10 @@ function FrameShop() {
         <div className="-mx-4 mt-3 lg:mx-0">
           <section
             aria-label="Öne çıkan ürünler"
-            style={{ background: "linear-gradient(180deg, #ff411d 0%, #f97316 55%, #f59e0b 100%)" }}
-            className="px-4 pb-12 pt-6 text-center text-primary-foreground lg:rounded-t-2xl"
+            className="relative isolate overflow-hidden px-4 pb-12 pt-6 text-center text-primary-foreground lg:rounded-t-2xl"
           >
+            <img src={winterScene} alt="" width={1536} height={1024} fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover" />
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-background/40" />
             <p className="text-xs font-extrabold tracking-[0.18em] uppercase opacity-90">MarkChat Market</p>
             <h2 className="mt-1 text-xl font-black tracking-wide uppercase">Kış Koleksiyonu</h2>
 
@@ -198,8 +204,8 @@ function FrameShop() {
           <div className="relative z-20 -mt-6 space-y-6 rounded-t-3xl bg-background pt-5">
             <div className="mx-auto h-1 w-10 rounded-full bg-border" aria-hidden="true" />
 
-            <ShelfRow title="Çerçeveler" bolum="cerceveler">
-              {SHOP_FRAMES.slice(0, 8).map((f) => (
+            <ShelfRow title="Kış Çerçeveleri" bolum="cerceveler">
+              {featured.map((f) => (
                 <div key={f.id} className="flex w-[112px] shrink-0 snap-start">
                   <MarketCard
                     name={f.name}
@@ -215,8 +221,8 @@ function FrameShop() {
               ))}
             </ShelfRow>
 
-            <ShelfRow title="Rozetler" bolum="rozetler">
-              {SHOP_BADGES.slice(0, 8).map((item) => (
+            <ShelfRow title="Kış Rozetleri" bolum="rozetler">
+              {winterBadges.map((item) => (
                 <div key={item.id} className="flex w-[112px] shrink-0 snap-start">
                   <MarketCard
                     name={item.name}
@@ -232,8 +238,8 @@ function FrameShop() {
               ))}
             </ShelfRow>
 
-            <ShelfRow title="Sohbet Balonları" bolum="balonlar">
-              {CHAT_BUBBLES.slice(0, 8).map((item) => (
+            <ShelfRow title="Kış Sohbet Balonları" bolum="balonlar">
+              {winterBubbles.map((item) => (
                 <div key={item.id} className="flex w-[112px] shrink-0 snap-start">
                   <MarketCard
                     name={item.name}
@@ -249,8 +255,8 @@ function FrameShop() {
               ))}
             </ShelfRow>
 
-            <ShelfRow title="Profil Dekorasyonları" bolum="dekorasyonlar">
-              {SHOP_DECORATIONS.slice(0, 8).map((item) => (
+            <ShelfRow title="Kış Dekorasyonları" bolum="dekorasyonlar">
+              {winterDecorations.map((item) => (
                 <div key={item.id} className="flex w-[112px] shrink-0 snap-start">
                   <MarketCard
                     name={item.name}
@@ -265,22 +271,15 @@ function FrameShop() {
                 </div>
               ))}
             </ShelfRow>
-            <ShelfRow title="Sticker Paketleri" bolum="stickerlar">
-              {STICKER_PACKS.map((pack) => (
-                <div key={pack.id} className="flex w-[112px] shrink-0 snap-start">
-                  <MarketCard
-                    name={`${pack.name} Paketi`}
-                    picked={false}
-                    disabled={busy}
-                    price={STICKER_PACK_PRICE}
-                    state={(wallet.ownedStickerPacks ?? []).includes(pack.item) ? "owned" : "shop"}
-                    onPick={() => openSection("stickerlar")}
-                  >
-                    <StickerPackArt pack={pack} />
-                  </MarketCard>
-                </div>
+            <ShelfRow title="Kış Stickerları · 5 sticker" bolum="stickerlar">
+              {winterPack?.stickers.map((sticker) => (
+                <button key={sticker.key} type="button" onClick={() => openSection("stickerlar")} className="flex w-[112px] shrink-0 snap-start flex-col items-center gap-2 rounded-xl border border-border bg-card p-3 shadow-card transition-transform active:scale-95">
+                  <img src={sticker.url} alt="" width={88} height={88} loading="lazy" className="aspect-square w-full object-contain" />
+                  <span className="line-clamp-2 min-h-8 text-center text-xs font-bold">{sticker.name}</span>
+                </button>
               ))}
             </ShelfRow>
+            <p className="px-4 text-xs text-muted-foreground">Beş sticker birlikte Kış Paketi’nde · {STICKER_PACK_PRICE} jeton</p>
           </div>
         </div>
       ) : section === "rozetler" ? (
