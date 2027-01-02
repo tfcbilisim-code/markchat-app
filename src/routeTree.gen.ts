@@ -14,6 +14,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as SifreYenileRouteImport } from './routes/sifre-yenile'
 import { Route as AuthenticatedAkisRouteImport } from './routes/_authenticated/akis'
+import { Route as AuthenticatedAktiflikDurumumRouteImport } from './routes/_authenticated/aktiflik-durumum'
 import { Route as AuthenticatedAyarlarRouteImport } from './routes/_authenticated/ayarlar'
 import { Route as AuthenticatedBaloncukRouteImport } from './routes/_authenticated/baloncuk'
 import { Route as AuthenticatedBildirimlerRouteImport } from './routes/_authenticated/bildirimler'
@@ -23,6 +24,7 @@ import { Route as AuthenticatedEditorRouteImport } from './routes/_authenticated
 import { Route as AuthenticatedEkranKaydiRouteImport } from './routes/_authenticated/ekran-kaydi'
 import { Route as AuthenticatedEngellenenlerRouteImport } from './routes/_authenticated/engellenenler'
 import { Route as AuthenticatedEtkinliklerRouteImport } from './routes/_authenticated/etkinlikler'
+import { Route as AuthenticatedGunlukHediyeRouteImport } from './routes/_authenticated/gunluk-hediye'
 import { Route as AuthenticatedHediyelerRouteImport } from './routes/_authenticated/hediyeler'
 import { Route as AuthenticatedIstatistiklerRouteImport } from './routes/_authenticated/istatistikler'
 import { Route as AuthenticatedKesfetRouteImport } from './routes/_authenticated/kesfet'
@@ -73,6 +75,12 @@ const AuthenticatedAkisRoute = AuthenticatedAkisRouteImport.update({
   path: '/akis',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAktiflikDurumumRoute =
+  AuthenticatedAktiflikDurumumRouteImport.update({
+    id: '/aktiflik-durumum',
+    path: '/aktiflik-durumum',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAyarlarRoute = AuthenticatedAyarlarRouteImport.update({
   id: '/ayarlar',
   path: '/ayarlar',
@@ -119,6 +127,12 @@ const AuthenticatedEtkinliklerRoute =
   AuthenticatedEtkinliklerRouteImport.update({
     id: '/etkinlikler',
     path: '/etkinlikler',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedGunlukHediyeRoute =
+  AuthenticatedGunlukHediyeRouteImport.update({
+    id: '/gunluk-hediye',
+    path: '/gunluk-hediye',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedHediyelerRoute = AuthenticatedHediyelerRouteImport.update({
@@ -262,6 +276,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/sifre-yenile': typeof SifreYenileRoute
   '/akis': typeof AuthenticatedAkisRoute
+  '/aktiflik-durumum': typeof AuthenticatedAktiflikDurumumRoute
   '/ayarlar': typeof AuthenticatedAyarlarRoute
   '/baloncuk': typeof AuthenticatedBaloncukRoute
   '/bildirimler': typeof AuthenticatedBildirimlerRoute
@@ -271,6 +286,7 @@ export interface FileRoutesByFullPath {
   '/ekran-kaydi': typeof AuthenticatedEkranKaydiRoute
   '/engellenenler': typeof AuthenticatedEngellenenlerRoute
   '/etkinlikler': typeof AuthenticatedEtkinliklerRoute
+  '/gunluk-hediye': typeof AuthenticatedGunlukHediyeRoute
   '/hediyeler': typeof AuthenticatedHediyelerRoute
   '/istatistikler': typeof AuthenticatedIstatistiklerRoute
   '/kesfet': typeof AuthenticatedKesfetRoute
@@ -302,6 +318,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/sifre-yenile': typeof SifreYenileRoute
   '/akis': typeof AuthenticatedAkisRoute
+  '/aktiflik-durumum': typeof AuthenticatedAktiflikDurumumRoute
   '/ayarlar': typeof AuthenticatedAyarlarRoute
   '/baloncuk': typeof AuthenticatedBaloncukRoute
   '/bildirimler': typeof AuthenticatedBildirimlerRoute
@@ -311,6 +328,7 @@ export interface FileRoutesByTo {
   '/ekran-kaydi': typeof AuthenticatedEkranKaydiRoute
   '/engellenenler': typeof AuthenticatedEngellenenlerRoute
   '/etkinlikler': typeof AuthenticatedEtkinliklerRoute
+  '/gunluk-hediye': typeof AuthenticatedGunlukHediyeRoute
   '/hediyeler': typeof AuthenticatedHediyelerRoute
   '/istatistikler': typeof AuthenticatedIstatistiklerRoute
   '/kesfet': typeof AuthenticatedKesfetRoute
@@ -344,6 +362,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/sifre-yenile': typeof SifreYenileRoute
   '/_authenticated/akis': typeof AuthenticatedAkisRoute
+  '/_authenticated/aktiflik-durumum': typeof AuthenticatedAktiflikDurumumRoute
   '/_authenticated/ayarlar': typeof AuthenticatedAyarlarRoute
   '/_authenticated/baloncuk': typeof AuthenticatedBaloncukRoute
   '/_authenticated/bildirimler': typeof AuthenticatedBildirimlerRoute
@@ -353,6 +372,7 @@ export interface FileRoutesById {
   '/_authenticated/ekran-kaydi': typeof AuthenticatedEkranKaydiRoute
   '/_authenticated/engellenenler': typeof AuthenticatedEngellenenlerRoute
   '/_authenticated/etkinlikler': typeof AuthenticatedEtkinliklerRoute
+  '/_authenticated/gunluk-hediye': typeof AuthenticatedGunlukHediyeRoute
   '/_authenticated/hediyeler': typeof AuthenticatedHediyelerRoute
   '/_authenticated/istatistikler': typeof AuthenticatedIstatistiklerRoute
   '/_authenticated/kesfet': typeof AuthenticatedKesfetRoute
@@ -386,6 +406,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/sifre-yenile'
     | '/akis'
+    | '/aktiflik-durumum'
     | '/ayarlar'
     | '/baloncuk'
     | '/bildirimler'
@@ -395,6 +416,7 @@ export interface FileRouteTypes {
     | '/ekran-kaydi'
     | '/engellenenler'
     | '/etkinlikler'
+    | '/gunluk-hediye'
     | '/hediyeler'
     | '/istatistikler'
     | '/kesfet'
@@ -426,6 +448,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/sifre-yenile'
     | '/akis'
+    | '/aktiflik-durumum'
     | '/ayarlar'
     | '/baloncuk'
     | '/bildirimler'
@@ -435,6 +458,7 @@ export interface FileRouteTypes {
     | '/ekran-kaydi'
     | '/engellenenler'
     | '/etkinlikler'
+    | '/gunluk-hediye'
     | '/hediyeler'
     | '/istatistikler'
     | '/kesfet'
@@ -467,6 +491,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/sifre-yenile'
     | '/_authenticated/akis'
+    | '/_authenticated/aktiflik-durumum'
     | '/_authenticated/ayarlar'
     | '/_authenticated/baloncuk'
     | '/_authenticated/bildirimler'
@@ -476,6 +501,7 @@ export interface FileRouteTypes {
     | '/_authenticated/ekran-kaydi'
     | '/_authenticated/engellenenler'
     | '/_authenticated/etkinlikler'
+    | '/_authenticated/gunluk-hediye'
     | '/_authenticated/hediyeler'
     | '/_authenticated/istatistikler'
     | '/_authenticated/kesfet'
@@ -547,6 +573,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAkisRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/aktiflik-durumum': {
+      id: '/_authenticated/aktiflik-durumum'
+      path: '/aktiflik-durumum'
+      fullPath: '/aktiflik-durumum'
+      preLoaderRoute: typeof AuthenticatedAktiflikDurumumRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/ayarlar': {
       id: '/_authenticated/ayarlar'
       path: '/ayarlar'
@@ -608,6 +641,13 @@ declare module '@tanstack/react-router' {
       path: '/etkinlikler'
       fullPath: '/etkinlikler'
       preLoaderRoute: typeof AuthenticatedEtkinliklerRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/gunluk-hediye': {
+      id: '/_authenticated/gunluk-hediye'
+      path: '/gunluk-hediye'
+      fullPath: '/gunluk-hediye'
+      preLoaderRoute: typeof AuthenticatedGunlukHediyeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/hediyeler': {
@@ -790,6 +830,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAkisRoute: typeof AuthenticatedAkisRoute
+  AuthenticatedAktiflikDurumumRoute: typeof AuthenticatedAktiflikDurumumRoute
   AuthenticatedAyarlarRoute: typeof AuthenticatedAyarlarRoute
   AuthenticatedBaloncukRoute: typeof AuthenticatedBaloncukRoute
   AuthenticatedBildirimlerRoute: typeof AuthenticatedBildirimlerRoute
@@ -799,6 +840,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedEkranKaydiRoute: typeof AuthenticatedEkranKaydiRoute
   AuthenticatedEngellenenlerRoute: typeof AuthenticatedEngellenenlerRoute
   AuthenticatedEtkinliklerRoute: typeof AuthenticatedEtkinliklerRoute
+  AuthenticatedGunlukHediyeRoute: typeof AuthenticatedGunlukHediyeRoute
   AuthenticatedHediyelerRoute: typeof AuthenticatedHediyelerRoute
   AuthenticatedIstatistiklerRoute: typeof AuthenticatedIstatistiklerRoute
   AuthenticatedKesfetRoute: typeof AuthenticatedKesfetRoute
@@ -828,6 +870,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAkisRoute: AuthenticatedAkisRoute,
+  AuthenticatedAktiflikDurumumRoute: AuthenticatedAktiflikDurumumRoute,
   AuthenticatedAyarlarRoute: AuthenticatedAyarlarRoute,
   AuthenticatedBaloncukRoute: AuthenticatedBaloncukRoute,
   AuthenticatedBildirimlerRoute: AuthenticatedBildirimlerRoute,
@@ -837,6 +880,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedEkranKaydiRoute: AuthenticatedEkranKaydiRoute,
   AuthenticatedEngellenenlerRoute: AuthenticatedEngellenenlerRoute,
   AuthenticatedEtkinliklerRoute: AuthenticatedEtkinliklerRoute,
+  AuthenticatedGunlukHediyeRoute: AuthenticatedGunlukHediyeRoute,
   AuthenticatedHediyelerRoute: AuthenticatedHediyelerRoute,
   AuthenticatedIstatistiklerRoute: AuthenticatedIstatistiklerRoute,
   AuthenticatedKesfetRoute: AuthenticatedKesfetRoute,
