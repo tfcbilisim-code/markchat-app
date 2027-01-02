@@ -9,11 +9,11 @@ import { useMe } from "./use-me";
 
 /** Rows of the reference sidebar, in its order and with its icons. */
 const ITEMS = [
-  { to: "/onayli-oyuncu", label: "Onaylı oyuncu ol!", icon: "menu-verified" },
   { to: "/oyun-odalari", label: "Canlı Odalar", icon: "menu-room" },
   { to: "/istatistikler", label: "İstatistiklerim", icon: "menu-stats" },
   { to: "/turnuvalar", label: "Turnuvalar", icon: "menu-tournament" },
   { to: "/etkinlikler", label: "Etkinlikler", icon: "menu-trophy" },
+  { to: "/onayli-oyuncu", label: "Onaylı oyuncu ol!", icon: "menu-verified" },
   { to: "/skor", label: "Skor Tahtası", icon: "menu-scoreboard" },
   { to: "/oyunlarim", label: "Oyunlarım", icon: "menu-gamepad" },
   { to: "/topluluk", label: "Topluluklar", icon: "menu-community" },
