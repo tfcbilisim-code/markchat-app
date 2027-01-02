@@ -45,7 +45,7 @@ import activityStatusIcon from "@/assets/navigation/activity-status.webp";
 
 const icons = {
   "menu-room": m12,
-  "gift": m7,
+  "menu-gift": m7,
   "menu-activity": { url: activityStatusIcon },
   "menu-verified": { url: verifiedLogo },
   "menu-minecraft": m9,
