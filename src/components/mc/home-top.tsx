@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import winterNight from "@/assets/winter/kis-gecesi.jpg";
+import { STICKER_PACKS } from "@/lib/sticker-packs";
 import {
   communitiesQuery,
   communityStatsQuery,
@@ -64,17 +65,19 @@ function SectionHead({ id, icon, title, more }: { id: string; icon: ReactNode; t
   );
 }
 
-/** The new-year banner: one decoration, frame, badge and message bubble, each opening its market tab; the row scrolls sideways. */
+/** The winter banner: one decoration, frame, badge, message bubble and the winter sticker pack, each opening its market tab; the row scrolls sideways. */
 function NewYearBanner() {
   const decoration = decorationById(28);
   const frame = frameById(33);
   const badge = shopBadgeById(5);
   const bubble = chatBubbleById(5);
+  const winterSticker = STICKER_PACKS.find((p) => p.id === "kis")?.stickers[0];
   const tiles = [
     { bolum: "dekorasyonlar", url: decoration?.url, label: "Kış Profil Dekorasyonu" },
     { bolum: "cerceveler", url: frame?.url, label: "Kış Profil Çerçevesi" },
     { bolum: "rozetler", url: badge?.url, label: "Kış Rozeti" },
     { bolum: "balonlar", url: bubble?.url, label: "Kış Mesaj Balonu", wide: true },
+    { bolum: "stickerlar", url: winterSticker?.url, label: "Kış Sticker Paketi" },
   ];
   return (
     <section aria-labelledby="yeni-yil-baslik" className="relative isolate -mx-4 px-3 py-2.5 lg:mx-0">
@@ -83,7 +86,7 @@ function NewYearBanner() {
       <div className="relative isolate overflow-hidden rounded-3xl border-2 border-white/30 p-3">
         <img src={winterNight} alt="" width={1280} height={560} fetchPriority="high" className="absolute inset-0 -z-20 size-full object-cover" />
         <span aria-hidden="true" className="absolute inset-0 -z-10 bg-black/35" />
-        <h2 id="yeni-yil-baslik" className="px-1 text-sm font-extrabold leading-tight text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.8)]">Mark Chat’te Yeni Yıl Dekorasyonlarını İncele!</h2>
+        <h2 id="yeni-yil-baslik" className="px-1 text-sm font-extrabold leading-tight text-white [text-shadow:0_1px_3px_rgb(0_0_0/0.8)]">Mark Chat’te Kış Süslemeleri</h2>
         <div className="-mx-3 mt-3 flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {tiles.map((tile) => (
             <Link key={tile.bolum} to="/magaza" search={{ bolum: tile.bolum }} className="flex w-[30%] min-w-24 shrink-0 snap-start flex-col items-center gap-2 rounded-2xl border-2 border-white/30 bg-black/30 px-1.5 py-3 text-center text-xs font-bold leading-tight text-white backdrop-blur-[2px] [text-shadow:0_1px_3px_rgb(0_0_0/0.8)] hover:border-primary">
