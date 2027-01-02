@@ -9,11 +9,11 @@ export const Route = createFileRoute("/_authenticated/gunluk-hediye")({
 });
 
 const rewards = [
-  { title: "5 Jeton", chance: "%35", symbol: "🪙" },
-  { title: "10 Jeton", chance: "%25", symbol: "🪙" },
-  { title: "30 Jeton", chance: "%10", symbol: "🪙" },
-  { title: "50 XP", chance: "%15", symbol: "✨" },
-  { title: "100 XP", chance: "%10", symbol: "💜" },
+  { title: "5 Jeton", chance: "Jeton", symbol: "🪙" },
+  { title: "10 Jeton", chance: "Jeton", symbol: "🪙" },
+  { title: "30 Jeton", chance: "Jeton", symbol: "🪙" },
+  { title: "50 XP", chance: "XP", symbol: "✨" },
+  { title: "100 XP", chance: "XP", symbol: "💜" },
   { title: "Rastgele Dekorasyon", chance: "Çok nadir", symbol: "👑" },
 ];
 
