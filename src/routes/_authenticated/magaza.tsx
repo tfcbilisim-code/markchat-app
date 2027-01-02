@@ -8,7 +8,7 @@ import { useMe } from "@/components/mc/use-me";
 import { ItemArt, UserAvatar } from "@/components/mc/user-avatar";
 import { Button } from "@/components/ui/button";
 import { buyFrame, meQuery, updateProfile, walletQuery, type Wallet } from "@/lib/data";
-import { BadgeShop, BubbleShop, DecorationShop, JetonIcon, MarketCard, StickerShop } from "@/components/mc/item-shop";
+import { BadgeShop, BubbleShop, DecorationShop, JetonIcon, MarketCard, StickerPackArt, StickerShop } from "@/components/mc/item-shop";
 import winterScene from "@/assets/winter/kis-gecesi.jpg";
 import { DECORATION_PRICE, SHOP_DECORATIONS } from "@/lib/decorations";
 import { canAfford, frameById, priceLabel, SHOP_FRAMES, FEATURED_WINTER_FRAMES } from "@/lib/frames";
@@ -172,40 +172,45 @@ function FrameShop() {
             <p className="text-xs font-extrabold tracking-[0.18em] uppercase opacity-90">MarkChat Market</p>
             <h2 className="mt-1 text-xl font-black tracking-wide uppercase">Kış Koleksiyonu</h2>
 
-            <div className="mx-auto mt-6 grid max-w-md grid-cols-3 items-end gap-2.5">
-              {featured.map((f, index) => {
-                const center = index === 1;
-                return (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => openFrame(f.id)}
-                    className={cn(
-                      "flex flex-col overflow-hidden rounded-xl bg-background text-foreground shadow-card transition-transform active:scale-95",
-                      center ? "z-10 -mb-2 scale-105" : "opacity-95",
-                    )}
-                  >
-                    <span className={cn("flex w-full items-center justify-center bg-card p-2", center ? "aspect-square" : "aspect-[4/3]")}>
-                      <UserAvatar person={{ ...me, avatar_frame: f.id }} className={cn("ring-0", center ? "size-12" : "size-10")} />
-                    </span>
-                    <span className="flex flex-col items-center gap-0.5 bg-dialog-surface px-1.5 py-2 text-dialog-ink">
-                      <span className="w-full truncate text-xs font-extrabold">{f.name}</span>
-                      <span className="inline-flex items-center gap-1 text-xs font-black text-primary">
-                        <JetonIcon className="size-3.5" />
-                        {f.price === 0 ? "Ücretsiz" : f.price.toLocaleString("tr-TR")}
-                      </span>
-                    </span>
+            <div aria-label="Kış koleksiyonu ürünleri" tabIndex={0} className="mt-6 flex snap-x snap-mandatory items-stretch gap-3 overflow-x-auto pb-3 text-foreground">
+              {featured.map((f) => (
+                <div key={`frame-${f.id}`} className="flex w-[calc((100%_-_1.5rem)/3)] min-w-[108px] shrink-0 snap-start flex-col gap-2">
+                  <span className="text-xs font-bold text-primary-foreground">Çerçeve</span>
+                  <MarketCard name={f.name} picked={false} disabled={busy} price={f.price} state={me.avatar_frame === f.id ? "worn" : wallet.ownedFrames.includes(f.id) ? "owned" : "shop"} onPick={() => openFrame(f.id)}>
+                    <UserAvatar person={{ ...me, avatar_frame: f.id }} className="size-12 ring-0" />
+                  </MarketCard>
+                </div>
+              ))}
+              {[
+                { label: "Dekorasyon", section: "dekorasyonlar", items: winterDecorations, price: DECORATION_PRICE, worn: me.profile_decoration, owned: wallet.ownedDecorations },
+                { label: "Rozet", section: "rozetler", items: winterBadges, price: BADGE_PRICE, worn: me.profile_badge, owned: wallet.ownedBadges },
+                { label: "Sohbet balonu", section: "balonlar", items: winterBubbles, price: BUBBLE_PRICE, worn: me.chat_bubble, owned: wallet.ownedBubbles },
+              ].map((group) => group.items.map((item) => (
+                <div key={`${group.section}-${item.id}`} className="flex w-[calc((100%_-_1.5rem)/3)] min-w-[108px] shrink-0 snap-start flex-col gap-2">
+                  <span className="text-xs font-bold text-primary-foreground">{group.label}</span>
+                  <MarketCard name={item.name} picked={false} disabled={busy} price={group.price} state={group.worn === item.id ? "worn" : (group.owned ?? []).includes(item.id) ? "owned" : "shop"} onPick={() => openSection(group.section)}>
+                    <ItemArt url={item.url} className="size-[78%]" />
+                  </MarketCard>
+                </div>
+              )))}
+              {winterPack?.stickers.map((sticker) => (
+                <div key={sticker.key} className="flex w-[calc((100%_-_1.5rem)/3)] min-w-[108px] shrink-0 snap-start flex-col gap-2">
+                  <span className="text-xs font-bold text-primary-foreground">Kış Paketi · Sticker</span>
+                  <button type="button" onClick={() => openSection("stickerlar")} className="flex h-full flex-col items-center gap-2 rounded-xl border border-border bg-card p-3 shadow-card">
+                    <img src={sticker.url} alt="" width={88} height={88} loading="lazy" className="aspect-square w-full object-contain" />
+                    <span className="line-clamp-2 min-h-8 text-xs font-bold">{sticker.name}</span>
+                    <span className="mt-auto text-xs text-muted-foreground">5’li paket · {STICKER_PACK_PRICE} jeton</span>
                   </button>
-                );
-              })}
+                </div>
+              ))}
             </div>
           </section>
 
           <div className="relative z-20 -mt-6 space-y-6 rounded-t-3xl bg-background pt-5">
             <div className="mx-auto h-1 w-10 rounded-full bg-border" aria-hidden="true" />
 
-            <ShelfRow title="Kış Çerçeveleri" bolum="cerceveler">
-              {featured.map((f) => (
+            <ShelfRow title="Çerçeveler" bolum="cerceveler">
+              {SHOP_FRAMES.slice(0, 8).map((f) => (
                 <div key={f.id} className="flex w-[112px] shrink-0 snap-start">
                   <MarketCard
                     name={f.name}
@@ -221,8 +226,8 @@ function FrameShop() {
               ))}
             </ShelfRow>
 
-            <ShelfRow title="Kış Rozetleri" bolum="rozetler">
-              {winterBadges.map((item) => (
+            <ShelfRow title="Rozetler" bolum="rozetler">
+              {SHOP_BADGES.slice(0, 8).map((item) => (
                 <div key={item.id} className="flex w-[112px] shrink-0 snap-start">
                   <MarketCard
                     name={item.name}
@@ -238,8 +243,8 @@ function FrameShop() {
               ))}
             </ShelfRow>
 
-            <ShelfRow title="Kış Sohbet Balonları" bolum="balonlar">
-              {winterBubbles.map((item) => (
+            <ShelfRow title="Sohbet Balonları" bolum="balonlar">
+              {CHAT_BUBBLES.slice(0, 8).map((item) => (
                 <div key={item.id} className="flex w-[112px] shrink-0 snap-start">
                   <MarketCard
                     name={item.name}
@@ -255,8 +260,8 @@ function FrameShop() {
               ))}
             </ShelfRow>
 
-            <ShelfRow title="Kış Dekorasyonları" bolum="dekorasyonlar">
-              {winterDecorations.map((item) => (
+            <ShelfRow title="Profil Dekorasyonları" bolum="dekorasyonlar">
+              {SHOP_DECORATIONS.slice(0, 8).map((item) => (
                 <div key={item.id} className="flex w-[112px] shrink-0 snap-start">
                   <MarketCard
                     name={item.name}
@@ -271,15 +276,22 @@ function FrameShop() {
                 </div>
               ))}
             </ShelfRow>
-            <ShelfRow title="Kış Stickerları · 5 sticker" bolum="stickerlar">
-              {winterPack?.stickers.map((sticker) => (
-                <button key={sticker.key} type="button" onClick={() => openSection("stickerlar")} className="flex w-[112px] shrink-0 snap-start flex-col items-center gap-2 rounded-xl border border-border bg-card p-3 shadow-card transition-transform active:scale-95">
-                  <img src={sticker.url} alt="" width={88} height={88} loading="lazy" className="aspect-square w-full object-contain" />
-                  <span className="line-clamp-2 min-h-8 text-center text-xs font-bold">{sticker.name}</span>
-                </button>
+            <ShelfRow title="Sticker Paketleri" bolum="stickerlar">
+              {STICKER_PACKS.map((pack) => (
+                <div key={pack.id} className="flex w-[112px] shrink-0 snap-start">
+                  <MarketCard
+                    name={`${pack.name} Paketi`}
+                    picked={false}
+                    disabled={busy}
+                    price={STICKER_PACK_PRICE}
+                    state={(wallet.ownedStickerPacks ?? []).includes(pack.item) ? "owned" : "shop"}
+                    onPick={() => openSection("stickerlar")}
+                  >
+                    <StickerPackArt pack={pack} />
+                  </MarketCard>
+                </div>
               ))}
             </ShelfRow>
-            <p className="px-4 text-xs text-muted-foreground">Beş sticker birlikte Kış Paketi’nde · {STICKER_PACK_PRICE} jeton</p>
           </div>
         </div>
       ) : section === "rozetler" ? (
