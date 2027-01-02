@@ -23,7 +23,7 @@ export function JetonIcon({ className }: { className?: string }) {
 }
 
 /** One market item: artwork on a flat card surface, balanced two-line name, and price/status aligned at the bottom. */
-export function MarketCard({ name, picked, disabled, state, price, onPick, children }: { name: string; picked: boolean; disabled: boolean; state: "worn" | "owned" | "shop"; price: number; onPick: () => void; children: ReactNode }) {
+export function MarketCard({ name, picked, disabled, state, price, onPick, children, glass }: { name: string; picked: boolean; disabled: boolean; state: "worn" | "owned" | "shop"; price: number; onPick: () => void; children: ReactNode; /** Frosted see-through card for artwork backgrounds. */ glass?: boolean }) {
   return (
     <button
       type="button"
@@ -33,8 +33,9 @@ export function MarketCard({ name, picked, disabled, state, price, onPick, child
       onClick={onPick}
       data-testid="market-card"
       className={cn(
-        "flex h-full w-full min-w-0 flex-col items-center gap-1.5 overflow-hidden rounded-xl border bg-card px-2 pb-3 pt-2 text-center text-foreground shadow-tile disabled:opacity-60",
-        picked ? "border-primary" : "border-border",
+        "flex h-full w-full min-w-0 flex-col items-center gap-1.5 overflow-hidden rounded-xl border px-2 pb-3 pt-2 text-center shadow-tile disabled:opacity-60",
+        glass ? "bg-black/30 text-white backdrop-blur-md [text-shadow:0_1px_3px_rgb(0_0_0/0.7)]" : "bg-card text-foreground",
+        picked ? "border-primary" : glass ? "border-white/25" : "border-border",
       )}
     >
       <span className="flex aspect-square w-full shrink-0 items-center justify-center overflow-hidden">{children}</span>

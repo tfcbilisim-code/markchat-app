@@ -176,7 +176,7 @@ function FrameShop() {
               {featured.map((f) => (
                 <div key={`frame-${f.id}`} className="flex w-[calc((100%_-_1.5rem)/3)] min-w-[108px] shrink-0 snap-start flex-col gap-2">
                   <span className="text-xs font-bold text-primary-foreground">Çerçeve</span>
-                  <MarketCard name={f.name} picked={false} disabled={busy} price={f.price} state={me.avatar_frame === f.id ? "worn" : wallet.ownedFrames.includes(f.id) ? "owned" : "shop"} onPick={() => openFrame(f.id)}>
+                  <MarketCard name={f.name} picked={false} disabled={busy} price={f.price} state={me.avatar_frame === f.id ? "worn" : wallet.ownedFrames.includes(f.id) ? "owned" : "shop"} onPick={() => openFrame(f.id)} glass>
                     <UserAvatar person={{ ...me, avatar_frame: f.id }} className="size-12 ring-0" />
                   </MarketCard>
                 </div>
@@ -188,7 +188,7 @@ function FrameShop() {
               ].map((group) => group.items.map((item) => (
                 <div key={`${group.section}-${item.id}`} className="flex w-[calc((100%_-_1.5rem)/3)] min-w-[108px] shrink-0 snap-start flex-col gap-2">
                   <span className="text-xs font-bold text-primary-foreground">{group.label}</span>
-                  <MarketCard name={item.name} picked={false} disabled={busy} price={group.price} state={group.worn === item.id ? "worn" : (group.owned ?? []).includes(item.id) ? "owned" : "shop"} onPick={() => openSection(group.section)}>
+                  <MarketCard name={item.name} picked={false} disabled={busy} price={group.price} state={group.worn === item.id ? "worn" : (group.owned ?? []).includes(item.id) ? "owned" : "shop"} onPick={() => openSection(group.section)} glass>
                     <ItemArt url={item.url} className="size-[78%]" />
                   </MarketCard>
                 </div>
@@ -196,10 +196,10 @@ function FrameShop() {
               {winterPack?.stickers.map((sticker) => (
                 <div key={sticker.key} className="flex w-[calc((100%_-_1.5rem)/3)] min-w-[108px] shrink-0 snap-start flex-col gap-2">
                   <span className="text-xs font-bold text-primary-foreground">Kış Paketi · Sticker</span>
-                  <button type="button" onClick={() => openSection("stickerlar")} className="flex h-full flex-col items-center gap-2 rounded-xl border border-border bg-card p-3 shadow-card">
+                  <button type="button" onClick={() => openSection("stickerlar")} className="flex h-full flex-col items-center gap-2 rounded-xl border border-white/25 bg-black/30 p-3 text-white shadow-card backdrop-blur-md [text-shadow:0_1px_3px_rgb(0_0_0/0.7)]">
                     <img src={sticker.url} alt="" width={88} height={88} loading="lazy" className="aspect-square w-full object-contain" />
                     <span className="line-clamp-2 min-h-8 text-xs font-bold">{sticker.name}</span>
-                    <span className="mt-auto text-xs text-muted-foreground">5’li paket · {STICKER_PACK_PRICE} jeton</span>
+                    <span className="mt-auto text-xs text-white/80">5’li paket · {STICKER_PACK_PRICE} jeton</span>
                   </button>
                 </div>
               ))}

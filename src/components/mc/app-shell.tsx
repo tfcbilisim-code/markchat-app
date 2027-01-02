@@ -91,6 +91,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [panelOpen, setPanelOpen] = useState(false);
   const [friendsOpen, setFriendsOpen] = useState(false);
   useEffect(() => { setFriendsOpen(false); }, [pathname]);
+  const hideTopBar = pathname.startsWith("/magaza");
   useEffect(() => {
     const root = document.documentElement;
     root.dataset["platform"] = getDevicePlatform();
@@ -446,7 +447,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <Sheet open={friendsOpen} onOpenChange={setFriendsOpen}>
     <div data-testid="app-screen" data-friends-open={friendsOpen} className="friends-push-screen min-h-screen ambient-bg">
-      {/* Mobile top bar */}
+      {/* Mobile top bar; the Market has its own header, so the bar is hidden there. */}
+      {hideTopBar ? null : (
       <header className="app-safe-top sticky top-0 z-40 bg-background shadow-tile lg:hidden">
         <div className="grid h-16 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1.5 px-2" data-testid="mobile-top-panel">
           <div className="flex items-center">
@@ -481,6 +483,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </form>
         ) : null}
       </header>
+      )}
 
       {/* Desktop top panel: the phone's bottom-bar sections, as plain text. */}
       <header className="sticky top-0 z-40 hidden bg-background shadow-tile lg:block">
@@ -502,7 +505,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SidebarMenu main alerts={alerts} onSignOut={() => void handleSignOut()} />
         </aside>
 
-        <main key={pathname} className="mc-page-enter min-w-0 px-4 pb-28 pt-5 lg:px-0 lg:pb-10 lg:pt-6">
+        <main key={pathname} className={cn("mc-page-enter min-w-0 px-4 pb-28 pt-5 lg:px-0 lg:pb-10 lg:pt-6", hideTopBar && "max-lg:pt-[calc(var(--app-safe-top)+0.5rem)]")}>
           {!me.is_guest && !me.onboarded ? (
             <Link
               to="/profil-duzenle"
