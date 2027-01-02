@@ -54,7 +54,7 @@ export function SidebarMenu({ alerts = 0, main = false, onOpen, onSignOut }: { a
         {ITEMS.map(({ to, label, icon }) => (
           <Button key={to} asChild variant="ghost" className={ROW}>
             <Link to={to} onClick={onOpen} activeProps={{ className: "text-primary" }}>
-              <SidebarIcon name={icon} className={icon === "menu-verified" ? "size-10" : "size-7"} />
+              <SidebarIcon name={icon} className={icon === "menu-verified" ? "size-10 -mx-1.5" : "size-7"} />
               <span className="min-w-0 flex-1 whitespace-normal text-left leading-tight">{label}</span>
             </Link>
           </Button>
