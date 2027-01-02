@@ -51,7 +51,7 @@ function ShelfRow({ title, bolum, children }: { title: string; bolum: string; ch
           Tümünü gör
         </Link>
       </div>
-      <div className="flex items-stretch snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2">{children}</div>
+      <div className="relative flex items-stretch snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2">{children}</div>
     </section>
   );
 }
