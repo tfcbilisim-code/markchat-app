@@ -1,12 +1,14 @@
 /** MarkChat Kullanıcı Üyelik ve Kullanım Sözleşmesi (sürüm 1.0). Shown at the bottom of the web showroom. */
+import { AGREEMENT_TRANSLATIONS } from "./user-agreement-translations";
 export const AGREEMENT_META = {
+  labels: { version: "Sözleşme Sürümü:", effectiveDate: "Yürürlük Tarihi:", platform: "Platform:", serviceArea: "Hizmet Alanı:" },
   title: "KULLANICI ÜYELİK VE KULLANIM SÖZLEŞMESİ",
   version: "1.0",
   effectiveDate: "02.01.2027",
   platform: "Markchat",
   serviceArea: "Sosyal Medya, Oyun ve Dijital İletişim Platformu",
   owner: "MARK SOCİALS İnc,",
-} as const;
+};
 
 /** Each article: a heading and its paragraphs; a string array is a bullet list. */
 export const AGREEMENT_ARTICLES: { title: string; blocks: (string | string[])[] }[] = [
@@ -195,3 +197,10 @@ export const AGREEMENT_ARTICLES: { title: string; blocks: (string | string[])[] 
     ]
   }
 ];
+
+export type Agreement = { meta: typeof AGREEMENT_META; articles: typeof AGREEMENT_ARTICLES };
+
+/** The agreement in the chosen language; Turkish is the source and the fallback. */
+export function agreementFor(locale: string): Agreement {
+  return AGREEMENT_TRANSLATIONS[locale] ?? { meta: AGREEMENT_META, articles: AGREEMENT_ARTICLES };
+}

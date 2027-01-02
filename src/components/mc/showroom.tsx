@@ -20,7 +20,8 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { DECORATIONS } from "@/lib/decorations";
 import { FRAMES } from "@/lib/frames";
 import { SHOP_BADGES } from "@/lib/shop-items";
-import { AGREEMENT_ARTICLES, AGREEMENT_META } from "@/lib/user-agreement";
+import { useI18n } from "@/lib/i18n";
+import { agreementFor } from "@/lib/user-agreement";
 
 import { IosInstallSteps } from "./apk-download";
 import { Logo } from "./logo";
@@ -56,6 +57,13 @@ function useApkHref() {
   return href;
 }
 
+/** Loads at once (no lazy loading) and retries a failed picture twice, so logos never stay blank while scrolling. */
+function RetryImg({ src, ...props }: React.ImgHTMLAttributes<HTMLImageElement> & { src: string }) {
+  const [attempt, setAttempt] = useState(0);
+  const url = attempt === 0 ? src : `${src}${src.includes("?") ? "&" : "?"}r=${attempt}`;
+  return <img {...props} src={url} loading="eager" decoding="async" draggable={false} onError={() => setAttempt((n) => (n < 2 ? n + 1 : n))} />;
+}
+
 function PhoneFrame({ children, className = "" }: { children: React.ReactNode; className?: string }) {
   return (
     <div className={`rounded-[2.4rem] border border-white/10 bg-[#1b1c22] p-2 shadow-[0_30px_80px_rgba(0,0,0,0.55)] ${className}`}>
@@ -86,7 +94,7 @@ function GamesCloud() {
     <div data-testid="games-cloud" className="relative mx-auto h-[26rem] w-full max-w-xl sm:h-[30rem]">
       {SCATTERED_GAMES.map(([logo, left, top, size, tilt, delay]) => (
         <span key={logo.url} className="absolute" style={{ left: `${left}%`, top: `${top}%`, width: `${size}rem`, rotate: `${tilt}deg` }}>
-          <img src={logo.url} alt="" aria-hidden="true" loading="lazy"
+          <RetryImg src={logo.url} alt="" aria-hidden="true"
             className="showroom-float block aspect-square w-full rounded-2xl object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,0.5)]"
             style={{ animationDelay: `${delay}s` }} />
         </span>
@@ -138,10 +146,10 @@ function InstallButtons({ apkHref, onContinue }: { apkHref: string; onContinue: 
   );
 }
 
-/** Full-page background: soft orange waves over the dark base. */
+/** Slogan background: soft orange waves that fade into the app grey below. */
 function OrangeWaves() {
   return (
-    <svg aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 size-full" viewBox="0 0 400 800" preserveAspectRatio="none">
+    <svg aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 size-full" viewBox="0 0 400 800" preserveAspectRatio="none">
       <defs>
         <linearGradient id="showroom-wave" x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#fb923c" />
@@ -150,14 +158,14 @@ function OrangeWaves() {
         <filter id="showroom-wave-soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="6" /></filter>
       </defs>
       <g filter="url(#showroom-wave-soft)">
-        <path className="showroom-wave" fill="url(#showroom-wave)" opacity="0.2" d="M-20 140 C 70 80, 160 200, 250 140 S 370 80, 420 130 L 420 -20 L -20 -20 Z" />
-        <path className="showroom-wave" fill="url(#showroom-wave)" opacity="0.1" d="M-20 250 C 80 190, 170 310, 260 250 S 380 200, 420 240 L 420 330 C 330 290, 240 380, 150 330 S 30 300, -20 340 Z" style={{ animationDelay: "-3s" }} />
-        <path className="showroom-wave" fill="url(#showroom-wave)" opacity="0.12" d="M-20 470 C 90 410, 180 530, 270 470 S 380 420, 420 460 L 420 560 C 320 520, 230 610, 140 560 S 30 530, -20 570 Z" style={{ animationDelay: "-6s" }} />
-        <path className="showroom-wave" fill="url(#showroom-wave)" opacity="0.18" d="M-20 680 C 70 630, 170 740, 250 680 S 370 620, 420 670 L 420 820 L -20 820 Z" style={{ animationDelay: "-9s" }} />
+        <path fill="url(#showroom-wave)" opacity="0.2" d="M-20 140 C 70 80, 160 200, 250 140 S 370 80, 420 130 L 420 -20 L -20 -20 Z" />
+        <path fill="url(#showroom-wave)" opacity="0.1" d="M-20 250 C 80 190, 170 310, 260 250 S 380 200, 420 240 L 420 330 C 330 290, 240 380, 150 330 S 30 300, -20 340 Z"  />
+        <path fill="url(#showroom-wave)" opacity="0.12" d="M-20 470 C 90 410, 180 530, 270 470 S 380 420, 420 460 L 420 560 C 320 520, 230 610, 140 560 S 30 530, -20 570 Z"  />
+        <path fill="url(#showroom-wave)" opacity="0.18" d="M-20 680 C 70 630, 170 740, 250 680 S 370 620, 420 670 L 420 820 L -20 820 Z"  />
       </g>
-      <path fill="none" stroke="#fb923c" strokeOpacity="0.3" strokeWidth="1.5" vectorEffect="non-scaling-stroke" d="M0 190 C 90 130, 170 250, 260 190 S 360 140, 400 180" />
-      <path fill="none" stroke="#fb923c" strokeOpacity="0.22" strokeWidth="1.5" vectorEffect="non-scaling-stroke" d="M0 400 C 100 340, 180 460, 270 400 S 370 350, 400 390" />
-      <path fill="none" stroke="#fb923c" strokeOpacity="0.2" strokeWidth="1.5" vectorEffect="non-scaling-stroke" d="M0 620 C 90 570, 180 680, 260 620 S 370 570, 400 610" />
+      <path className="showroom-wave" fill="none" stroke="#fb923c" strokeOpacity="0.3" strokeWidth="1.5" vectorEffect="non-scaling-stroke" d="M0 190 C 90 130, 170 250, 260 190 S 360 140, 400 180" />
+      <path className="showroom-wave" fill="none" stroke="#fb923c" strokeOpacity="0.22" strokeWidth="1.5" vectorEffect="non-scaling-stroke" d="M0 400 C 100 340, 180 460, 270 400 S 370 350, 400 390" />
+      <path className="showroom-wave" fill="none" stroke="#fb923c" strokeOpacity="0.2" strokeWidth="1.5" vectorEffect="non-scaling-stroke" d="M0 620 C 90 570, 180 680, 260 620 S 370 570, 400 610" />
     </svg>
   );
 }
@@ -165,20 +173,22 @@ function OrangeWaves() {
 /** Web showroom shown before the web app: what MarkChat is, demo screens and install choices. */
 export function Showroom({ onContinue }: { onContinue: () => void }) {
   const apkHref = useApkHref();
+  const { locale } = useI18n();
+  const agreement = agreementFor(locale);
   return (
-    <div data-testid="showroom" className="relative isolate min-h-dvh overflow-x-hidden bg-[#0b0b10] text-white">
-      <OrangeWaves />
-      <header className="app-safe-top sticky top-0 z-20 border-b border-white/5 bg-[#0b0b10]/80 backdrop-blur">
+    <div data-testid="showroom" className="relative isolate min-h-dvh overflow-x-hidden bg-background text-white">
+      <header className="app-safe-top sticky top-0 z-20 border-b border-white/5 bg-background/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5">
           <Logo className="w-[130px]" />
           <div className="flex items-center gap-2">
             <LanguagePicker id="showroom-dil" className="h-9 w-auto min-w-0 gap-1.5 rounded-xl border border-white/12 bg-transparent px-3 text-sm font-bold text-white/85" />
-            <button type="button" onClick={onContinue} className="rounded-xl border border-white/12 px-3 py-1.5 text-sm font-bold text-white/85">Web’de aç</button>
+            <button type="button" onClick={onContinue} className="whitespace-nowrap rounded-xl border border-white/12 px-3 py-1.5 text-sm font-bold text-white/85">Web’de aç</button>
           </div>
         </div>
       </header>
 
-      <section className="relative px-5 pb-16 pt-12 text-center">
+      <section className="relative isolate px-5 pb-16 pt-12 text-center">
+        <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[46rem] overflow-hidden [mask-image:linear-gradient(to_bottom,transparent,#000_3rem,#000_70%,transparent)]"><OrangeWaves /></div>
         <div className="relative mx-auto max-w-2xl">
           <span className="inline-flex items-center gap-2 rounded-full border border-orange-500/40 bg-orange-500/10 px-4 py-1.5 text-sm font-semibold text-orange-300">
             <span className="size-2 animate-pulse rounded-full bg-red-500" /> Oyuncular şu an çevrimiçi
@@ -216,7 +226,7 @@ export function Showroom({ onContinue }: { onContinue: () => void }) {
         <div className="mx-auto mt-8 flex max-w-5xl snap-x snap-mandatory justify-start gap-5 overflow-x-auto px-5 pb-6 sm:justify-center">
           {[{ src: demoFeed, label: "Akış" }, { src: demoMarket, label: "Market" }].map(({ src, label }) => (
             <figure key={label} className="w-[min(15rem,68vw)] shrink-0 snap-center">
-              <PhoneFrame><img src={src} alt={`MarkChat ${label} ekranı`} className="block aspect-[390/844] w-full object-cover" /></PhoneFrame>
+              <PhoneFrame><RetryImg src={src} alt={`MarkChat ${label} ekranı`} className="block aspect-[390/844] w-full object-cover" /></PhoneFrame>
               <figcaption className="mt-3 text-center text-sm font-bold text-white/70">{label}</figcaption>
             </figure>
           ))}
@@ -245,16 +255,16 @@ export function Showroom({ onContinue }: { onContinue: () => void }) {
             Kullanıcı Sözleşmesi
             <ChevronDown className="size-5 shrink-0 transition group-open:rotate-180" aria-hidden="true" />
           </summary>
-          <div className="max-h-[70dvh] overflow-y-auto border-t border-white/8 px-5 py-5 text-sm leading-relaxed">
+          <div translate="no" lang={locale} className="max-h-[70dvh] overflow-y-auto border-t border-white/8 px-5 py-5 text-sm leading-relaxed">
             <p className="text-center text-base font-black tracking-wide text-white">MARKCHAT</p>
-            <h2 className="mt-1 text-center font-black text-white">{AGREEMENT_META.title}</h2>
+            <h2 className="mt-1 text-center font-black text-white">{agreement.meta.title}</h2>
             <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
-              <dt className="font-bold text-white/60">Sözleşme Sürümü:</dt><dd>{AGREEMENT_META.version}</dd>
-              <dt className="font-bold text-white/60">Yürürlük Tarihi:</dt><dd>{AGREEMENT_META.effectiveDate}</dd>
-              <dt className="font-bold text-white/60">Platform:</dt><dd>{AGREEMENT_META.platform}</dd>
-              <dt className="font-bold text-white/60">Hizmet Alanı:</dt><dd>{AGREEMENT_META.serviceArea}</dd>
+              <dt className="font-bold text-white/60">{agreement.meta.labels.version}</dt><dd>{agreement.meta.version}</dd>
+              <dt className="font-bold text-white/60">{agreement.meta.labels.effectiveDate}</dt><dd>{agreement.meta.effectiveDate}</dd>
+              <dt className="font-bold text-white/60">{agreement.meta.labels.platform}</dt><dd>{agreement.meta.platform}</dd>
+              <dt className="font-bold text-white/60">{agreement.meta.labels.serviceArea}</dt><dd>{agreement.meta.serviceArea}</dd>
             </dl>
-            {AGREEMENT_ARTICLES.map((article) => (
+            {agreement.articles.map((article) => (
               <section key={article.title} className="mt-5">
                 <h3 className="font-bold text-white">{article.title}</h3>
                 {article.blocks.map((block, i) => Array.isArray(block) ? (
@@ -262,7 +272,7 @@ export function Showroom({ onContinue }: { onContinue: () => void }) {
                 ) : <p key={i} className="mt-2">{block}</p>)}
               </section>
             ))}
-            <p className="mt-6 font-bold text-white">{AGREEMENT_META.owner}</p>
+            <p className="mt-6 font-bold text-white">{agreement.meta.owner}</p>
           </div>
         </details>
         <p className="mt-8 text-center text-xs text-white/40">© MARK SOCİALS İnc, 2027</p>
