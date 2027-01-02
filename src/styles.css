@@ -746,3 +746,6 @@
 .showroom-float { animation: showroom-float 4.5s ease-in-out infinite; }
 .showroom-wave { animation: showroom-wave 12s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .showroom-float, .showroom-wave { animation: none; } }
+
+/* Bottom menu create (+) button: a soft orange glow around it. */
+.mc-create-glow { box-shadow: 0 0 12px 2px color-mix(in oklab, var(--primary) 35%, transparent), 0 0 24px 4px color-mix(in oklab, var(--primary) 12%, transparent); }

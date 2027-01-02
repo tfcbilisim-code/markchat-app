@@ -182,7 +182,6 @@ export function Showroom({ onContinue }: { onContinue: () => void }) {
           <Logo className="w-[130px]" />
           <div className="flex items-center gap-2">
             <LanguagePicker id="showroom-dil" className="h-9 w-auto min-w-0 gap-1.5 rounded-xl border border-white/12 bg-transparent px-3 text-sm font-bold text-white/85" />
-            <button type="button" onClick={onContinue} className="whitespace-nowrap rounded-xl border border-white/12 px-3 py-1.5 text-sm font-bold text-white/85">Web’de aç</button>
           </div>
         </div>
       </header>

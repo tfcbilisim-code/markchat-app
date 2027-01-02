@@ -585,7 +585,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link to="/akis" search={{ tab: "all", game: "" }} className={TAB} activeProps={TAB_ACTIVE}><Home className="size-6" aria-hidden="true" /><span className={TAB_LABEL}>Akış</span></Link>
             <Link to="/oyunlar" search={{ oyun: "tumu", sekme: "odalar" }} className={TAB} activeProps={TAB_ACTIVE}><Gamepad2 className="size-6" aria-hidden="true" /><span className={TAB_LABEL}>Oyunlar</span></Link>
             <button type="button" aria-label="Oluştur" className={TAB} onClick={() => setCreating(true)}>
-              <span className="flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground"><Plus className="size-6" strokeWidth={3} aria-hidden="true" /></span>
+              <span className="mc-create-glow -my-1.5 flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground"><Plus className="size-7" strokeWidth={3} aria-hidden="true" /></span>
               <span className={TAB_LABEL} aria-hidden="true">Oluştur</span>
             </button>
             <Link to="/topluluk" className={TAB} activeProps={TAB_ACTIVE}><Radio className="size-6" aria-hidden="true" /><span className={TAB_LABEL}>Topluluk</span></Link>
