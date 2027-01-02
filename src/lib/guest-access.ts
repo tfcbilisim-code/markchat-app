@@ -21,12 +21,10 @@ export function exitGuestMode(): void {
   catch { /* ignore storage restrictions */ }
 }
 
-/** Guest browsing stays available; private inbox and own-profile screens require an account. */
+/** Guest browsing stays available on tabs; direct chats and own-profile screens require an account. */
 export function needsGuestLogin(pathname: string): boolean {
   return (
-    pathname === "/bildirimler"
-    || pathname === "/mesajlar"
-    || pathname.startsWith("/mesajlar/")
+    pathname.startsWith("/mesajlar/")
     || pathname === "/profil-duzenle"
     || pathname.startsWith("/profil-duzenle/")
     || pathname === "/u"
