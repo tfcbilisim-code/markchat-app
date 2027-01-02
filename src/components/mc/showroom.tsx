@@ -1,4 +1,4 @@
-import { Apple, ArrowRight, Download, Gamepad2, MessageCircle, Sparkles, Store, Users } from "lucide-react";
+import { Apple, ArrowRight, ChevronDown, Download, Gamepad2, MessageCircle, Sparkles, Store, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import demoFeed from "@/assets/showroom/demo-akis.jpg";
@@ -9,6 +9,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { DECORATIONS } from "@/lib/decorations";
 import { FRAMES } from "@/lib/frames";
 import { SHOP_BADGES } from "@/lib/shop-items";
+import { AGREEMENT_ARTICLES, AGREEMENT_META } from "@/lib/user-agreement";
 
 import { IosInstallSteps } from "./apk-download";
 import { Logo } from "./logo";
@@ -195,10 +196,33 @@ export function Showroom({ onContinue }: { onContinue: () => void }) {
         </div>
       </section>
 
-      <section className="px-5 pb-16 pt-6 text-center">
-        <h2 className="text-2xl font-black tracking-tight">Hemen başla</h2>
-        <div className="mt-6"><InstallButtons apkHref={apkHref} onContinue={onContinue} /></div>
-        <p className="mt-10 text-xs text-white/40">© MarkChat</p>
+      <section className="px-5 pb-10 pt-6">
+        <details data-testid="user-agreement" className="group mx-auto max-w-3xl rounded-2xl border border-white/8 bg-white/[0.03] text-white/75">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 font-bold text-white [&::-webkit-details-marker]:hidden">
+            Kullanıcı Sözleşmesi
+            <ChevronDown className="size-5 shrink-0 transition group-open:rotate-180" aria-hidden="true" />
+          </summary>
+          <div className="max-h-[70dvh] overflow-y-auto border-t border-white/8 px-5 py-5 text-sm leading-relaxed">
+            <p className="text-center text-base font-black tracking-wide text-white">MARKCHAT</p>
+            <h2 className="mt-1 text-center font-black text-white">{AGREEMENT_META.title}</h2>
+            <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
+              <dt className="font-bold text-white/60">Sözleşme Sürümü:</dt><dd>{AGREEMENT_META.version}</dd>
+              <dt className="font-bold text-white/60">Yürürlük Tarihi:</dt><dd>{AGREEMENT_META.effectiveDate}</dd>
+              <dt className="font-bold text-white/60">Platform:</dt><dd>{AGREEMENT_META.platform}</dd>
+              <dt className="font-bold text-white/60">Hizmet Alanı:</dt><dd>{AGREEMENT_META.serviceArea}</dd>
+            </dl>
+            {AGREEMENT_ARTICLES.map((article) => (
+              <section key={article.title} className="mt-5">
+                <h3 className="font-bold text-white">{article.title}</h3>
+                {article.blocks.map((block, i) => Array.isArray(block) ? (
+                  <ul key={i} className="mt-2 list-disc space-y-1 pl-5">{block.map((item) => <li key={item}>{item}</li>)}</ul>
+                ) : <p key={i} className="mt-2">{block}</p>)}
+              </section>
+            ))}
+            <p className="mt-6 font-bold text-white">{AGREEMENT_META.owner}</p>
+          </div>
+        </details>
+        <p className="mt-8 text-center text-xs text-white/40">© MARK SOCİALS İnc, 2027</p>
       </section>
     </div>
   );
