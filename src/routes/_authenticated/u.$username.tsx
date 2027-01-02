@@ -116,7 +116,7 @@ function ProfilePage() {
   const isMe = profile.id === me.id;
   const joined = new Date(profile.created_at).toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
   const progress = xp.data === undefined ? null : levelProgress(xp.data);
-  const canSeeActivity = isMe || (!profile.hide_activity && profile.activity_visibility !== "nobody" && (profile.activity_visibility !== "followers" || followsMe));
+  const canSeeActivity = isMe || (!profile.hide_activity && profile.activity_visibility !== "nobody" && (profile.activity_visibility !== "followers" || followedByMe));
   const online = isMe || (canSeeActivity && isOnline(profile.last_seen_at, Date.now()));
   const topSupporters = (supporters.data ?? []).slice(0, 3);
 
