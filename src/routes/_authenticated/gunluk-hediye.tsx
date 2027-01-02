@@ -21,7 +21,7 @@ function DailyGiftPage() {
   return (
     <main className="mx-auto w-full max-w-6xl space-y-6">
       <header className="flex items-center gap-3">
-        <SidebarIcon name="gift" className="size-11" />
+        <SidebarIcon name="menu-gift" className="size-11" />
         <div>
           <h1 className="text-2xl font-bold">Günlük Hediye</h1>
           <p className="text-sm text-muted-foreground">Her gün bir kez mantarı kır, sürpriz ödüller kazan!</p>
