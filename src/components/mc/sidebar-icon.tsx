@@ -41,7 +41,7 @@ import m10 from "@/assets/navigation/v7/blocked.png.asset.json";
 import m12 from "@/assets/navigation/v8/room.png.asset.json";
 import m11 from "@/assets/navigation/v7/apk.png.asset.json";
 import verifiedLogo from "@/assets/verified/onayli-oyuncu-logo.webp";
-import activityStatusIcon from "@/assets/navigation/activity-status.svg";
+import activityStatusIcon from "@/assets/navigation/activity-status.webp";
 
 const icons = {
   "menu-room": m12,
