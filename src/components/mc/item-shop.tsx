@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { buyDecoration, buyItem, updateProfile, walletQuery } from "@/lib/data";
 import { DECORATION_PRICE, SHOP_DECORATIONS } from "@/lib/decorations";
 import { BADGE_PRICE, BUBBLE_PRICE, CHAT_BUBBLES, SHOP_BADGES } from "@/lib/shop-items";
+import { STICKER_PACK_PRICE, STICKER_PACKS, type StickerPack } from "@/lib/sticker-packs";
 import { cn } from "@/lib/utils";
 
 import { BubbleBox } from "./chat-bubble";
@@ -171,5 +172,69 @@ export function DecorationShop() {
   const { data: wallet } = useSuspenseQuery(walletQuery(me.id));
   return (
     <ItemShop label="Dekorasyon marketi" title="Profil dekorasyonları" removeLabel="Dekorasyonu çıkar" note="Dekorasyon profil fotoğrafının sağ üst köşesinde, çerçeven varsa çerçevenin üstünde durur." items={SHOP_DECORATIONS} price={DECORATION_PRICE} owned={wallet.ownedDecorations ?? []} equipped={me.profile_decoration} buy={buyDecoration} equip={(id) => updateProfile(me.id, { profile_decoration: id })} />
+  );
+}
+
+/** Market tab for the message sticker packs: each pack holds five stickers and is bought once. */
+export function StickerShop() {
+  const me = useMe();
+  const client = useQueryClient();
+  const { data: wallet } = useSuspenseQuery(walletQuery(me.id));
+  const owned = wallet.ownedStickerPacks ?? [];
+  const [picked, setPicked] = useState<number | null>(null);
+  const selected = STICKER_PACKS.find((p) => p.item === picked);
+  const mine = selected ? owned.includes(selected.item) : false;
+  const balance = Math.max(0, wallet.balance);
+  const purchase = useMutation({
+    mutationFn: (item: number) => buyItem("sticker", item),
+    onSuccess: () => toast.success("Sticker paketi alındı; mesajlarda kullanabilirsin"),
+    onError: (e) => toast.error(e.message),
+    onSettled: () => client.invalidateQueries({ queryKey: ["wallet"] }),
+  });
+  return (
+    <section aria-label="Sticker marketi" className="space-y-5">
+      <h2 className="text-center text-xl font-extrabold">Sticker Paketleri</h2>
+      <p className="text-center text-sm text-muted-foreground">Her pakette 5 sticker var. Aldığın paketleri birebir mesajlarda gönderebilirsin.</p>
+      {selected ? (
+        <div className="space-y-4 border-b border-border pb-5">
+          <div className="grid grid-cols-5 gap-2 rounded-xl border border-border bg-card p-3">
+            {selected.stickers.map((s) => (
+              <img key={s.key} src={s.url} alt={s.name} title={s.name} className="mx-auto aspect-square w-full max-w-20 object-contain" />
+            ))}
+          </div>
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="min-w-0">
+              <h3 className="font-bold">{selected.name} Paketi</h3>
+              <p className="text-sm text-muted-foreground">{mine ? "Sende" : `${STICKER_PACK_PRICE} jeton · 5 sticker`}</p>
+            </div>
+            {mine ? null : (
+              <Button disabled={purchase.isPending || balance < STICKER_PACK_PRICE} onClick={() => purchase.mutate(selected.item)}>
+                {purchase.isPending ? <Loader2 className="animate-spin" /> : <JetonIcon />}
+                Satın al
+              </Button>
+            )}
+          </div>
+          {!mine && balance < STICKER_PACK_PRICE ? <p className="text-xs text-muted-foreground">{STICKER_PACK_PRICE - balance} jeton daha gerekli</p> : null}
+        </div>
+      ) : null}
+      <div className="grid grid-cols-3 items-stretch gap-2.5 sm:grid-cols-4">
+        {STICKER_PACKS.map((p) => (
+          <MarketCard key={p.id} name={`${p.name} Paketi`} picked={picked === p.item} disabled={purchase.isPending} price={STICKER_PACK_PRICE} state={owned.includes(p.item) ? "owned" : "shop"} onPick={() => setPicked(p.item)}>
+            <StickerPackArt pack={p} />
+          </MarketCard>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Pack cover: the first four stickers in a 2×2 grid. */
+export function StickerPackArt({ pack }: { pack: StickerPack }) {
+  return (
+    <span className="grid size-[86%] grid-cols-2 gap-0.5">
+      {pack.stickers.slice(0, 4).map((s) => (
+        <img key={s.key} src={s.url} alt="" loading="lazy" className="size-full object-contain" />
+      ))}
+    </span>
   );
 }

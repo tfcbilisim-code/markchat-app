@@ -138,13 +138,13 @@ export const xpQuery = (profileId: string) =>
 
 /* ---------- Jetons and frames ---------- */
 
-export type Wallet = { balance: number; ownedFrames: number[]; ownedDecorations?: number[]; ownedBubbles?: number[]; ownedBadges?: number[] };
+export type Wallet = { balance: number; ownedFrames: number[]; ownedDecorations?: number[]; ownedBubbles?: number[]; ownedBadges?: number[]; ownedStickerPacks?: number[] };
 
 export const walletQuery = (meId: string) =>
   queryOptions({
     queryKey: ["wallet", meId],
     queryFn: async (): Promise<Wallet> => {
-      if (!meId) return { balance: 0, ownedFrames: [], ownedDecorations: [], ownedBubbles: [], ownedBadges: [] };
+      if (!meId) return { balance: 0, ownedFrames: [], ownedDecorations: [], ownedBubbles: [], ownedBadges: [], ownedStickerPacks: [] };
       const [balance, owned, items, decorations] = await Promise.all([
         supabase.rpc("jeton_balance"),
         supabase.from("frame_purchases").select("frame").eq("user_id", meId),
@@ -153,7 +153,7 @@ export const walletQuery = (meId: string) =>
       ]);
       fail(balance.error ?? owned.error ?? items.error ?? decorations.error);
       const of = (kind: string) => (items.data ?? []).filter((r) => r.kind === kind).map((r) => r.item);
-      return { balance: balance.data ?? 0, ownedFrames: (owned.data ?? []).map((r) => r.frame), ownedDecorations: (decorations.data ?? []).map((r) => r.decoration), ownedBubbles: of("bubble"), ownedBadges: of("badge") };
+      return { balance: balance.data ?? 0, ownedFrames: (owned.data ?? []).map((r) => r.frame), ownedDecorations: (decorations.data ?? []).map((r) => r.decoration), ownedBubbles: of("bubble"), ownedBadges: of("badge"), ownedStickerPacks: of("sticker") };
     },
   });
 
@@ -165,8 +165,8 @@ export async function buyFrame(frame: number): Promise<number> {
   return data;
 }
 
-/** Buys a chat bubble or a badge with jetons; the database knows the price and charges it. */
-export async function buyItem(kind: "bubble" | "badge", item: number): Promise<number> {
+/** Buys a chat bubble, a badge or a sticker pack with jetons; the database knows the price and charges it. */
+export async function buyItem(kind: "bubble" | "badge" | "sticker", item: number): Promise<number> {
   const { data, error } = await supabase.rpc("buy_item", { _kind: kind, _item: item });
   fail(error);
   if (typeof data !== "number") throw new Error("Satın alma sonucu alınamadı; bakiyeni yenileyip kontrol et.");

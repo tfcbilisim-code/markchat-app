@@ -1,48 +1,30 @@
 /**
- * Built-in sticker packs for direct messages. A pack sticker is sent as message content
- * "[sticker:<pack>-<nn>]" (sticker_id stays empty), so no database change is needed.
+ * Sticker packs for direct messages, sold in the Market. A pack sticker is sent as message content
+ * "[sticker:<pack>-<nn>]" (sticker_id stays empty). A bought pack is an item_purchases row with
+ * kind "sticker" and item = the pack's numeric id; the database item_price function holds the price.
  */
 const FILES = import.meta.glob<string>("../assets/stickers/*/*.webp", { eager: true, import: "default" });
 
+/** Price of one pack in jetons; duplicated in the item_price database function, change both together. */
+export const STICKER_PACK_PRICE = 100;
+
 export type PackSticker = { key: string; name: string; url: string };
-export type StickerPack = { id: string; name: string; stickers: PackSticker[] };
+export type StickerPack = { id: string; item: number; name: string; stickers: PackSticker[] };
 
-const NAMES: Record<string, { name: string; items: string[] }> = {
-  kis: {
-    name: "Kış",
-    items: [
-      "Kardan Adam", "Üşüyen Oyuncu", "Karlı Çam", "Karlı Kulübe", "Sıcak Kakao", "Kar Tanesi",
-      "Karda Gülen Oyuncu", "Buz Sarkıtları", "Kar Topları", "Kızak", "Kış Beresi", "Eldivenler",
-      "Kar Meleği", "Penguen", "Uyuyan Kedi", "Kamp Ateşi", "Soğuk Hava", "Kar Bulutu",
-      "Karlı Çit", "Sokak Lambası", "Hediye", "Kar Küresi", "Buz Pateni", "Kayakçı Kardan Adam",
-    ],
-  },
-  mantar: {
-    name: "Mantar",
-    items: [
-      "Mantar", "Kulaklıklı Mantar", "Havalı Mantar", "Parti Mantarı", "Göz Kırpan Mantar", "Sinirli Mantar",
-      "Aşık Mantar", "Gülen Mantar", "Şaşkın Mantar", "Düşünen Mantar", "Uykulu Mantar", "Kral Mantar",
-      "Oyun Kolu", "Kupa", "Kanatlı Rozet", "Kalkan", "Klaket", "Canlı Yayın",
-      "Roket", "Hazine Sandığı", "Hediye Kutusu", "Jeton", "Yıldız", "Duyuru",
-    ],
-  },
-  oyuncu: {
-    name: "Oyuncu",
-    items: [
-      "Havalı Oyuncu", "Gülmekten Ağlayan", "Aşık", "Sinirli", "Düşünen", "Korkmuş", "Havalı Kedi",
-      "Çimen Bloğu", "Creeper", "Elmas Kılıç", "Oyun Kolu", "Kulaklık", "Mikrofon", "Kamera",
-      "Taç", "Kupa", "Rozet", "Ateş", "Şimşek", "Parıltı", "Kalp",
-      "Kırık Kalp", "Uykulu", "Patlamış Mısır", "İçecek", "Hamburger", "Pizza", "Hediye",
-    ],
-  },
-};
+/** Five picked stickers per pack; numbers are the artwork file numbers, kept stable so sent stickers keep their keys. */
+const PACKS: { id: string; item: number; name: string; items: [number, string][] }[] = [
+  { id: "kis", item: 1, name: "Kış", items: [[1, "Kardan Adam"], [2, "Üşüyen Oyuncu"], [5, "Sıcak Kakao"], [6, "Kar Tanesi"], [14, "Penguen"]] },
+  { id: "mantar", item: 2, name: "Mantar", items: [[1, "Mantar"], [3, "Havalı Mantar"], [7, "Aşık Mantar"], [8, "Gülen Mantar"], [12, "Kral Mantar"]] },
+  { id: "oyuncu", item: 3, name: "Oyuncu", items: [[1, "Havalı Oyuncu"], [2, "Gülmekten Ağlayan"], [3, "Aşık"], [9, "Creeper"], [10, "Elmas Kılıç"]] },
+];
 
-export const STICKER_PACKS: StickerPack[] = Object.entries(NAMES).map(([id, pack]) => ({
+export const STICKER_PACKS: StickerPack[] = PACKS.map(({ id, item, name, items }) => ({
   id,
-  name: pack.name,
-  stickers: pack.items.map((name, i) => {
-    const nn = String(i + 1).padStart(2, "0");
-    return { key: `${id}-${nn}`, name, url: FILES[`../assets/stickers/${id}/${nn}.webp`] ?? "" };
+  item,
+  name,
+  stickers: items.map(([n, stickerName]) => {
+    const nn = String(n).padStart(2, "0");
+    return { key: `${id}-${nn}`, name: stickerName, url: FILES[`../assets/stickers/${id}/${nn}.webp`] ?? "" };
   }),
 }));
 
@@ -62,5 +44,7 @@ export function packStickerFromContent(content: string | null | undefined): Pack
 /** Readable text for chat lists and notifications. */
 export function messagePreview(content: string | null | undefined): string {
   const sticker = packStickerFromContent(content);
-  return sticker ? `Sticker: ${sticker.name}` : content ?? "";
+  if (sticker) return `Sticker: ${sticker.name}`;
+  if (content && CONTENT.test(content.trim())) return "Sticker";
+  return content ?? "";
 }

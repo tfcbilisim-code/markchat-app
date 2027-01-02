@@ -8,10 +8,11 @@ import { useMe } from "@/components/mc/use-me";
 import { ItemArt, UserAvatar } from "@/components/mc/user-avatar";
 import { Button } from "@/components/ui/button";
 import { buyFrame, meQuery, updateProfile, walletQuery, type Wallet } from "@/lib/data";
-import { BadgeShop, BubbleShop, DecorationShop, JetonIcon, MarketCard } from "@/components/mc/item-shop";
+import { BadgeShop, BubbleShop, DecorationShop, JetonIcon, MarketCard, StickerPackArt, StickerShop } from "@/components/mc/item-shop";
 import { DECORATION_PRICE, SHOP_DECORATIONS } from "@/lib/decorations";
 import { canAfford, frameById, priceLabel, SHOP_FRAMES, FEATURED_WINTER_FRAMES } from "@/lib/frames";
 import { BADGE_PRICE, BUBBLE_PRICE, CHAT_BUBBLES, SHOP_BADGES } from "@/lib/shop-items";
+import { STICKER_PACK_PRICE, STICKER_PACKS } from "@/lib/sticker-packs";
 import { cn } from "@/lib/utils";
 
 const SECTIONS = [
@@ -20,6 +21,7 @@ const SECTIONS = [
   ["rozetler", "Rozetler"],
   ["balonlar", "Balonlar"],
   ["dekorasyonlar", "Dekorasyonlar"],
+  ["stickerlar", "Stickerlar"],
 ] as const;
 
 export const Route = createFileRoute("/_authenticated/magaza")({
@@ -32,7 +34,7 @@ export const Route = createFileRoute("/_authenticated/magaza")({
   head: () => ({
     meta: [
       { title: "Market — MarkChat" },
-      { name: "description", content: "Jeton bakiyeni görüntüle; çerçeve, rozet, sohbet balonu ve profil dekorasyonu satın al." },
+      { name: "description", content: "Jeton bakiyeni görüntüle; çerçeve, rozet, sohbet balonu, profil dekorasyonu ve sticker paketi satın al." },
       { property: "og:title", content: "Market — MarkChat" },
       { property: "og:description", content: "MarkChat jetonlarınla çerçeve, rozet, sohbet balonu ve profil dekorasyonlarını keşfet." },
       { property: "og:type", content: "website" },
@@ -263,6 +265,22 @@ function FrameShop() {
                 </div>
               ))}
             </ShelfRow>
+            <ShelfRow title="Sticker Paketleri" bolum="stickerlar">
+              {STICKER_PACKS.map((pack) => (
+                <div key={pack.id} className="flex w-[112px] shrink-0 snap-start">
+                  <MarketCard
+                    name={`${pack.name} Paketi`}
+                    picked={false}
+                    disabled={busy}
+                    price={STICKER_PACK_PRICE}
+                    state={(wallet.ownedStickerPacks ?? []).includes(pack.item) ? "owned" : "shop"}
+                    onPick={() => openSection("stickerlar")}
+                  >
+                    <StickerPackArt pack={pack} />
+                  </MarketCard>
+                </div>
+              ))}
+            </ShelfRow>
           </div>
         </div>
       ) : section === "rozetler" ? (
@@ -276,6 +294,10 @@ function FrameShop() {
       ) : section === "dekorasyonlar" ? (
         <div className="pt-5">
           <DecorationShop />
+        </div>
+      ) : section === "stickerlar" ? (
+        <div className="pt-5">
+          <StickerShop />
         </div>
       ) : (
         <div className="space-y-5 pt-5">

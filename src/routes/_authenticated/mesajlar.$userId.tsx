@@ -13,7 +13,7 @@ import { BubbleBox } from "@/components/mc/chat-bubble";
 import { MessageReactions } from "@/components/mc/message-reactions";
 import { ProfilePet } from "@/components/mc/profile-pet";
 import { StickerPicker } from "@/components/mc/sticker-picker";
-import { packStickerContent, packStickerFromContent } from "@/lib/sticker-packs";
+import { messagePreview, packStickerContent, packStickerFromContent } from "@/lib/sticker-packs";
 import { MediaImage, useMediaUrl } from "@/components/mc/user-avatar";
 import { Button } from "@/components/ui/button";
 import { markThreadRead, profileByIdQuery, sendMessage, sendPhotoMessage, threadQuery, chatPreferenceQuery, saveChatPreference, uploadImage } from "@/lib/data";
@@ -154,7 +154,7 @@ function ThreadPage() {
               <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
                 <div className="max-w-[80%]">
                 <BubbleBox bubbleId={mine ? me.chat_bubble : other.data?.chat_bubble} className={mine ? "rounded-br-sm" : "rounded-bl-sm"}>
-                  {m.image_path?<MediaImage path={m.image_path} alt="Gönderilen fotoğraf" className="-mx-1.5 max-h-80 w-56 max-w-[calc(100%+0.75rem)] rounded-xl object-cover"/>:m.sticker_id?<ProfilePet id={m.sticker_id} className="size-24"/>:packStickerFromContent(m.content)?<img src={packStickerFromContent(m.content)?.url} alt={packStickerFromContent(m.content)?.name} className="size-28 object-contain"/>:<p className="whitespace-pre-wrap break-words">{m.content}</p>}
+                  {m.image_path?<MediaImage path={m.image_path} alt="Gönderilen fotoğraf" className="-mx-1.5 max-h-80 w-56 max-w-[calc(100%+0.75rem)] rounded-xl object-cover"/>:m.sticker_id?<ProfilePet id={m.sticker_id} className="size-24"/>:packStickerFromContent(m.content)?<img src={packStickerFromContent(m.content)?.url} alt={packStickerFromContent(m.content)?.name} className="size-28 object-contain"/>:<p className="whitespace-pre-wrap break-words">{messagePreview(m.content)}</p>}
                   <p
                     className={cn(
                       "mt-1 flex items-center justify-end gap-1 text-[10px] opacity-60",
