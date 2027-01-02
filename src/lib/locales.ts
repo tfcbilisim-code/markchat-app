@@ -213,6 +213,32 @@ const ROWS: readonly (readonly [string, string, string, string, string])[] = [
   ["Kalıcı ban", "Permanent ban", "Постоянный бан", "Banimento permanente", "Blokir permanen"],
   ["Banı kaldır", "Lift ban", "Снять бан", "Remover banimento", "Cabut blokir"],
   ["Hesabın askıya alındı.", "", "Ваш аккаунт заблокирован.", "A tua conta foi suspensa.", "Akunmu ditangguhkan."],
+  // Web showroom
+  ["Web’de aç", "Open on web", "Открыть в браузере", "Abrir na web", "Buka di web"],
+  ["Oyuncular şu an çevrimiçi", "Players online now", "Игроки сейчас онлайн", "Jogadores online agora", "Pemain sedang online"],
+  ["Sohbet et, paylaş,", "Chat, share,", "Общайся, делись,", "Conversa, partilha,", "Ngobrol, berbagi,"],
+  ["birlikte oyna.", "play together.", "играй вместе.", "joga em conjunto.", "main bersama."],
+  ["MarkChat oyuncuların sosyal ağı. Gönderi paylaş, oyun odası açıp takımını topla, topluluklara katıl ve profilini kış koleksiyonuyla süsle.", "MarkChat is the social network for gamers. Share posts, open a game room and gather your team, join communities and style your profile with the winter collection.", "MarkChat — социальная сеть для геймеров. Публикуй посты, открывай игровые комнаты и собирай команду, вступай в сообщества и укрась профиль зимней коллекцией.", "O MarkChat é a rede social dos jogadores. Publica, abre uma sala de jogo e junta a tua equipa, entra em comunidades e decora o perfil com a coleção de inverno.", "MarkChat adalah jejaring sosial para gamer. Bagikan postingan, buka room game dan kumpulkan timmu, gabung komunitas, dan hias profilmu dengan koleksi musim dingin."],
+  ["APK İNDİR", "DOWNLOAD APK", "СКАЧАТЬ APK", "TRANSFERIR APK", "UNDUH APK"],
+  ["İOS İÇİN EKLE", "ADD FOR iOS", "ДОБАВИТЬ НА iOS", "ADICIONAR NO iOS", "TAMBAHKAN DI iOS"],
+  ["WEB’DE DEVAM ET", "CONTINUE ON WEB", "ПРОДОЛЖИТЬ В БРАУЗЕРЕ", "CONTINUAR NA WEB", "LANJUTKAN DI WEB"],
+  ["OYUNLARIN TADINI ÇIKAR!", "ENJOY YOUR GAMES!", "НАСЛАЖДАЙСЯ ИГРАМИ!", "APROVEITA OS JOGOS!", "NIKMATI GAME-NYA!"],
+  ["MarkChat’i ana ekrana ekle", "Add MarkChat to your home screen", "Добавь MarkChat на главный экран", "Adiciona o MarkChat ao ecrã inicial", "Tambahkan MarkChat ke layar utama"],
+  ["iOS’ta ekleme işlemini Safari’den tamamlaman gerekiyor.", "On iOS, you need to finish this in Safari.", "На iOS это нужно сделать в Safari.", "No iOS, tens de concluir isto no Safari.", "Di iOS, selesaikan langkah ini di Safari."],
+  ["Anladım", "Got it", "Понятно", "Entendi", "Mengerti"],
+  ["Oyuncular için yapıldı", "Made for gamers", "Создано для геймеров", "Feito para jogadores", "Dibuat untuk gamer"],
+  ["Hepsi tek uygulamada, ücretsiz.", "All in one app, for free.", "Всё в одном приложении, бесплатно.", "Tudo numa só app, grátis.", "Semua dalam satu aplikasi, gratis."],
+  ["Oyun odaları", "Game rooms", "Игровые комнаты", "Salas de jogo", "Room game"],
+  ["Minecraft, Roblox, Brawl Stars… Oda aç, takımını topla.", "Minecraft, Roblox, Brawl Stars… Open a room, gather your team.", "Minecraft, Roblox, Brawl Stars… Открой комнату, собери команду.", "Minecraft, Roblox, Brawl Stars… Abre uma sala, junta a equipa.", "Minecraft, Roblox, Brawl Stars… Buka room, kumpulkan timmu."],
+  ["Arkadaşlarınla mesajlaş, kış balonlarıyla yaz.", "Message your friends with winter bubbles.", "Переписывайся с друзьями в зимних облачках.", "Fala com amigos com balões de inverno.", "Kirim pesan ke teman dengan gelembung musim dingin."],
+  ["Oyununun topluluğunu kur ya da birine katıl.", "Start a community for your game or join one.", "Создай сообщество своей игры или вступи в другое.", "Cria a comunidade do teu jogo ou junta-te a uma.", "Buat komunitas game-mu atau gabung ke yang ada."],
+  ["Çerçeve, rozet ve profil dekorasyonlarıyla tarzını yap.", "Show your style with frames, badges and profile decorations.", "Покажи стиль рамками, значками и украшениями профиля.", "Mostra o teu estilo com molduras, emblemas e decorações.", "Tunjukkan gayamu dengan bingkai, lencana, dan dekorasi profil."],
+  ["Uygulamadan görüntüler", "Screens from the app", "Скриншоты приложения", "Ecrãs da app", "Tampilan dari aplikasi"],
+  ["Yeni", "New", "Новое", "Novo", "Baru"],
+  ["Kış Koleksiyonu", "Winter Collection", "Зимняя коллекция", "Coleção de Inverno", "Koleksi Musim Dingin"],
+  ["Animasyonlu çerçeveler, rozetler ve profil dekorasyonları markette.", "Animated frames, badges and profile decorations in the shop.", "Анимированные рамки, значки и украшения профиля в магазине.", "Molduras, emblemas e decorações animadas na loja.", "Bingkai, lencana, dan dekorasi profil animasi di toko."],
+  ["Kullanıcı Sözleşmesi", "User Agreement", "Пользовательское соглашение", "Contrato de Utilizador", "Perjanjian Pengguna"],
+
 ];
 
 /** Brazilian Portuguese: Portuguese with the words Brazil says differently. */

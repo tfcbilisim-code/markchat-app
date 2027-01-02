@@ -3,7 +3,18 @@ import { useEffect, useState } from "react";
 
 import demoFeed from "@/assets/showroom/demo-akis.jpg";
 import demoMarket from "@/assets/showroom/demo-market.jpg";
-import winterNight from "@/assets/winter/kis-gecesi.jpg";
+import amongUs from "@/assets/games/logo-among-us.png.asset.json";
+import brawlStars from "@/assets/games/logo-brawl-stars.png.asset.json";
+import clashOfClans from "@/assets/games/logo-clash-of-clans.png.asset.json";
+import clashRoyale from "@/assets/games/logo-clash-royale.png.asset.json";
+import cs2 from "@/assets/games/logo-cs2.png.asset.json";
+import gachaLife from "@/assets/games/logo-gacha-life.png.asset.json";
+import lol from "@/assets/games/logo-lol.png.asset.json";
+import minecraft from "@/assets/games/logo-minecraft.png.asset.json";
+import mobileLegends from "@/assets/games/logo-mobile-legends.png.asset.json";
+import pubgMobile from "@/assets/games/logo-pubg-mobile.png.asset.json";
+import roblox from "@/assets/games/logo-roblox.png.asset.json";
+import valorant from "@/assets/games/logo-valorant.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { DECORATIONS } from "@/lib/decorations";
@@ -13,7 +24,8 @@ import { AGREEMENT_ARTICLES, AGREEMENT_META } from "@/lib/user-agreement";
 
 import { IosInstallSteps } from "./apk-download";
 import { Logo } from "./logo";
-import { FrameShine, ItemArt } from "./user-avatar";
+import { LanguagePicker } from "./language-picker";
+import { ItemArt } from "./user-avatar";
 
 const WINTER_ITEMS = [
   ...FRAMES.filter((f) => [32, 33, 34].includes(f.id)).map((f) => ({ name: f.name, url: f.url, kind: "Çerçeve" })),
@@ -52,33 +64,37 @@ function PhoneFrame({ children, className = "" }: { children: React.ReactNode; c
   );
 }
 
-/** A miniature of a live game room: winter scene, viewer count and chat lines. */
-function LiveRoomDemo() {
-  const frame = FRAMES.find((f) => f.id === 33);
+/** Scattered logos: [logo, left %, top %, size rem, tilt deg, float delay s]. */
+const SCATTERED_GAMES: [{ url: string }, number, number, number, number, number][] = [
+  [minecraft, 2, 2, 5, -10, 0],
+  [roblox, 38, 0, 4.2, 8, 1.1],
+  [valorant, 76, 4, 4.6, -6, 0.5],
+  [brawlStars, 20, 22, 3.6, 12, 1.8],
+  [gachaLife, 58, 20, 3.4, 14, 2.4],
+  [lol, 84, 27, 3.6, 10, 0.9],
+  [amongUs, 0, 63, 4.4, -14, 1.4],
+  [clashRoyale, 30, 68, 4, 6, 2.1],
+  [pubgMobile, 60, 63, 4.2, -8, 0.2],
+  [cs2, 84, 70, 3.8, -12, 1.6],
+  [mobileLegends, 12, 84, 3.6, 9, 0.7],
+  [clashOfClans, 48, 85, 3.6, -5, 1.3],
+];
+
+/** Game logos scattered around a central "enjoy the games" title. */
+function GamesCloud() {
   return (
-    <PhoneFrame className="mx-auto w-[min(19rem,82vw)]">
-      <div className="relative aspect-[9/17]">
-        <img src={winterNight} alt="" className="absolute inset-0 size-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-black/20 to-black/80" />
-        <div className="absolute inset-x-3 top-3 flex items-center justify-between">
-          <span className="rounded-md bg-red-600 px-2 py-0.5 text-xs font-black text-white">CANLI</span>
-          <span className="rounded-md bg-black/55 px-2 py-0.5 text-xs font-bold text-white">👁 1.284</span>
-        </div>
-        <div className="absolute left-4 top-12 flex items-center gap-3">
-          <span className="relative grid size-12 place-items-center">
-            <span className="size-9 rounded-full bg-gradient-to-br from-orange-400 to-rose-500" />
-            {frame ? <FrameShine url={frame.url} className="absolute -inset-2" /> : null}
-          </span>
-          <span className="text-sm font-bold text-white drop-shadow">mert · Minecraft</span>
-        </div>
-        <div className="absolute inset-x-3 bottom-3 space-y-2 text-[13px] text-white">
-          <p><b className="text-orange-300">ali:</b> abi şu köyü bi daha gezelim</p>
-          <p className="rounded-full bg-gradient-to-r from-orange-500 to-fuchsia-600 px-3 py-1.5 font-bold">🪙 deniz 300 jeton gönderdi 🎉</p>
-          <p className="rounded-full border-2 border-amber-300 bg-gradient-to-r from-indigo-900 to-fuchsia-800 px-3 py-1.5 font-bold">✨ <span className="text-amber-300">elif</span> odaya katıldı</p>
-          <p><b className="text-orange-300">zeynep:</b> kış çerçevesi çok iyi olmuş ❄️</p>
-        </div>
-      </div>
-    </PhoneFrame>
+    <div data-testid="games-cloud" className="relative mx-auto h-[26rem] w-full max-w-xl sm:h-[30rem]">
+      {SCATTERED_GAMES.map(([logo, left, top, size, tilt, delay]) => (
+        <span key={logo.url} className="absolute" style={{ left: `${left}%`, top: `${top}%`, width: `${size}rem`, rotate: `${tilt}deg` }}>
+          <img src={logo.url} alt="" aria-hidden="true" loading="lazy"
+            className="showroom-float block aspect-square w-full rounded-2xl object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,0.5)]"
+            style={{ animationDelay: `${delay}s` }} />
+        </span>
+      ))}
+      <h2 className="absolute inset-x-0 top-1/2 -translate-y-1/2 px-6 text-center text-4xl font-black leading-[1.05] tracking-tight text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.8)] sm:text-6xl">
+        OYUNLARIN TADINI ÇIKAR!
+      </h2>
+    </div>
   );
 }
 
@@ -122,34 +138,61 @@ function InstallButtons({ apkHref, onContinue }: { apkHref: string; onContinue: 
   );
 }
 
+/** Full-page background: soft orange waves over the dark base. */
+function OrangeWaves() {
+  return (
+    <svg aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 size-full" viewBox="0 0 400 800" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="showroom-wave" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fb923c" />
+          <stop offset="1" stopColor="#ea580c" />
+        </linearGradient>
+        <filter id="showroom-wave-soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="6" /></filter>
+      </defs>
+      <g filter="url(#showroom-wave-soft)">
+        <path className="showroom-wave" fill="url(#showroom-wave)" opacity="0.2" d="M-20 140 C 70 80, 160 200, 250 140 S 370 80, 420 130 L 420 -20 L -20 -20 Z" />
+        <path className="showroom-wave" fill="url(#showroom-wave)" opacity="0.1" d="M-20 250 C 80 190, 170 310, 260 250 S 380 200, 420 240 L 420 330 C 330 290, 240 380, 150 330 S 30 300, -20 340 Z" style={{ animationDelay: "-3s" }} />
+        <path className="showroom-wave" fill="url(#showroom-wave)" opacity="0.12" d="M-20 470 C 90 410, 180 530, 270 470 S 380 420, 420 460 L 420 560 C 320 520, 230 610, 140 560 S 30 530, -20 570 Z" style={{ animationDelay: "-6s" }} />
+        <path className="showroom-wave" fill="url(#showroom-wave)" opacity="0.18" d="M-20 680 C 70 630, 170 740, 250 680 S 370 620, 420 670 L 420 820 L -20 820 Z" style={{ animationDelay: "-9s" }} />
+      </g>
+      <path fill="none" stroke="#fb923c" strokeOpacity="0.3" strokeWidth="1.5" vectorEffect="non-scaling-stroke" d="M0 190 C 90 130, 170 250, 260 190 S 360 140, 400 180" />
+      <path fill="none" stroke="#fb923c" strokeOpacity="0.22" strokeWidth="1.5" vectorEffect="non-scaling-stroke" d="M0 400 C 100 340, 180 460, 270 400 S 370 350, 400 390" />
+      <path fill="none" stroke="#fb923c" strokeOpacity="0.2" strokeWidth="1.5" vectorEffect="non-scaling-stroke" d="M0 620 C 90 570, 180 680, 260 620 S 370 570, 400 610" />
+    </svg>
+  );
+}
+
 /** Web showroom shown before the web app: what MarkChat is, demo screens and install choices. */
 export function Showroom({ onContinue }: { onContinue: () => void }) {
   const apkHref = useApkHref();
   return (
-    <div data-testid="showroom" className="min-h-dvh overflow-x-hidden bg-[#0b0b10] text-white">
-      <header className="app-safe-top sticky top-0 z-20 border-b border-white/5 bg-[#0b0b10]/90 backdrop-blur">
+    <div data-testid="showroom" className="relative isolate min-h-dvh overflow-x-hidden bg-[#0b0b10] text-white">
+      <OrangeWaves />
+      <header className="app-safe-top sticky top-0 z-20 border-b border-white/5 bg-[#0b0b10]/80 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5">
           <Logo className="w-[130px]" />
-          <button type="button" onClick={onContinue} className="rounded-xl border border-white/12 px-3 py-1.5 text-sm font-bold text-white/85">Web’de aç</button>
+          <div className="flex items-center gap-2">
+            <LanguagePicker id="showroom-dil" className="h-9 w-auto min-w-0 gap-1.5 rounded-xl border border-white/12 bg-transparent px-3 text-sm font-bold text-white/85" />
+            <button type="button" onClick={onContinue} className="rounded-xl border border-white/12 px-3 py-1.5 text-sm font-bold text-white/85">Web’de aç</button>
+          </div>
         </div>
       </header>
 
       <section className="relative px-5 pb-16 pt-12 text-center">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_50%_at_10%_10%,rgba(234,88,12,0.35),transparent_70%),radial-gradient(55%_45%_at_95%_5%,rgba(147,51,234,0.3),transparent_70%)]" />
         <div className="relative mx-auto max-w-2xl">
           <span className="inline-flex items-center gap-2 rounded-full border border-orange-500/40 bg-orange-500/10 px-4 py-1.5 text-sm font-semibold text-orange-300">
             <span className="size-2 animate-pulse rounded-full bg-red-500" /> Oyuncular şu an çevrimiçi
           </span>
           <h1 className="mt-6 text-[2.2rem] font-black leading-[1.05] tracking-tight sm:text-6xl">
             Sohbet et, paylaş,<br />
-            <span className="bg-gradient-to-r from-orange-400 via-orange-500 to-fuchsia-500 bg-clip-text text-transparent">birlikte oyna.</span>
+            <span className="text-orange-500">birlikte oyna.</span>
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-white/65 sm:text-lg">
             MarkChat oyuncuların sosyal ağı. Gönderi paylaş, oyun odası açıp takımını topla, topluluklara katıl ve profilini kış koleksiyonuyla süsle.
           </p>
           <div className="mt-8"><InstallButtons apkHref={apkHref} onContinue={onContinue} /></div>
         </div>
-        <div className="relative mt-14"><LiveRoomDemo /></div>
+        <div className="relative mt-14"><GamesCloud /></div>
       </section>
 
       <section className="px-5 py-14">
