@@ -12,7 +12,8 @@ import { AudioCall } from "@/components/mc/audio-call";
 import { BubbleBox } from "@/components/mc/chat-bubble";
 import { MessageReactions } from "@/components/mc/message-reactions";
 import { ProfilePet } from "@/components/mc/profile-pet";
-import { PETS } from "@/lib/pets";
+import { StickerPicker } from "@/components/mc/sticker-picker";
+import { packStickerContent, packStickerFromContent } from "@/lib/sticker-packs";
 import { MediaImage, useMediaUrl } from "@/components/mc/user-avatar";
 import { Button } from "@/components/ui/button";
 import { markThreadRead, profileByIdQuery, sendMessage, sendPhotoMessage, threadQuery, chatPreferenceQuery, saveChatPreference, uploadImage } from "@/lib/data";
@@ -135,7 +136,7 @@ function ThreadPage() {
         <Button variant="ghost" size="icon" title="Stickerlar" aria-label="Stickerlar" onClick={()=>setStickers(!stickers)}><Smile/></Button>
       </div>
       {backgrounds?<div className="flex flex-wrap gap-2 border-b border-border p-3">{[{id:"plain",label:"Düz"},{id:"orange",label:"Turuncu"},{id:"forest",label:"Orman"},{id:"ocean",label:"Okyanus"}].map(item=><Button key={item.id} variant="secondary" size="sm" disabled={customize.isPending} onClick={()=>customize.mutate({background:item.id})}>{item.label}</Button>)}<Button size="sm" variant="ghost" onClick={()=>fileInput.current?.click()}><ImagePlus/>Fotoğraf</Button><input ref={fileInput} className="sr-only" type="file" accept="image/*" aria-label="Sohbet fotoğrafı" onChange={e=>{const file=e.target.files?.[0];if(file)customize.mutate({background:"plain",file});e.target.value="";}}/></div>:null}
-      {stickers?<div className="grid max-h-44 grid-cols-5 gap-1 overflow-y-auto border-b border-border p-2">{PETS.map(pet=><Button key={pet.id} variant="ghost" className="h-16" aria-label={`Sticker ${pet.name}`} disabled={send.isPending} onClick={()=>{send.mutate({content:`Sticker: ${pet.name}`,stickerId:pet.id});setStickers(false);}}><ProfilePet id={pet.id} className="size-12"/></Button>)}</div>:null}
+      {stickers?<StickerPicker disabled={send.isPending} onPack={(sticker)=>{send.mutate({content:packStickerContent(sticker)});setStickers(false);}} onPet={(id,name)=>{send.mutate({content:`Sticker: ${name}`,stickerId:id});setStickers(false);}}/>:null}
       <div className={cn("relative isolate flex-1 space-y-2 overflow-y-auto px-3 py-4",backgroundClasses[preferences.data?.background??"plain"])} aria-live="polite">
         {backgroundUrl?<img src={backgroundUrl} alt="" className="pointer-events-none absolute inset-0 -z-10 size-full object-cover opacity-25"/>:null}
         {thread.isPending ? (
@@ -153,7 +154,7 @@ function ThreadPage() {
               <div key={m.id} className={cn("flex", mine ? "justify-end" : "justify-start")}>
                 <div className="max-w-[80%]">
                 <BubbleBox bubbleId={mine ? me.chat_bubble : other.data?.chat_bubble} className={mine ? "rounded-br-sm" : "rounded-bl-sm"}>
-                  {m.image_path?<MediaImage path={m.image_path} alt="Gönderilen fotoğraf" className="-mx-1.5 max-h-80 w-56 max-w-[calc(100%+0.75rem)] rounded-xl object-cover"/>:m.sticker_id?<ProfilePet id={m.sticker_id} className="size-24"/>:<p className="whitespace-pre-wrap break-words">{m.content}</p>}
+                  {m.image_path?<MediaImage path={m.image_path} alt="Gönderilen fotoğraf" className="-mx-1.5 max-h-80 w-56 max-w-[calc(100%+0.75rem)] rounded-xl object-cover"/>:m.sticker_id?<ProfilePet id={m.sticker_id} className="size-24"/>:packStickerFromContent(m.content)?<img src={packStickerFromContent(m.content)?.url} alt={packStickerFromContent(m.content)?.name} className="size-28 object-contain"/>:<p className="whitespace-pre-wrap break-words">{m.content}</p>}
                   <p
                     className={cn(
                       "mt-1 flex items-center justify-end gap-1 text-[10px] opacity-60",

@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { messagePreview } from "@/lib/sticker-packs";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Compass, Plus, Users } from "lucide-react";
 import { useState, type ReactNode } from "react";
@@ -112,7 +113,7 @@ function InboxPage() {
                     <span className="block truncate font-semibold">{other.username}</span>
                     <span className={cn("block truncate text-sm", unread > 0 ? "font-semibold text-foreground" : "text-muted-foreground")}>
                       {last.sender_id === me.id ? "Sen: " : ""}
-                      {last.content}
+                      {messagePreview(last.content)}
                     </span>
                   </span>
                   <span className="flex flex-col items-end gap-1.5">
