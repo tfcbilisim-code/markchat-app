@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Mail, MessageCircle, Trash2 } from "lucide-react";
+import { ChevronDown, FileText, Loader2, Mail, MessageCircle, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -23,67 +23,37 @@ import { supabase } from "@/integrations/supabase/client";
 import { deleteMyAccount } from "@/lib/account.functions";
 import {
   accountQuery,
-  displaySettingsQuery,
-  saveDisplaySettings,
   changeEmail,
   changePassword,
   notificationSettingsQuery,
   saveNotificationSettings,
   type NotificationSettings,
 } from "@/lib/data";
-import { applyDisplay, DEFAULT_DISPLAY, SCALES, THEMES, type DisplaySettings } from "@/lib/display";
+import { useI18n } from "@/lib/i18n";
 import { DEFAULT_NOTIFICATION_SETTINGS } from "@/lib/notifications";
-import { cn } from "@/lib/utils";
 import { SUPPORT_ACCOUNT, SUPPORT_EMAIL } from "@/lib/support";
 
+import { AgreementText } from "./user-agreement";
 import { useMe } from "./use-me";
 
 const message = (error: unknown, fallback: string) => (error instanceof Error ? error.message : fallback);
 
-const CHOICE = "rounded-full border px-4 py-2 text-sm font-semibold transition-colors";
-const CHOICE_ON = "border-primary bg-primary/15 text-primary";
-const CHOICE_OFF = "border-border bg-secondary/60 text-muted-foreground hover:text-foreground";
 
-function Display() {
-  const me = useMe();
-  const queryClient = useQueryClient();
-  const options = displaySettingsQuery(me.id);
-  const { data: display = DEFAULT_DISPLAY, isPending } = useQuery(options);
-  const save = useMutation({
-    mutationFn: (next: DisplaySettings) => saveDisplaySettings(me.id, next),
-    onMutate: (next) => {
-      queryClient.setQueryData(options.queryKey, next);
-      applyDisplay(next);
-    },
-    onError: (error) => {
-      toast.error(message(error, "Görünüm kaydedilemedi"));
-      return queryClient.invalidateQueries({ queryKey: options.queryKey });
-    },
-  });
+/** The user agreement, folded away until opened. */
+function Agreement() {
+  const { locale } = useI18n();
   return (
-    <section id="gorunum" aria-labelledby="gorunum-baslik" className="panel scroll-mt-20 space-y-5 p-5 sm:p-6">
-      <h2 id="gorunum-baslik" className="text-xl font-bold">Görünüm</h2>
-      <fieldset className="space-y-2" disabled={isPending}>
-        <legend className="text-sm font-medium">Uygulama teması</legend>
-        <div className="flex flex-wrap gap-2">
-          {THEMES.map((t) => (
-            <button key={t.id} type="button" aria-pressed={display.theme === t.id} onClick={() => save.mutate({ ...display, theme: t.id })} className={cn(CHOICE, display.theme === t.id ? CHOICE_ON : CHOICE_OFF)}>
-              {t.label}
-            </button>
-          ))}
-        </div>
-      </fieldset>
-      <fieldset className="space-y-2" disabled={isPending}>
-        <legend className="text-sm font-medium">Ekran boyutu</legend>
-        <div className="flex flex-wrap gap-2">
-          {SCALES.map((s) => (
-            <button key={s.value} type="button" aria-pressed={display.ui_scale === s.value} onClick={() => save.mutate({ ...display, ui_scale: s.value })} className={cn(CHOICE, display.ui_scale === s.value ? CHOICE_ON : CHOICE_OFF)}>
-              {s.label}
-            </button>
-          ))}
-        </div>
-        <p className="text-xs text-muted-foreground">Yazıları ve düğmeleri birlikte büyütür ya da küçültür.</p>
-      </fieldset>
+    <section id="sozlesme" aria-labelledby="sozlesme-baslik" className="panel scroll-mt-20 p-0">
+      <details className="group">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-5 sm:p-6 [&::-webkit-details-marker]:hidden">
+          <span className="flex items-center gap-2.5">
+            <FileText className="size-5 text-primary" aria-hidden="true" />
+            <h2 id="sozlesme-baslik" className="text-xl font-bold">Kullanıcı Sözleşmesi</h2>
+          </span>
+          <ChevronDown className="size-5 shrink-0 text-muted-foreground transition group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <AgreementText locale={locale} className="max-h-[60dvh] overflow-y-auto border-t border-border px-5 py-5 text-muted-foreground sm:px-6" />
+      </details>
     </section>
   );
 }
@@ -278,7 +248,7 @@ function DeleteAccount() {
 export function AccountSettings() {
   return (
     <>
-      <Display />
+      <Agreement />
       <Notifications />
       <Account />
       <Support />

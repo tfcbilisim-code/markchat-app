@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/head";
 
 export const Route = createFileRoute("/_authenticated/ayarlar")({
-  head: () => pageHead("Ayarlar", "Temayı ve ekran boyutunu seç; bildirimlerini, şifreni ve e-postanı yönet; destek hattına ulaş."),
+  head: () => pageHead("Ayarlar", "Bildirimlerini, şifreni ve e-postanı yönet; destek hattına ulaş; kullanıcı sözleşmesini oku."),
   component: SettingsPage,
 });
 
@@ -15,7 +15,7 @@ function SettingsPage() {
     <div className="mx-auto max-w-2xl space-y-4">
       <div>
         <h1 className="text-3xl font-bold">Ayarlar</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Görünüm, bildirimler, hesap ve destek hattı.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Bildirimler, hesap, destek hattı ve kullanıcı sözleşmesi.</p>
       </div>
       <AccountSettings />
       <p className="text-sm text-muted-foreground">

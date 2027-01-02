@@ -21,12 +21,12 @@ import { DECORATIONS } from "@/lib/decorations";
 import { FRAMES } from "@/lib/frames";
 import { SHOP_BADGES } from "@/lib/shop-items";
 import { useI18n } from "@/lib/i18n";
-import { agreementFor } from "@/lib/user-agreement";
 
 import { IosInstallSteps } from "./apk-download";
 import { Logo } from "./logo";
 import { LanguagePicker } from "./language-picker";
 import { ItemArt } from "./user-avatar";
+import { AgreementText } from "./user-agreement";
 
 const WINTER_ITEMS = [
   ...FRAMES.filter((f) => [32, 33, 34].includes(f.id)).map((f) => ({ name: f.name, url: f.url, kind: "Çerçeve" })),
@@ -174,7 +174,6 @@ function OrangeWaves() {
 export function Showroom({ onContinue }: { onContinue: () => void }) {
   const apkHref = useApkHref();
   const { locale } = useI18n();
-  const agreement = agreementFor(locale);
   return (
     <div data-testid="showroom" className="relative isolate min-h-dvh overflow-x-hidden bg-background text-white">
       <header className="app-safe-top sticky top-0 z-20 border-b border-white/5 bg-background/90 backdrop-blur">
@@ -254,25 +253,7 @@ export function Showroom({ onContinue }: { onContinue: () => void }) {
             Kullanıcı Sözleşmesi
             <ChevronDown className="size-5 shrink-0 transition group-open:rotate-180" aria-hidden="true" />
           </summary>
-          <div translate="no" lang={locale} className="max-h-[70dvh] overflow-y-auto border-t border-white/8 px-5 py-5 text-sm leading-relaxed">
-            <p className="text-center text-base font-black tracking-wide text-white">MARKCHAT</p>
-            <h2 className="mt-1 text-center font-black text-white">{agreement.meta.title}</h2>
-            <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs">
-              <dt className="font-bold text-white/60">{agreement.meta.labels.version}</dt><dd>{agreement.meta.version}</dd>
-              <dt className="font-bold text-white/60">{agreement.meta.labels.effectiveDate}</dt><dd>{agreement.meta.effectiveDate}</dd>
-              <dt className="font-bold text-white/60">{agreement.meta.labels.platform}</dt><dd>{agreement.meta.platform}</dd>
-              <dt className="font-bold text-white/60">{agreement.meta.labels.serviceArea}</dt><dd>{agreement.meta.serviceArea}</dd>
-            </dl>
-            {agreement.articles.map((article) => (
-              <section key={article.title} className="mt-5">
-                <h3 className="font-bold text-white">{article.title}</h3>
-                {article.blocks.map((block, i) => Array.isArray(block) ? (
-                  <ul key={i} className="mt-2 list-disc space-y-1 pl-5">{block.map((item) => <li key={item}>{item}</li>)}</ul>
-                ) : <p key={i} className="mt-2">{block}</p>)}
-              </section>
-            ))}
-            <p className="mt-6 font-bold text-white">{agreement.meta.owner}</p>
-          </div>
+          <AgreementText locale={locale} className="max-h-[70dvh] overflow-y-auto border-t border-white/8 px-5 py-5 text-white/75 [&_.text-foreground]:text-white" />
         </details>
         <p className="mt-8 text-center text-xs text-white/40">© MARK SOCİALS İnc, 2027</p>
       </section>
