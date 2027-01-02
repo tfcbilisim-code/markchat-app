@@ -42,7 +42,7 @@ export function SidebarMenu({ alerts = 0, main = false, onOpen, onSignOut }: { a
           {MAIN.map(({ to, label, icon }) => (
             <Button key={to} asChild variant="ghost" className={ROW}>
               <Link to={to} activeProps={{ className: "text-primary" }}>
-                <SidebarIcon name={icon} className={icon === "menu-verified" ? "size-8" : "size-7"} />
+                <SidebarIcon name={icon} className="size-7" />
                 <span className="min-w-0 flex-1 text-left">{label}</span>
                 {to === "/bildirimler" && alerts > 0 ? <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">{alerts > 99 ? "99+" : alerts}</span> : null}
               </Link>
@@ -54,7 +54,7 @@ export function SidebarMenu({ alerts = 0, main = false, onOpen, onSignOut }: { a
         {ITEMS.map(({ to, label, icon }) => (
           <Button key={to} asChild variant="ghost" className={ROW}>
             <Link to={to} onClick={onOpen} activeProps={{ className: "text-primary" }}>
-              <SidebarIcon name={icon} className="size-7" />
+              <SidebarIcon name={icon} className={icon === "menu-verified" ? "size-10" : "size-7"} />
               <span className="min-w-0 flex-1 whitespace-normal text-left leading-tight">{label}</span>
             </Link>
           </Button>
