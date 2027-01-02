@@ -9,7 +9,7 @@ import { useMe } from "./use-me";
 
 /** Rows of the reference sidebar, in its order and with its icons. */
 const ITEMS = [
-  { to: "/gunluk-hediye", label: "Günlük Hediye", icon: "gift" },
+  { to: "/gunluk-hediye", label: "Günlük Hediye", icon: "menu-gift" },
   { to: "/oyun-odalari", label: "Canlı Odalar", icon: "menu-room" },
   { to: "/istatistikler", label: "İstatistiklerim", icon: "menu-stats" },
   { to: "/turnuvalar", label: "Turnuvalar", icon: "menu-tournament" },
