@@ -35,7 +35,7 @@ import m4 from "@/assets/navigation/v8/scoreboard.png.asset.json";
 import m5 from "@/assets/navigation/v8/gamepad.png.asset.json";
 import m6 from "@/assets/navigation/v8/community.png.asset.json";
 import m7 from "@/assets/navigation/menu-invite.png.asset.json";
-import dailyGiftIcon from "@/assets/navigation/daily-gift-calendar.png.asset.json";
+const dailyGiftIcon = { url: "/daily-gift-menu-icon.png" };
 import m8 from "@/assets/navigation/v8/coupon.png.asset.json";
 import m9 from "@/assets/navigation/v8/minecraft.png.asset.json";
 import m10 from "@/assets/navigation/v7/blocked.png.asset.json";
