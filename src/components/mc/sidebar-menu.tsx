@@ -9,6 +9,7 @@ import { useMe } from "./use-me";
 
 /** Rows of the reference sidebar, in its order and with its icons. */
 const ITEMS = [
+  { to: "/onayli-oyuncu", label: "Onaylı oyuncu ol!", icon: "menu-verified" },
   { to: "/oyun-odalari", label: "Canlı Odalar", icon: "menu-room" },
   { to: "/istatistikler", label: "İstatistiklerim", icon: "menu-stats" },
   { to: "/turnuvalar", label: "Turnuvalar", icon: "menu-tournament" },
@@ -69,7 +70,7 @@ export function SidebarMenu({ alerts = 0, main = false, onOpen, onSignOut }: { a
           <Link to="/ayarlar" onClick={onOpen}>
             <span className="min-w-0 flex-1">
               <span className="block text-[0.95rem] font-normal">Ayarlar</span>
-              <span className="mt-0.5 block whitespace-normal text-xs font-normal text-muted-foreground">Tema, ekran boyutu, bildirimler, şifre, e-posta ve destek buradadır.</span>
+              <span className="mt-0.5 block whitespace-normal text-xs font-normal text-muted-foreground">Bildirimler, şifre, e-posta, destek ve kullanıcı sözleşmesi buradadır.</span>
             </span>
             <SidebarIcon name="settings" className="size-7" />
           </Link>

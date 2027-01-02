@@ -40,9 +40,11 @@ import m9 from "@/assets/navigation/v8/minecraft.png.asset.json";
 import m10 from "@/assets/navigation/v7/blocked.png.asset.json";
 import m12 from "@/assets/navigation/v8/room.png.asset.json";
 import m11 from "@/assets/navigation/v7/apk.png.asset.json";
+import verifiedLogo from "@/assets/verified/onayli-oyuncu-logo.webp";
 
 const icons = {
   "menu-room": m12,
+  "menu-verified": { url: verifiedLogo },
   "menu-minecraft": m9,
   "menu-blocked": m10,
   "menu-apk": m11,

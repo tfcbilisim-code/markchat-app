@@ -30,6 +30,7 @@ import { Route as AuthenticatedKoleksiyonRouteImport } from './routes/_authentic
 import { Route as AuthenticatedKuponlarRouteImport } from './routes/_authenticated/kuponlar'
 import { Route as AuthenticatedMagazaRouteImport } from './routes/_authenticated/magaza'
 import { Route as AuthenticatedMinecraftRouteImport } from './routes/_authenticated/minecraft'
+import { Route as AuthenticatedOnayliOyuncuRouteImport } from './routes/_authenticated/onayli-oyuncu'
 import { Route as AuthenticatedOyunOdalariRouteImport } from './routes/_authenticated/oyun-odalari'
 import { Route as AuthenticatedOyunlarRouteImport } from './routes/_authenticated/oyunlar'
 import { Route as AuthenticatedOyunlarimRouteImport } from './routes/_authenticated/oyunlarim'
@@ -156,6 +157,12 @@ const AuthenticatedMinecraftRoute = AuthenticatedMinecraftRouteImport.update({
   path: '/minecraft',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedOnayliOyuncuRoute =
+  AuthenticatedOnayliOyuncuRouteImport.update({
+    id: '/onayli-oyuncu',
+    path: '/onayli-oyuncu',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedOyunOdalariRoute =
   AuthenticatedOyunOdalariRouteImport.update({
     id: '/oyun-odalari',
@@ -271,6 +278,7 @@ export interface FileRoutesByFullPath {
   '/kuponlar': typeof AuthenticatedKuponlarRoute
   '/magaza': typeof AuthenticatedMagazaRoute
   '/minecraft': typeof AuthenticatedMinecraftRoute
+  '/onayli-oyuncu': typeof AuthenticatedOnayliOyuncuRoute
   '/oyun-odalari': typeof AuthenticatedOyunOdalariRoute
   '/oyunlar': typeof AuthenticatedOyunlarRoute
   '/oyunlarim': typeof AuthenticatedOyunlarimRoute
@@ -310,6 +318,7 @@ export interface FileRoutesByTo {
   '/kuponlar': typeof AuthenticatedKuponlarRoute
   '/magaza': typeof AuthenticatedMagazaRoute
   '/minecraft': typeof AuthenticatedMinecraftRoute
+  '/onayli-oyuncu': typeof AuthenticatedOnayliOyuncuRoute
   '/oyun-odalari': typeof AuthenticatedOyunOdalariRoute
   '/oyunlar': typeof AuthenticatedOyunlarRoute
   '/oyunlarim': typeof AuthenticatedOyunlarimRoute
@@ -351,6 +360,7 @@ export interface FileRoutesById {
   '/_authenticated/kuponlar': typeof AuthenticatedKuponlarRoute
   '/_authenticated/magaza': typeof AuthenticatedMagazaRoute
   '/_authenticated/minecraft': typeof AuthenticatedMinecraftRoute
+  '/_authenticated/onayli-oyuncu': typeof AuthenticatedOnayliOyuncuRoute
   '/_authenticated/oyun-odalari': typeof AuthenticatedOyunOdalariRoute
   '/_authenticated/oyunlar': typeof AuthenticatedOyunlarRoute
   '/_authenticated/oyunlarim': typeof AuthenticatedOyunlarimRoute
@@ -392,6 +402,7 @@ export interface FileRouteTypes {
     | '/kuponlar'
     | '/magaza'
     | '/minecraft'
+    | '/onayli-oyuncu'
     | '/oyun-odalari'
     | '/oyunlar'
     | '/oyunlarim'
@@ -431,6 +442,7 @@ export interface FileRouteTypes {
     | '/kuponlar'
     | '/magaza'
     | '/minecraft'
+    | '/onayli-oyuncu'
     | '/oyun-odalari'
     | '/oyunlar'
     | '/oyunlarim'
@@ -471,6 +483,7 @@ export interface FileRouteTypes {
     | '/_authenticated/kuponlar'
     | '/_authenticated/magaza'
     | '/_authenticated/minecraft'
+    | '/_authenticated/onayli-oyuncu'
     | '/_authenticated/oyun-odalari'
     | '/_authenticated/oyunlar'
     | '/_authenticated/oyunlarim'
@@ -646,6 +659,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMinecraftRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/onayli-oyuncu': {
+      id: '/_authenticated/onayli-oyuncu'
+      path: '/onayli-oyuncu'
+      fullPath: '/onayli-oyuncu'
+      preLoaderRoute: typeof AuthenticatedOnayliOyuncuRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/oyun-odalari': {
       id: '/_authenticated/oyun-odalari'
       path: '/oyun-odalari'
@@ -786,6 +806,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedKuponlarRoute: typeof AuthenticatedKuponlarRoute
   AuthenticatedMagazaRoute: typeof AuthenticatedMagazaRoute
   AuthenticatedMinecraftRoute: typeof AuthenticatedMinecraftRoute
+  AuthenticatedOnayliOyuncuRoute: typeof AuthenticatedOnayliOyuncuRoute
   AuthenticatedOyunOdalariRoute: typeof AuthenticatedOyunOdalariRoute
   AuthenticatedOyunlarRoute: typeof AuthenticatedOyunlarRoute
   AuthenticatedOyunlarimRoute: typeof AuthenticatedOyunlarimRoute
@@ -823,6 +844,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedKuponlarRoute: AuthenticatedKuponlarRoute,
   AuthenticatedMagazaRoute: AuthenticatedMagazaRoute,
   AuthenticatedMinecraftRoute: AuthenticatedMinecraftRoute,
+  AuthenticatedOnayliOyuncuRoute: AuthenticatedOnayliOyuncuRoute,
   AuthenticatedOyunOdalariRoute: AuthenticatedOyunOdalariRoute,
   AuthenticatedOyunlarRoute: AuthenticatedOyunlarRoute,
   AuthenticatedOyunlarimRoute: AuthenticatedOyunlarimRoute,

@@ -8,6 +8,7 @@ import type { Tables } from "@/integrations/supabase/types";
 import { normalizeDisplay, type DisplaySettings } from "./display";
 import { isGuestMode } from "./guest-access";
 import type { Reaction, ReactionRow, ReactionScope } from "./reactions";
+import { SUPPORT_ACCOUNT } from "./support";
 
 export type Profile = Tables<"profiles">;
 export type Author = Pick<Profile, "id" | "username" | "display_name" | "avatar_url" | "avatar_frame">;
@@ -1895,3 +1896,42 @@ export const blockedPlayersQuery = (meId: string) =>
       return (data ?? []).map((r) => r.person);
     },
   });
+
+/* ---------- Verified player ("Onaylı oyuncu ol!") ---------- */
+
+export const VERIFY_GOALS = { followers: 100, popularity: 3000, activeDays: 90 } as const;
+export type VerifyProgress = { followers: number; popularity: number; activeDays: number; verified: boolean };
+
+/** Progress toward the verified-player requirements: followers, best room popularity and days since joining. */
+export const verifyProgressQuery = (meId: string, joinedAt: string) =>
+  queryOptions({
+    queryKey: ["verify-progress", meId],
+    queryFn: async (): Promise<VerifyProgress> => {
+      const [followers, room, roles] = await Promise.all([
+        supabase.from("follows").select("*", { count: "exact", head: true }).eq("following_id", meId),
+        supabase.from("game_rooms").select("popularity").eq("host_id", meId).order("popularity", { ascending: false }).limit(1).maybeSingle(),
+        supabase.from("user_roles").select("role").eq("user_id", meId),
+      ]);
+      fail(followers.error ?? room.error ?? roles.error);
+      const days = Math.floor((Date.now() - new Date(joinedAt).getTime()) / 86_400_000);
+      return {
+        followers: followers.count ?? 0,
+        popularity: room.data?.popularity ?? 0,
+        activeDays: Math.max(0, days),
+        verified: (roles.data ?? []).some((row) => row.role === "verified"),
+      };
+    },
+    staleTime: 30_000,
+  });
+
+/** Sends the verified-player application to the official MarkChat account as a direct message. */
+export async function applyForVerification(meId: string, progress: VerifyProgress): Promise<void> {
+  const { data, error } = await supabase.from("profiles").select("id").eq("username", SUPPORT_ACCOUNT).maybeSingle();
+  fail(error);
+  if (!data) throw new Error("Resmî MarkChat hesabı bulunamadı, lütfen daha sonra tekrar dene.");
+  await sendMessage(
+    meId,
+    data.id,
+    `✅ Onaylı oyuncu başvurusu\nTakipçi: ${progress.followers}\nEn yüksek oda popülerliği: ${progress.popularity}\nAktif gün: ${progress.activeDays}`,
+  );
+}
