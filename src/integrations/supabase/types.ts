@@ -2043,6 +2043,11 @@ export type Database = {
           id: string
           is_guest: boolean
           last_seen_at: string | null
+          hide_activity: boolean
+          hide_profile_game: boolean
+          hide_read_receipts: boolean
+          hide_last_played_game: boolean
+          activity_visibility: string
           onboarded: boolean
           platform: string | null
           profile_badge: number | null
@@ -2067,6 +2072,11 @@ export type Database = {
           id: string
           is_guest?: boolean
           last_seen_at?: string | null
+          hide_activity?: boolean
+          hide_profile_game?: boolean
+          hide_read_receipts?: boolean
+          hide_last_played_game?: boolean
+          activity_visibility?: string
           onboarded?: boolean
           platform?: string | null
           profile_badge?: number | null
