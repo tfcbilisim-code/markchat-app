@@ -64,6 +64,19 @@ function fail(error: { message: string } | null): void {
   if (error) throw new Error(error.message);
 }
 
+export type ActivitySettings = {
+  hide_activity: boolean;
+  hide_profile_game: boolean;
+  hide_read_receipts: boolean;
+  hide_last_played_game: boolean;
+  activity_visibility: "followers" | "everyone" | "nobody";
+};
+
+export async function saveActivitySettings(meId: string, settings: ActivitySettings): Promise<void> {
+  const { error } = await supabase.from("profiles").update(settings).eq("id", meId);
+  fail(error);
+}
+
 /* ---------- Current user ---------- */
 
 export async function signInWithEmail(email: string, password: string) {
