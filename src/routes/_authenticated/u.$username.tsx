@@ -116,7 +116,8 @@ function ProfilePage() {
   const isMe = profile.id === me.id;
   const joined = new Date(profile.created_at).toLocaleDateString("tr-TR", { month: "long", year: "numeric" });
   const progress = xp.data === undefined ? null : levelProgress(xp.data);
-  const online = isMe || isOnline(profile.last_seen_at, Date.now());
+  const canSeeActivity = isMe || (!profile.hide_activity && profile.activity_visibility !== "nobody" && (profile.activity_visibility !== "followers" || followedByMe));
+  const online = isMe || (canSeeActivity && isOnline(profile.last_seen_at, Date.now()));
   const topSupporters = (supporters.data ?? []).slice(0, 3);
 
   return (
@@ -150,10 +151,12 @@ function ProfilePage() {
                 <span className="block truncate text-xs font-semibold text-foreground/85">Destekleyiciler</span>
               </a>
             </div>
-            <p className="flex items-center gap-2.5 border-t border-border px-4 py-2.5 text-left text-sm font-bold">
-              <span aria-hidden="true" className={cn("size-3 rounded-full", online ? "bg-success" : "bg-muted-foreground/60")} />
-              {online ? "Çevrim İçi" : "Çevrim Dışı"}
-            </p>
+            {canSeeActivity ? (
+              <p className="flex items-center gap-2.5 border-t border-border px-4 py-2.5 text-left text-sm font-bold">
+                <span aria-hidden="true" className={cn("size-3 rounded-full", online ? "bg-success" : "bg-muted-foreground/60")} />
+                {online ? "Çevrim İçi" : "Çevrim Dışı"}
+              </p>
+            ) : null}
           </div>
 
           {isMe ? (
@@ -240,7 +243,7 @@ function ProfilePage() {
           <ProfileRelations profileId={profile.id} isMe={isMe} />
           <ProfileCommunities profileId={profile.id} isMe={isMe} />
           <ProfileSocials links={profile.social_links} isMe={isMe} />
-          <ProfileGames profileId={profile.id} games={profile.favorite_games} isMe={isMe} />
+          {isMe || !profile.hide_profile_game ? <ProfileGames profileId={profile.id} games={profile.favorite_games} isMe={isMe} /> : null}
 
           {xp.data !== undefined ? (
             <section id="seviye" className="scroll-mt-20 rounded-2xl border border-border bg-card/90 p-4">

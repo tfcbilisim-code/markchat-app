@@ -44,6 +44,7 @@ import verifiedLogo from "@/assets/verified/onayli-oyuncu-logo.webp";
 
 const icons = {
   "menu-room": m12,
+  "menu-activity": i10,
   "menu-verified": { url: verifiedLogo },
   "menu-minecraft": m9,
   "menu-blocked": m10,

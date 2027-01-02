@@ -33,6 +33,11 @@ export const GUEST_PROFILE: Profile = {
   devices: [],
   social_links: [],
   last_seen_at: null,
+  hide_activity: false,
+  hide_profile_game: false,
+  hide_read_receipts: false,
+  hide_last_played_game: false,
+  activity_visibility: "everyone",
   created_at: "",
   onboarded: true,
   is_guest: true,
@@ -57,6 +62,19 @@ export async function toggleReaction(scope: ReactionScope, messageId: string, me
 
 function fail(error: { message: string } | null): void {
   if (error) throw new Error(error.message);
+}
+
+export type ActivitySettings = {
+  hide_activity: boolean;
+  hide_profile_game: boolean;
+  hide_read_receipts: boolean;
+  hide_last_played_game: boolean;
+  activity_visibility: "followers" | "everyone" | "nobody";
+};
+
+export async function saveActivitySettings(meId: string, settings: ActivitySettings): Promise<void> {
+  const { error } = await supabase.from("profiles").update(settings).eq("id", meId);
+  fail(error);
 }
 
 /* ---------- Current user ---------- */
